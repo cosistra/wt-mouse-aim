@@ -61,19 +61,50 @@ namespace NuclearOptionMouseAim
         // Filename-safe version + run tag shared by every artifact this session ("v0.63.0-R8").
         internal static string RunTag => $"v{PluginVersion}-R{RunIndex}";
 
-        // 1x1 white texture for drawing dots/lines in OnGUI (IMGUI has no primitive line draw).
+        // 1x1 white texture for cone ring / G-LOC overlay in OnGUI.
         private static Texture2D _px;
-        private static readonly Vector2[] _circleOffsets = BuildCircleOffsets(28);
+        // Pre-baked anti-aliased white circle with smooth black borders (no center dot).
+        private static Texture2D _reticleTex;
 
-        private static Vector2[] BuildCircleOffsets(int seg)
+        private static Texture2D BuildReticleTexture(int size = 128)
         {
-            var pts = new Vector2[seg];
-            for (int i = 0; i < seg; i++)
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
-                float ang = (i / (float)seg) * Mathf.PI * 2f;
-                pts[i] = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            float c = (size - 1) * 0.5f;
+            float ringR = size * 0.36f;
+            float whiteHalf = 3.4f;
+            float borderHalf = 6.6f;
+            float aa = 1.8f;
+
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - c;
+                    float dy = y - c;
+                    float d = Mathf.Abs(Mathf.Sqrt(dx * dx + dy * dy) - ringR);
+
+                    // Outer black border coverage (includes area under the white core)
+                    float outerAlpha = Mathf.Clamp01((borderHalf + aa - d) / (aa * 2f));
+                    outerAlpha = outerAlpha * outerAlpha * (3f - 2f * outerAlpha);
+
+                    // Inner white core coverage
+                    float whiteMix = Mathf.Clamp01((whiteHalf + aa - d) / (aa * 2f));
+                    whiteMix = whiteMix * whiteMix * (3f - 2f * whiteMix);
+
+                    // Pure black border (alpha 0.90) blended with crisp white core (alpha 0.96)
+                    float rgb = whiteMix;
+                    float a = outerAlpha * Mathf.Lerp(0.90f, 0.96f, whiteMix);
+                    pixels[y * size + x] = new Color(rgb, rgb, rgb, a);
+                }
             }
-            return pts;
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
         }
 
         private void Awake()
@@ -84,6 +115,7 @@ namespace NuclearOptionMouseAim
             _px = new Texture2D(1, 1);
             _px.SetPixel(0, 0, Color.white);
             _px.Apply();
+            _reticleTex = BuildReticleTexture(128);
 
             var harmony = new Harmony(PluginGuid);
             harmony.PatchAll(typeof(PilotPlayerStatePatch));
@@ -236,11 +268,9 @@ namespace NuclearOptionMouseAim
             Transform t = ac.transform;
             float dist = Cfg.AimDistance.Value;
             float off = Vector3.Angle(t.forward, AimRig.AimForward); // deg the nose is off the marker
-            bool inOrbit = CameraStateManager.cameraMode == CameraMode.orbit;
 
-            // Boresight = where the nose points; aim = the world-locked marker direction.
-            bool boreVis = WorldToGui(cam, t.position + t.forward * dist, out var boreScreen);
-            bool aimVis  = WorldToGui(cam, AimRig.MouseAimPos(ac),        out var aimScreen);
+            // World-locked aim marker direction.
+            bool aimVis = WorldToGui(cam, AimRig.MouseAimPos(ac), out var aimScreen);
 
             // Cone ring: 36 points on the MaxAimAngle cone around the nose, projected to screen.
             // Hidden when the cone is wide (unlimited aim) — the ring would be behind you and useless.
@@ -259,13 +289,8 @@ namespace NuclearOptionMouseAim
                 GUI.color = prevRing;
             }
 
-            // Boresight cross (where the nose actually points). In cockpit we hide it once the nose is on
-            // the marker (declutter — it sits under the reticle anyway). In 3rd-person the airframe is
-            // off-centre from the reticle, so the cross is genuinely useful: always show it there.
-            if (boreVis && (inOrbit || off >= 5f))
-                Cross(boreScreen, 10f, 2f, new Color(0.6f, 0.9f, 1f, 0.9f)); // boresight: pale blue +
             if (aimVis)
-                CircleOutline(aimScreen, 13f, new Color(1f, 0.95f, 0.4f, 0.55f)); // aim marker: faint yellow ring
+                DrawAimReticle(aimScreen, 40f);
 
             // Tiny text readout (top-left) so feel/cone clamping is verifiable. DEBUG-only (v0.33):
             // hidden by default so installers get a clean reticle-only HUD; ShowDebugHud reveals it.
@@ -342,23 +367,12 @@ namespace NuclearOptionMouseAim
             return sp.z > 0.01f; // in front of camera
         }
 
-        private static void Cross(Vector3 c, float len, float w, Color col)
+        private static void DrawAimReticle(Vector3 c, float size)
         {
-            var prev = GUI.color; GUI.color = col;
-            GUI.DrawTexture(new Rect(c.x - len, c.y - w * 0.5f, len * 2f, w), _px);
-            GUI.DrawTexture(new Rect(c.x - w * 0.5f, c.y - len, w, len * 2f), _px);
-            GUI.color = prev;
-        }
-
-        private static void CircleOutline(Vector3 c, float radius, Color col)
-        {
-            var prev = GUI.color; GUI.color = col;
-            for (int i = 0; i < _circleOffsets.Length; i++)
-            {
-                float x = c.x + _circleOffsets[i].x * radius;
-                float y = c.y + _circleOffsets[i].y * radius;
-                GUI.DrawTexture(new Rect(x - 1f, y - 1f, 2.5f, 2.5f), _px);
-            }
+            if (_reticleTex == null) return;
+            var prev = GUI.color;
+            GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(c.x - size * 0.5f, c.y - size * 0.5f, size, size), _reticleTex);
             GUI.color = prev;
         }
     }
