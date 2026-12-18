@@ -37,28 +37,37 @@
   <!-- Resolve <game> + BepInEx core reference dir, then declare the game/Unity/BepInEx
        references. Runs before RAR so these references are resolved and compiled against. -->
   <Target Name="LocateGame" BeforeTargets="BeforeResolveReferences">
+    <!-- If GamePath was passed explicitly and BepInEx/core exists under it, skip PowerShell discovery (enables Linux/Proton builds). -->
+    <PropertyGroup Condition="'$(GamePath)' != '' and '$(BepInExCore)' == '' and Exists('$(GamePath)/BepInEx/core/BepInEx.dll')">
+      <BepInExCore>$(GamePath)/BepInEx/core</BepInExCore>
+    </PropertyGroup>
+
     <!-- ConsoleToMSBuild folds the script's stderr diagnostics into ConsoleOutput, so capture
          every line and keep only the result line (the one line containing the '|' separator;
          paths never contain '|'). -->
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\build\locate-game.ps1&quot; -GamePath &quot;$(GamePath)&quot;"
+    <Exec Condition="'$(GamePath)' == '' or '$(BepInExCore)' == ''"
+          Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\build\locate-game.ps1&quot; -GamePath &quot;$(GamePath)&quot;"
           ConsoleToMSBuild="true">
       <Output TaskParameter="ConsoleOutput" ItemName="LocateLines" />
       <Output TaskParameter="ExitCode" PropertyName="LocateExit" />
     </Exec>
 
-    <Error Condition="'$(LocateExit)' != '0'"
+    <Error Condition="('$(GamePath)' == '' or '$(BepInExCore)' == '') and '$(LocateExit)' != '0'"
            Text="locate-game.ps1 failed (exit $(LocateExit)). Set NUCLEAR_OPTION_PATH or pass /p:GamePath=&quot;&lt;game folder&gt;&quot;. See the [locate-game] messages above." />
 
-    <ItemGroup>
+    <ItemGroup Condition="'@(LocateLines)' != ''">
       <LocateResultLine Include="@(LocateLines)"
                         Condition="$([MSBuild]::ValueOrDefault('%(Identity)', '').Contains('|'))" />
     </ItemGroup>
 
-    <PropertyGroup>
+    <PropertyGroup Condition="'@(LocateResultLine)' != ''">
       <LocateResult>@(LocateResultLine)</LocateResult>
       <GamePath>$(LocateResult.Split('|')[0])</GamePath>
       <BepInExCore>$(LocateResult.Split('|')[1])</BepInExCore>
-      <GameManaged>$(GamePath)\NuclearOption_Data\Managed</GameManaged>
+    </PropertyGroup>
+
+    <PropertyGroup>
+      <GameManaged>$(GamePath)/NuclearOption_Data/Managed</GameManaged>
     </PropertyGroup>
 
     <Error Condition="'$(GamePath)' == '' or '$(BepInExCore)' == ''"

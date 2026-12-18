@@ -64,6 +64,7 @@ namespace NuclearOptionMouseAim
         // Smoothed mouse delta during 3rd-person free-look (same units/smoothing as the aim), zero otherwise.
         // CameraOrbitPatch multiplies it by MouseSensitivity so free-look feel == aim feel.
         internal static Vector2 LookDelta => _lookDelta;
+        internal static bool    IsCapturingCursor => _captured;
 
         public static void Update()
         {
@@ -339,16 +340,11 @@ namespace NuclearOptionMouseAim
             WTMouseAimPlugin.Log.LogInfo($"[cursor] {sig}");
         }
 
-        // Is the aim reticle currently frozen? True while the player holds the game's bound "Free Look"
-        // OR (when RightClickFreeze is on) the right mouse button. While frozen the marker stops following
-        // the mouse and stays parked in the world — the plane keeps flying to it while the camera free-
-        // looks around (War Thunder–style). Same test drives both camera patches, so cockpit and orbit
-        // agree on when to hand the view back to the game's free-look.
+        // Is the aim reticle currently frozen? True while the player holds the game's bound "Free Look".
         public static bool AimFrozen()
         {
             var pi = GameManager.playerInput;
-            bool freeLook = pi != null && pi.GetButton("Free Look");
-            return freeLook || (Cfg.RightClickFreeze.Value && Input.GetMouseButton(1));
+            return pi != null && pi.GetButton("Free Look");
         }
 
         // True when we have a local aircraft and a main camera — in ANY camera mode. (The marker keeps
