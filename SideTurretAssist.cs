@@ -60,11 +60,9 @@ namespace NuclearOptionMouseAim
             wantWorld.Normalize();
 
             Vector3 coneWorld;
-            float coneAngle;
-            if (!ws.GetFiringConeDirection(out coneWorld, out coneAngle) || coneWorld.sqrMagnitude < 1e-4f)
+            if (!ws.GetFiringConeDirection(out coneWorld, out _) || coneWorld.sqrMagnitude < 1e-4f)
             {
                 coneWorld = turret.transform != null ? turret.transform.forward : t.forward;
-                coneAngle = 30f;
             }
             coneWorld.Normalize();
 
