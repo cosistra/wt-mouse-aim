@@ -14,8 +14,47 @@ namespace NuclearOptionMouseAim
     {
         private static float _pan, _tilt;
         private static bool  _overriding;
+        private static bool  _prevFrozen;
 
-        private static void Postfix(CameraStateManager cam)
+        private static bool _cockpitRefsTried, _cockpitRefsOk;
+        private static AccessTools.FieldRef<CameraCockpitState, float> _fPanView, _fTiltView;
+
+        private static bool EnsureCockpitRefs()
+        {
+            if (_cockpitRefsTried) return _cockpitRefsOk;
+            _cockpitRefsTried = true;
+            try
+            {
+                _fPanView  = AccessTools.FieldRefAccess<CameraCockpitState, float>("panView");
+                _fTiltView = AccessTools.FieldRefAccess<CameraCockpitState, float>("tiltView");
+                _cockpitRefsOk = true;
+            }
+            catch (System.Exception e)
+            {
+                _cockpitRefsOk = false;
+                WTMouseAimPlugin.Log.LogWarning($"[cockpitcam] field refs unavailable ({e.Message}) — free-look seed inactive.");
+            }
+            return _cockpitRefsOk;
+        }
+
+        // On the rising edge of Free Look (RMB), seed native CameraCockpitState.panView/tiltView
+        // from where the mouse-aim camera was actually pointing so free-look never jumps back to the
+        // last looked position.
+        private static void Prefix(CameraCockpitState __instance)
+        {
+            if (!Cfg.Enabled.Value || !Cfg.CameraFollow.Value || PlayerSettings.useTrackIR)
+            { _prevFrozen = AimRig.AimFrozen(); return; }
+
+            bool frozen = AimRig.AimFrozen();
+            if (frozen && !_prevFrozen && _overriding && EnsureCockpitRefs())
+            {
+                _fPanView(__instance)  = _pan;
+                _fTiltView(__instance) = _tilt;
+            }
+            _prevFrozen = frozen;
+        }
+
+        private static void Postfix(CameraCockpitState __instance, CameraStateManager cam)
         {
             if (!Cfg.Enabled.Value || !Cfg.CameraFollow.Value || cam == null || cam.transform == null)
             { _overriding = false; return; }
@@ -23,7 +62,7 @@ namespace NuclearOptionMouseAim
             { _overriding = false; return; } // don't fight head-tracking
 
             if (AimRig.AimFrozen())
-            { _overriding = false; return; } // frozen (Free Look / RMB): let native free-look look around
+            { _overriding = false; return; } // frozen (Free Look): let native free-look look around
 
             // NOTE: we deliberately KEEP steering the view toward the (now frozen) marker while a
             // menu/map/pause is up. The aim direction doesn't change there, but the camera should stay
@@ -53,6 +92,14 @@ namespace NuclearOptionMouseAim
             _pan  = Mathf.Lerp(_pan,  panTarget,  k);
             _tilt = Mathf.Lerp(_tilt, tiltTarget, k);
             cam.transform.localRotation = Quaternion.Euler(_tilt, _pan, 0f);
+
+            // Keep native panView/tiltView synced with the mouse-aim view so entering free-look
+            // always starts from the current aim direction.
+            if (EnsureCockpitRefs())
+            {
+                _fPanView(__instance)  = _pan;
+                _fTiltView(__instance) = _tilt;
+            }
         }
 
         private static float Norm(float deg) => (deg > 180f) ? deg - 360f : deg;
@@ -98,6 +145,35 @@ namespace NuclearOptionMouseAim
         private static float _returnT;         // 0..1 progress of the release return animation
         private static bool  _returning;       // true while easing the view back to the flight direction
 
+        // Cached zero-allocation field refs for CameraOrbitState (avoids per-frame Traverse reflection).
+        private static bool _orbitRefsTried, _orbitRefsOk;
+        private static AccessTools.FieldRef<CameraOrbitState, Vector3> _fFollowVector;
+        private static AccessTools.FieldRef<CameraOrbitState, float>   _fPanView, _fTiltView, _fLookAtLerp, _fMaxRadius, _fViewDistAdj;
+        private static AccessTools.FieldRef<CameraOrbitState, int>     _fLayerMask;
+
+        private static bool EnsureOrbitRefs()
+        {
+            if (_orbitRefsTried) return _orbitRefsOk;
+            _orbitRefsTried = true;
+            try
+            {
+                _fFollowVector = AccessTools.FieldRefAccess<CameraOrbitState, Vector3>("followVector");
+                _fPanView      = AccessTools.FieldRefAccess<CameraOrbitState, float>("panView");
+                _fTiltView     = AccessTools.FieldRefAccess<CameraOrbitState, float>("tiltView");
+                _fLookAtLerp   = AccessTools.FieldRefAccess<CameraOrbitState, float>("lookAtTargetLerp");
+                _fMaxRadius    = AccessTools.FieldRefAccess<CameraOrbitState, float>("followingMaxRadius");
+                _fViewDistAdj  = AccessTools.FieldRefAccess<CameraOrbitState, float>("viewDistAdjust");
+                _fLayerMask    = AccessTools.FieldRefAccess<CameraOrbitState, int>("layerMask");
+                _orbitRefsOk = true;
+            }
+            catch (System.Exception e)
+            {
+                _orbitRefsOk = false;
+                WTMouseAimPlugin.Log.LogWarning($"[orbitcam] field refs unavailable ({e.Message}) — falling back to Traverse.");
+            }
+            return _orbitRefsOk;
+        }
+
         private static void Prefix(CameraOrbitState __instance)
         {
             if (!Cfg.Enabled.Value || !Cfg.CameraFollow.Value) return;
@@ -111,8 +187,9 @@ namespace NuclearOptionMouseAim
             // heading to the aim's heading (around world up); tiltView pitches it to the aim's elevation.
             // Native then orbits the (plane-parented) camera by exactly these and smooths via its own pivot
             // Lerp — so a flick eases in instead of snapping, with no positional lag.
-            var tr = Traverse.Create(__instance);
-            Vector3 follow = tr.Field("followVector").GetValue<Vector3>();
+            bool refsOk = EnsureOrbitRefs();
+            Traverse tr = refsOk ? null : Traverse.Create(__instance);
+            Vector3 follow = refsOk ? _fFollowVector(__instance) : tr.Field("followVector").GetValue<Vector3>();
             Vector3 followH = new Vector3(follow.x, 0f, follow.z);
             Vector3 aimH    = new Vector3(aim.x,   0f, aim.z);
 
@@ -140,8 +217,8 @@ namespace NuclearOptionMouseAim
             float nativePan = 0f, nativeTilt = 0f;
             if (dbg)
             {
-                nativePan  = tr.Field("panView").GetValue<float>();
-                nativeTilt = tr.Field("tiltView").GetValue<float>();
+                nativePan  = refsOk ? _fPanView(__instance)  : tr.Field("panView").GetValue<float>();
+                nativeTilt = refsOk ? _fTiltView(__instance) : tr.Field("tiltView").GetValue<float>();
             }
 
             // Edge events (not throttled): the exact moments the two suspect mechanisms kick in/out.
@@ -184,8 +261,8 @@ namespace NuclearOptionMouseAim
 
             if (frozen) return;                                     // frozen: native owns the orbit-look (free-look)
 
-            tr.Field("panView").SetValue(_pan);
-            tr.Field("tiltView").SetValue(tilt);
+            if (refsOk) { _fPanView(__instance) = _pan; _fTiltView(__instance) = tilt; }
+            else { tr.Field("panView").SetValue(_pan); tr.Field("tiltView").SetValue(tilt); }
         }
 
         // After native CameraMotion/Inputs have run: take over the FINAL camera pose (see the block
@@ -223,8 +300,10 @@ namespace NuclearOptionMouseAim
             // Re-check the mode: native Inputs() (Center button etc.) may have switched state this frame.
             if (CameraStateManager.cameraMode != CameraMode.orbit) { _aimRotValid = false; _freeLookSeeded = false; return false; }
             if (!AimRig.TryGetContext(out var ac, out _) || ac.disabled) { _aimRotValid = false; _freeLookSeeded = false; return false; }
-            var tr = Traverse.Create(st);
-            if (tr.Field("lookAtTargetLerp").GetValue<float>() > 0f)        // native look-at-target engaged
+            bool refsOk = EnsureOrbitRefs();
+            Traverse tr = refsOk ? null : Traverse.Create(st);
+            float lookAtLerp = refsOk ? _fLookAtLerp(st) : tr.Field("lookAtTargetLerp").GetValue<float>();
+            if (lookAtLerp > 0f)        // native look-at-target engaged
             { _aimRotValid = false; _freeLookSeeded = false; return false; }
 
             Transform ct = cam.transform; // what native CameraMotion positions (mainCamera rides on it)
@@ -253,7 +332,7 @@ namespace NuclearOptionMouseAim
                 _flPitch = Mathf.Clamp(_flPitch + d.y * sens * (Cfg.InvertPitch.Value ? -1f : 1f), -85f, 85f);
 
                 Quaternion look = Quaternion.Euler(-_flPitch, _flYaw, 0f);
-                PlaceOrbitCamera(tr, ct, planePos, look * Vector3.forward, look);
+                PlaceOrbitCamera(st, tr, refsOk, ct, planePos, look * Vector3.forward, look);
                 _aimRotValid   = false; // release re-seeds the aim smoother (from this pose, via _wasFrozenPose)
                 _wasFrozenPose = true;
                 return true;
@@ -322,7 +401,7 @@ namespace NuclearOptionMouseAim
                     1f - Mathf.Exp(-Cfg.OrbitAimSmoothing.Value * Time.deltaTime));
             }
 
-            PlaceOrbitCamera(tr, ct, planePos, _aimRot * Vector3.forward, _aimRot);
+            PlaceOrbitCamera(st, tr, refsOk, ct, planePos, _aimRot * Vector3.forward, _aimRot);
             return true;
         }
 
@@ -330,10 +409,10 @@ namespace NuclearOptionMouseAim
         // geometry), pull it in off terrain with native's own linecast, and look along lookRot pitched
         // down by CameraPitchOffset. Shared by the aim-tracking and free-look paths so engaging or
         // releasing free-look never changes the pivot/offset (the source of the old RMB snap).
-        private static void PlaceOrbitCamera(Traverse tr, Transform ct, Vector3 planePos, Vector3 dir, Quaternion lookRot)
+        private static void PlaceOrbitCamera(CameraOrbitState st, Traverse tr, bool refsOk, Transform ct, Vector3 planePos, Vector3 dir, Quaternion lookRot)
         {
-            float maxR = tr.Field("followingMaxRadius").GetValue<float>();
-            float zoom = tr.Field("viewDistAdjust").GetValue<float>();
+            float maxR = refsOk ? _fMaxRadius(st)   : tr.Field("followingMaxRadius").GetValue<float>();
+            float zoom = refsOk ? _fViewDistAdj(st) : tr.Field("viewDistAdjust").GetValue<float>();
             float r = 1f + maxR * (1f + zoom);                       // native's num2: zoom-aware orbit radius
             // Stock framing is 2r behind the look dir + 0.8r above. The three user offsets ride on top,
             // each scaled by r so they hold their feel across zoom. Side uses a horizontal "camera right"
@@ -347,7 +426,7 @@ namespace NuclearOptionMouseAim
 
             // Terrain pull-in, same math as native CameraMotion's linecast block.
             Vector3 armN = (planePos - camPos).normalized;
-            int mask = tr.Field("layerMask").GetValue<int>();
+            int mask = refsOk ? _fLayerMask(st) : tr.Field("layerMask").GetValue<int>();
             if (Physics.Linecast(planePos, camPos, out RaycastHit hitInfo, mask))
             {
                 float dot = Mathf.Max(Vector3.Dot(armN, hitInfo.normal), 0.1f);
@@ -366,8 +445,13 @@ namespace NuclearOptionMouseAim
     [HarmonyPatch(typeof(CameraStateManager), "SwitchState")]
     internal static class CameraSwitchStatePatch
     {
-        private static void Prefix(CameraStateManager __instance, out string __state)
+        private static void Prefix(CameraStateManager __instance, ref CameraBaseState state, out string __state)
         {
+            if (Cfg.Enabled.Value && Cfg.SkipCinematicView.Value && state == __instance.TVState &&
+                __instance.followingUnit != null && __instance.followingUnit.cockpitViewPoint != null)
+            {
+                state = __instance.cockpitState;
+            }
             __state = __instance.currentState != null ? __instance.currentState.GetType().Name : "<none>";
         }
 
@@ -378,5 +462,102 @@ namespace NuclearOptionMouseAim
             WTMouseAimPlugin.Log.LogInfo(
                 $"[camstate] t={Time.time:0.000} {__state} -> {now} (mode={CameraStateManager.cameraMode})");
         }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Optional: skip the cinematic TV/flyby view when cycling cameras (Cockpit <-> Orbit/Chase directly).
+    // Both CameraOrbitState.ChangeState and CameraChaseState.ChangeState transition to TVState.
+    [HarmonyPatch(typeof(CameraChaseState), "ChangeState")]
+    internal static class CameraChaseChangeStatePatch
+    {
+        private static bool Prefix(CameraStateManager cam)
+        {
+            if (!Cfg.Enabled.Value || !Cfg.SkipCinematicView.Value) return true;
+            if (cam != null && cam.followingUnit != null && cam.followingUnit.cockpitViewPoint != null)
+            {
+                cam.SwitchState(cam.cockpitState);
+                return false;
+            }
+            return true;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Turret.FixedUpdate only updates manual turrets from the camera forward vector while
+    // currentState == cockpitState. In orbit view, drive manual untargeted turrets on the local
+    // aircraft toward AimRig.AimForward (the mouse-aim diamond/reticle) using the game's own
+    // SetVector / SetTurretVector / AimTurret pipeline.
+    [HarmonyPatch(typeof(Turret), "FixedUpdate")]
+    internal static class TurretOrbitAimPatch
+    {
+        private static bool _refsTried, _refsOk;
+        private static AccessTools.FieldRef<Turret, bool>          _fManual;
+        private static AccessTools.FieldRef<Turret, Unit>          _fTarget;
+        private static AccessTools.FieldRef<Turret, Aircraft>      _fAircraft;
+        private static AccessTools.FieldRef<Turret, WeaponStation> _fStation;
+        private static AccessTools.FieldRef<Turret, Vector3>       _fManualVec;
+        private static AccessTools.FieldRef<Turret, float>         _fLastSent;
+        private static System.Reflection.MethodInfo                _mSetVector;
+        private static System.Reflection.MethodInfo                _mAimTurret;
+
+        private static bool EnsureRefs()
+        {
+            if (_refsTried) return _refsOk;
+            _refsTried = true;
+            try
+            {
+                _fManual    = AccessTools.FieldRefAccess<Turret, bool>("manual");
+                _fTarget    = AccessTools.FieldRefAccess<Turret, Unit>("target");
+                _fAircraft  = AccessTools.FieldRefAccess<Turret, Aircraft>("aircraft");
+                _fStation   = AccessTools.FieldRefAccess<Turret, WeaponStation>("currentWeaponStation");
+                _fManualVec = AccessTools.FieldRefAccess<Turret, Vector3>("manualVector");
+                _fLastSent  = AccessTools.FieldRefAccess<Turret, float>("lastVectorSent");
+                _mSetVector = AccessTools.Method(typeof(Turret), "SetVector", new[] { typeof(Vector3) });
+                _mAimTurret = AccessTools.Method(typeof(Turret), "AimTurret", new[] { typeof(Vector3) });
+                _refsOk = _mSetVector != null && _mAimTurret != null;
+            }
+            catch (System.Exception e)
+            {
+                _refsOk = false;
+                WTMouseAimPlugin.Log.LogWarning($"[turretorbit] field/method refs unavailable ({e.Message})");
+            }
+            return _refsOk;
+        }
+
+        private static void Postfix(Turret __instance)
+        {
+            if (!Cfg.Enabled.Value) return;
+            if (CameraStateManager.cameraMode != CameraMode.orbit) return;
+            if (!EnsureRefs()) return;
+
+            if (!_fManual(__instance)) return;
+            if (_fTarget(__instance) != null) return;
+            Aircraft ac = _fAircraft(__instance);
+            if (ac == null || !ac.LocalSim) return;
+            if (!AimRig.TryGetContext(out var localAc, out _) || ac != localAc) return;
+
+            Vector3 aim = AimRig.AimForward;
+            if (aim.sqrMagnitude < 0.5f) return;
+
+            _mSetVector.Invoke(__instance, new object[] { aim });
+            WeaponStation ws = _fStation(__instance);
+            if (ws != null && Time.timeSinceLevelLoad - _fLastSent(__instance) > 0.2f)
+            {
+                ac.SetTurretVector(ws.Number, _fManualVec(__instance));
+                _fLastSent(__instance) = Time.timeSinceLevelLoad;
+            }
+            _mAimTurret.Invoke(__instance, new object[] { _fManualVec(__instance) });
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // CameraOrbitState.Inputs() calls CursorManager.Refresh() every frame Input.GetMouseButton(1)
+    // is held. While WT Mouse Aim owns cursor capture (flying with no menu open), Refresh() flips
+    // Cursor.lockState back to Locked and zeroes our Win32 ReadMouseDelta(), freezing both the aim
+    // circle and orbit camera whenever right-click is held (e.g. when Fire is bound to RMB).
+    [HarmonyPatch(typeof(CursorManager), "Refresh")]
+    internal static class CursorManagerRefreshPatch
+    {
+        private static bool Prefix() => !AimRig.IsCapturingCursor;
     }
 }

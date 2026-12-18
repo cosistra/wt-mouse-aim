@@ -19,7 +19,7 @@ namespace NuclearOptionMouseAim
     {
         public const string PluginGuid    = "com.no.wtmouseaim";
         public const string PluginName    = "WT Mouse Aim";
-        public const string PluginVersion = "0.68.0";
+        public const string PluginVersion = "0.69.0";
 
         internal static ManualLogSource Log;
 
@@ -63,6 +63,18 @@ namespace NuclearOptionMouseAim
 
         // 1x1 white texture for drawing dots/lines in OnGUI (IMGUI has no primitive line draw).
         private static Texture2D _px;
+        private static readonly Vector2[] _circleOffsets = BuildCircleOffsets(28);
+
+        private static Vector2[] BuildCircleOffsets(int seg)
+        {
+            var pts = new Vector2[seg];
+            for (int i = 0; i < seg; i++)
+            {
+                float ang = (i / (float)seg) * Mathf.PI * 2f;
+                pts[i] = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            }
+            return pts;
+        }
 
         private void Awake()
         {
@@ -78,6 +90,9 @@ namespace NuclearOptionMouseAim
             harmony.PatchAll(typeof(CockpitCameraPatch));
             harmony.PatchAll(typeof(CameraOrbitPatch));
             harmony.PatchAll(typeof(CameraSwitchStatePatch));
+            harmony.PatchAll(typeof(CameraChaseChangeStatePatch));
+            harmony.PatchAll(typeof(TurretOrbitAimPatch));
+            harmony.PatchAll(typeof(CursorManagerRefreshPatch));
             // ponytail: the load line is a LOAD LINE — version + keys + where the history lives.
             // (It used to mirror the entire changelog; that lives in CHANGELOG.md now.)
             Logger.LogInfo($"{PluginName} v{PluginVersion} loaded — WT-style mouse-aim instructor (EvolvedLegacy law). "
@@ -87,10 +102,18 @@ namespace NuclearOptionMouseAim
             Logger.LogInfo($"[session] run R{RunIndex}  id {SessionId}  ({RunTag}) — recordings, the anomaly file and this log share this id for cross-referencing.");
         }
 
-        // Master ON/OFF toast (v0.33): briefly surfaced when the toggle hotkey flips the mod, so the
-        // change is confirmed on-screen even while the mod (and its overlay) are off.
-        private static float _toastUntil = -999f;
-        private static bool  _toastOn;
+        // Master ON/OFF & preset toast (v0.33 / v0.69).
+        private static float  _toastUntil = -999f;
+        private static bool   _toastOn;
+        private static string _toastCustomMsg;
+
+        private static void ShowToast(string msg, bool cyan = true)
+        {
+            _toastUntil = Time.time + 2f;
+            _toastOn = cyan;
+            _toastRec = false;
+            _toastCustomMsg = msg;
+        }
 
         private void Update()
         {
@@ -99,8 +122,30 @@ namespace NuclearOptionMouseAim
             if (Input.GetKeyDown(Cfg.ToggleKey.Value))
             {
                 Cfg.Enabled.Value = !Cfg.Enabled.Value;
-                _toastUntil = Time.time + 2f;
-                _toastOn = Cfg.Enabled.Value;
+                ShowToast(null, Cfg.Enabled.Value);
+            }
+
+            // Preset hotkeys (v0.69). Unbound (KeyCode.None) by default.
+            if (Cfg.CruisePresetKey.Value != KeyCode.None && Input.GetKeyDown(Cfg.CruisePresetKey.Value))
+            {
+                Cfg.ApplyPreset(Cfg.FlightPreset.Cruise);
+                ShowToast("WT MouseAim  PRESET: Cruise");
+            }
+            else if (Cfg.DefaultPresetKey.Value != KeyCode.None && Input.GetKeyDown(Cfg.DefaultPresetKey.Value))
+            {
+                Cfg.ApplyPreset(Cfg.FlightPreset.Default);
+                ShowToast("WT MouseAim  PRESET: Default");
+            }
+            else if (Cfg.DogfightPresetKey.Value != KeyCode.None && Input.GetKeyDown(Cfg.DogfightPresetKey.Value))
+            {
+                Cfg.ApplyPreset(Cfg.FlightPreset.Dogfight);
+                ShowToast("WT MouseAim  PRESET: Dogfight");
+            }
+
+            if (Cfg.SideTurretAssistKey.Value != KeyCode.None && Input.GetKeyDown(Cfg.SideTurretAssistKey.Value))
+            {
+                Cfg.SideTurretAssist.Value = !Cfg.SideTurretAssist.Value;
+                ShowToast(Cfg.SideTurretAssist.Value ? "Side Turret Assist: ON" : "Side Turret Assist: OFF");
             }
 
             AimRig.Update();
@@ -121,6 +166,7 @@ namespace NuclearOptionMouseAim
                 _toastUntil = Time.time + 2f;
                 _toastOn = on; // reuse the toast: cyan "REC" on, amber off (label switched in OnGUI)
                 _toastRec = true;
+                _toastCustomMsg = null;
             }
             else if (Time.time >= _toastUntil) { _toastRec = false; }
         }
@@ -130,16 +176,21 @@ namespace NuclearOptionMouseAim
 
         private void OnGUI()
         {
-            // Master-toggle toast — drawn BEFORE the overlay/enabled guard so it confirms an OFF flip too.
+            // Only draw on Repaint passes (no interactive controls here) to skip redundant Layout/Event passes.
+            if (Event.current.type != EventType.Repaint) return;
+
+            // Master-toggle / preset toast — drawn BEFORE the overlay/enabled guard so it confirms an OFF flip too.
             if (Time.time < _toastUntil)
             {
                 var tc = GUI.color;
-                // REC/master toasts are cyan-on / amber-off.
+                // REC/master/preset toasts are cyan-on / amber-off.
                 GUI.color = _toastOn ? new Color(0.3f, 0.9f, 1f, 0.95f) : new Color(1f, 0.7f, 0.3f, 0.95f);
                 const float tw = 300f;
-                string msg = _toastRec ? (_toastOn ? $"MouseAim  REC START  {ManeuverRecorder.Tag}"
-                                                   : $"MouseAim  REC STOP  {ManeuverRecorder.Tag}")
-                                       : (_toastOn ? "WT MouseAim  ON"      : "WT MouseAim  OFF");
+                string msg = _toastCustomMsg != null
+                    ? _toastCustomMsg
+                    : (_toastRec ? (_toastOn ? $"MouseAim  REC START  {ManeuverRecorder.Tag}"
+                                              : $"MouseAim  REC STOP  {ManeuverRecorder.Tag}")
+                                 : (_toastOn ? "WT MouseAim  ON" : "WT MouseAim  OFF"));
                 GUI.Label(new Rect((Screen.width - tw) * 0.5f, Screen.height * 0.12f, tw, 24f), msg);
                 GUI.color = tc;
             }
@@ -193,16 +244,19 @@ namespace NuclearOptionMouseAim
 
             // Cone ring: 36 points on the MaxAimAngle cone around the nose, projected to screen.
             // Hidden when the cone is wide (unlimited aim) — the ring would be behind you and useless.
-            Color ring = new Color(1f, 1f, 1f, 0.35f);
             float half = Cfg.MaxAimAngle.Value;
             if (half <= 89f)
             {
+                var prevRing = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, 0.35f);
+                Vector3 baseDir = Quaternion.AngleAxis(half, t.right) * t.forward;
                 for (int a = 0; a < 36; a++)
                 {
-                    Vector3 dir = Quaternion.AngleAxis(a * 10f, t.forward) * (Quaternion.AngleAxis(half, t.right) * t.forward);
+                    Vector3 dir = Quaternion.AngleAxis(a * 10f, t.forward) * baseDir;
                     if (WorldToGui(cam, t.position + dir * dist, out var p))
-                        Dot(p, 2f, ring);
+                        GUI.DrawTexture(new Rect(p.x - 2f, p.y - 2f, 4f, 4f), _px);
                 }
+                GUI.color = prevRing;
             }
 
             // Boresight cross (where the nose actually points). In cockpit we hide it once the nose is on
@@ -306,12 +360,10 @@ namespace NuclearOptionMouseAim
         private static void CircleOutline(Vector3 c, float radius, Color col)
         {
             var prev = GUI.color; GUI.color = col;
-            const int seg = 28;
-            for (int i = 0; i < seg; i++)
+            for (int i = 0; i < _circleOffsets.Length; i++)
             {
-                float ang = (i / (float)seg) * Mathf.PI * 2f;
-                float x = c.x + Mathf.Cos(ang) * radius;
-                float y = c.y + Mathf.Sin(ang) * radius;
+                float x = c.x + _circleOffsets[i].x * radius;
+                float y = c.y + _circleOffsets[i].y * radius;
                 GUI.DrawTexture(new Rect(x - 1f, y - 1f, 2.5f, 2.5f), _px);
             }
             GUI.color = prev;
