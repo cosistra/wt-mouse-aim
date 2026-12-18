@@ -650,13 +650,6 @@ namespace NuclearOptionMouseAim
             return sp.z > 0.01f; // in front of camera
         }
 
-        private static void Dot(Vector3 c, float r, Color col)
-        {
-            var prev = GUI.color; GUI.color = col;
-            GUI.DrawTexture(new Rect(c.x - r, c.y - r, r * 2f, r * 2f), _px);
-            GUI.color = prev;
-        }
-
         private static void Cross(Vector3 c, float len, float w, Color col)
         {
             var prev = GUI.color; GUI.color = col;
