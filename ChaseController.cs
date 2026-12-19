@@ -182,19 +182,8 @@ namespace NuclearOptionMouseAim
         private static bool  _fbwRefsTried, _fbwRefsOk;  // AccessTools field-ref bootstrap (attempted once per session)
         private static AccessTools.FieldRef<ControlsFilter.FlyByWire, float> _fbwGLimRef, _fbwALimRef, _fbwALimStrRef;
 
-        // CANARD PROBE cache (v0.57). The KR-67 Ifrit is the one airframe with a RelaxedStabilityController:
-        // before the FBW ever sees the stick, the game REPLACES pitch with Lerp(AoA/canardRange, stick,
-        // |stick|) (decompiled Aircraft.FilterInputs -> RelaxedStabilityController.FilterInput). Small
-        // inputs act quadratically (x*|x| — a 0.05 stick delivers 0.0025) and the response is locally
-        // REVERSED for 0 < x < a/2 — the v56 recordings show the resulting ~5.3 Hz fine-aim limit cycle
-        // on the Ifrit only (buzz on up to 82% of a file, both assist states, back to v0.53). The mod
-        // inverts the remap (see InvertCanardRemap) so the game delivers the pitch the law intended.
-        // Same fail-soft rules as the FBW cache: missing component / renamed field => identity (old behaviour).
-        private static RelaxedStabilityController _rsCtrl; // null = airframe has none (everything but the Ifrit)
-        private static float _rsCanardRange;               // its serialized canardRange (deg)
-        private static bool  _rsRefsTried, _rsRefsOk;
-        private static AccessTools.FieldRef<Aircraft, RelaxedStabilityController> _rsCtrlRef;
-        private static AccessTools.FieldRef<RelaxedStabilityController, float> _rsRangeRef, _rsEffRef;
+        // Note: RelaxedStabilityController was removed in Nuclear Option's Unity 6 (6000.3.28f1) update.
+        // Aircraft.FilterInputs() now calls ControlsFilter.Filter() directly with no pre-FBW canard remap.
 
         // HELO FBW PROBE cache (v0.58). Rotorcraft don't fly the base flyByWire the v0.55 probe reads:
         // HeloControlsFilter OVERRIDES Filter entirely and runs its own private heloFlyByWire — a 3-axis
@@ -226,7 +215,7 @@ namespace NuclearOptionMouseAim
                 // Degenerate (pointing near straight up/down): fall back to current velocity heading, else
                 // keep whatever we last held so we never latch a zero vector.
                 if (h.sqrMagnitude < 1e-4f && aircraft.rb != null)
-                    h = new Vector3(aircraft.rb.velocity.x, 0f, aircraft.rb.velocity.z);
+                    h = new Vector3(aircraft.rb.linearVelocity.x, 0f, aircraft.rb.linearVelocity.z);
                 if (h.sqrMagnitude >= 1e-4f) _levelHeading = h.normalized;
                 _iPitch = _iYaw = 0f; // don't carry marker-chase windup into the level hold
             }
@@ -277,7 +266,6 @@ namespace NuclearOptionMouseAim
             {
                 _fbwAcId = id;
                 _fbwFbw = null; _fbwEnabled = false;
-                ResolveCanard(ac); // v0.57: rebind the canard probe on the same aircraft-change edge
                 ResolveHelo(ac);   // v0.58: rebind the helo FBW + archetype probe on the same edge
                 try
                 {
@@ -330,59 +318,6 @@ namespace NuclearOptionMouseAim
             return _fbwEnabled && _fbwFbw != null && _fbwCorner > 1f && _fbwGLimit > 0.1f;
         }
 
-        // CANARD PROBE resolve (v0.57) — see the cache comment above. Called on the aircraft-change edge
-        // inside ResolveFbw so both probes rebind together. Fail SOFT: any miss leaves _rsCtrl null and
-        // the pitch path untouched (identity — exactly the pre-0.57 behaviour on every other airframe).
-        private static void ResolveCanard(Aircraft ac)
-        {
-            _rsCtrl = null; _rsCanardRange = 0f;
-            try
-            {
-                if (!_rsRefsTried)
-                {
-                    _rsRefsTried = true;
-                    try
-                    {
-                        _rsCtrlRef  = AccessTools.FieldRefAccess<Aircraft, RelaxedStabilityController>("relaxedStabilityController");
-                        _rsRangeRef = AccessTools.FieldRefAccess<RelaxedStabilityController, float>("canardRange");
-                        _rsEffRef   = AccessTools.FieldRefAccess<RelaxedStabilityController, float>("effectiveness");
-                        _rsRefsOk = true;
-                    }
-                    catch (System.Exception e)
-                    {
-                        _rsRefsOk = false;
-                        WTMouseAimPlugin.Log.LogWarning($"[canard] field refs unavailable ({e.Message}) — linearization inactive.");
-                    }
-                }
-                if (_rsRefsOk)
-                {
-                    _rsCtrl = _rsCtrlRef(ac);
-                    if (_rsCtrl != null)
-                    {
-                        _rsCanardRange = _rsRangeRef(_rsCtrl);
-                        if (_rsCanardRange <= 0.1f) _rsCtrl = null; // insane range: stay identity
-                    }
-                    // v0.58 — log the resolve UNCONDITIONALLY. The v57 session shipped ZERO [canard] lines
-                    // and we couldn't tell "field null" from "probe never ran": the buzz was gone, the fit
-                    // was identity-correct, but the WHY (a Blueprinter/variant 'Multirole1' prefab with the
-                    // serialized field unwired vs. the probe failing) was unprovable. childScan is LOG-ONLY
-                    // forensics, NEVER a binding source: the game's own FilterInputs guards on this same
-                    // FIELD, so when it's null the game applies no remap either — binding _rsCtrl from
-                    // GetComponentInChildren and "inverting" would apply the inverse of a remap that isn't
-                    // happening, i.e. CREATE the exact pitch warp v0.57 removed. field=false/childScan=true
-                    // means an unwired clone (identity correct); false/false means no canard airframe.
-                    WTMouseAimPlugin.Log.LogInfo(
-                        $"[canard] resolve '{(ac.definition != null ? ac.definition.name : "<unknown>")}' " +
-                        $"field={_rsCtrl != null} childScan={ac.GetComponentInChildren<RelaxedStabilityController>(true) != null}" +
-                        (_rsCtrl != null ? $" canardRange={_rsCanardRange:0.#} eff={_rsEffRef(_rsCtrl):0.##} — pitch linearization active." : " — identity (matches the game)."));
-                }
-            }
-            catch (System.Exception e)
-            {
-                _rsCtrl = null;
-                WTMouseAimPlugin.Log.LogWarning($"[canard] probe failed ({e.Message}) — linearization inactive.");
-            }
-        }
 
         // HELO FBW + ARCHETYPE PROBE resolve (v0.58) — see the cache comment above. Called on the
         // aircraft-change edge inside ResolveFbw so all probes rebind together. heloFlyByWire is a
@@ -429,29 +364,6 @@ namespace NuclearOptionMouseAim
             }
         }
 
-        // v0.57 — invert the game's relaxed-stability pitch remap. The game computes
-        //   effective = Lerp(a, x, |x|) = a*(1-|x|) + x*|x|,   a = AoA/canardRange
-        // (RelaxedStabilityController.FilterInput; runs BEFORE the FBW, both assist states, V > 30 m/s).
-        // Solving effective(x) = p per sign-branch gives closed forms (branch by p vs a — e is increasing
-        // on each side of the tiny O(a²) dip at x∈[0,a/2]):
-        //   p >= a:  x = (a + sqrt(a² + 4(p−a)))/2      p < a:  x = (a − sqrt(a² + 4(a−p)))/2
-        // so the FBW receives exactly the pitch the control law intended. Without this, near-boresight
-        // corrections live inside the quadratic/reversed zone and limit-cycle at ~5 Hz (the Ifrit buzz).
-        private static float InvertCanardRemap(float p, float a)
-        {
-            float x = p >= a ? (a + Mathf.Sqrt(Mathf.Max(0f, a * a + 4f * (p - a)))) * 0.5f
-                             : (a - Mathf.Sqrt(Mathf.Max(0f, a * a + 4f * (a - p)))) * 0.5f;
-            return Mathf.Clamp(x, -1f, 1f);
-        }
-
-        // Is the canard remap live THIS frame? (component present, engine running — the game zeroes
-        // effectiveness on engine-off — and above the game's own 30 m/s gate.)
-        private static bool CanardActive(float vMag)
-        {
-            if (_rsCtrl == null || vMag <= 30f) return false;
-            try { return _rsEffRef(_rsCtrl) != 0f; }
-            catch { return false; }
-        }
 
         // One-line FBW parameter summary for the maneuver-recorder header ("what plane was this, really").
         internal static string FbwHeader(Aircraft ac)
@@ -460,8 +372,7 @@ namespace NuclearOptionMouseAim
             {
                 if (ResolveFbw(ac))
                     return $"cornerSpeed={_fbwCorner:0.#} maxPitchAngVel={_fbwMaxPitchVel:0.##} gLimit={_fbwGLimit:0.#} " +
-                           $"alphaLimiter={_fbwAlphaLimit:0.#} alphaLimiterStrength={_fbwAlphaLimStr:0.###} assist={(ac.flightAssist ? 1 : 0)}" +
-                           (_rsCtrl != null ? $" canardRange={_rsCanardRange:0.#}" : "");
+                           $"alphaLimiter={_fbwAlphaLimit:0.#} alphaLimiterStrength={_fbwAlphaLimStr:0.###} assist={(ac.flightAssist ? 1 : 0)}";
             }
             catch { /* fall through to unavailable */ }
             return "<unavailable>";
@@ -549,9 +460,9 @@ namespace NuclearOptionMouseAim
                     // RelaxedStabilityController reads (TargetCalc.GetAngleOnAxis, decompiled). Guard a
                     // near-zero velocity (no meaningful AoA) and clamp so a stall spike can't pitch wildly.
                     float aoaDeg = 0f;
-                    if (aircraft.rb != null && aircraft.rb.velocity.sqrMagnitude > 4f)
+                    if (aircraft.rb != null && aircraft.rb.linearVelocity.sqrMagnitude > 4f)
                         aoaDeg = Mathf.Clamp(
-                            TargetCalc.GetAngleOnAxis(t.forward, aircraft.rb.velocity, t.right), -20f, 20f);
+                            TargetCalc.GetAngleOnAxis(t.forward, aircraft.rb.linearVelocity, t.right), -20f, 20f);
                     // Rotate the horizontal heading up about world-right-of-heading by the AoA, so the nose
                     // leads the (level) velocity vector by exactly the AoA.
                     Vector3 hRight = Vector3.Cross(Vector3.up, _levelHeading); // points to the right of the course
@@ -734,7 +645,7 @@ namespace NuclearOptionMouseAim
                 //   commanded bank collapsed to ~25deg (max ~1.1g) and the loaded turn unwound at a CLIFF
                 //   around 2deg — the v0.37 tail plateaued there. atan() on the raw error rolls out smoothly
                 //   instead. The linear servo keeps its full deadzone (low-speed wobble guard) untouched.
-                float vMag     = aircraft.rb != null ? aircraft.rb.velocity.magnitude : 200f;
+                float vMag     = aircraft.rb != null ? aircraft.rb.linearVelocity.magnitude : 200f;
                 _speed = vMag;  // surface total airspeed for the debug HUD
 
                 // HOVER REGIME BLEND (v0.43, used by EvolvedLegacy). Bank-to-turn needs forward speed to
@@ -742,7 +653,7 @@ namespace NuclearOptionMouseAim
                 // lays the aircraft over uselessly. _heliBlend ramps 0->1 as the nose-direction speed drops
                 // from HeliForwardSpeed to HeliHoverSpeed, and is forced to 1 while the game's AutoHover owns
                 // attitude. Fixed-wing airframes are always 0 (law identical to the graduated v0.42).
-                _vFwd    = aircraft.rb != null ? Vector3.Dot(aircraft.rb.velocity, t.forward) : vMag;
+                _vFwd    = aircraft.rb != null ? Vector3.Dot(aircraft.rb.linearVelocity, t.forward) : vMag;
                 _hoverOn = aircraft.IsAutoHoverEnabled();
                 _heliBlend = _collective
                     ? Mathf.Clamp01((Cfg.HeliForwardSpeed.Value - _vFwd)
@@ -772,14 +683,14 @@ namespace NuclearOptionMouseAim
                     }
                     catch { _twc = null; _sds = null; } // fail-soft: speed blend only for this airframe
                 }
-                if (_hoverOn) _heliBlend = 1f;
+                if (_hoverOn || (_collective && Cfg.EasyHeliMode.Value)) _heliBlend = 1f;
 
                 // LIVE AoA (v0.55) — signed angle of the velocity off the nose about body-right, the same
                 // quantity the game's own alpha limiter reads (+ = nose above the flight path = pulling).
                 // Hoisted from the recorder block so the AoA ceiling below and the CSV share one value.
                 float aoaNow = 0f;
-                if (aircraft.rb != null && aircraft.rb.velocity.sqrMagnitude > 4f)
-                    aoaNow = TargetCalc.GetAngleOnAxis(t.forward, aircraft.rb.velocity, t.right);
+                if (aircraft.rb != null && aircraft.rb.linearVelocity.sqrMagnitude > 4f)
+                    aoaNow = TargetCalc.GetAngleOnAxis(t.forward, aircraft.rb.linearVelocity, t.right);
 
                 // FBW PROBE (v0.55) — what CAN this airframe do right now? Reconstruct the game's own
                 // stick->pitch-rate gain from the per-airframe params (decompiled FlyByWire.Filter):
@@ -1072,8 +983,12 @@ namespace NuclearOptionMouseAim
                 float tgtP, tgtR, tgtY, pullGate, yawScale, coordPull;
                 _tBankFlown = targetBank; // the law overwrites this with its own slewed tBankE below
                 ApplyEvolvedLegacy(t, local, off, vMag, sens, fineGain, alignFrac, bigTurn, targetBank, azErr, azErrPred,
-                    phi, lateral, pitchRate, yawRate, rollRate, pitchDamp, damp, assist, dt, omegaMax, qSched,
+                    hdgConf, phi, lateral, pitchRate, yawRate, rollRate, pitchDamp, damp, assist, dt, omegaMax, qSched,
                     out tgtP, out tgtR, out tgtY, out pullGate, out yawScale, out coordPull);
+
+                // Optional AC-130 / side-turret alignment assist (OFF by default).
+                if (!flyLevel && Cfg.SideTurretAssist.Value)
+                    SideTurretAssist.Apply(aircraft, t, ref tgtP, ref tgtR, ref tgtY);
 
                 // v0.56: the v0.55 assist-off pitch normalization (tgtP *= protected/achievable) was
                 // DELETED — assist OFF is now a PERFORMANCE MODE: the game's raw law passes through at
@@ -1115,15 +1030,6 @@ namespace NuclearOptionMouseAim
                     // rolls off smoothly instead of clipping — removes the discontinuity a relay rides.
                     tgtP = Mathf.Clamp(tgtP + 0.5f * (float)System.Math.Tanh(aoaRecover * 0.5f), -1f, 1f);
 
-                // v0.57 CANARD LINEARIZATION — invert the Ifrit's relaxed-stability pitch remap so the
-                // FBW receives the pitch the law (and the AoA gate above) intended. tgtP here is the
-                // DESIRED EFFECTIVE pitch; what we hand the game is the stick that produces it. Applies
-                // only while the game's own remap is live (component present, engine on, V > 30 m/s);
-                // identity on every other airframe. Note this also carries the steady trim offset the
-                // fine integrator used to grind against (cancelling `a` takes ~-0.22 stick at cruise AoA
-                // — more than the whole iCap): the integrator now only mops up genuine residual.
-                if (CanardActive(vMag))
-                    tgtP = InvertCanardRemap(tgtP, aoaNow / _rsCanardRange);
 
                 // Slew-rate-limit the chase outputs (anti-jerk against mouse jitter / a fresh flick).
                 // Symmetric on all three axes. _out* stay PURE chase values — manual override blends on
@@ -1174,8 +1080,6 @@ namespace NuclearOptionMouseAim
                             {
                                 _manualHold = frozen ? handoff : Cfg.ManualHandoffAimTime.Value;
                                 _gEng = 1f;
-                                if (frozen && Cfg.ManualReorients.Value)
-                                    AimRig.SetAimForward(t.forward);      // resume on the NEW heading
                                 if (FlyLevelActive) ToggleFlyLevel(aircraft); // a nudge drops Fly Level
                             }
                             else _manualHold = Mathf.Max(0f, _manualHold - dt);
@@ -1211,10 +1115,6 @@ namespace NuclearOptionMouseAim
                             // A stick/pedal nudge drops Fly Level — you've taken the controls back.
                             if (FlyLevelActive && (_engP >= 1f || _engR >= 1f || _engY >= 1f))
                                 ToggleFlyLevel(aircraft);
-                            // MANUAL RE-SEEDS THE AIM DIRECTION (v0.48; v0.50: only while free-looking —
-                            // when you're aiming, a manual correction must not move your mouse target).
-                            if (Cfg.ManualReorients.Value && anyInput && AimRig.AimFrozen())
-                                AimRig.SetAimForward(t.forward);
                         }
                     }
                 }
@@ -1250,7 +1150,7 @@ namespace NuclearOptionMouseAim
                 {
                     float elevErr = (Mathf.Asin(Mathf.Clamp(aimDir.y, -1f, 1f))
                                    - Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f))) * Mathf.Rad2Deg;
-                    float spdR = aircraft.rb != null ? aircraft.rb.velocity.magnitude : -1f;
+                    float spdR = aircraft.rb != null ? aircraft.rb.linearVelocity.magnitude : -1f;
                     // v0.55: the game FBW's OWN target/actual pitch rate (rad/s, game frame: + = nose
                     // DOWN — recorded raw, the analyzer knows). Closes the "did the plane even try to
                     // follow?" question in every future report; 0 when the FBW is unreadable.
@@ -1286,7 +1186,7 @@ namespace NuclearOptionMouseAim
                         float pTermP = -local.y * sens * fineGain * pullGate, dTermP = pitchRate * pitchDamp; // tgtP = (P+D)*PitchGain
                         float pTermY =  local.x * sens * fineGain * yawScale, dTermY = -yawRate  * damp;       // tgtY = (P+D)*YawGain
                         float elevE = (Mathf.Asin(Mathf.Clamp(aimDir.y, -1f, 1f)) - Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f))) * Mathf.Rad2Deg;
-                        float spd  = aircraft.rb != null ? aircraft.rb.velocity.magnitude : -1f;
+                        float spd  = aircraft.rb != null ? aircraft.rb.linearVelocity.magnitude : -1f;
                         string f = fine ? "0.000" : "0.00";
                         WTMouseAimPlugin.Log.LogInfo(
                             $"[chase] t={Time.time:0.000} off={off:0.000}deg phi={phi:0.0} bigTurn={bigTurn:0.00} elevE={elevE:0.00} azE={azErr:0.00} azPred={azErrPred:0.00} noseTurn={noseTurnDeg:0.000} " +
@@ -1326,7 +1226,7 @@ namespace NuclearOptionMouseAim
         // Legacy — the same convergence properties, same anti-PIO, same no-bunt gate.
         private static void ApplyEvolvedLegacy(
             Transform t, Vector3 local, float off, float vMag, float sens, float fineGain, float alignFrac, float bigTurn,
-            float targetBank, float azErr, float azErrPred, float phi, float lateral, float pitchRate, float yawRate, float rollRate,
+            float targetBank, float azErr, float azErrPred, float hdgConf, float phi, float lateral, float pitchRate, float yawRate, float rollRate,
             float pitchDamp, float damp, float assist, float dt, float omegaMax, float qSched,
             out float tgtP, out float tgtR, out float tgtY,
             out float pullGate, out float yawScale, out float coordPull)
@@ -1377,8 +1277,7 @@ namespace NuclearOptionMouseAim
             const float settleCap  = 4f;   // deg — a transient can never command more than this (no large-signal relay)
             if (!_collective && _settleOK && Mathf.Abs(azErr) < settleGate && Mathf.Abs(tBankE) < 1e-3f)
             {
-                float settleConf = new Vector2(t.forward.x, t.forward.z).magnitude; // = cos(pitch); same deprojection as bankTR (hdgConf)
-                tBankE = Mathf.Clamp(kSettle * azErr, -settleCap, settleCap) * settleConf;
+                tBankE = Mathf.Clamp(kSettle * azErr, -settleCap, settleCap) * hdgConf;
                 _settleOn = true;
             }
             // HOVER REGIME (v0.43): fade the commanded bank to zero as _heliBlend->1. This neutralises the
@@ -1435,7 +1334,8 @@ namespace NuclearOptionMouseAim
             // hover yaw authority that knob existed to patch (it still works when the probe is unresolved).
             // ponytail: kHelo fixed; promote to Cfg only if flight tuning demands it.
             float pErrTerm = -local.y * sens * fineGain * pullGate; // pre-0.58 direct P term (fixed-wing, or any heli the probe couldn't read)
-            const float kHelo = 2.0f;                               // s^-1 desired-rate gain (see above)
+            float kHelo = (_collective && Cfg.EasyHeliMode.Value) ? 1.2f : 2.0f; // s^-1 desired-rate gain (calmer when EasyHeliMode is ON)
+            float heliDampMul = (_collective && Cfg.EasyHeliMode.Value) ? 1.4f : 1.0f;
             float wMaxP = 0f, wMaxY = 0f;
             if (_collective && _heloOk)
             {
@@ -1443,23 +1343,9 @@ namespace NuclearOptionMouseAim
                 wMaxY = Mathf.Max(0.05f, _heloMaxAngVel.y);
                 pErrTerm = -Mathf.Clamp(kHelo * Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) / wMaxP, -1f, 1f) * pullGate;
             }
-            // PLANT-AUTHORITY SCALING (v0.64; reversal-gated floor v0.65 C1) — the fix for the FS-12
-            // 0.5 Hz departure limit cycle. _pitchEff is the measured achieved/commanded pitch ratio
-            // (SIGNED: a reversed plant reads ~0). Scale the P demand by it so a mushing/reversed airframe
-            // gets proportionally less command instead of pumping the cycle. v0.65: the 0.3 floor exists
-            // for a healthy-but-noisy plant, but on a REVERSED plant (rec04/rec05: pEff median 0.04, 71%
-            // of frames anti-phase) it clamped demand UP to 0.3 and kept feeding 30% pitch into a plant
-            // moving the OPPOSITE way — the forcing that sustained the 14 s relay. Gate the floor behind
-            // revThresh: signed _pitchEff sits near 0 ONLY on a reversed/lost plant; genuine low-q mush
-            // reads a small POSITIVE ratio (~0.15-0.3). Below revThresh, DON'T floor — let demand collapse
-            // to the measured (near-0) value so the law stops forcing a reversed plant. Healthy
-            // (>=effFloor) and mush ([revThresh,effFloor)) cases are byte-identical to v0.64. Fixed-wing
-            // only: _pitchEff is measured under a !_collective guard (see the estimator), so on rotorcraft
-            // it is a stale hold, not a live reading — scaling by it there would apply a meaningless number.
-            // Rotorcraft keep pre-v0.64 behaviour exactly.
             const float effFloor = 0.3f; // regime constant (revThresh is the shared PEffRevThresh field)
             if (!_collective) pErrTerm *= _pitchEff >= PEffRevThresh ? Mathf.Max(effFloor, _pitchEff) : _pitchEff;
-            tgtP = Mathf.Clamp(((pErrTerm - coordPull) * qSched + _iPitch + pitchRate * pitchDamp) * Cfg.PitchGain.Value, -1f, 1f);
+            tgtP = Mathf.Clamp(((pErrTerm - coordPull) * qSched + _iPitch + pitchRate * pitchDamp * heliDampMul) * Cfg.PitchGain.Value, -1f, 1f);
 
             // YAW — Legacy, plus the hover-regime authority boost (v0.43). With the wings held level by the
             // bank suppression above, local.x is ~the horizontal pointing error, so the existing yaw term
@@ -1473,7 +1359,7 @@ namespace NuclearOptionMouseAim
             float yErrTerm = (_collective && _heloOk)
                 ? Mathf.Clamp(kHelo * Mathf.Asin(Mathf.Clamp(local.x, -1f, 1f)) / wMaxY, -1f, 1f)
                 : local.x * sens * fineGain * yawScale * yawWeakFade;
-            tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * damp) * Cfg.YawGain.Value, -1f, 1f);
+            tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * damp * heliDampMul) * Cfg.YawGain.Value, -1f, 1f);
 
             // ROLL — same eFine/eAlign structure as Legacy, with two changes:
             //   2a: use tBankE (universal speed-aware bank) instead of passed-in targetBank for eFine.
@@ -1566,7 +1452,7 @@ namespace NuclearOptionMouseAim
         private static void DetectAnomalies(Aircraft ac, float off, float bank, float targetBank, float bigTurn, float yawRate, float rollRate, float aoaNow, float azErr, float dt)
         {
             float now = Time.time;
-            float spdNow = ac.rb != null ? ac.rb.velocity.magnitude : -1f;
+            float spdNow = ac.rb != null ? ac.rb.linearVelocity.magnitude : -1f;
 
             // Stash this frame in the ring buffer FIRST (logs nothing; dumped only if an event fires below).
             _ring[_ringHead] = new AnFrame {
@@ -1758,7 +1644,7 @@ namespace NuclearOptionMouseAim
             // Assign the next sequential index and flash it on-screen so the pilot can call out "#N felt wrong".
             _anomalyIndex++;
             LastAnomalyIndex = _anomalyIndex; LastAnomalyType = type; LastAnomalyTime = now;
-            float spd = ac.rb != null ? ac.rb.velocity.magnitude : -1f;
+            float spd = ac.rb != null ? ac.rb.linearVelocity.magnitude : -1f;
             string rec = ManeuverRecorder.CurrentFile;
             string line =
                 $"[anomaly #{_anomalyIndex}] {type} t={now:0.000} {detail} off={off:0.0} bank={bank:0.0} phase={LastPhase} " +

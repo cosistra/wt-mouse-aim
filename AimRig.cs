@@ -39,10 +39,12 @@ namespace NuclearOptionMouseAim
         private static bool _cmReflectWarned;              // logged the one-time warning that the CursorManager cache field couldn't be reflected
         private static string _lastCursorSig;              // last logged cursor signature, so [cursor] only fires on a regime CHANGE
 
-        // Win32 raw mouse: GetCursorPos gives a true hardware delta from frame 1, immune to Unity's
-        // focus-gated legacy "Mouse X/Y" axis (which stays dead until the window gets a focus event,
-        // i.e. an alt-tab). We recenter the OS cursor to the primary-screen centre each captured frame
-        // so big sweeps never clamp at the desktop edge.
+        // Win32 raw mouse (Windows/Proton only): GetCursorPos gives a true hardware delta from frame 1,
+        // immune to Unity's focus-gated legacy "Mouse X/Y" axis. On native Linux/macOS we never call
+        // user32.dll and instead lock the cursor and read Unity's raw Mouse X/Y axes directly.
+        private static bool _useWin32 =
+            Application.platform == RuntimePlatform.WindowsPlayer ||
+            Application.platform == RuntimePlatform.WindowsEditor;
         [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X; public int Y; }
         [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT p);
         [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
@@ -55,15 +57,10 @@ namespace NuclearOptionMouseAim
 
         public static Vector3 AimForward => _aimForward;
         public static Vector3 MouseAimPos(Aircraft ac) => ac.transform.position + _aimForward * Cfg.AimDistance.Value;
-        // Re-seed the world-locked marker to an arbitrary world direction (v0.48). Used by the chase to
-        // drag the marker onto the nose while you fly manually, so releasing the stick leaves the
-        // instructor holding the heading you ended on (see ChaseController manual block). During manual
-        // free-look Update() is frozen (not aimCapture), so this is the only writer of _aimForward that
-        // frame and the cone clamp is a no-op when the marker sits on the nose. Ignores a zero vector.
-        public static void SetAimForward(Vector3 dir) { if (dir.sqrMagnitude > 1e-6f) _aimForward = dir.normalized; }
         // Smoothed mouse delta during 3rd-person free-look (same units/smoothing as the aim), zero otherwise.
         // CameraOrbitPatch multiplies it by MouseSensitivity so free-look feel == aim feel.
         internal static Vector2 LookDelta => _lookDelta;
+        internal static bool    IsCapturingCursor => _captured;
 
         public static void Update()
         {
@@ -199,38 +196,50 @@ namespace NuclearOptionMouseAim
             _prevNoseDbg = t.forward;
         }
 
-        // Raw hardware mouse delta via Win32 — works from frame 1 with no alt-tab, unlike Unity's
-        // focus-gated legacy axis. Read the OS cursor, take its delta from the primary-screen centre,
-        // then warp it back to centre so the next frame measures from the same origin and big sweeps
-        // never clamp at the desktop edge. Screen Y is +down, so we flip it to +up. The factor brings
-        // the pixel delta onto Unity's legacy-axis scale so MouseSensitivity is read-backend independent.
+        // Raw mouse delta. On Windows/Proton, reads Win32 GetCursorPos and recenters each frame so it
+        // works from frame 1 with no alt-tab. On native Linux/macOS (or if user32.dll is unavailable),
+        // falls back to Unity's legacy Mouse X/Y axes (paired with CursorLockMode.Locked below).
         private static Vector2 ReadMouseDelta()
         {
-            int cx = GetSystemMetrics(SM_CXSCREEN) / 2;
-            int cy = GetSystemMetrics(SM_CYSCREEN) / 2;
-            if (!GetCursorPos(out POINT p))
+            if (_useWin32)
             {
-                SetCursorPos(cx, cy);
-                return Vector2.zero;
+                try
+                {
+                    int cx = GetSystemMetrics(SM_CXSCREEN) / 2;
+                    int cy = GetSystemMetrics(SM_CYSCREEN) / 2;
+                    if (!GetCursorPos(out POINT p))
+                    {
+                        SetCursorPos(cx, cy);
+                        return Vector2.zero;
+                    }
+                    float dx = p.X - cx;
+                    float dy = p.Y - cy;
+                    SetCursorPos(cx, cy);                 // recenter for the next frame
+                    if (_captureFresh)
+                    {
+                        _captureFresh = false;            // first captured frame is just the warp-to-centre; ignore it
+                        return Vector2.zero;
+                    }
+                    return new Vector2(dx, -dy) * PixelToAxis;
+                }
+                catch (System.DllNotFoundException) { _useWin32 = false; }
+                catch (System.EntryPointNotFoundException) { _useWin32 = false; }
             }
-            float dx = p.X - cx;
-            float dy = p.Y - cy;
-            SetCursorPos(cx, cy);                 // recenter for the next frame
+
             if (_captureFresh)
             {
-                _captureFresh = false;            // first captured frame is just the warp-to-centre; ignore it
+                _captureFresh = false;
                 return Vector2.zero;
             }
-            return new Vector2(dx, -dy) * PixelToAxis;
+            return new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
         }
 
         // Three cursor regimes, scoped so each one cooperates with what reads the mouse:
-        //   aimCapture (cockpit mouse-aim) — WE own the cursor: unlocked + hidden, and our Win32
-        //              recenter produces the raw delta. lockState=None is essential: Locked would let
-        //              Unity warp the cursor to centre too and zero our GetCursorPos delta.
+        //   aimCapture — On Windows/Proton: unlocked + hidden so our Win32 recenter produces raw deltas.
+        //                On Linux/macOS: Locked + hidden so Unity's Mouse X/Y axes report unconstrained
+        //                relative deltas without hitting screen edges.
         //   flyHidden  (3rd-person/orbit, or Free Look held) — the game's own flying regime: hidden +
-        //              Locked. Orbit free-look only reads the look axes while the cursor is hidden, so
-        //              this is what keeps 3p free-look alive. We do NOT touch Win32 here.
+        //              Locked. Orbit free-look only reads the look axes while the cursor is hidden.
         //   visible    (menu/pause/UI) — a normal pointer.
         private static void ApplyCursorRegime(bool flyHidden, bool aimCapture)
         {
@@ -239,7 +248,7 @@ namespace NuclearOptionMouseAim
             _captured = aimCapture;
             if (aimCapture)
             {
-                Cursor.lockState = CursorLockMode.None;
+                Cursor.lockState = _useWin32 ? CursorLockMode.None : CursorLockMode.Locked;
                 Cursor.visible = false;
             }
             else if (flyHidden)
@@ -329,16 +338,11 @@ namespace NuclearOptionMouseAim
             WTMouseAimPlugin.Log.LogInfo($"[cursor] {sig}");
         }
 
-        // Is the aim reticle currently frozen? True while the player holds the game's bound "Free Look"
-        // OR (when RightClickFreeze is on) the right mouse button. While frozen the marker stops following
-        // the mouse and stays parked in the world — the plane keeps flying to it while the camera free-
-        // looks around (War Thunder–style). Same test drives both camera patches, so cockpit and orbit
-        // agree on when to hand the view back to the game's free-look.
+        // Is the aim reticle currently frozen? True while the player holds the game's bound "Free Look".
         public static bool AimFrozen()
         {
             var pi = GameManager.playerInput;
-            bool freeLook = pi != null && pi.GetButton("Free Look");
-            return freeLook || (Cfg.RightClickFreeze.Value && Input.GetMouseButton(1));
+            return pi != null && pi.GetButton("Free Look");
         }
 
         // True when we have a local aircraft and a main camera — in ANY camera mode. (The marker keeps
