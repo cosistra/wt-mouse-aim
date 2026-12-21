@@ -55,7 +55,6 @@
     },
     {
       "id": "B3",
-      "status": "approved",
       "approvedBy": "maintainer, in chat 2026-12-21",
       "queue": "oblique-6-c;ob-dwell-2",
       "timeScale": 3,
@@ -69,11 +68,16 @@
       "risk": "L",
       "costMin": 13,
       "unblocks": "B5, B6, B7 and any ob-dwell-2-hosted card (e6, e7b); the control also re-baselines oblique-6-c on the fixed harness",
-      "rank": 1
+      "rank": 1,
+      "head": "4fac837",
+      "startedUtc": "2026-12-21T15:26:38.4743012Z",
+      "status": "flagged",
+      "run": "R56",
+      "summary": "debugtests\\archive\\R56-20261221\\autorun-summary.txt",
+      "finishedUtc": "2026-12-21T15:32:29.5103753Z"
     },
     {
       "id": "B4",
-      "status": "approved",
       "approvedBy": "maintainer, in chat 2026-12-21",
       "queue": "sweep-r25",
       "timeScale": 2,
@@ -87,7 +91,13 @@
       "risk": "L",
       "costMin": 5,
       "unblocks": "the five count-16 cards on 0.35; sweep-r25/r45 (the bank-servo pair)",
-      "rank": 2
+      "rank": 2,
+      "head": "4fac837",
+      "startedUtc": "2026-12-21T15:32:29.8637912Z",
+      "status": "done",
+      "run": "R57",
+      "summary": "debugtests\\archive\\R57-20261221\\autorun-summary.txt",
+      "finishedUtc": "2026-12-21T15:35:52.7017683Z"
     },
     {
       "id": "B5",
