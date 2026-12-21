@@ -647,6 +647,8 @@ and also asserts those three source properties, none of which fails to compile
   `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target
   `1 − clamp01(_offCloseFilt·3 s / max(off, 1°))` on the low-passed (0.2 s) total-error closing rate; it rises with
   τ 0.5 s and decays (τ 1 s) only inside the fine cone, so it releases once per manoeuvre and cannot relay (L12/S5).
+  **v2 (after R71 / L26):** v1 armed during holds (health ≈ 0 when settled). Now `_bsRelease` builds only outside the
+  fine cone after `_bsArmT` > 1 s there, resets to 0 inside it, and targets `1 − clamp01(health/0.5)` (a clear stall).
   `LAW-LEDGER.md` L23. Card `oblique-28-bsg` (adds a pure-down `elDn28gc` leg).
 - **(e) `Cfg.PitchTrueIntegral` (2026-12-21 overnight, default OFF)** — (d) v4 on `_iPitch`, on the body-frame pitch
   error `asin(local.y)`: its own low-passed closing rate `_pCloseFilt` (updated every frame), held park `_parkPFilt`,

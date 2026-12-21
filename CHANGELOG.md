@@ -9,6 +9,10 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   asks the pitch FBW directly for the marker's body-pitch rate (`rate / rpsRef` of stick) and damps only the nose's
   rate relative to the marker. Target: the 0.7–1.5° banked-track lag (R57), without integrator state (L24).
   Cards `e9-pitch-ff-sweep`, `e9-pitch-ff`. OFF is bit-identical.
+- **`BelowSuppressClosureGate` v2 (A/B lever, default OFF).** v1 failed (R71, `LAW-LEDGER.md` L26): it armed during
+  holds, so every step started with the suppressor already released, and the pure-down step rolled to ~80° and
+  retreated. v2 builds the release only outside the fine cone, after 1 s there, resets it inside the cone, and
+  releases only on a clear stall (health < 0.5). Card `oblique-28-bsg2`. OFF is bit-identical.
 - **`BelowSuppressClosureGate` (A/B lever, default OFF, backlog #82).** R66 (`LAW-LEDGER.md` L23) showed the
   below-nose roll suppression causes the ~3× slower close on below-nose targets (time to 2° ×0.42–0.74 without it,
   7 lanes), but removing it costs roll crossings on two airframes and slows two others. ON keeps the suppression
