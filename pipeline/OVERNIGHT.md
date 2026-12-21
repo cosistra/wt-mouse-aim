@@ -57,3 +57,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   re-approve once committed. B10 analyst running.
 - 22:17 Planner added B14 (oblique-28 × BelowAlignSuppress arm) and B15 (same, below corner). B13 re-approved,
   B14 + B15 approved; runner flying B14 → B13 → B15. Planners now only run while the runner is idle.
+- 22:23 B10/R64 analysed: v3 FAIL (X41; responsiveness x0.75 missed its bar, obUR6 crossings 0→2 on
+  Fighter1/SmallFighter1). Wrote v4 on branch yti-v4 (park held 0.5 s, opposing bleed 10/s), card e7v4-yaw-int,
+  B16 proposed. B12/pti (pitch on v3's gate) stays parked. B11 analyst running; runner on B14/B13/B15.
