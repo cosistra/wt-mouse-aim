@@ -304,7 +304,6 @@
     },
     {
       "id": "B13",
-      "status": "proposed",
       "queue": "slew-r06;slew-r06-hs",
       "timeScale": 3,
       "backlog": "LAW-LEDGER O11 (the ~2 Hz roll limit cycle, field FS-12 at 348-423 m/s) after X39: R61 falsified the OutputSlew mechanism at 231-309 m/s, and the analyst named the one unflown scripted cell: the same reversal train at >= 350 m/s on keys that survive placement there (X33). GENERALITY-REVIEW finding 5. New card slew-r06-hs = slew-r06 segments verbatim + hs-hold's entry verbatim (2.2x corner, throttle 1.0, the 3 keys R43 completed)",
@@ -317,7 +316,15 @@
       "risk": "L (shipped defaults, no lever; these keys placed 12/12 at 341-352 m/s in R43)",
       "costMin": 12,
       "unblocks": "CLEAN closes O11's scripted half (only the sandbox hand-fly with a human on the mouse is left); CYCLE PRESENT gives finding 5 its first harness reproduction and the pass numbers for a q-normalised roll-damping lever, plus an OutputSlew 6 v 20 re-fly at this q",
-      "rank": 10
+      "rank": 10,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); no lever needed; re-approved after a preflight refusal on untracked planner cards",
+      "verdict": "CLEAN on every key (n 12 per key, not provisional; LAW-LEDGER X43): no ~2 Hz roll cycle at 389-421 m/s, all 45 captures valid (>= 350 m/s, one -> complex per spawn, no later -> SIMPLE). Off-harmonic 1-3 Hz power <= 0.37 pct on outR and <= 0.25 pct on rollRate in every scored capture, largest peak <= 0.11 pct; stickFlipRateR key medians x1.12 (Fighter1), x0.74 (Multirole1), x0.61 (SmallFighter1) of the batch's 250 m/s slew-r06, with the limiter still railing on 3.5-5.9 pct of roll intervals at |outR| p90 0.37-0.56. Control slew-r06 vs R61: stickFlipRateR x1.00-1.01 per lane, scorecard x1.00 / x1.00, and identical per-lane spectra; R61's 0.2 pct total figure cannot be re-derived (settings not recorded), so the control was judged on reproduction. O11's scripted half is closed: no roll-damping lever and no OutputSlew re-fly at this q.",
+      "startedUtc": "2026-12-21T20:23:33.5757607Z",
+      "head": "5603380",
+      "status": "analysed",
+      "run": "R67",
+      "summary": "debugtests\\archive\\R67-20261221\\autorun-summary.txt",
+      "finishedUtc": "2026-12-21T20:30:29.070018Z"
     },
     {
       "id": "B14",

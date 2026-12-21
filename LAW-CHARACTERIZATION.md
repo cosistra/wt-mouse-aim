@@ -627,6 +627,10 @@ every materialized row, so per-row queries silently have nothing to read), and *
   repeat with pylons (a card cannot set stores; R43's FS-12 was clean at 13.57 t). If both are clean,
   O11 moves to REFUTED for v1.0.3 and the roll work is justified on structure alone, not on a field
   report. Ledger **O11**, `GENERALITY-REVIEW.md` finding 5.
+  **R67 (pipeline B13, ledger `X43`) closed the scripted half with amplitude:** R61's ±6°, 1 s reversal
+  train at 389–421 m/s on the same three keys, `|outR|` p90 0.37–0.56, is CLEAN (off-harmonic 1–3 Hz
+  power ≤ 0.37 %, `stickFlipRateR` ×0.61–1.12 of 250 m/s). No harness card is left to fly for O11;
+  the hand-fly and the pylon case above are the whole remaining item, and neither is a pipeline batch.
 - **(h) SHIPPED v1.0.4 — closed by (i)'s option 1.** `TestDrone.DeckSpreadFlown` collapses the deck to
   one ring whenever the card declares `startAlt`, and the false claim is out of `TestDrone.cs`'s design
   comment and `ARCHITECTURE.md` L1.6. The deck keeps its lane-packing job on a card that declares no
