@@ -41,7 +41,13 @@ namespace NuclearOptionMouseAim
         //             round number for "far enough to not be in the way". The floor matters: with two
         //             decks at N=8 the chord only asks for 4.24 km, so anything above ~4.2 km is what
         //             binds, and 8 km would throw away half the packing the decks buy.
-        //   LaneM   : minimum CHORD between adjacent lanes. SIZED BY THE TURN CARDS, not by taste:
+        //   LaneM   : minimum CHORD between adjacent lanes. v1.0.7: 1950 m, i.e. 16 lanes on the 5 km
+        //             floor (maintainer, 2026-12-21: "wing it with the 5km"). The 6 km below is what it
+        //             WAS. Lanes fly diverging rays, so two neighbours' paths are near-rotated copies and
+        //             their gap is ~0.39x their distance from the centre at N=16; the turn circles can
+        //             overlap, and a near pass now shows up as the `nearM` column (MeasureSeparation)
+        //             instead of being designed out. Back to 6000 if `nearM` shows one. Was:
+        //             minimum CHORD between adjacent lanes. SIZED BY THE TURN CARDS, not by taste:
         //             the sustained-turn family flies a full 360 at the bank clamp, and at the 250 m/s
         //             entry condition a 72 deg banked turn has radius v^2/(g*tan phi) = 62500/(9.81*
         //             3.08) = 2.07 km, i.e. a 4.1 km CIRCLE. At the old 2 km gap two neighbouring
@@ -95,7 +101,7 @@ namespace NuclearOptionMouseAim
         // so a third would buy nothing but a third altitude to keep inside every airframe's envelope
         // — add one only if that clamp rises.
         private const float AbeamM = 5000f;
-        private const float LaneM  = 6000f;
+        private const float LaneM  = 1950f;
 
         // Hitch reporting. A "hitch" is any rendered frame that took more than this; during one,
         // Unity runs several FixedUpdates back to back all reporting the SAME unscaledDeltaTime, so
