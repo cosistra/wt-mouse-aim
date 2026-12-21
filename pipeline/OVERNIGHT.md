@@ -1,0 +1,30 @@
+# Overnight delegation — 2026-12-21 21:45 → 2026-12-22 07:00 (local)
+
+The maintainer delegated the pipeline to the dispatcher session for this window (in chat, 2026-12-21).
+Read this at every tick; it overrides "only the maintainer approves" in README.md **for this window only**.
+
+## Allowed
+- **Approve** `proposed` rows. Set `approvedBy: "Claude, overnight delegation 2026-12-21"`.
+- **Merge** the 5 km ring (`v0.96-harness-wip`, 93d42a2) once B5 and B6 are analysed.
+- **Write levers** (law code) for approved proposals that ask for one: new behaviour lands **default OFF**,
+  armed only by the card's arm toggle. Build BOTH configurations, `check-architecture.py` clean.
+- **Flip a default** only when a batch PASSED its pre-registered criteria, stability included
+  (≤ ~1.05 vs base). One flip per commit, with its own `PluginVersion` patch bump and CHANGELOG entry.
+- Commit to `v0.96-harness` and push it.
+
+## Never
+- `release.ps1`, tags, `main`, NOMNOM, GitHub releases.
+- Rewrite a row's `pass`/`control` after it has flown. Re-scope = a new row.
+- Retry an environmental failure (game crash, clock stalls) more than once. Diagnose, note it below, idle.
+
+## DLL history (for a morning binary search)
+Every harness DLL that flies is copied first to `dll-history/v<ver>-<sha>-harness.dll` (git-ignored) and
+gets one line in `dll-history/INDEX.md`: version · sha · what changed · which batch flew it.
+
+## Stop
+At 07:00 local: no new batch launches after ~06:15 (one must finish before 07:00). End the loop, leave
+a summary at the bottom of this file: what flew, verdicts, defaults changed, DLLs, open problems.
+
+## Log
+- 21:45 caffeinate running (system awake, display may sleep) until 07:30. B5 (R59) + B6 (R60) flagged on
+  clock hitches (speed on target, worst-frame up to ~300 ms; battery at the time). B5 analyst running.

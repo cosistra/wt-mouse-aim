@@ -41,3 +41,6 @@ NuclearOptionBackup/
 *.decompiled.cs
 decompiled*/
 *.db
+
+# Overnight DLL snapshots (pipeline/OVERNIGHT.md)
+dll-history/
