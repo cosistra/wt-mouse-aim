@@ -28,7 +28,7 @@
       "approvedBy": "maintainer, in chat 2026-12-21 (launched by hand, not by the runner)",
       "run": "R54",
       "head": "60b72d1",
-      "verdict": "FAIL, PROVISIONAL (e7 n 3 v 4, Darkreach 2 v 3). The control reproduced R48+R49 at a median of 1.00. YawTrueIntegral cut tail |azErr| 56-90% on 9 of 10 lanes (weak-yaw 0.30-0.44 -> 0.09-0.19 deg; scorecard responsiveness x0.59), but it fails the pre-registered stability gate. Darkreach hunts (|az| +74%, overshootAz up on 4/4 legs, yaw flips 1->2), and obUR6 gains one carry-over yaw reversal in 4/4 arm-B replicates on Fighter1/Multirole1/SmallFighter1/CAS1. wobbleEpisodesOutY stays 0, and the scorecard's stability x1.00 median hides all of this. e7b and e6 are unscorable on 8 of 10 lanes, because ob-dwell geometry loses every aircraft snapped back from more than 22 km from the camera (58/58, NO 0.35 physics LOD; not the clock). L16 is untested, and the CAS1/COIN reads are near-null.",
+      "verdict": "FAIL, PROVISIONAL (e7 n 3 v 4, Darkreach 2 v 3); the control reproduced R48+R49 at x1.00. YawTrueIntegral cut tail |azErr| 56-90% on 9 of 10 lanes (scorecard responsiveness x0.59). It fails the stability gate: Darkreach hunts (|az| +74%, overshootAz up on 4/4 legs, yaw crossings up), and obUR6 gains 1-2 carry-over yaw stick crossings on 4 lanes. The scorecard's stability median of x1.00 hides both. e7b and e6 are unscorable on 8 of 10 lanes: ob-dwell placements more than 22 km from the camera lost 58/58 aircraft (NO 0.35 physics LOD, not the clock), so L16 is untested (see LAW-LEDGER L19).",
       "summary": "debugtests/archive/R54-20261221/autorun-summary.txt"
     },
     {
