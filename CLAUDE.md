@@ -105,7 +105,7 @@ two fixes have been tried there and both were reverted, one of which destroyed t
 | [`debugtests/CAPTURES-DB.md`](debugtests/CAPTURES-DB.md) | column-by-column reference for `captures.db`, plus the batch index | writing any SQL |
 | [`debugtests/TOOLS.md`](debugtests/TOOLS.md) | every offline tool: what it answers, when to run it | running any `debugtests/*.py` |
 | `harness/WTM-Range/` | the isolated test mission (no units, pinned weather/wind/time) | changing the test range |
-| `harness/autorun.ps1` | **the unattended loop**: `-Queue "<ScenarioBatchQueue>"` → preflight, deploy harness DLL, boot into WTM-Range, fly, quit, index + archive; exit 0 only with captures. Mechanism: `ARCHITECTURE.md` L1.6 batch queue, *v1.0.7 AUTORUN* | running a batch without the maintainer |
+| `harness/autorun.ps1` | **the unattended loop**: `-Queue "<ScenarioBatchQueue>"` → preflight, deploy harness DLL, boot into WTM-Range, fly, quit, index + archive; exit 0 only with every capture in and a clean `--check` (clock included). Mechanism: `ARCHITECTURE.md` L1.6 batch queue, *v1.0.7 AUTORUN* | running a batch without the maintainer |
 
 ## Paths (all under `<game>`)
 - Build reference DLLs: `<game>\NuclearOption_Data\Managed\` and `<game>\BepInEx\core\` — the latter

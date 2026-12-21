@@ -689,6 +689,9 @@ def _ranges(nums, cap=6):
 
 CLOCK_SPEED_TOL = 0.02   # R44/R46-R48: every capture's game/wall ratio was 0.994-1.002
 CLOCK_HITCH_MAX = 0.02   # same batches: at most 0.8% of rows sat on a frame >2x the capture median
+CLOCK_FRAME_MAX_MS = 18.0  # sped-up runs only: autorun caps at 60 fps (16.7 ms); R48-R52 medians all 16.7, R53 (4x)
+                           # 18-27. A uniformly slow frame rate hides from the hitch test (that is relative to the
+                           # capture's own median), so the median itself is bounded once the clock is sped up
 CLOCK_MIN_WALL = 2.0     # s: below this one frame of end-quantization is >1% of the ratio. R52's Darkreach
                          # abort capture (0.19 s wall, 10 rows) read 2.933 at 3x from that alone
 
@@ -709,8 +712,9 @@ def clock_verdict(rows, want=1.0):
     f = sorted(r[2] for r in rows)
     med = f[len(f) // 2]
     hitch = sum(x > 2 * med for x in f) / len(f)
-    bad = abs(speed / want - 1) > CLOCK_SPEED_TOL or hitch > CLOCK_HITCH_MAX
-    return speed, hitch, f[-1], bad
+    bad = (abs(speed / want - 1) > CLOCK_SPEED_TOL or hitch > CLOCK_HITCH_MAX
+           or (want > 1 and med > CLOCK_FRAME_MAX_MS))
+    return speed, hitch, f[-1], bad, med
 
 
 def _clock_flags(cx, run):
@@ -725,7 +729,8 @@ def _clock_flags(cx, run):
                           "AND frameMs IS NOT NULL ORDER BY t", (cid,)).fetchall()
         v = clock_verdict(rows, want or 1.0)
         if v and v[3]:
-            out.append((af, card, rec, f"{v[0]:.3f}", f"{want or 1.0:g}", f"{100 * v[1]:.1f}", f"{v[2]:.0f}"))
+            out.append((af, card, rec, f"{v[0]:.3f}", f"{want or 1.0:g}", f"{100 * v[1]:.1f}", f"{v[4]:.1f}",
+                        f"{v[2]:.0f}"))
     return out
 
 
@@ -806,7 +811,7 @@ def check_run(cx, run, detail=True):
     if clock:
         print("  CLOCK (game time did not run at the requested speed, or the frames stalled -- "
               "physics stepping is suspect for these captures):")
-        table(["airframe", "card", "rec", "speed", "want", "hitch%", "worst ms"], clock, count=False)
+        table(["airframe", "card", "rec", "speed", "want", "hitch%", "median ms", "worst ms"], clock, count=False)
         flagged += len(clock)   # a clock failure fails the batch, not just prints
     elif detail and _has_rows(cx):
         print("  clock: every capture ran at the requested speed, no stalled stretches")
@@ -997,6 +1002,8 @@ def selftest():
     assert not clock_verdict(ok, 2.0)[3] and clock_verdict(ok, 1.0)[3]
     assert clock_verdict([(i * 0.08, i * 0.05, 16.7) for i in range(60)], 2.0)[3]
     assert clock_verdict([(r[0], r[1], 200.0 if i % 10 == 0 else 16.7) for i, r in enumerate(ok)], 2.0)[3]
+    slow = [(r[0], r[1], 20.0) for r in ok]                 # uniformly slow: no hitch, still a fail at 2x
+    assert clock_verdict(slow, 2.0)[3] and not clock_verdict([(r[0] / 2, r[1], 20.0) for r in ok], 1.0)[3]
     import tempfile
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         base = os.path.join(d, "mouseaim-rec-v0.94.0-R99-d2-Fighter1-7-selftest-card-20260101-000000")
@@ -1187,14 +1194,14 @@ def main(argv):
     if a.stats:
         stats(cx)
     if a.check is not None:
-        if check(cx, a.check or None):
-            cx.close()
-            sys.exit(1)   # autorun reads this: a flagged batch is not a clean batch
+        flagged = check(cx, a.check or None)   # exit code set last, so a --diff/--query still runs
     if a.diff:
         diff(cx, a.diff[0], a.diff[1], a.metric, a.tag)
     if a.query:
         query(cx, a.query, a.format, a.limit)
     cx.close()
+    if a.check is not None and flagged:
+        sys.exit(1)   # autorun reads this: a flagged batch is not a clean batch
 
 
 if __name__ == "__main__":

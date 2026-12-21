@@ -8,13 +8,28 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 - **Player-facing: the F1 menu is regrouped (display only).** The public build shows five categories in
   menu order: Mouse Aim, Flight, Camera, HUD, and Diagnostics (advanced). That is 21 rows by default
   and 18 more under "Advanced settings" (`FlyLevel/Enabled` stays, as an advanced Flight row; the plan's merge was skipped). Each visible tooltip is now one or two plain sentences. The
-  history those tooltips carried (v0.25 bank servo, v0.48–v0.50 handoff and reorient, the cursor
-  instrument) is already in this file under those versions.
+  history several of them carried was never in this file, so here it is:
+  - **v0.48 / v0.50 `ManualReorients`:** while free-look (RMB) is held *and* a manual axis is past
+    `ManualDeadzone`, the marker is dragged onto the nose, so releasing holds the new heading instead of
+    pulling back to the old aim point. While aiming (no free-look), manual input never moves the marker.
+  - **v0.49 `ManualHandoffTime`:** a global hard handoff. Any input on any axis turns the whole
+    instructor off until this long after the last input, so a stick-stir can't be grabbed back between
+    nudges. 0 restores the per-axis blend.
+  - **v0.50 `ManualHandoffAimTime`:** the hold used instead while aiming. Default 0, so steering resumes
+    on release and still eases in over `ManualReturnTime`.
+  - `GLocFadeEnabled` exists because controls die at `pilotStrength < 0.2` in every view, while the
+    game's own blackout effect is first-person only. `CursorLogging` prints our `Cursor.visible`/
+    `lockState` beside `CursorManager`'s cache on each regime change. `MaxAimAngle` hides the cone ring
+    above 89°. `ControlRotorcraft` covers collective aircraft (`takeoffDistance == 0`): the mod flies
+    cyclic and tail rotor, and the collective stays on the throttle.
+  - The mouse ×0.1 normalisation is documented at `AimRig.PixelToAxis`.
+
+  The 38 rewritten player tooltips are shared by both builds, so the harness build shows them too.
   The 49 law gains, A/B levers and log thresholds sit in one folded category, "6 · Developer internals
   (leave alone)", and their tooltips open with a leave-it-at-default notice. **No Section or Key
   changed**, so no saved value resets and no card pin or arm breaks. The harness build has null tags:
-  its menu is today's sections with today's text, and only the section order follows the regrouped
-  binds. `debugtests/test-f1-menu.py` asserts the tagging and the category order.
+  its menu keeps today's sections and the internals keep their full text. Only the section order
+  follows the regrouped binds. `debugtests/test-f1-menu.py` asserts the tagging and the category order.
 
 - **Law (refactor, bit-identical by construction):** `ApplyEvolvedLegacy` no longer recomputes the
   turn-rate demand (settle-exit ramp → marker-rate feed-forward → achievability cap → atan bank) from
@@ -23,8 +38,11 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   `MarkerRateFeedForward` is read at one site (lever sites 8 → 7, `test-arm-schedule.py`).
 - **Harness: time scale + clock check.** `autorun.ps1 -TimeScale k` (1–8) runs the game clock at k×,
   sidecars record `timeScale`/`fixedDeltaTime`, and `index-captures --check` flags a capture that ran off
-  the requested speed or stalled. Uncertified until a 1×-vs-k A/B against the R48+R49 baseline
-  (R48 vs R49: 56/56 cells within 0.95–1.09×).
+  the requested speed or stalled. **2× (R50) and 3× (R52) are certified** against the R48+R49 baseline.
+  4× (R53) matches too, but it runs the main thread at 85–92% with 10 lanes and its frames slow to
+  18–27 ms, so it fails the check. Each CLOCK row is now a flag, and a sped-up capture fails if its
+  median frame exceeds 18 ms. `--check` exits 1 on any flag, and autorun then reports `status: flagged`
+  and exits 1.
 - **Player-facing:** mouse-aim now only captures the cursor while the game window has focus.
   `SetCursorPos` warps the OS pointer regardless of focus, so a game that keeps updating in the
   background pins the desktop pointer to screen centre after an alt-tab. **Seen only in the harness**
