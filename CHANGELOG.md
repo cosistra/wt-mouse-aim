@@ -5,6 +5,10 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **`PitchRateFeedForward` v2 (A/B lever, default OFF).** v1 took the banked-track lag to ~0 (R73, L28) but added 2 Hz
+  stick noise and a Darkreach roll-in over-pull, and on steps the marker jump kicked the stick 0.35–0.55 and doubled
+  the elevation (R74, L29). v2 drops any raw marker-rate sample faster than the aircraft's full-stick pitch rate and
+  low-passes the FF rate a second time (0.3 s). Cards `e9v2-pitch-ff-sweep`, `e9v2-pitch-ff`. OFF is bit-identical.
 - **`PitchRateFeedForward` (A/B lever, default OFF).** The pitch twin of the shipped marker-rate feed-forward: ON
   asks the pitch FBW directly for the marker's body-pitch rate (`rate / rpsRef` of stick) and damps only the nose's
   rate relative to the marker. Target: the 0.7–1.5° banked-track lag (R57), without integrator state (L24).

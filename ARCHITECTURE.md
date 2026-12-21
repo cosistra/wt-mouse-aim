@@ -643,6 +643,8 @@ and also asserts those three source properties, none of which fails to compile
   `_aimAzRateFilt`; same units/sign as `pitchRate`), and `_rpsRefNow` = the `rpsRef` reconstruction of the FBW's
   `targetPitchAngVel` per unit stick (0 without a probe). In `ApplyEvolvedLegacy`: `tgtP += −_aimUpRateFilt/_rpsRefNow`
   after `PitchGain`, and the damping acts on `pitchRate − _aimUpRateFilt`. Unclamped v1. Cards `e9-pitch-ff-sweep`, `e9-pitch-ff`.
+  **v2 (after R73/R74, L28/L29):** a raw up-rate sample above `_rpsRefNow` (a marker step) is dropped (the filter holds),
+  and the FF and the relative damping use `_aimUpRateFF`, a second 0.3 s low-pass of `_aimUpRateFilt`. Cards `e9v2-*`.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
   `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target
   `1 − clamp01(_offCloseFilt·3 s / max(off, 1°))` on the low-passed (0.2 s) total-error closing rate; it rises with

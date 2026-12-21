@@ -229,6 +229,7 @@ namespace NuclearOptionMouseAim
         // same convention and units as pitchRate), and this frame's FBW rate-per-stick (rad/s at full stick,
         // the reconstructed targetPitchAngVel scale; 0 = no FBW probe -> no feed-forward).
         private float _aimUpRateFilt, _rpsRefNow;
+        private float _aimUpRateFF;      // PitchRateFeedForward v2: second 0.3 s low-pass of _aimUpRateFilt — what the FF actually uses
         private int   _aimAzAcId = -1;
 
         // Hover / "flown-like-a-helicopter" regime state (v0.43). _collective latches the airframe class
@@ -703,7 +704,7 @@ namespace NuclearOptionMouseAim
                 _alphaSchedFilt = 1f; // fresh AoA-utilization demand schedule (v0.59)
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
-                _aimAzRateFilt = 0f; _aimUpRateFilt = 0f; _aimAzAcId = -1;     // fresh marker-rate feed-forward (v0.78)
+                _aimAzRateFilt = 0f; _aimUpRateFilt = 0f; _aimUpRateFF = 0f; _aimAzAcId = -1;     // fresh marker-rate feed-forward (v0.78)
                 _prevOffTrk = -1f; _stallFilt = 0f; _offCloseFilt = 0f; _bsRelease = 0f; _bsArmT = 0f;       // fresh closure-stall gate (v0.83) — never wind on an engage step
                 // The native virtual-joystick crosshair is the LOCAL PLAYER's HUD (SceneSingleton<FlightHud>),
                 // one per process. A drone engaging must not reach into it — it isn't competing for the
@@ -846,9 +847,20 @@ namespace NuclearOptionMouseAim
                     _aimAzRateFilt += (dt / (HdgRateTau + dt)) * (rawAR - _aimAzRateFilt);
                     // PitchRateFeedForward: same sample, same guard, same tau — projected on the body up axis
                     // exactly as pitchRate projects the nose's own rate, so the two subtract cleanly.
-                    _aimUpRateFilt += (dt / (HdgRateTau + dt)) * (Vector3.Dot((aimDir - _prevAim) / dt, t.up) - _aimUpRateFilt);
+                    // v2 (R74, L29): a marker STEP is one raw sample of ~4.4 rad/s (6 deg in 1/60 s) whose filtered
+                    // impulse integrates to the whole step — the FF then asked for the elevation a second time
+                    // (overshoot x1.6-6.3 on up legs). DROP any raw sample faster than the aircraft's own full-stick
+                    // pitch rate (_rpsRefNow, last frame's; 0.37-0.57 rad/s on the roster): a step is 8-12x above
+                    // it, a 2.5 deg/s sweep (0.044 rad/s) 8-13x below. Dropped = the filter holds, not decays.
+                    // Then a SECOND 0.3 s low-pass for the FF itself: B18 (L28) fed a 2 Hz line straight to the
+                    // stick (sd(outP) x1.15-1.66) and over-pulled Darkreach at roll-in (-0.57 deg).
+                    // ponytail: the 0.3 s second stage is fixed; it adds ~0.3 s of FF lag on a sweep onset.
+                    float rawUp = Vector3.Dot((aimDir - _prevAim) / dt, t.up);
+                    if (_rpsRefNow <= 0f || Mathf.Abs(rawUp) <= _rpsRefNow)
+                        _aimUpRateFilt += (dt / (HdgRateTau + dt)) * (rawUp - _aimUpRateFilt);
+                    _aimUpRateFF += (dt / (0.3f + dt)) * (_aimUpRateFilt - _aimUpRateFF);
                 }
-                else { _aimAzRateFilt = 0f; _aimUpRateFilt = 0f; } // first frame after engage / aircraft change: no valid previous direction
+                else { _aimAzRateFilt = 0f; _aimUpRateFilt = 0f; _aimUpRateFF = 0f; } // first frame after engage / aircraft change: no valid previous direction
                 _prevAim = aimDir; _prevAimValid = true;
                 const float aimStillRate = 3f; // deg/s — above frame noise (~0.8 deg/s), below a deliberate sweep
                 _settleOK = _aimRateFilt < aimStillRate;
@@ -2085,13 +2097,12 @@ namespace NuclearOptionMouseAim
             // tracking turn's pitch rate is the error itself (R57: a 0.7-1.5 deg body-vertical lag), and the
             // damping term opposes the very rate the turn needs. The azimuth twin is hard-wired ON (A1).
             // Zero for a stationary marker, in Fly Level (latched aimDir), on rotorcraft and without a probe.
-            // ponytail: unclamped in v1 — a marker STEP differentiates to a ~0.3 rad/s filtered spike; B20 measures
-            // that kick before any clamp is designed.
+            // v2: steps are gated out at the raw sample and the FF rate is double-low-passed (see _aimUpRateFF).
             float ffP = 0f, pRateRel = pitchRate;
             if (!_collective && _rpsRefNow > 1e-3f && Arm(Cfg.PitchRateFeedForward))
             {
-                ffP = -_aimUpRateFilt / _rpsRefNow;
-                pRateRel = pitchRate - _aimUpRateFilt;
+                ffP = -_aimUpRateFF / _rpsRefNow;
+                pRateRel = pitchRate - _aimUpRateFF;
             }
             tgtP = Mathf.Clamp(((pErrTerm - coordPull) * qSched + _iPitch + pRateRel * pitchDamp) * Cfg.PitchGain.Value + ffP, -1f, 1f);
 
