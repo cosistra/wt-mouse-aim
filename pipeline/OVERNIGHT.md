@@ -80,3 +80,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - 22:51 B13/R67 analysed: CLEAN (X43) — no ~2 Hz roll cycle at 389-421 m/s; O11's scripted half closed.
   Remainder is a maintainer hand-flight (Fighter1 >= 350 m/s, marker ~1 deg off, then with pylons). B16 analyst
   started.
+- 22:57 Planner added B18/B20 (PitchRateFeedForward on track/steps, lever needed) and B19 (PitchTrueIntegral
+  on oblique-6-c steps). Planner truncated queue.json once (22:51) and restored it; B17's lost text restored by the
+  dispatcher (2e90cce). B17/R71 flew clean → analyst running. B19 approved and flying. PitchRateFeedForward lever
+  written on branch pff (both builds + checks green); merge + approve B18/B20 when the runner is idle.
