@@ -1,36 +1,57 @@
 {
   "_doc": "Batch queue. Protocol, statuses, who writes which field, and the priority columns: pipeline/README.md. Only the maintainer sets status 'approved'.",
-  "baseline": { "runs": ["R48", "R49"], "card": "oblique-6-c", "game": "0.35" },
+  "baseline": {
+    "runs": [
+      "R48",
+      "R49"
+    ],
+    "card": "oblique-6-c",
+    "game": "0.35"
+  },
   "batches": [
     {
       "id": "B1",
-      "status": "running",
+      "status": "flagged",
       "queue": "e7-yaw-int;ob-dwell-2;e7b-yaw-int-dwell;e6-pitch-eff",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION §7 #81 (YawTrueIntegral); PitchEffRelax (LAW-LEDGER L16)",
       "question": "Does a true yaw integral remove the 0.07-0.41 deg standing azimuth offset without wobble? Does relaxing the pitch-authority latch make pitch more responsive?",
       "control": "e7-yaw-int arm 0 vs R48/R49 (must reproduce within ~10%); ob-dwell-2 unarmed for e7b and e6",
       "pass": "e7: weak-yaw lanes tail |azErr| -> 0.1-0.15 deg, strong-yaw unchanged, stickFlipRateY/overshootAzDeg/wobbleEpisodesOutY not up. e7b: arm B no worse on |azErr| and overshoot. e6: per card note (cut DOWN vs UP legs, never pool)",
-      "impact": "H", "reach": "4-10 of 10", "evidence": "ESTABLISHED mechanism (G10, L16)", "risk": "M", "costMin": 40,
+      "impact": "H",
+      "reach": "4-10 of 10",
+      "evidence": "ESTABLISHED mechanism (G10, L16)",
+      "risk": "M",
+      "costMin": 40,
       "unblocks": "shipping either lever as a default",
       "rank": 1,
       "approvedBy": "maintainer, in chat 2026-12-21 (launched by hand, not by the runner)",
-      "run": null, "head": "60b72d1", "verdict": null
+      "run": "R54",
+      "head": "60b72d1",
+      "verdict": null,
+      "summary": "debugtests/archive/R54-20261221/autorun-summary.txt"
     },
     {
       "id": "B2",
-      "status": "running",
+      "status": "done",
       "queue": "slew-r06;slew-r20",
       "timeScale": 2,
       "backlog": "OutputSlew 6 vs 20 (ROADMAP armed list; LAW-LEDGER L17)",
       "question": "Is OutputSlew, the law's only nonlinearity, the source of the ~2 Hz limit cycle?",
       "control": "slew-r06 is the shipped value (arm A as a separate card)",
       "pass": "per card notes: railed-interval count and stickFlipRateR fall together on r20; frequency scales x3.3",
-      "impact": "M", "reach": "all fixed-wing", "evidence": "PLAUSIBLE (L17)", "risk": "M", "costMin": 15,
+      "impact": "M",
+      "reach": "all fixed-wing",
+      "evidence": "PLAUSIBLE (L17)",
+      "risk": "M",
+      "costMin": 15,
       "unblocks": "O11 (high-speed roll limit cycle)",
       "rank": 2,
       "approvedBy": "maintainer, in chat 2026-12-21 (launched by hand, not by the runner)",
-      "run": null, "head": "60b72d1", "verdict": null
+      "run": "R55",
+      "head": "60b72d1",
+      "verdict": null,
+      "summary": "debugtests/archive/R55-20261221/autorun-summary.txt"
     }
   ]
 }
