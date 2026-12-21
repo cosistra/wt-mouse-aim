@@ -447,7 +447,7 @@
     },
     {
       "id": "B19",
-      "status": "proposed",
+      "status": "analysed",
       "queue": "e8-pitch-int",
       "timeScale": 3,
       "backlog": "Step/reversal gate for PitchTrueIntegral. B12 (R69, L24) halved the banked-track lag (body-vertical x0.37-0.50, 8/8) and failed stability only at the print floor; its analyst kept the default OFF because the unload/reversal risk (a wound _iPitch, -0.07..-0.12 on the track, dumping as a g bump) was never flown. The yaw twin failed every step card through state carried across a reversal (LAW-LEDGER X38, X41: obUR6 yaw crossings 0 -> 2 on Fighter1/SmallFighter1, 4/4), and the pitch lever shares that gate and those constants. This card flies the reversal half (the diamond reverses elevation DL6 -> UL6 and UR6 -> DR6). The unload half (a banked track that stops) has no card in the grid; only alpha-pullup has a track then a hold. Card e8-pitch-int = e7v4-yaw-int verbatim (oblique-6-c geometry, 10 lanes, repeat 9) with armToggle Control/PitchTrueIntegral, tags yi4 -> pi",
@@ -461,7 +461,8 @@
       "costMin": 7,
       "unblocks": "a PitchTrueIntegral default flip (L24 responsiveness + this reversal gate; the unload half still needs a card)",
       "dependsOn": "none: B12 is analysed (L24), and its analyst named this risk as the reason the default stays OFF",
-      "rank": 2
+      "rank": 2,
+      "verdict": "FAIL as pre-registered on (2), and on (5) as literally worded; n 4 v 4 on 9 lanes (Darkreach 3 v 3, which passes every clause). No carried pitch bias at the reversal (_iPitch at tSeg 0 -0.004..+0.003 on B v -0.005..+0.003 on A; counter-swing outP <= 0.04 on both arms, under the 0.05 band), but overshootElDeg exceeds arm A's max on 17 of 40 lane-legs: 12 by one 0.01 deg quantum on every replicate, and CAS1/COIN by 0.02-0.04 (COIN obDR6 0.15 -> 0.19, 4/4), so this is not a print-floor-only miss. Peak pull |outP| (tSeg 0.5-2) is +0.011-0.012 over A's max on EW1 obDL6, FastBomber1 obUR6 and trainer obDL6, from a faster _iPitch wind during the approach (peak x1.05-1.3). Stability is otherwise clean: flips (1), wobble (3) 0 and tail (4) pass on all 40, rms x0.975-1.018 and time to 1 deg <= x1.018, scorecard B v A x1.00/x1.00, control x1.00/x1.00 v R48+R49 and v R70 A; default stays OFF (LAW-LEDGER L27)."
     },
     {
       "id": "B20",
