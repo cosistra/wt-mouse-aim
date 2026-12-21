@@ -1,0 +1,83 @@
+{
+  "name": "oblique-28-bsg3",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "#82 LEVER v3, ARMED - REQUIRES THE BelowSuppressClosureGate v3 BUILD (BsLatLo; bsgate3 merge, overnight 2026-12-21); VOID on a head without it. oblique-28-bsg2 verbatim except name, tags (g2 -> g3, never pooled) and this note. WHY v3: R75 (LAW-LEDGER L30) v2 released late and partial (0 of 6 slow lanes at the bar) and still released on the pure-down roll-in. v3 decides at manoeuvre entry from latF = |azErr|/off: diagonals released from the first frame (v1's diagonal speed-up, 4 of 6 lanes), pure-down keeps the shipped suppressor (elDn28g3 is the do-no-harm leg). PASS/FAIL: the pipeline row's. Exclude replicate 1 (X27). Score per lane.",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 9,
+  "armToggle": "Control/BelowSuppressClosureGate",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/BelowAlignSuppress",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "obDR28g3",
+      "dur": 20,
+      "az": 19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obDL28g3",
+      "dur": 20,
+      "az": 0.0,
+      "el": -19.8
+    },
+    {
+      "tag": "obUL28g3",
+      "dur": 20,
+      "az": -19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obUR28g3",
+      "dur": 20,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "elDn28g3",
+      "dur": 20,
+      "az": 0.0,
+      "el": -8.2
+    },
+    {
+      "tag": "elUp28g3",
+      "dur": 20,
+      "az": 0.0,
+      "el": 19.8
+    }
+  ]
+}

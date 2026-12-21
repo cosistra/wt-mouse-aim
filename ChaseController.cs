@@ -1563,15 +1563,25 @@ namespace NuclearOptionMouseAim
                     //     leg's suppressed pushover closes 2.5-5.3 deg/s (health ~0.4-1.0, L26) and must keep its
                     //     suppression; the obDL hang (0.5-1 deg/s at 6-13 deg, health ~0.1-0.3) must not.
                     // ponytail: BsCloseT 3 s, BsHealthOk 0.5, BsArmDelay 1 s fixed — regime constants from R66/R71.
-                    const float BsCloseT = 3f, BsHealthOk = 0.5f, BsArmDelay = 1f;
-                    if (off < Cfg.FineAngle.Value) { _bsArmT = 0f; _bsRelease = 0f; }
-                    else
+                    // v3 (R75, L30): v2 armed correctly but released LATE and PARTIAL (bSup 0.25-0.46 from 3-4.5 s
+                    // in, the pull never came back) and still released on the pure-down roll-in; its FineAngle reset
+                    // also snapped bSup back to 0.97 at 6 deg off, mid-hang. Closure health measured mid-hang is the
+                    // wrong trigger. v3 decides ONCE, at manoeuvre ENTRY, from the step's SHAPE: the fraction of the
+                    // error that is sideways, latF = |azErr| / off (azErr is horizontal, so roll-invariant). The
+                    // suppressor exists for a target straight below (phi ~ 180, the false 85 deg equilibrium, v0.67);
+                    // a diagonal below target has a real roll solution, and R66/R71 showed releasing there is where
+                    // the speed-up is. Pure-down (latF ~ 0) keeps the shipped suppressor exactly. All-or-nothing
+                    // from the first frame, held until the NEXT entry; entry = off rises past FineAngle after having
+                    // been under FineAngle/2 (hysteresis, so dithering at the cone edge cannot re-decide).
+                    // ponytail: the 0.35-0.55 latF ramp (~20-33 deg off vertical) is fixed; tune from the bSup
+                    // column if a lane sits in the ramp. _offCloseFilt / _bsArmT are kept for the recorder trace.
+                    const float BsLatLo = 0.35f, BsLatHi = 0.55f;
+                    _bsArmT = off < 0.5f * Cfg.FineAngle.Value ? 0f : (off > Cfg.FineAngle.Value && _bsArmT <= 0f ? -1f : _bsArmT);
+                    if (_bsArmT < 0f) // the entry frame: decide from the shape, then mark as armed
                     {
-                        _bsArmT += dt;
-                        float health = _offCloseFilt * BsCloseT / Mathf.Max(off, 1f);
-                        float bsTarget = 1f - Mathf.Clamp01(health / BsHealthOk);
-                        if (_bsArmT > BsArmDelay && bsTarget > _bsRelease)
-                            _bsRelease += (dt / (0.5f + dt)) * (bsTarget - _bsRelease);
+                        float latF = Mathf.Abs(azErr) / Mathf.Max(off, 1f);
+                        _bsRelease = Mathf.Clamp01((latF - BsLatLo) / (BsLatHi - BsLatLo));
+                        _bsArmT = 1f;
                     }
                 }
                 if (_prevOffTrk >= 0f && dt > 1e-5f)
