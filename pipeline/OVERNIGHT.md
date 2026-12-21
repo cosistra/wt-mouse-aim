@@ -50,3 +50,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   (a3e25c1, both builds + checks green), held until B10 passes. B9 analyst + planner running.
   Note: a planner card left untracked while the runner is between batches makes preflight mark the next
   batch invalid → re-approve it.
+- 22:15 B9/R63 analysed: FAIL (X40) — LeadFloorContinuous bought nothing (responsiveness x0.99) and
+  overshoot ticked up a print step on 3 cells; clamp kept, default untouched. Deleting the spent lever is left
+  to the maintainer.
