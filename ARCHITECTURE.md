@@ -1032,7 +1032,9 @@ is drawn, while the camera transform the LOD measures from is kept. Every drone 
 pause, alone). `fixedDeltaTime` is untouched, so each physics step is the same size and only the steps
 per rendered frame grow. Every sidecar records `timeScale`/`fixedDeltaTime`, and `index-captures --check`
 flags any capture whose game/wall ratio is off it by >2% or that stalled on >2% of its rows. That guards
-each capture; whether k>1 flies the same as 1x is settled only by an A/B against R48+R49.
+each capture; whether k>1 flies the same as 1x is settled only by an A/B against R48+R49. Settled so
+far: 2× (R50) and 3× (R52) fly the same. 4× (R53) also flies the same but bursts frames, so it fails
+`--check`, and a flagged `--check` exits 1, which makes autorun exit 1.
 
 **v1.0.0 — that write is a LOAN, and `EndBatch` gives it back.** `ArmBatchEntry`'s overwrite of
 `ScenarioCardSet` is deliberate and unchanged, but nothing restored it: after the last fleet the setting

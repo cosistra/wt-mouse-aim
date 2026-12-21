@@ -130,6 +130,7 @@ if ($n -gt 0) {
     Copy-Item $log (Join-Path $out.FullName "LogOutput-$run.log") -Force
     if (Test-Path "$ll\Player.log") { Copy-Item "$ll\Player.log" (Join-Path $out.FullName "Player-$run.log") -Force }
     $summary += python "$repo\debugtests\index-captures.py" --check $run | Out-String
+    if ($LASTEXITCODE -ne 0) { $status = 'flagged'; $summary += "autorun ${run}: --check flagged this batch (clock or lanes), exit 1" }
     $summary | Set-Content (Join-Path $out.FullName 'autorun-summary.txt')
 }
 $summary | Write-Host

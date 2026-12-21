@@ -219,6 +219,10 @@ CSVs are the source of truth.
   capture median. A failure means Unity dropped simulated time or ran physics in stalled bursts.
   Baseline R44/R46–R48: speed 0.994–1.002, hitches ≤0.8%. This guards a time-scale speed-up per
   capture; it does not replace the 1×-vs-N× A/B that certifies the speed-up in the first place.
+  Captures under 2 s of wall time are not judged, because one frame of end quantization is already
+  more than 1% of the ratio. Each CLOCK row counts as a flag, and `--check` **exits 1** on any flag,
+  which makes autorun exit 1. Certified speeds: 2× (R50) and 3× (R52). 4× fails the frame-burst
+  test with 10 lanes (R53), though its numbers match.
 - `--diff RUNA RUNB [--metric M] [--tag T]` — per (airframe, card, tag): `mean ± stdev%` in both
   batches and the B/A ratio, railed and `arm` segments excluded, grouped the way `compare-runs.py`
   groups and never pooled across airframes.
