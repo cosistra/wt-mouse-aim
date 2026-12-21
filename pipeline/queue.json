@@ -467,7 +467,7 @@
     },
     {
       "id": "B20",
-      "status": "proposed",
+      "status": "analysed",
       "queue": "e9-pitch-ff",
       "timeScale": 3,
       "backlog": "Step-regime gate and responsiveness test for PitchRateFeedForward (B18's lever). The feed-forward is NOT inert on steps: a marker step is a one-frame jump, so the low-passed marker rate is an impulse whose integral is the step's body-pitch component, and the lever commands the nose through the step on top of the P term. Card e9-pitch-ff = e7v4-yaw-int verbatim (oblique-6-c geometry, 10 lanes, repeat 9) with armToggle Control/PitchRateFeedForward, tags yi4 -> pf",
@@ -482,7 +482,8 @@
       "costMin": 7,
       "unblocks": "a PitchRateFeedForward default (B18 PASS + B20 PASS or NULL)",
       "dependsOn": "the B18 lever; best flown after B18's verdict but answers a separate question",
-      "rank": 3
+      "rank": 3,
+      "verdict": "FAIL on stability (1), (2), (4), (5); (3) is unmeasurable (wobbleEpisodesOutP deleted v1.0.5, NULL). The unclamped feed-forward turns each 6 deg step into a 0.20 rad/s filtered up-rate impulse, a 0.35-0.55 stick kick (peak |outP| tSeg 0-0.5 0.42-0.70 v 0.07-0.32), whose integral double-counts the elevation half: time to 1 deg x0.48-0.84 on 9 lanes (Darkreach x1.55, to 2 deg x1.105, n 4 v 2 PROVISIONAL), but overshootElDeg above arm A max on 24/40 lane-legs (18/20 up legs x1.6-6.3, Fighter1 obUL6 0.15->0.94 deg, every replicate, not a print-floor miss), aoaPeakDeg +10-18 pct on 15, one extra pitch reversal on EW1/Darkreach, az overshoot up on 5 lanes, no ring. Scorecard B v A x1.01/x1.00 (responsiveness <= 0.95 not met); control v R48+R49 x1.00/x1.00 and v R70 arm A x1.00/x1.00. The fix the data points at is gating the RAW per-tick up-rate sample at _rpsRefNow (0.37-0.57 rad/s; step sample 4.4 rad/s, R73 sweep 0.044), not a cap/slew on the filtered rate (a 0.1 rad/s cap keeps ~80 pct of the integral); LAW-LEDGER L29, LAW-CHARACTERIZATION s7 #83, default stays OFF."
     }
   ]
 }
