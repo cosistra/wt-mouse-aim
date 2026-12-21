@@ -77,8 +77,8 @@ https://github.com/user-attachments/assets/00afefa5-f5c9-479c-9c92-4d6c2e1452b7
 - **Clean HUD by default.** Out of the box you see just the reticle, the airframe marker, and the
   Fly Level banner. The diagnostic readouts (status, live stick command, anomaly/phase) are hidden
   behind `ShowDebugHud` for tuning.
-- **Live tuning (F1).** 50+ parameters — sensitivity, gains, the roll-then-pull behaviour,
-  camera, HUD — all tunable in-game with sensible defaults out of the box.
+- **Live tuning (F1).** About 20 player settings (mouse, flight, camera, HUD), plus more under
+  "Advanced settings". Each one has a plain one-line description, and the defaults work out of the box.
 
 ## How it works (under the hood)
 
@@ -157,10 +157,12 @@ First launch writes the config to `<game>\BepInEx\config\com.no.wtmouseaim.cfg`.
 
 ## Tuning
 
-Everything is live-tunable via F1, grouped into config sections: **Aim** (sensitivity,
-smoothing, cone), **Control** (the instructor's gains and the roll-then-pull behaviour),
-**Camera**, **FlyLevel**, and **HUD** (overlay, the `ShowDebugHud` readout toggle, and diagnostic
-logging). Sensible defaults ship out of the box; the in-game descriptions explain each knob. If a
+Everything is live-tunable via F1, in five groups: **Mouse Aim** (on/off, sensitivity, smoothing,
+free look), **Flight** (responsiveness, helicopters, Fly Level, stick takeover), **Camera**, **HUD**
+(overlay, G-LOC grey-out) and **Diagnostics** (logs and the recorder, under "Advanced settings").
+A sixth group, **Developer internals**, also sits under "Advanced settings". It holds the control law's
+tuned gains and test switches. Leave it alone; the reset button restores it if you changed something.
+The `.cfg` file keeps its old section names, so updating never resets your settings. If a
 command ever misbehaves, the mod writes a single compact `[anomaly]` line to the BepInEx log —
 handy for bug reports.
 

@@ -5,6 +5,17 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **Player-facing: the F1 menu is regrouped (display only).** The public build shows five categories in
+  menu order: Mouse Aim, Flight, Camera, HUD, and Diagnostics (advanced). That is 21 rows by default
+  and 18 more under "Advanced settings" (`FlyLevel/Enabled` stays, as an advanced Flight row; the plan's merge was skipped). Each visible tooltip is now one or two plain sentences. The
+  history those tooltips carried (v0.25 bank servo, v0.48–v0.50 handoff and reorient, the cursor
+  instrument) is already in this file under those versions.
+  The 49 law gains, A/B levers and log thresholds sit in one folded category, "6 · Developer internals
+  (leave alone)", and their tooltips open with a leave-it-at-default notice. **No Section or Key
+  changed**, so no saved value resets and no card pin or arm breaks. The harness build has null tags:
+  its menu is today's sections with today's text, and only the section order follows the regrouped
+  binds. `debugtests/test-f1-menu.py` asserts the tagging and the category order.
+
 - **Law (refactor, bit-identical by construction):** `ApplyEvolvedLegacy` no longer recomputes the
   turn-rate demand (settle-exit ramp → marker-rate feed-forward → achievability cap → atan bank) from
   `azErrPred`/`omegaMax`; it receives Apply's `bankTR`, the only copy now. Same float ops in the same

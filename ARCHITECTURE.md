@@ -2023,6 +2023,16 @@ flowchart LR
     class logline,csvcomment art
 ```
 
+**The F1 headings are not the sections (v1.0.7).** The `sec` node above lists cfg *sections*, the
+`Section/Key` that saved values, card pins and A/B arms resolve against. In the public build the F1
+menu instead shows display *categories*, set through `ConfigurationManagerAttributes.Category`. There
+are five player categories, built with `Cfg.Ui(category, position)`. The 49 law, lever and log knobs go
+into one folded "Developer internals" category, through the shared `Cfg.Dev` tag and the `Internal`
+tooltip prefix. ConfigurationManager orders categories by **first appearance** among the entries it
+shows, so the bind order in `Cfg.Bind` is the menu order, and every player bind must stay above the
+first `Dev` bind. `debugtests/test-f1-menu.py` asserts both. The harness build has null tags, so its
+F1 menu is the sections.
+
 The tuning loop this enables: **fly → F1 → change a gain → feel it immediately → write the good value
 back into `Cfg.cs` defaults.** A config change made mid-recording is stamped into the CSV, so a
 recording always explains what it was flown with.
