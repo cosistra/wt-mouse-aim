@@ -43,3 +43,10 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - 22:05 B8/R62 + B9/R63 flew clean (ok, 0 flags). v3 lever merged (dc0588e, both builds + arch green,
   pushed), B10 approved; runner waits for the planner to commit its card (untracked cards block preflight).
   B8 analyst running; B9 analyst after it.
+- 22:11 Planner added B11 (v3 yaw on a 2.5 deg/s track), B12 (PitchTrueIntegral, lever needed),
+  B13 (roll cycle at 341-440 m/s). B11 + B13 approved; runner flying B10 → B11 → B13. B8/R62 analysed (L22):
+  below-nose 28 deg steps close ~3x slower on 6/10 airframes, correlated with the upright belowSuppress
+  hand-off; next = BelowAlignSuppress arm on oblique-28. PitchTrueIntegral lever written on branch pti
+  (a3e25c1, both builds + checks green), held until B10 passes. B9 analyst + planner running.
+  Note: a planner card left untracked while the runner is between batches makes preflight mark the next
+  batch invalid → re-approve it.
