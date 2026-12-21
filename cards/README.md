@@ -235,7 +235,7 @@ run key is pressed; the pilot only has to be *in* the right aircraft. What the d
 `rotor-hover`/`rotor-bob`, the two that still need a human, because an ungated card gets no placement
 and the hover has to exist before the card starts.
 
-### Attribution A/B — one checkbox per experiment (4 cards)
+### Attribution A/B — one checkbox per experiment (2 cards; 4 until 2026-12-21)
 
 > **`e2-rel-turn-lead` was DELETED**, along with the `Control/RelativeTurnLead` knob and its branch,
 > after its A/B came back spent: the lever separated `leadDeg` 38× and moved the standing error
@@ -244,8 +244,10 @@ and the hover has to exist before the card starts.
 > replicate on the same arm while each capture still labels itself `arm=0`/`arm=1`, i.e. a complete,
 > well-formed, entirely fictional A/B. That is the exact silent null the arm machinery exists to
 > prevent, so a deleted card beats a card that warns. Its R39-D captures are archived and analysed.
-> **The sweepable set is now four levers at five `Arm()` sites** (`BelowAlignSuppress`,
-> `AlignRateLead`, `MarkerRateFeedForward` ×2, `IntegralStallGate`), down from five at six.
+> **`e1b-align-lead` and `e3-marker-ff` were DELETED 2026-12-21 for the same reason**, with the
+> `AlignRateLead` and `MarkerRateFeedForward` knobs; both levers are now hard-wired ON (their shipped
+> default; A/Bs spent in R39-D and ledger A2). The sweepable set is six levers at six `Arm()` sites —
+> see `ARCHITECTURE.md` v0.94.
 
 [`LAW-CHARACTERIZATION.md`](../LAW-CHARACTERIZATION.md) → *Batch 4* is the spec. Each card is an
 **existing** card's geometry copied verbatim with the knob wired in via `armToggle` and `repeat: 8`
@@ -279,13 +281,16 @@ made every previous A/B measure the clamp.
 |---|---|---|---|
 | `e1-below-suppress` | `Control/BelowAlignSuppress` | `oblique-below` | on-arm `terminalOffDeg`/`rollYawOpposedPct` below the off arm and the mirror pairs closer together. No separation = the v0.85 fix does nothing where it was aimed |
 | `e1-below-control` | `Control/BelowAlignSuppress` | `oblique-6` | **the control — the arms must be indistinguishable.** `alignFracH` is ~0 on the horizon-centred diamond, so any arm separation beyond this card's own mirror-pair spread is a regression *and* invalidates `e1-below-suppress` |
-| `e1b-align-lead` | `Control/AlignRateLead` | `oblique-below` | on-arm `overshootAzDeg`/`stickFlipRateR` down at no cost in `terminalOffDeg`. Up = finding 17's 64% roll-damping side effect is what the knob actually does |
-| `e3-marker-ff` | `Control/MarkerRateFeedForward` | `sweep-slow` | same rail gate, then on-arm mean \|azErr\| down. Arms matching *while unrailed* extends finding 16 (0.0000 of roll stick above the rail) rather than closing it; `aimRate` on both arms is what separates a null from "never fired" |
 
-`e1b` is a separate card rather than a second arm on `e1-below-suppress` for the reason Batch 4
-gives: armed together, a below-suppression change and a 64% roll-damping change are unattributable.
 Each is 8 replicates — 5.1 min for an oblique card, 6.1 for a sweep, ~22 min for all four, **and that
 is the same ~28 min whether each flies one airframe or eight** (see the paragraph above).
+
+### `e7-yaw-int` / `e7b-yaw-int-dwell` — the yaw integrator, armed (backlog #81)
+
+`Control/YawTrueIntegral` swept ABBA on ten lanes. `e7-yaw-int` is `oblique-6-c` verbatim (tags
+suffixed `yi`), so R48/R49 are its control; `e7b-yaw-int-dwell` is `ob-dwell-2` verbatim and asks
+whether the integrator hurts a moving marker (fly `ob-dwell-2` unarmed in the same batch). Pass and fail
+are in each card's `note` and in `LAW-CHARACTERIZATION.md` §7 #81.
 
 ### Follow-ups — cards written against a finding (4 cards)
 

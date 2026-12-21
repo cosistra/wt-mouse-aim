@@ -75,17 +75,15 @@ CFG_LEVER = re.compile(r"^\s*public static ConfigEntry<bool>\s+(\w+)\s*;.*\(A/B 
 # cannot be swept by armToggle at all — it has to be pinned in a card's config[] and flown as two
 # cards in one selection.
 LEVERS = [
-    "MarkerRateFeedForward",
     "IntegralStallGate",
     "BelowAlignSuppress",
-    "AlignRateLead",
     "AoaSchedFloorRelative",     # backlog #45 — schedule floor relative to the probed envelope
     "LeadFloorContinuous",       # backlog #14 — smooth lead floor instead of the hard clamp corner
     "PitchEffRelax",             # #20's else-branch: Max(_pitchEff, thresh) is a LATCH, not a floor
+    "YawTrueIntegral",           # #81 — the yaw fine integrator stops leaking inside the fine cone
 ]
-# MarkerRateFeedForward is read at BOTH lockstep sites (the shared omegaDes and
-# ApplyEvolvedLegacy's own omega), so seven levers = eight call sites.
-LEVER_SITES = 7   # 8 until 2026-12: EL re-read MarkerRateFeedForward for its own omega copy
+# One Arm() site per lever. MarkerRateFeedForward and AlignRateLead were deleted 2026-12-21 (hard-wired ON).
+LEVER_SITES = 6   # 8 until 2026-12: EL re-read MarkerRateFeedForward for its own omega copy; 7 until 2026-12-21
 
 PROJ = """<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -233,7 +231,7 @@ def source_checks() -> list:
         bad.append(
             f"ChaseController has {n} Arm(Cfg.*) call sites, expected {LEVER_SITES}. Adding a lever "
             f"means updating LEVERS/LEVER_SITES here; losing one means a site stopped being swept "
-            f"(MarkerRateFeedForward has TWO, and they must stay in lockstep)."
+            f"(each lever has exactly one site)."
         )
     return bad
 

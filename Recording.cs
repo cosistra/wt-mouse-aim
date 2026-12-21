@@ -157,7 +157,7 @@ namespace NuclearOptionMouseAim
             // fired": both look like a smaller azimuth lag in a turn segment, and the second one is a
             // measurement artefact. It is also the falsifier for the A/B — the column must be ~0 through
             // every step-and-hold segment and ~the card's sweep rate through turn360, on BOTH sides of
-            // the MarkerRateFeedForward toggle (the signal is always computed, only its use is gated).
+            // the old MarkerRateFeedForward toggle (hard-wired ON since 2026-12-21).
             "aimRate," +
             // v0.83. The two decision variables behind the sustained-turn fixes, for exactly the reason
             // aimRate exists: both changes make a standing azimuth lag smaller, and so does the fix never

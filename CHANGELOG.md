@@ -5,6 +5,14 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **Two spent A/B switches deleted, one new one armed (harness-facing; the public law is unchanged).**
+  `MarkerRateFeedForward` and `AlignRateLead` are gone from the cfg and hard-wired ON, which is what
+  every release since v0.78/v0.85 flew; an old cfg line with either key is ignored. Their cards
+  `e1b-align-lead` and `e3-marker-ff` are deleted with them. New `YawTrueIntegral` (default OFF,
+  backlog #81): the yaw axis has no true integral, so the nose parks 0.07–0.41° short on a hold, and
+  NO 0.35's softer FS-12 yaw (FBW `yawTightness` 4 → 1) made that 2.6× worse on `Fighter1`
+  (`LAW-LEDGER.md` G10). Cards `e7-yaw-int`, `e7b-yaw-int-dwell`.
+
 - **Player-facing: the F1 menu is regrouped (display only).** The public build shows five categories in
   menu order: Mouse Aim, Flight, Camera, HUD, and Diagnostics (advanced). That is 21 rows by default
   and 18 more under "Advanced settings" (`FlyLevel/Enabled` stays, as an advanced Flight row; the plan's merge was skipped). Each visible tooltip is now one or two plain sentences. The

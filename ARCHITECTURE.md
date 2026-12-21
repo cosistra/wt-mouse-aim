@@ -533,8 +533,9 @@ one-caller pair, because neither fails to compile.
 
 #### v0.94 — the A/B sweep seam
 
-The seven `(A/B lever)` bools are read as `Arm(Cfg.X)` rather than `Cfg.X.Value` at exactly seven
-sites (one each; eight until 2026-12 — see above), so a swept aircraft
+The six `(A/B lever)` bools are read as `Arm(Cfg.X)` rather than `Cfg.X.Value` at exactly six
+sites (one each; eight until 2026-12 — see above; seven until **2026-12-21**, which deleted the spent
+`MarkerRateFeedForward` and `AlignRateLead`, both hard-wired ON, and added `YawTrueIntegral` #81), so a swept aircraft
 flies *its* arm and everything else reads the live config. (Five levers / six sites until
 **v0.99.1** retired `RelativeTurnLead` — a spent A/B lever is deleted outright, knob and branch,
 rather than left defaulted; four / five until **v1.0.5** added `AoaSchedFloorRelative` (#45),
@@ -567,8 +568,8 @@ and also asserts those three source properties, none of which fails to compile
 - **v0.78** adds the marker-rate feed-forward: `_aimAzRateFilt` (signed marker azimuth rate, same
   `HdgRateTau` LPF as `_headingRateFilt`) is added at UNIT gain to `omegaDes` (one site since
   2026-12; `ApplyEvolvedLegacy` flies the resulting `bankTR`), before the achievability cap so `omegaMax` bounds it — the fix for the standing 9.5° lag a
-  P-only loop must hold to fly a sweeping marker; gated by `Cfg.MarkerRateFeedForward` as the
-  in-session A/B lever.
+  P-only loop must hold to fly a sweeping marker. Was gated by `Cfg.MarkerRateFeedForward`; that A/B
+  was spent (R39-D) and the knob deleted 2026-12-21, so the term is unconditional.
 
 - **Do not "restore" it from the R39 null.** (b) `Cfg.IntegralStallGate` — `_iPitch`/`_iYaw` wound
   on `fineBlend`, i.e. on error **magnitude**, so the anti-residual term was identically zero at
@@ -579,7 +580,7 @@ and also asserts those three source properties, none of which fails to compile
   bank a straight-down target reads abeam), and its `(1 − lateralHold)` factor gated it on the very
   azimuth error roll-to-align creates (51% of the suppression removed, on 88% of ticks).
 
-- (b) `Cfg.AlignRateLead` — the `eAlign` channel was a pure `phi/90` P map; `phi` is now led by the
+- (b) the rate lead (was `Cfg.AlignRateLead`, deleted 2026-12-21, unconditional) — the `eAlign` channel was a pure `phi/90` P map; `phi` is now led by the
   new measured `_phiRateFilt` (same `HdgRateTau`, zeroed **and invalidated** under `EAlignLatGate`)
   times `Cfg.RollDamping` as the lead time, stood down inside `phiWrapGate` where the two-rate
   anti-relay slew owns the dynamics.
@@ -622,6 +623,13 @@ and also asserts those three source properties, none of which fails to compile
   attack tau on it. The one closed-gate window inside a rail-to-rail relay is the zero crossing, which
   is short against the 1.0 s release tau. Also moves every scored leg's **initial condition**, not
   just its steady state.
+
+- **(d) `Cfg.YawTrueIntegral` (backlog #81, 2026-12-21, default OFF)** — the yaw axis has no true
+  integral anywhere: the game's yaw FBW is P-only (`inputs.yaw = −yawTightness·remap·(ω − cmd)`; its pitch
+  loop has an `i` term) and `_iYaw` leaks at `FineIntegralLeak`, so it settles at `ki/leak` ≈ 1.6× the
+  error against ~11× of P — measured 1.57–2.16 on 9 of 10 airframes (`Darkreach` 0.15: `yawCapped`).
+  ON, fixed-wing only and inside the fine cone only, scales the wind rate by `1 + 3·fineBlend` and the
+  leak by `1 − fineBlend`; at `fineBlend = 0` it is today's integrator exactly. `LAW-LEDGER.md` G10.
 
 - **#21 (`lateralHold` rails at 7.5°) needed no new knob and got none.** The rail point already *is*
   `Cfg.EvolvedAlignHoldDeg` — `lateralHold = clamp01((|azErr| − FineBankDeadzone)/EvolvedAlignHoldDeg)`,

@@ -1466,8 +1466,8 @@ namespace NuclearOptionMouseAim
                 // the wrong observable for a term that moves the bank TARGET, and reading it as one is what
                 // made GENERALITY-REVIEW finding 16 call this inert. Off, the aircraft SKIDS instead: mean
                 // |outY| 2-4x higher, _iYaw saturating against the deficit the bank channel should supply.
-                // MarkerRateFeedForward is the A/B lever: off = bit-identical to v0.77, no restart needed.
-                if (Arm(Cfg.MarkerRateFeedForward)) omegaDes += _aimAzRateFilt * Mathf.Deg2Rad;
+                // Was the MarkerRateFeedForward A/B lever; hard-wired ON 2026-12-21 (A/B spent, R39-D).
+                omegaDes += _aimAzRateFilt * Mathf.Deg2Rad;
                 // ACHIEVABILITY CAP (v0.55) — the low-speed anti-windup. Below corner speed the FBW's
                 // deliverable pitch rate collapses (x q_ratio, see the probe above) but the turn-rate
                 // demand didn't know that: it kept asking for a turn the plane can't fly, the bank target
@@ -1554,7 +1554,16 @@ namespace NuclearOptionMouseAim
                     if (_engY > 0f) _iYaw = 0f;
                     else if (!yawCapped) // v0.55 anti-windup: same freeze while the turn-rate demand is
                     // beyond the achievable pitch rate — the heading can't close any faster than the cap.
-                        _iYaw   = Mathf.Clamp(_iYaw   + ( local.x * ki * iGate - _iYaw   * leak) * dt, -iCap, iCap);
+                    {
+                        // #81 YawTrueIntegral (A/B, default off): the game's yaw FBW is P-only, so this is the
+                        // only integral on the axis, and its leak pins it at ki/leak ~1.6x the error near the
+                        // target (R48: 0.07-0.41 deg standing azErr). Inside the fine cone, fade the leak out
+                        // and raise the wind rate up to 4x; outside it, today's integrator exactly.
+                        // ponytail: the 3 (=4x) sets the integrator time constant to ~3.5 s against an 8 s leg;
+                        // derive it from the measured P gain if a lane shows a slow yaw overshoot.
+                        float yb = (!_collective && Arm(Cfg.YawTrueIntegral)) ? fineBlend : 0f;
+                        _iYaw   = Mathf.Clamp(_iYaw   + ( local.x * ki * (1f + 3f * yb) * iGate - _iYaw   * leak * (1f - yb)) * dt, -iCap, iCap);
+                    }
                 }
                 else { _iPitch = _iYaw = 0f; }
 
@@ -2034,7 +2043,7 @@ namespace NuclearOptionMouseAim
             // ponytail: RollDamping is the reused derivative time; split it out only when a capture shows the
             // align channel wants a different lead than the wings-level channel (the probe-based replacement
             // would be a measured stick->roll-rate lag, i.e. a roll twin of _pitchEff).
-            _phiLead = (Arm(Cfg.AlignRateLead) && Mathf.Abs(phi) <= phiWrapGate)
+            _phiLead = (Mathf.Abs(phi) <= phiWrapGate) // was the AlignRateLead lever; hard-wired ON 2026-12-21
                      ? _phiRateFilt * Cfg.RollDamping.Value : 0f;
             float eAlignTgt = (lateral > EAlignLatGate) ? Mathf.Clamp((phi + _phiLead) / 90f, -1.5f, 1.5f) : 0f;
             // Two-rate slew (single MoveTowards, so it's continuous at the gate — no exit snap if phi sweeps

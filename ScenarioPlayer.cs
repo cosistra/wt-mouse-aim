@@ -1336,8 +1336,8 @@ namespace NuclearOptionMouseAim
         // =========================================================================================
         // --- CARD-OWNS BEGIN ---
         // The TOML text a card declares for `spec`, or null when it declares nothing. Both sides go
-        // through SplitSpec, so a card writing "MarkerRateFeedForward" and a caller asking for
-        // "Control/MarkerRateFeedForward" are the same key — one grammar, three spellings, no drift.
+        // through SplitSpec, so a card writing "YawTrueIntegral" and a caller asking for
+        // "Control/YawTrueIntegral" are the same key — one grammar, three spellings, no drift.
         internal static string DeclaredText(CfgOverride[] config, string spec)
         {
             if (config == null || !SplitSpec(spec, out string sec, out string key)) return null;
