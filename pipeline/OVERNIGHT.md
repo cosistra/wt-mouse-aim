@@ -34,3 +34,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - ~21:56 B7/R61 flew clean (ok, 0 clock flags → B5/B6 flags were battery). Ring merged (a3d1977, both builds
   + check-architecture + test-lane-frame green, pushed). B8 + B9 approved (overnight), flying. B7 analyst
   queued behind B6's (same docs).
+- 21:58 B6/R60 analysed: FAIL (stability; responsiveness x0.56 passed) → v2 not shipped (X38). Wrote v3 lever
+  on branch yti-v3 (dedcf72: wind boost only while the yaw error is parked), card e7v3-yaw-int, both builds +
+  checks green. Row B10 proposed; merge + approve after B9 (runner ignores needsLever). B7 analyst running.
+  DLL snapshot dll-history/v1.0.7-dedcf72-harness.dll (law = v3 lever, default OFF).
