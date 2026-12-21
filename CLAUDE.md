@@ -136,7 +136,7 @@ silently has no F2/F6/F4 keys. `release.ps1` builds the default and refuses a DL
 type. When adding a harness call site outside those three files, wrap it in `#if HARNESS` and build
 BOTH configurations before handing back.
 > **Local automation:** this repo's maintainer has git-ignored Claude Code hooks under `.claude/hooks/`
-> that auto build+deploy on any `*.cs` edit. A fresh checkout has **no** hooks — run the two commands
+> that auto-build (compile check, no deploy since v1.0.7 — autorun owns the installed DLL) on any `*.cs` edit. A fresh checkout has **no** hooks — run the two commands
 > above manually (the DLL is locked while the game is running, so close it first).
 
 ## Debugging in-game
@@ -403,7 +403,7 @@ maintainer's tree has that yours won't:
   was derived from it. Too big for git (`debugtests/.gitignore`); rebuilt by `index-captures.py` from
   raw captures, so it is reproducible in principle but not cheaply.
 - `debugtests/archive/` (~508 MB) — the raw per-batch CSV dumps already indexed into the db above.
-- `.claude/hooks/`, `.claude/settings.local.json` — the auto build+deploy hooks and local deploy paths.
+- `.claude/hooks/`, `.claude/settings.local.json` — the auto-build hook (compile check only) and local paths.
 - `plans/` — design plans agreed but **not yet built** (parked "potential improvements"). Drop a new
   standalone markdown file here instead of starting code when an idea should be captured for later.
 
