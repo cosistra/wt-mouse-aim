@@ -73,3 +73,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   CAS1/COIN. Wrote #82 lever BelowSuppressClosureGate (release once per manoeuvre when the pushover stalls),
   card oblique-28-bsg (+ pure-down leg), merged 7f0dae8, DLL snapshotted; B17 approved and flying.
   Analysts on B12, B13; planner running.
+- 22:51 B12/R69 analysed: FAIL by the letter (L24) but the best result tonight — PitchTrueIntegral cut the
+  banked-track body-vertical lag x0.46 and azErr x0.52-0.69 on 8/8 keys; the 3 stability misses sit at the
+  0.01 deg print floor (no hunt). Default NOT flipped (pre-registered). Next: same lever on a step card with an
+  unload + reversal, clauses above the print floor. B15 analyst started (B13 still running).
