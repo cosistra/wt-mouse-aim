@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.0.6 -->
+<!-- ARCH-VERSION: 1.0.7 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -250,7 +250,7 @@ flowchart TB
     ctx -->|yes| regime["choose cursor regime"]
     regime --> r1["<b>aimCapture</b> — hidden + lockState=None<br/>we own the mouse; Win32 recentre each frame"]
     regime --> r2["<b>flyHidden</b> — hidden + Locked<br/>the game's own flying regime (free-look lives here)"]
-    regime --> r3["<b>visible</b> — normal pointer<br/>menu / map / pause / UI flag"]
+    regime --> r3["<b>visible</b> — normal pointer<br/>menu / map / pause / UI flag<br/>or the game window NOT focused (v1.0.7)"]
 
     r1 --> read["ReadMouseDelta (Win32)<br/>GetCursorPos − screen centre, then warp back<br/>×0.1 to match Unity's legacy axis scale"]
     read --> smooth["one-pole smoothing<br/>MouseSmoothing"]
@@ -272,7 +272,9 @@ flowchart TB
 until the window receives a focus event (an alt-tab), so aiming was broken on a fresh launch. Reading
 the OS cursor gives a true hardware delta from frame 1. The recentre-each-frame trick also means big
 sweeps never clamp at the desktop edge. `lockState = None` during capture is essential: `Locked` would
-let Unity warp the cursor too and zero our own delta.
+let Unity warp the cursor too and zero our own delta. **Focused only (v1.0.7):** `SetCursorPos` moves the OS pointer whether or not the game has focus, so
+`flyHidden` (and with it both capture regimes) requires `Application.isFocused` — an alt-tabbed game
+that keeps updating must not pin the desktop pointer. The game's `CursorManager` uses the same rule.
 
 **Writers of the aim vector** (there are only three, deliberately): the mouse nudge above; the cone
 clamp; and `SetAimForward`, which the chase calls during manual flight so that releasing the stick
@@ -990,6 +992,38 @@ of it. `ArmBatchEntry` writes the real `Cfg.ScenarioCardSet` rather than a priva
 column — and it is only ever called with the sky empty, which is what keeps `SettingChanged` from
 stamping a `# cfg` line into someone else's open capture. `DespawnAll` drops the queue: the panic key is
 an abort, not a pause.
+
+**v1.0.7 — AUTORUN: the queue with nobody at the keyboard.** `harness/autorun.ps1 -Queue "<queue>"`
+preflights the queued cards and the range, deploys the harness DLL (and puts the old one back after),
+then boots `NuclearOption.exe -autoHost -mission WTM-Range -state SinglePlayer -socket Offline
+-closeafter <cap>` with `WTM_AUTORUN=<queue>` in its environment. `TestDrone.AutorunInit` (from `Awake`)
+sets the queue, `DroneEnabled`, `Enabled`/`WriteControl` **in memory**, with `SaveOnConfigSet` off so the
+operator's cfg is never written, and forces `Application.runInBackground`. `AutorunTick` (from `Update`,
+unscaled clock) waits for a server-side `Spawner`, **refuses and quits unless the state is SinglePlayer
+and the loaded key is `WTM-Range`** (the silent Free Flight fallback), settles 15 s, calls
+`RequestLaunch` once, and finishes on the `BatchCount > 0 → 0` edge plus 5 s with the sky empty. It
+writes `BepInEx/wtm-autorun.done` (status / RunTag / R-index / queue) and calls `Application.Quit`. The
+script then indexes, archives (with `LogOutput`/`Player` logs and `autorun-summary.txt`) and **exits 0
+only when status is `ok` AND the run has indexed captures**, because a fleet whose every lane was
+refused also ends "cleanly". Inert without the env var; compiled out of the public DLL with the rest of
+`TestDrone`.
+**The operator keeps the machine (R45).** `-autoHost` seats the host in a live jet, and the first autorun
+steered it off the laptop trackpad while `SetCursorPos` pinned the desktop pointer. So `AimRig` treats
+the host as having no context while `TestDrone.AutorunActive` (the cursor is never taken),
+`PilotPlayerStatePatch.HostIdle` leaves that jet wholly to the game (no chase toward a marker nobody sets), the aim
+regimes all require `Application.isFocused` (both builds — see L1.2), and the script starts the game
+`-WindowStyle Minimized`. The drones never read the mouse; their demand is the card's.
+
+**The camera must stay on the ring (R47).** NO 0.35 added a physics LOD: an uncrewed aircraft spawns
+merged (`simplePhysics`, one body) and `Aircraft.CheckRadarAlt` flips it complex within 15 km of the
+camera and back to simple beyond 22 km, only under 2 g. 0.34.1 kept every local aircraft complex. The
+camera rides the host's jet, so an unflown one dragged it off the ring and the harness ended up measuring
+the merged model, which departs on nearly every airframe while complex replicates match R44. So
+`FreezeHost` makes every body of the host's jet kinematic before `RequestLaunch`, pinning the camera at
+the ring centre (lanes ~9.7 km out). `AutorunTick` also sets the main camera's `cullingMask` to 0: nothing
+is drawn, while the camera transform the LOD measures from is kept. Every drone logs
+`[drone] #N physics -> SIMPLE|complex` on each flip, and every `# entry` line carries `simple=` and
+`camM=`. Filter out `entry_simple = 1` in any 0.35 analysis.
 
 **v1.0.0 — that write is a LOAN, and `EndBatch` gives it back.** `ArmBatchEntry`'s overwrite of
 `ScenarioCardSet` is deliberate and unchanged, but nothing restored it: after the last fleet the setting

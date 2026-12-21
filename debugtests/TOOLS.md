@@ -21,6 +21,7 @@ All tools are **stdlib-only Python**, run from the repo root, and every one has 
 | `compare-runs.py` | run-to-run spread by airframe+card+arm | [compare](#compare-runspy--comparing-runs) |
 | `check-architecture.py` | does `ARCHITECTURE.md` still match the code? | `CLAUDE.md` → Keeping the diagram current |
 | `index-decompiled.py` | reverse a `:NNNNN` citation into a type/member | [decompile index](#index-decompiledpy--the-decompile-index) |
+| **`harness/autorun.ps1`** | fly a queue with nobody at the keyboard: boot → fly → quit → index → archive; exit 0 only with captures | `ARCHITECTURE.md` L1.6, *v1.0.7 AUTORUN* |
 | **flying a batch** | the whole unattended procedure | [harness](#uncrewed-drones--the-harness-procedure), [run board](#the-harness-run-board), [sandbox](#hand-flying-the-law-the-sandbox-key) |
 | `test-card-owns.py` | does a card's declared value beat the F1 value? | [ownership](#test-card-ownspy--the-ownership-rule) |
 | **source-region tests** | compile a region of the shipped C# and assert on it | [arm](#test-arm-schedulepy--concurrent-ab-arms), [respawn](#test-lane-respawnpy--dead-lane-respawn), [collective](#test-collective-holdpy--the-rotorcraft-collective-hold), [grammar](#test-spec-grammarpy--config-spec-grammar), [fleet](#test-fleet-resolvepy--fleet-resolvers-and-the-entry-speed-gate), [lane](#test-lane-framepy--lane-frame--ring), [card model](#test-card-modelpy--card-deserialisation), [ownership](#test-card-ownspy--the-ownership-rule), [board](#test-board-mathpy--the-run-boards-arithmetic) |

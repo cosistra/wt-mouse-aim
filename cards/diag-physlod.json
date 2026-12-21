@@ -1,0 +1,66 @@
+{
+  "name": "diag-physlod",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "FastBomber1, EW1, Fighter1, Darkreach",
+  "note": "DIAGNOSTIC (R46 follow-up, v1.0.7). oblique-6-c's geometry and pins, with the two airframes that departed after replicate 1 on R46 (EW1 lane 8, FastBomber1 lane 9) moved to lanes 1-2, plus Fighter1 (moved ~2x) and Darkreach (clean on R46, far lane). Separates ring position from airframe, read against the '[drone] physics ->' log lines and the entry_simple / entry_camM columns (NO 0.35 physics LOD: uncrewed spawns merged; complex <15 km from the camera, simple >22 km, only under 2 g). Not a law measurement.",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 3,
+  "armToggle": "none",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0,
+      "el": 4.24
+    },
+    {
+      "tag": "obDR6",
+      "dur": 8,
+      "az": 4.24,
+      "el": 0
+    },
+    {
+      "tag": "obDL6",
+      "dur": 8,
+      "az": 0,
+      "el": -4.24
+    },
+    {
+      "tag": "obUL6",
+      "dur": 8,
+      "az": -4.24,
+      "el": 0
+    },
+    {
+      "tag": "obUR6",
+      "dur": 8,
+      "az": 0,
+      "el": 4.24
+    }
+  ]
+}

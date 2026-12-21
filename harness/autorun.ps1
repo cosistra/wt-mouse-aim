@@ -1,0 +1,122 @@
+<#
+Unattended harness batch: boot the game into WTM-Range, fly -Queue, quit, then index and archive.
+
+    ./harness/autorun.ps1 -Queue "oblique-6-c"                  # one fleet
+    ./harness/autorun.ps1 -Queue "a;b,c" -TimeoutMin 90         # ScenarioBatchQueue syntax
+
+It deploys the HARNESS DLL for the run and puts the DLL that was there back afterwards. The queue
+reaches the mod through the WTM_AUTORUN env var, never through the cfg file
+(TestDrone.AutorunInit). Exit code 0 means it flew AND indexed captures; anything else is 1. The
+summary is printed and also saved beside the archived captures.
+#>
+param(
+    [Parameter(Mandatory)][string]$Queue,
+    [int]$TimeoutMin = 120,
+    [switch]$NoBuild
+)
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path -Parent $PSScriptRoot
+$game = ((& "$repo\build\locate-game.ps1") -split '\|')[0]
+$bep  = Join-Path $game 'BepInEx'
+$dll  = Join-Path $bep 'plugins\WTMouseAim\NuclearOption-MouseAim.dll'
+$log  = Join-Path $bep 'LogOutput.log'
+$done = Join-Path $bep 'wtm-autorun.done'
+$ll   = Join-Path $env:USERPROFILE 'AppData\LocalLow\Shockfront\NuclearOption'
+function Py { python @args; if ($LASTEXITCODE) { throw "python $($args[0]) failed ($LASTEXITCODE)" } }
+
+if (Get-Process NuclearOption -ErrorAction SilentlyContinue) {
+    throw 'Nuclear Option is running. Close it first: this script only ever stops a game it started.'
+}
+
+# --- preflight: only the queued cards (the full grid carries known baseline failures) ---------
+$names = $Queue -split '[;,]' | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique
+$files = @(foreach ($n in $names) {
+    $f = Join-Path $repo "cards\$n.json"
+    if (Test-Path $f) { $f } else { Write-Warning "card '$n' is not in cards/ (built-in?): not preflighted" }
+})
+# check-card predicts each card's capture count; the run must deliver it (a fleet whose every lane
+# was refused also ends "cleanly"). Unknown (0) when a queued card is a built-in.
+$expect = 0
+if ($files) {
+    $cc = python "$repo\debugtests\check-card.py" @files 2>&1 | Out-String
+    Write-Host $cc
+    if ($LASTEXITCODE) { throw 'check-card failed' }
+    if ($files.Count -eq $names.Count) {
+        $expect = ([regex]'(\d+) captures').Matches($cc) | ForEach-Object { [int]$_.Groups[1].Value } | Measure-Object -Sum | ForEach-Object Sum
+    }
+}
+Py "$repo\debugtests\check-mission.py" "$repo\harness\WTM-Range\WTM-Range.json"
+
+# --- install: harness DLL (old one backed up), cards, mission ----------------------------------
+$backup = Join-Path $env:TEMP 'wtm-autorun-dll.bak'
+# Only a PUBLIC DLL is ever backed up: a killed run skips `finally`, and backing up the harness DLL
+# it left behind would "restore" the harness into the install for good.
+if (-not (Select-String -Path $dll -Pattern 'TestDrone' -SimpleMatch -Quiet)) { Copy-Item $dll $backup -Force }
+elseif (-not (Test-Path $backup)) { throw "the installed DLL is a harness build and $backup is missing: deploy the public DLL first" }
+if (-not $NoBuild) {
+    $dotnet = 'dotnet'
+    if (-not (& dotnet --list-sdks 2>$null)) { $dotnet = Join-Path $HOME '.dotnet\dotnet.exe' }
+    & $dotnet build "$repo\NuclearOption-MouseAim.csproj" -c Release -p:Harness=true | Out-Host
+    if ($LASTEXITCODE) { throw 'harness build failed' }
+}
+$cardDir = Join-Path $bep 'config\wtmouseaim-cards'
+New-Item -ItemType Directory -Force $cardDir, "$ll\Missions\WTM-Range" | Out-Null
+Copy-Item "$repo\cards\*.json" $cardDir -Force
+Copy-Item "$repo\harness\WTM-Range\WTM-Range.json" "$ll\Missions\WTM-Range\" -Force
+
+# The run counter lives in <game> and restarts at 1 on a fresh BepInEx (it did for NO 0.35), so a
+# new batch would land in the corpus under an OLD tag. Keep it past the highest tag captures.db holds.
+$runFile = Join-Path $bep 'mouseaim-run.txt'
+$maxRun = [int](python "$repo\debugtests\index-captures.py" --query "SELECT max(CAST(substr(run_tag,2) AS INT)) FROM captures" --format csv | Select-Object -Last 1)
+$cur = 0; if (Test-Path $runFile) { [void][int]::TryParse((Get-Content $runFile -Raw).Trim(), [ref]$cur) }
+if ($cur -lt $maxRun) { Set-Content $runFile $maxRun -NoNewline; Write-Host "[autorun] run counter $cur -> $maxRun (corpus max)" }
+
+$status = 'no done-file'
+try {
+    Copy-Item "$repo\bin\Release\NuclearOption-MouseAim.dll" $dll -Force
+    Remove-Item $done -ErrorAction SilentlyContinue
+
+    # --- fly. -closeafter is the game's own hard cap; the outer wait is the backstop ------------
+    $env:WTM_AUTORUN = $Queue
+    $argv = '-autoHost', '-mission', 'WTM-Range', '-state', 'SinglePlayer', '-socket', 'Offline',
+            '-limitframerate', '60', '-closeafter', "$($TimeoutMin * 60)",
+            '-screen-fullscreen', '0', '-screen-width', '640', '-screen-height', '360'
+    $p = Start-Process (Join-Path $game 'NuclearOption.exe') -ArgumentList $argv -WorkingDirectory $game -WindowStyle Minimized -PassThru
+    Remove-Item Env:WTM_AUTORUN
+    Write-Host "[autorun] game pid $($p.Id), queue '$Queue', cap $TimeoutMin min"
+    if (-not $p.WaitForExit(($TimeoutMin + 5) * 60000)) {
+        Stop-Process -Id $p.Id -Force
+        $status = 'TIMEOUT: killed'
+    }
+    Start-Sleep 3     # let the log writer release the file
+    if (Test-Path $done) { $status = (Get-Content $done)[0] }
+}
+finally {
+    if (-not $p -or -not (Get-Process -Id $p.Id -ErrorAction SilentlyContinue)) { Copy-Item $backup $dll -Force }
+}
+
+# --- collect: index + archive before the next launch overwrites LogOutput.log -----------------
+$text  = Get-Content $log -Raw
+$run   = ([regex]'\[session\] run (R\d+)').Match($text).Groups[1].Value
+$cards = ([regex]'\[card\] \d+ card\(s\) bound \([^)]*\)').Match($text).Value
+$exc   = ([regex]'Exception').Matches($text).Count
+$suite = ([regex]'\[card\] suite ended[^\r\n]*').Matches($text) | ForEach-Object Value
+$n = 0
+if ($run) {
+    python "$repo\debugtests\index-captures.py" $bep --cards "$repo\cards" | Out-Host
+    $n = [int](python "$repo\debugtests\index-captures.py" --query "SELECT count(*) FROM captures WHERE run_tag='$run'" --format csv | Select-Object -Last 1)
+}
+$summary = @(
+    "autorun $run  status: $status  captures: $n of $(if ($expect) { $expect } else { '?' })  exceptions in log: $exc",
+    "queue: $Queue", $cards) + $suite
+if ($n -gt 0) {
+    python "$repo\debugtests\index-captures.py" --with-rows $run | Out-Host
+    python "$repo\debugtests\index-captures.py" $bep --archive "$repo\debugtests\archive" --run $run | Out-Host
+    $out = Get-ChildItem "$repo\debugtests\archive" -Directory -Filter "$run-*" | Sort-Object LastWriteTime | Select-Object -Last 1
+    Copy-Item $log (Join-Path $out.FullName "LogOutput-$run.log") -Force
+    if (Test-Path "$ll\Player.log") { Copy-Item "$ll\Player.log" (Join-Path $out.FullName "Player-$run.log") -Force }
+    $summary += python "$repo\debugtests\index-captures.py" --check $run | Out-String
+    $summary | Set-Content (Join-Path $out.FullName 'autorun-summary.txt')
+}
+$summary | Write-Host
+if ($status -eq 'ok' -and $n -gt 0 -and $n -ge $expect) { exit 0 } else { exit 1 }

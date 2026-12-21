@@ -2764,7 +2764,10 @@ namespace NuclearOptionMouseAim
                     $"v={v0:0.0}->{vTgt:0.0} alt={alt0:0.0}->{altTgt:0.0} "
                     + $"snapBackM={snapBack:0.0} fuel={(fuel0 >= 0f ? fuel0.ToString("0.000") : "-")}->"
                     + $"{(fuelTgt > 0f ? fuelTgt.ToString("0.000") : "-")} ctrlReset=1"
-                    + (_respawn > 0 ? $" respawn={_respawn}" : "");
+                    + (_respawn > 0 ? $" respawn={_respawn}" : "")
+                    // NO 0.35 physics LOD at the moment of placement (R46): simple=1 is the merged one-body
+                    // aircraft, camM the distance its 15/22 km switch reads. index-captures picks both up.
+                    + $" simple={(ac.simplePhysics ? 1 : 0)} camM={TestDrone.CamDistM(ac):0}";
                 // The log line DOES name the multiple: it is the operator-facing confirmation that the
                 // card drove the number, and "180 m/s" alone reads identically whether it came from a
                 // corner multiple, an absolute startSpeed or a fallback.

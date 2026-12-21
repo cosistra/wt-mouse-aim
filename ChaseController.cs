@@ -2473,6 +2473,9 @@ namespace NuclearOptionMouseAim
         {
             if (!TryResolve(__instance, out var aircraft, out bool fixedWing, out float pilotStrength))
                 return true; // can't resolve — let native run
+#if HARNESS
+            if (HostIdle(aircraft)) return true;
+#endif
 
             int id = aircraft.GetInstanceID();
             if (id != _lastAircraftId)
@@ -2519,9 +2522,21 @@ namespace NuclearOptionMouseAim
             return !ownStick;
         }
 
+#if HARNESS
+        // AUTORUN: -autoHost seats the host in a jet nobody is flying. Leave it wholly to the game —
+        // no chase toward a marker nobody sets, no anomaly lines in the batch's log (R45). Drones are
+        // never the local aircraft, so this cannot reach one.
+        private static bool HostIdle(Aircraft a) =>
+            TestDrone.AutorunActive && GameManager.GetLocalAircraft(out var l) && ReferenceEquals(l, a);
+#endif
+
         private static void Postfix(PilotPlayerState __instance)
         {
-            if (TryResolve(__instance, out var aircraft, out _, out _))
+            if (TryResolve(__instance, out var aircraft, out _, out _)
+#if HARNESS
+                && !HostIdle(aircraft)
+#endif
+               )
             {
                 ChaseController.For(aircraft).Apply(aircraft);
                 // Throttle/brake ownership for a running card, on the FIXED step: this is the write

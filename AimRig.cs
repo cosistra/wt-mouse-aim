@@ -69,6 +69,11 @@ namespace NuclearOptionMouseAim
         {
             bool ok = TryGetContext(out var ac, out var cam);
             bool context = Cfg.Enabled.Value && ok && !ac.disabled; // dead plane => release cursor, stop aiming
+#if HARNESS
+            // AUTORUN: -autoHost seats the host in a jet, and nobody is flying it. Never take the
+            // operator's mouse for it (R45: the batch steered that jet off the laptop's trackpad).
+            if (TestDrone.AutorunActive) context = false;
+#endif
 
             bool frozen    = AimFrozen();
             bool inCockpit = CameraStateManager.cameraMode == CameraMode.cockpit;
@@ -93,7 +98,10 @@ namespace NuclearOptionMouseAim
             //   visible    — a menu/pause/UI wants the pointer.
             bool flying     = Cfg.WriteControl.Value;  // context is already true here
             bool menuWants  = Guards.MenusOpen() || CursorManager.GetFlags() != CursorFlags.None;
-            bool flyHidden  = flying && !menuWants;
+            // FOCUSED ONLY (v1.0.7). SetCursorPos warps the OS cursor whether or not the game has focus, so
+            // an alt-tabbed game that keeps updating (runInBackground) pinned the desktop pointer to screen
+            // centre. Unfocused = the visible regime, the same rule CursorManager applies (`|| !isFocused`).
+            bool flyHidden  = flying && !menuWants && Application.isFocused;
             // `&& !ScenarioPlayer.PlayerPlaying` — a running test card owns the marker. Without this
             // the mouse keeps nudging _aimForward every rendered frame while the card writes it on the
             // fixed step, so any stray hand movement is silently summed into the stimulus and the run

@@ -3,6 +3,29 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
+
+- **Player-facing:** mouse-aim now only captures the cursor while the game window has focus.
+  `SetCursorPos` warps the OS pointer regardless of focus, so a game that keeps updating in the
+  background pins the desktop pointer to screen centre after an alt-tab. **Seen only in the harness**
+  (R45, `runInBackground` forced on); whether stock play updates while unfocused is unverified, so the
+  edit is defensive. Needs a hand-flight before release: alt-tab out and back, cockpit and orbit. Unfocused now uses the
+  visible-pointer regime, the same rule the game's own `CursorManager` applies (`AimRig.Update`).
+- **Harness only (compiled out of the public DLL):** `harness/autorun.ps1` + `TestDrone.AutorunInit/Tick`:
+  boot into WTM-Range via the game's `-autoHost`, fly a `ScenarioBatchQueue`, write
+  `BepInEx/wtm-autorun.done`, quit, then index and archive. Gated on the `WTM_AUTORUN` env var.
+  The script keeps `mouseaim-run.txt` past the corpus maximum: the 0.35 reinstall had reset it to 1,
+  which would have filed new batches under old run tags (R2, R3).
+- Autorun hands the host's own `-autoHost` jet wholly to the game (`PilotPlayerStatePatch.HostIdle`):
+  no chase, no cursor, no anomaly lines from a seat nobody is in.
+- **Harness: NO 0.35's physics LOD.** Uncrewed aircraft now spawn merged and flip complex/simple by
+  distance from the camera (15/22 km). Autorun's camera rode the host's unflown jet off the ring, so
+  R46/R47 mostly flew the merged model, which departs. `FreezeHost` pins the camera at the ring centre.
+  Every flip is now logged, and `simple=`/`camM=` are stamped on each `# entry` line. Autorun also
+  stops drawing the world (`cullingMask = 0`) and uses a 640x360 window.
+- First harness flight on 0.35.3 (R45, interrupted, archived as `R45-partial`): 10/10 drones spawned,
+  0 refused, 0 exceptions.
+
 ## 1.0.6 — Nuclear Option 0.35 (Unity 6), and the first public release since 0.68
 
 > **Public release.** Builds and loads on Nuclear Option **0.35.3** (Unity 6000.3, BepInEx 5.4.23.4,

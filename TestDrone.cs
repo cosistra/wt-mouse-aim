@@ -705,6 +705,108 @@ namespace NuclearOptionMouseAim
         // checking different speeds. LaunchDue resolves it once with the lane's key in hand.
 
         // =========================================================================================
+        // AUTORUN (v1.0.7) — the unattended loop: harness/autorun.ps1 sets WTM_AUTORUN=<queue> and boots
+        // the game with -autoHost into WTM-Range; this waits for the mission, presses the spawn key once,
+        // and when the queue has flown writes BepInEx/wtm-autorun.done and quits. HARNESS build only, and
+        // inert without the env var, so neither a player nor a normal launch can reach it (NOMNOM §4).
+        // The queue is set IN MEMORY with SaveOnConfigSet off: the operator's cfg file is never touched.
+        // =========================================================================================
+        // Metres from the game camera: the distance NO 0.35's physics LOD switches on. -1 = no camera.
+        internal static float CamDistM(Aircraft ac)
+        {
+            var csm = SceneSingleton<CameraStateManager>.i;
+            return csm == null || ac == null ? -1f : Vector3.Distance(csm.transform.position, ac.transform.position);
+        }
+
+        internal const string AutorunEnv = "WTM_AUTORUN";
+        private static string _autoQueue;                 // null = autorun off (the normal case)
+        internal static bool  AutorunActive => _autoQueue != null;
+        private static float  _autoAt = -1f;              // unscaled time of the next autorun step
+        private static int    _autoStage;                 // 0 wait mission, 1 settling, 2 launched, 3 armed, 4 done
+
+        internal static void AutorunInit(BepInEx.Configuration.ConfigFile cf)
+        {
+            string q = System.Environment.GetEnvironmentVariable(AutorunEnv);
+            if (string.IsNullOrWhiteSpace(q)) return;
+            _autoQueue = q.Trim();
+            cf.SaveOnConfigSet = false;
+            Application.runInBackground = true;           // an unfocused window must not pause the night
+            Cfg.DroneEnabled.Value = true;
+            Cfg.ScenarioBatchQueue.Value = _autoQueue;
+            Cfg.Enabled.Value = true;
+            Cfg.WriteControl.Value = true;
+            Cfg.DebugLogging.Value = false;
+            WTMouseAimPlugin.Log.LogInfo($"[autorun] armed: queue '{_autoQueue}'. Launching once WTM-Range is live; "
+                + "wtm-autorun.done + quit when it has flown.");
+        }
+
+        // From Update. Unscaled time: nothing here may depend on the game clock running.
+        internal static void AutorunTick()
+        {
+            if (_autoQueue == null || _autoStage == 4) return;
+            float now = Time.unscaledTime;
+            // Draw nothing: the GPU is idle and the physics is untouched (it never reads rendering).
+            // The camera itself must stay — NO 0.35's physics LOD measures distance from its transform.
+            var cam = Camera.main;
+            if (cam != null && cam.cullingMask != 0) cam.cullingMask = 0;
+            switch (_autoStage)
+            {
+                case 0:   // the mission is live and we are its server
+                    var sp = NetworkSceneSingleton<Spawner>.i;
+                    if (sp == null || !sp.IsServer || Encyclopedia.i == null) return;
+                    string m = MissionManager.CurrentMission?.LoadKey?.Name;
+                    if (GameManager.gameState != GameState.SinglePlayer || m != "WTM-Range")
+                    { AutorunFinish($"refused: state {GameManager.gameState}, mission '{m}' (want SinglePlayer, WTM-Range)"); return; }
+                    _autoStage = 1; _autoAt = now + 15f;  // let terrain and the spawn UI settle
+                    return;
+                case 1:
+                    if (now < _autoAt) return;
+                    FreezeHost();                         // BEFORE the launch: the ring is laid out around it
+                    RequestLaunch();
+                    _autoStage = 2; _autoAt = now + 30f;
+                    return;
+                case 2:   // the queue arms inside RequestLaunch; still empty means it never did
+                    if (BatchCount > 0) { _autoStage = 3; return; }
+                    if (now >= _autoAt) AutorunFinish("refused: the queue never armed (see [drone] lines above)");
+                    return;
+                case 3:   // EndBatch empties the queue only with the sky empty; let the captures flush
+                    if (BatchCount > 0 || _live.Count > 0 || _pending > 0) { _autoAt = now + 5f; return; }
+                    if (now >= _autoAt) AutorunFinish("ok");
+                    return;
+            }
+        }
+
+        // THE CAMERA MUST NOT LEAVE THE RING (R47). -autoHost seats the host in a jet, the camera rides
+        // it, and NO 0.35 flips an uncrewed aircraft to SIMPLE (merged, one-body) physics past 22 km from
+        // the camera and only back to complex inside 15 km. Unflown, that jet dragged the camera off the
+        // ring: R47 had lanes 8-10 simple from spawn and every lane simple by t=106 s, so R46 measured the
+        // simplified model, not the one a player flies. Freezing every body of the host's jet pins the
+        // camera at the ring centre (lanes sit ~9.7 km out), so every drone flies complex physics, as
+        // every local aircraft did on 0.34.1. Kinematic bodies take no forces, so nothing else moves.
+        private static void FreezeHost()
+        {
+            if (!GameManager.GetLocalAircraft(out var host) || host == null || host.partLookup == null) return;
+            int n = 0;
+            foreach (var part in host.partLookup)
+                if (part != null && part.rb != null && !part.rb.isKinematic) { part.rb.isKinematic = true; n++; }
+            WTMouseAimPlugin.Log.LogInfo($"[autorun] host aircraft '{host.definition?.name}' frozen ({n} bodies): "
+                + "the camera stays at the ring centre, so drones keep complex physics.");
+        }
+
+        private static void AutorunFinish(string status)
+        {
+            _autoStage = 4;
+            WTMouseAimPlugin.Log.LogInfo($"[autorun] {status} — quitting.");
+            try
+            {
+                System.IO.File.WriteAllText(System.IO.Path.Combine(BepInEx.Paths.BepInExRootPath, "wtm-autorun.done"),
+                    $"{status}\n{WTMouseAimPlugin.RunTag}\nR{WTMouseAimPlugin.RunIndex}\n{_autoQueue}\n");
+            }
+            catch (System.Exception e) { WTMouseAimPlugin.Log.LogError($"[autorun] done-file: {e.Message}"); }
+            Application.Quit();
+        }
+
+        // =========================================================================================
         // THE FIXED STEP. Called from WTMouseAimPlugin.FixedUpdate — a real fixed-step hook that
         // exists whether or not any drone is alive, which the per-pilot postfix does not (with zero
         // drones there is no pilot of ours for it to fire on). Deliberately NOT a coroutine: the
@@ -1536,6 +1638,19 @@ namespace NuclearOptionMouseAim
             if (d.LastStep == Time.fixedTime) return;
             d.LastStep = Time.fixedTime;
 
+            // NO 0.35 PHYSICS LOD (diagnostic, R46). The game spawns an uncrewed aircraft MERGED
+            // (simplePhysics) and its timer flips it complex within 15 km of the camera / simple past
+            // 22 km, under 2 g (Aircraft.CheckRadarAlt). 0.34.1 kept every local aircraft complex.
+            // Log every flip so a capture can be matched to the physics it actually flew.
+            int pm = ac.simplePhysics ? 1 : 0;
+            if (pm != d.PhysMode)
+            {
+                if (d.PhysMode >= 0 || pm == 1)
+                    WTMouseAimPlugin.Log.LogInfo($"[drone] #{d.Id} '{ac.definition?.name}' physics -> {(pm == 1 ? "SIMPLE" : "complex")} "
+                        + $"at t={Time.time:0.0}, {CamDistM(ac):0} m from the camera.");
+                d.PhysMode = pm;
+            }
+
             try
             {
                 var sp = ScenarioPlayer.For(ac);
@@ -1805,6 +1920,7 @@ namespace NuclearOptionMouseAim
         public readonly int      AircraftId;    // cached GetInstanceID(): the dictionary key must survive the aircraft being destroyed
         public readonly float    HoldAlt;       // MSL at spawn — what the built-in level-hold flies
         public readonly float    SpawnedAt;     // Time.time at construction — bounds the pre-first-step wait
+        public int               PhysMode = -1; // last seen Aircraft.simplePhysics (1/0), -1 = not yet (NO 0.35 physics LOD)
 
         // Has this drone been offered a test card? One attempt, on its first pilot step (see
         // OnPilotStep), so a suite that finishes — or was refused — is not restarted every tick.

@@ -20,7 +20,7 @@ namespace NuclearOptionMouseAim
     {
         public const string PluginGuid    = "com.no.wtmouseaim";
         public const string PluginName    = "WT Mouse Aim";
-        public const string PluginVersion = "1.0.6";
+        public const string PluginVersion = "1.0.7";
 
         internal static ManualLogSource Log;
 
@@ -102,6 +102,7 @@ namespace NuclearOptionMouseAim
             // postfix costs one integer compare per aircraft per fixed step while no drone is alive.
 #if HARNESS
             harmony.PatchAll(typeof(TestDronePatch));
+            TestDrone.AutorunInit(base.Config);
 #endif
             // ponytail: the load line is a LOAD LINE — version + keys + where the history lives.
             // (It used to mirror the entire changelog; that lives in CHANGELOG.md now.)
@@ -189,6 +190,7 @@ namespace NuclearOptionMouseAim
             // above — this is for hand-flying the law, not part of the harness, and needing to arm
             // the drone subsystem to use it would be a lie about what it does.
             if (Input.GetKeyDown(Cfg.SandboxKey.Value)) PlayerSpawn.Trigger();
+            TestDrone.AutorunTick();
 #endif
         }
 
