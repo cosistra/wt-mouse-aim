@@ -97,3 +97,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   with the suppressor off; responsiveness passed (x0.42-0.72) but roll crossings + pure-down retreat/slowdown failed.
   v2 written on branch bsgate2 (arm outside the cone after 1 s, reset inside, release only on health < 0.5), card
   oblique-28-bsg2, B21 proposed; merge + approve when the runner is idle.
+- 23:05 B19/R72 analysed: FAIL (L27) — PitchTrueIntegral on steps: no carried bias (X41 does not transfer),
+  no flips/wobble, but elevation overshoot up 0.01-0.04 deg on 17/40 lane-legs (every replicate). Default stays OFF.
+  Pitch integrator v2 deferred until B18 (pitch feed-forward, no integrator state) reports.
