@@ -87,3 +87,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - 22:58 B16/R70 analysed: yaw v4 FAIL (X44; cut x0.72-0.82 misses 3-of-4, obUR6 crossings 0→2 persist).
   Four yaw versions traded cut for swing without a clean pass → yaw parked; candidate v5 (zero _iYaw on leaving
   the fine cone) noted, not flown. Effort moves to pitch (L24). Queue verified intact (20 rows).
+- 23:00 B19/R72 flew clean → analyst. PitchRateFeedForward merged (42399f9, both builds + checks green,
+  pushed, DLL snapshotted). B18 + B20 approved and flying. Analysts on B15, B17, B19.
