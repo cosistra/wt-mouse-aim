@@ -89,3 +89,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   the fine cone) noted, not flown. Effort moves to pitch (L24). Queue verified intact (20 rows).
 - 23:00 B19/R72 flew clean → analyst. PitchRateFeedForward merged (42399f9, both builds + checks green,
   pushed, DLL snapshotted). B18 + B20 approved and flying. Analysts on B15, B17, B19.
+- 23:00 B15/R68 analysed: PARTIAL (L25). Below corner the rolled-past-90 fight is absent on the shipped law;
+  suppressor cause/cost pattern holds (3 of 6 slow lanes meet the bar with it off; COIN/VTOLTrainer1/trainer pay).
+  Evidence supports B17's closure-health design; if B17 passes at corner, re-fly the gate below corner before any
+  ship. New: CAS1/COIN low-q down legs slow on both arms (pull scaled by pEff x qSched 0.11-0.15) → §7 candidate.
