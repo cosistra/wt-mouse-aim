@@ -128,7 +128,6 @@
     },
     {
       "id": "B6",
-      "status": "approved",
       "approvedBy": "maintainer, in chat 2026-12-21: v2 lever approved and built (12dfed7, merged f11118e: bleed while opposing an error > 0.5 deg; the yawEff rate schedule was dropped, R54 does not single out Darkreach); the reworded overshoot pass is accepted. Flies at the pre-5-km ring so the R48/R49 control stays comparable; the ring (branch v0.96-harness-wip, 93d42a2) merges after B5 and B6",
       "queue": "e7v2-yaw-int",
       "timeScale": 3,
@@ -145,7 +144,14 @@
       "costMin": 6,
       "unblocks": "shipping YawTrueIntegral as a default (the standing 0.07-0.41 deg azimuth offset on every hold)",
       "dependsOn": "B3; the v2 lever build",
-      "rank": 4
+      "rank": 4,
+      "head": "0ef45dc",
+      "startedUtc": "2026-12-21T19:37:39.5258246Z",
+      "finishedUtc": "2026-12-21T19:40:47.8076821Z",
+      "run": "R60",
+      "summary": "debugtests\\archive\\R60-20261221\\autorun-summary.txt",
+      "verdict": "FAIL, PROVISIONAL on Darkreach only (n 4 v 4 on 9 lanes, 2 v 4 on Darkreach; LAW-LEDGER X38). Responsiveness passes and beats v1: weak-yaw tail |az| 0.378/0.442/0.401/0.301 -> 0.136/0.164/0.142/0.065 deg (Fighter1/Multirole1/SmallFighter1/VTOLTrainer1; scorecard B v A responsiveness x0.56, stability x1.00). Stability fails (1), (2) and (4): obUR6 yaw stick crossings 0 -> 2-3 on Fighter1/SmallFighter1 and 0 -> 1 on 3/4 CAS1 (Multirole1 fixed), Darkreach tail |az| +84 pct with crossings 2 -> 4 on obDR6/obUL6 and overshootAz up on 3 legs, SmallFighter1 obUR6 overshootAz None -> 0.72 deg; wobbleEpisodesOutY is 0 everywhere. Control x1.00/x1.00 vs R48+R49, game 0.35, head has the v2 lever; dropping the CLOCK-flagged recs changes nothing, so they are scored.",
+      "status": "analysed"
     },
     {
       "id": "B7",
