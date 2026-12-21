@@ -77,3 +77,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   banked-track body-vertical lag x0.46 and azErr x0.52-0.69 on 8/8 keys; the 3 stability misses sit at the
   0.01 deg print floor (no hunt). Default NOT flipped (pre-registered). Next: same lever on a step card with an
   unload + reversal, clauses above the print floor. B15 analyst started (B13 still running).
+- 22:51 B13/R67 analysed: CLEAN (X43) — no ~2 Hz roll cycle at 389-421 m/s; O11's scripted half closed.
+  Remainder is a maintainer hand-flight (Fighter1 >= 350 m/s, marker ~1 deg off, then with pylons). B16 analyst
+  started.
