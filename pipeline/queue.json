@@ -95,7 +95,8 @@
       "rank": 2,
       "head": "4fac837",
       "startedUtc": "2026-12-21T15:32:29.8637912Z",
-      "status": "done",
+      "status": "analysed",
+      "verdict": "PASS (LAW-LEDGER I14): KeepComplex fixes the R55 void. All 16 spawns on the 15 377 m ring log exactly one '-> SIMPLE' then '-> complex' in the same 0.1 s, and nothing later (R55: 0 '-> complex'). 80/80 captures, 0 aborts, --check clean with clock included. 64/64 placements past 22 km (to 25.7 km) completed, and max aoaPeakDeg is 3.2 deg against R55's 55-180 on the merged model. count-16 cards are valid on 0.35 again. There is no law control (sweep-r25's first flight), so no product scorecard was run.",
       "run": "R57",
       "summary": "debugtests\\archive\\R57-20261221\\autorun-summary.txt",
       "finishedUtc": "2026-12-21T15:35:52.7017683Z"
