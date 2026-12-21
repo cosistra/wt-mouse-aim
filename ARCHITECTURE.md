@@ -638,6 +638,10 @@ and also asserts those three source properties, none of which fails to compile
   overshoot or a hunt sweeping through the cone gets today's leaky integrator. v2's bleed is unchanged.
   **v4 (after R64 / `X41`):** `park` is held (`_parkYFilt`: rises with τ 0.5 s, drops instantly) so a hunt's turning
   point, where `d|az|/dt` = 0, no longer opens the gate; the opposing-error bleed is 10/s instead of 2/s.
+- **(e) `Cfg.PitchTrueIntegral` (2026-12-21 overnight, default OFF)** — (d) v4 on `_iPitch`, on the body-frame pitch
+  error `asin(local.y)`: its own low-passed closing rate `_pCloseFilt` (updated every frame), held park `_parkPFilt`,
+  the same `fineBlend·park` boost/fade and 10/s opposing bleed; the `_engP` reset and AoA-ceiling freeze stay outside
+  it. Target: the banked-track lag, which is body-vertical (R57 sag 0.32–0.92°; R65/`X42`). Card `e8-pitch-int-sweep`.
 
 - **#21 (`lateralHold` rails at 7.5°) needed no new knob and got none.** The rail point already *is*
   `Cfg.EvolvedAlignHoldDeg` — `lateralHold = clamp01((|azErr| − FineBankDeadzone)/EvolvedAlignHoldDeg)`,
