@@ -60,3 +60,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - 22:23 B10/R64 analysed: v3 FAIL (X41; responsiveness x0.75 missed its bar, obUR6 crossings 0→2 on
   Fighter1/SmallFighter1). Wrote v4 on branch yti-v4 (park held 0.5 s, opposing bleed 10/s), card e7v4-yaw-int,
   B16 proposed. B12/pti (pitch on v3's gate) stays parked. B11 analyst running; runner on B14/B13/B15.
+- 22:28 B11/R65 analysed: FAIL (X42) — on a banked track the lag is body-VERTICAL (0.70-1.46 deg), ~0
+  lateral, so no yaw integrator can cut it. PitchTrueIntegral rebuilt on v4's gate, body frame (branch pti =
+  yti-v4 + 2a2154a, both builds + checks green). B12 pass rewritten to score in body axes + azErr (pre-flight).
+  When the runner is idle: merge pti, approve B12 (rank 4) and B16 (rank 5).
