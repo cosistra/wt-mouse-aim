@@ -748,21 +748,27 @@ def check_run(cx, run, detail=True):
     lanes = cx.execute(
         "SELECT airframe, count(*), count(DISTINCT card), min(rec), max(rec), sum(aborted) "
         "FROM captures WHERE coalesce(run_tag,'') = ? GROUP BY airframe ORDER BY 2", (run,)).fetchall()
-    med = statistics.median([l[1] for l in lanes]) if lanes else 0
     per_cell = cx.execute(
-        "SELECT airframe, count(*) FROM captures WHERE coalesce(run_tag,'') = ? "
+        "SELECT airframe, card, count(*) FROM captures WHERE coalesce(run_tag,'') = ? "
         "GROUP BY airframe, card", (run,)).fetchall()
-    cellmin = {}
-    cellmax = {}
-    for af, k in per_cell:
+    # Short is judged PER CARD (2026-12-21): a 1-replicate card in a batch of 8-replicate ones is not a
+    # dead lane, and the batch-wide median flagged all three rotor-bob lanes of R51 as one.
+    by_card = {}
+    for af, card, k in per_cell:
+        by_card.setdefault(card, []).append(k)
+    card_med = {c: statistics.median(v) for c, v in by_card.items()}
+    cellmin, cellmax, short = {}, {}, {}
+    for af, card, k in per_cell:
         cellmin[af] = min(cellmin.get(af, k), k)
         cellmax[af] = max(cellmax.get(af, k), k)
+        if k < LANE_SHORT_FRAC * card_med[card]:
+            short.setdefault(af, []).append(f"{card} {k} vs median {card_med[card]:g} ({k / card_med[card]:.0%})")
 
     rows, flagged = [], 0
     for af, cnt, cells, mn, mx, lab in lanes:
         flag = ""
-        if med and cnt < LANE_SHORT_FRAC * med:
-            flag = f"** {cnt} vs median {med:g} ({cnt / med:.0%})"
+        if af in short:
+            flag = "** " + "; ".join(short[af])
         if r1 and mx is not None and mx < 0.5 * r1:
             flag = (flag + "  " if flag else "") + f"** STOPPED EARLY: last rec {mx} of {r1}"
         if flag:
