@@ -636,6 +636,8 @@ and also asserts those three source properties, none of which fails to compile
   **v3 (after R60 / `X38`):** the `fineBlend` boost and leak fade are further scaled by `park =
   clamp01(1 − |_closeRateFilt|·1 s / max(|azErr|, 0.1°))` — on only while the error is parked, so an entry
   overshoot or a hunt sweeping through the cone gets today's leaky integrator. v2's bleed is unchanged.
+  **v4 (after R64 / `X41`):** `park` is held (`_parkYFilt`: rises with τ 0.5 s, drops instantly) so a hunt's turning
+  point, where `d|az|/dt` = 0, no longer opens the gate; the opposing-error bleed is 10/s instead of 2/s.
 
 - **#21 (`lateralHold` rails at 7.5°) needed no new knob and got none.** The rail point already *is*
   `Cfg.EvolvedAlignHoldDeg` — `lateralHold = clamp01((|azErr| − FineBankDeadzone)/EvolvedAlignHoldDeg)`,

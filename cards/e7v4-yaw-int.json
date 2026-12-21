@@ -1,0 +1,67 @@
+{
+  "name": "e7v4-yaw-int",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "YAW INTEGRATOR v4, ARMED - REQUIRES THE v4 LEVER BUILD (yti-v4 merge, overnight 2026-12-21). VOID IF FLOWN ON A BUILD WITHOUT _parkYFilt: check the run head. e7v3-yaw-int verbatim (oblique-6-c geometry and pins, ten lanes, Control/YawTrueIntegral swept ABBA, repeat 9) except name, tags (yi3 -> yi4, never pooled) and this note. Flies on the 5 km ring. WHY v4: R64 (LAW-LEDGER X41) v3 kept only 40-49 pct of v2's offset cut (responsiveness x0.75) and still failed stability: obUR6 yaw stick crossings 0 -> 2 on Fighter1/SmallFighter1 (4/4), SmallFighter1 obUR6 overshootAz None -> 0.74, Darkreach tail +13 pct. Two mechanisms: the bias carried in from obUL6 (iYaw -0.055 at obUR6 t=0 vs -0.012 arm A) released by the 2/s bleed during the closing transient; and park reading ~1 at every hunt turning point. v4 holds park (rises tau 0.5 s, drops instantly) and bleeds an opposing integrator at 10/s. PASS/FAIL: the pipeline row's. Exclude replicate 1 (X27). Score per lane, never on the fleet median alone.",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 9,
+  "armToggle": "Control/YawTrueIntegral",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0,
+      "el": 4.24
+    },
+    {
+      "tag": "obDR6yi4",
+      "dur": 8,
+      "az": 4.24,
+      "el": 0
+    },
+    {
+      "tag": "obDL6yi4",
+      "dur": 8,
+      "az": 0,
+      "el": -4.24
+    },
+    {
+      "tag": "obUL6yi4",
+      "dur": 8,
+      "az": -4.24,
+      "el": 0
+    },
+    {
+      "tag": "obUR6yi4",
+      "dur": 8,
+      "az": 0,
+      "el": 4.24
+    }
+  ]
+}

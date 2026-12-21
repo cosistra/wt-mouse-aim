@@ -186,6 +186,7 @@ namespace NuclearOptionMouseAim
         private float _yawWeak;          // 0 = rudder is working, 1 = rudder ineffective -> bank-and-pull
         private float _yawEffFilt;       // low-passed |yawRate|/|outY| (diagnostic, logged to the CSV)
         private float _prevAzErr;        // last frame's azimuth error (deg) for d|azErr|/dt
+        private float _parkYFilt;        // YawTrueIntegral v4: park held open only after ~0.5 s of being parked
         private bool  _prevAzErrValid;   // skip the first frame's bogus derivative
         private float _closeRateFilt;    // low-passed heading-closing rate (deg/s) — noise-robust derivative
 
@@ -687,7 +688,7 @@ namespace NuclearOptionMouseAim
                 _manualHold = 0f; _gEng = 0f; // fresh global hard-handoff state (no stale manual hold)
                 _ringHead = _ringCount = 0; // clear the context buffer for this command
                 _prevFwdValid = false; // don't compute a huge rotation rate across the engage gap
-                _yawWeak = 0f; _yawEffFilt = 0f; _closeRateFilt = 0f; _prevAzErrValid = false; // fresh yaw-weakness estimate
+                _yawWeak = 0f; _yawEffFilt = 0f; _closeRateFilt = 0f; _prevAzErrValid = false; _parkYFilt = 0f; // fresh yaw-weakness estimate (+ v4 park hold)
                 _headingRateFilt = 0f; _tBankSlewed = 0f; // fresh heading-rate lead (v0.51) + bank-target slew (v0.54)
                 _eAlignSlew = 0f; // v0.61: clear cross-engagement carry (was a persistent static → stale seed on re-engage)
                 _phiRateFilt = 0f; _prevPhiValid = false; // v0.85: no bearing-rate lead across the engage gap
@@ -1583,8 +1584,18 @@ namespace NuclearOptionMouseAim
                         const float ParkT = 1f;
                         bool yti = !_collective && Arm(Cfg.YawTrueIntegral);
                         float park = Mathf.Clamp01(1f - Mathf.Abs(_closeRateFilt) * ParkT / Mathf.Max(Mathf.Abs(azErr), 0.1f));
-                        float yb = yti ? fineBlend * park : 0f;
-                        float yBleed = (yti && local.x * _iYaw < 0f && Mathf.Abs(azErr) > 0.5f) ? 2f : 0f;
+                        // v4 (R64, X41): two leftovers. (1) park reads ~1 at every TURNING POINT of a hunt, where
+                        // d|az|/dt passes through zero (Fighter1 rep 7: 0.96 at its 0.85 deg peak), so the gate
+                        // opened at the hunt's peak error. Hold it: open only after ~0.5 s of being parked, shut
+                        // instantly — a turning point lasts well under that, a standing offset lasts the leg.
+                        // (2) the bias carried in from the previous leg (iYaw -0.055 at obUR6 t=0 vs -0.012 on
+                        // arm A) was released by the 2/s bleed DURING the closing transient, and that release is
+                        // the swing past the 0.05 band. Bleed at 10/s (tau 0.1 s): gone before the nose moves.
+                        // ponytail: 0.5 s hold and 10/s bleed are fixed; the hold is 1/7 of the boosted
+                        // integrator's ~3.5 s time constant, so it costs the tail little.
+                        _parkYFilt = park < _parkYFilt ? park : _parkYFilt + (dt / (0.5f + dt)) * (park - _parkYFilt);
+                        float yb = yti ? fineBlend * _parkYFilt : 0f;
+                        float yBleed = (yti && local.x * _iYaw < 0f && Mathf.Abs(azErr) > 0.5f) ? 10f : 0f;
                         _iYaw   = Mathf.Clamp(_iYaw   + ( local.x * ki * (1f + 3f * yb) * iGate - _iYaw   * (leak * (1f - yb) + yBleed)) * dt, -iCap, iCap);
                     }
                 }
