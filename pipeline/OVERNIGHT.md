@@ -114,3 +114,18 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - 23:24 B21/R75 analysed: gate v2 FAIL (L30) — armed right but released late/partial (0/6 slow lanes at the bar),
   still released on the pure-down roll-in. Gate v3 written + merged (04b7071: decide once at entry from the step's
   sideways fraction), DLL snapshotted; B24 approved and flying. B22/R76 + B23/R77 (pitch FF v2) flew clean → analysts.
+- 23:32 B22/R76 PASS (L31): PitchRateFeedForward v2 removes the banked-track lag (0.71-1.45 deg -> ~0, azErr
+  x0.22) with no 2 Hz noise and Darkreach inside its bar. B23/R77 FAIL as written (L32) but every miss <= one print
+  quantum; NULL/inert on steps. Default NOT flipped (no post-hoc reading). B25 (same steps, 6 v 6, tolerance
+  pre-registered) approved; B24/R78 (gate v3) flew clean, NOT yet analysed. USAGE LIMIT REACHED — loop stopped here.
+
+## Morning summary (written at the usage limit)
+- Flew B5-B24 (R59-R78), all clean after plugging in. Defaults changed: NONE (nothing passed as written).
+- Ship candidate: PitchRateFeedForward v2 — track PASS (B22); steps NULL at the print floor (B23). If B25 passes,
+  flip it ON (one commit, PluginVersion bump, CHANGELOG).
+- Below-nose (#82, your R58 report): cause established (L23, the suppressor). Gate v1/v2 failed (L26/L30); v3 (decide
+  at entry from the sideways fraction) flown as B24/R78 — needs an analyst.
+- Parked: YawTrueIntegral (4 versions, X38/X41/X42/X44); PitchTrueIntegral (L24/L27, superseded by the feed-forward).
+  Closed: PitchEffRelax (X37), OutputSlew 20 (X39), LeadFloorContinuous (X40), roll cycle at high speed (X43 —
+  hand-fly Fighter1 >= 350 m/s, marker ~1 deg off, to finish it).
+- DLLs for a binary search: dll-history/INDEX.md.
