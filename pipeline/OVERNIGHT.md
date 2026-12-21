@@ -68,3 +68,8 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   + checks green, pushed), DLL snapshotted. B12 + B16 approved and flying. B14 analyst running (B13, B15 next).
 - 22:43 B12/R69 + B16/R70 flew clean. Analysts on B14 and B12 in parallel (B13, B15, B16 queued); planner
   restocking while the runner is idle.
+- 22:48 B14/R66 analysed: CAUSAL (L23) — the below-nose suppressor causes the slow close (time to 2 deg
+  x0.42-0.74 without it on 7 lanes) but removing it costs roll crossings (Fighter1/SmallFighter1) and slows
+  CAS1/COIN. Wrote #82 lever BelowSuppressClosureGate (release once per manoeuvre when the pushover stalls),
+  card oblique-28-bsg (+ pure-down leg), merged 7f0dae8, DLL snapshotted; B17 approved and flying.
+  Analysts on B12, B13; planner running.
