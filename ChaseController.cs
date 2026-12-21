@@ -225,6 +225,10 @@ namespace NuclearOptionMouseAim
         // Fed forward into both omega sites — full rationale at the shared omegaDes site in Apply.
         // _aimAzAcId guards the shared _prevAim sample against an aircraft change (see the compute block).
         private float _aimAzRateFilt;
+        // PitchRateFeedForward: the marker's line-of-sight rate along the body UP axis (rad/s, + = moving up,
+        // same convention and units as pitchRate), and this frame's FBW rate-per-stick (rad/s at full stick,
+        // the reconstructed targetPitchAngVel scale; 0 = no FBW probe -> no feed-forward).
+        private float _aimUpRateFilt, _rpsRefNow;
         private int   _aimAzAcId = -1;
 
         // Hover / "flown-like-a-helicopter" regime state (v0.43). _collective latches the airframe class
@@ -699,7 +703,7 @@ namespace NuclearOptionMouseAim
                 _alphaSchedFilt = 1f; // fresh AoA-utilization demand schedule (v0.59)
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
-                _aimAzRateFilt = 0f; _aimAzAcId = -1;     // fresh marker-rate feed-forward (v0.78)
+                _aimAzRateFilt = 0f; _aimUpRateFilt = 0f; _aimAzAcId = -1;     // fresh marker-rate feed-forward (v0.78)
                 _prevOffTrk = -1f; _stallFilt = 0f; _offCloseFilt = 0f; _bsRelease = 0f;       // fresh closure-stall gate (v0.83) — never wind on an engage step
                 // The native virtual-joystick crosshair is the LOCAL PLAYER's HUD (SceneSingleton<FlightHud>),
                 // one per process. A drone engaging must not reach into it — it isn't competing for the
@@ -840,8 +844,11 @@ namespace NuclearOptionMouseAim
                     float azPrev = Mathf.Atan2(_prevAim.x, _prevAim.z) * Mathf.Rad2Deg;
                     float rawAR  = Mathf.DeltaAngle(azPrev, azNow) / dt;
                     _aimAzRateFilt += (dt / (HdgRateTau + dt)) * (rawAR - _aimAzRateFilt);
+                    // PitchRateFeedForward: same sample, same guard, same tau — projected on the body up axis
+                    // exactly as pitchRate projects the nose's own rate, so the two subtract cleanly.
+                    _aimUpRateFilt += (dt / (HdgRateTau + dt)) * (Vector3.Dot((aimDir - _prevAim) / dt, t.up) - _aimUpRateFilt);
                 }
-                else _aimAzRateFilt = 0f; // first frame after engage / aircraft change: no valid previous direction
+                else { _aimAzRateFilt = 0f; _aimUpRateFilt = 0f; } // first frame after engage / aircraft change: no valid previous direction
                 _prevAim = aimDir; _prevAimValid = true;
                 const float aimStillRate = 3f; // deg/s — above frame noise (~0.8 deg/s), below a deliberate sweep
                 _settleOK = _aimRateFilt < aimStillRate;
@@ -1092,6 +1099,7 @@ namespace NuclearOptionMouseAim
                 bool  fbwOk       = fbwResolved && !_collective; // collective aircraft: heli path stays untouched
                 float omegaMax    = float.PositiveInfinity;      // rad/s the pitch channel can actually deliver
                 float qSched      = 1f;                          // low-q demand schedule (1 = no change, at/above corner)
+                _rpsRefNow = 0f;                                  // PitchRateFeedForward scale; stays 0 without a probe
                 if (fbwOk)
                 {
                     float rho = 1.225f;
@@ -1100,6 +1108,7 @@ namespace NuclearOptionMouseAim
                     float qRatio = vMag * vMag * rho / (_fbwCorner * _fbwCorner * 1.225f);
                     float rpsRef = _fbwGLimit * 9.81f / Mathf.Max(vMag, 0.75f * _fbwCorner);
                     if (qRatio < 1f) rpsRef *= Mathf.Clamp(qRatio, 0.3f, 1f);
+                    _rpsRefNow = rpsRef;
                     omegaMax = (aircraft.flightAssist || qRatio > 1.2f) ? rpsRef : _fbwMaxPitchVel;
                     qSched   = Mathf.Clamp(qRatio, 0.3f, 1f); // the game's own q clamp, reused as the schedule
                 }
@@ -2051,7 +2060,23 @@ namespace NuclearOptionMouseAim
             // an A/B here would report a null (the branch is dormant at card entry conditions) and that null
             // would read as "the diagnosis was wrong" when it is not.
             if (!_collective) pErrTerm *= _pitchEff > PEffRevThresh ? Mathf.Max(effFloor, _pitchEff) : _pitchEff;
-            tgtP = Mathf.Clamp(((pErrTerm - coordPull) * qSched + _iPitch + pitchRate * pitchDamp) * Cfg.PitchGain.Value, -1f, 1f);
+            // PitchRateFeedForward (A/B, default off): ask the FBW directly for the pitch rate the marker is
+            // moving at, and damp only the nose's rate RELATIVE to it. The game's pitch FBW is a rate command,
+            // targetPitchAngVel = stick * gLimit*9.81/max(V, 0.75 Vc) (x qRatio below corner) = stick * _rpsRefNow,
+            // so the stick for a rate w is w / _rpsRefNow — added after PitchGain/qSched/_pitchEff because it is a
+            // rate request, not an error demand. Nose-up = negative stick. Without it the only source of a
+            // tracking turn's pitch rate is the error itself (R57: a 0.7-1.5 deg body-vertical lag), and the
+            // damping term opposes the very rate the turn needs. The azimuth twin is hard-wired ON (A1).
+            // Zero for a stationary marker, in Fly Level (latched aimDir), on rotorcraft and without a probe.
+            // ponytail: unclamped in v1 — a marker STEP differentiates to a ~0.3 rad/s filtered spike; B20 measures
+            // that kick before any clamp is designed.
+            float ffP = 0f, pRateRel = pitchRate;
+            if (!_collective && _rpsRefNow > 1e-3f && Arm(Cfg.PitchRateFeedForward))
+            {
+                ffP = -_aimUpRateFilt / _rpsRefNow;
+                pRateRel = pitchRate - _aimUpRateFilt;
+            }
+            tgtP = Mathf.Clamp(((pErrTerm - coordPull) * qSched + _iPitch + pRateRel * pitchDamp) * Cfg.PitchGain.Value + ffP, -1f, 1f);
 
             // YAW — Legacy, plus the hover-regime authority boost (v0.43). With the wings held level by the
             // bank suppression above, local.x is ~the horizontal pointing error, so the existing yaw term

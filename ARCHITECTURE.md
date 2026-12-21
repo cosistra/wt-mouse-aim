@@ -638,6 +638,11 @@ and also asserts those three source properties, none of which fails to compile
   overshoot or a hunt sweeping through the cone gets today's leaky integrator. v2's bleed is unchanged.
   **v4 (after R64 / `X41`):** `park` is held (`_parkYFilt`: rises with τ 0.5 s, drops instantly) so a hunt's turning
   point, where `d|az|/dt` = 0, no longer opens the gate; the opposing-error bleed is 10/s instead of 2/s.
+- **(g) `Cfg.PitchRateFeedForward` (2026-12-21 overnight, default OFF)** — the pitch twin of the hard-wired marker-rate
+  feed-forward: `_aimUpRateFilt` = `(aimDir − _prevAim)/dt · t.up` (same sample, guard and `HdgRateTau` as
+  `_aimAzRateFilt`; same units/sign as `pitchRate`), and `_rpsRefNow` = the `rpsRef` reconstruction of the FBW's
+  `targetPitchAngVel` per unit stick (0 without a probe). In `ApplyEvolvedLegacy`: `tgtP += −_aimUpRateFilt/_rpsRefNow`
+  after `PitchGain`, and the damping acts on `pitchRate − _aimUpRateFilt`. Unclamped v1. Cards `e9-pitch-ff-sweep`, `e9-pitch-ff`.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
   `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target
   `1 − clamp01(_offCloseFilt·3 s / max(off, 1°))` on the low-passed (0.2 s) total-error closing rate; it rises with
