@@ -725,6 +725,8 @@ The card must put the **stick** where the onset is; speed is not the axis. Fly t
 before anyone proposes changing the 6.0.
 **Status 2026-12-21: RE-FLY REQUIRED.** R55 flew the card pair (`slew-r06`/`slew-r20`, pipeline B2), and it is VOID. At `count` 16 the ring is 15 377 m, so every lane flew NO 0.35's simple physics (`LAW-LEDGER.md` **L20**). Its limiter occupancy (11 066 of 79 326 intervals at the rail) is a merged-model observation, not evidence. Re-fly the same pair at `count` 8 and `repeat` 9, and run the card's check-first occupancy query on that run. **Update (R57, pipeline B4, `LAW-LEDGER.md` I14):** `KeepComplex` now keeps a 16-lane ring complex (16/16 spawns; 64/64 placements past 22 km completed), so `count` 16 is valid on 0.35 again. `count` 8 is no longer forced; keep `repeat` 9 for n ≥ 4 per arm.
 
+**`PitchEffRelax` (ledger `L16`, no `#n`): CLOSED 2026-12-21, NULL and FAIL.** R59 (pipeline B5) released the `_pitchEff` latch on `ob-dwell-2` geometry. `pEff` went to 0.98–1.00 on DOWN legs, but no low-latch lane improved by 10 %, and one `EW1` flip cell failed the stability gate (`LAW-LEDGER.md` **X37**). Do not ship it or re-propose it for responsiveness. The fast lanes' DOWN legs still park at 9–12° tail \|el\| with `pEff` at 0.99+, so the down-leg deficit is not the latch: see **#82** / `L21`.
+
 **Tier 2 — docs the checker cannot see.** The v0.94 fleet-ABBA safety argument in `CLAUDE.md` (replace
 with "`frameMs` is a per-row column, so covary or drop"); the `DroneAltDeckM` default contradiction
 (source says 0, it is 3000); two load-bearing corrections to the `MoveAssembly` graveyard — *"always a

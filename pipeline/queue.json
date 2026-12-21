@@ -119,8 +119,12 @@
       "dependsOn": "B3",
       "rank": 3,
       "head": "096894f",
-      "status": "running",
-      "startedUtc": "2026-12-21T19:28:41.1629902Z"
+      "startedUtc": "2026-12-21T19:28:41.1629902Z",
+      "finishedUtc": "2026-12-21T19:37:39.0702828Z",
+      "run": "R59",
+      "summary": "debugtests\\archive\\R59-20261221\\autorun-summary.txt",
+      "status": "analysed",
+      "verdict": "FAIL and NULL, PROVISIONAL (LAW-LEDGER X37). n is 4 v 3 or 3 v 4 per lane with the CLOCK-flagged recs 16-26 excluded, and 1 v 4 on Darkreach; the result is the same with them in. Exposure holds on DOWN legs only, where pEff goes from 0.82-0.95 to 0.98-1.00, but 0 of 6 low-latch lanes cut tail |el|, terminal or rms error by 10 pct (best -6 pct), so the NULL clause applies and L16 is retired as a responsiveness lever. Stability (b) fails on one cell: EW1 obDL2pe stickFlipRateP is 0.201 on 4/4 arm-B replicates against 0.100 on 4/4 arm A and 8/8 unarmed ob-dwell-2, from an existing stick excursion that grows ~15 pct past the 0.05 dead band. wobbleEpisodesOutP is 0 everywhere and (c) does not trip. Controls: ob-dwell-2 v R56 and e6 arm A v ob-dwell-2 both give x1.00/x1.00, and arm B v A gives x1.00/x1.00."
     },
     {
       "id": "B6",
