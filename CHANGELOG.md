@@ -5,6 +5,11 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **`BelowSuppressClosureGate` (A/B lever, default OFF, backlog #82).** R66 (`LAW-LEDGER.md` L23) showed the
+  below-nose roll suppression causes the ~3× slower close on below-nose targets (time to 2° ×0.42–0.74 without it,
+  7 lanes), but removing it costs roll crossings on two airframes and slows two others. ON keeps the suppression
+  while its pushover is closing and releases it, once per manoeuvre, when the error would take longer than ~3 s.
+  Card `oblique-28-bsg`. OFF is bit-identical.
 - **`PitchTrueIntegral` (A/B lever, default OFF).** `YawTrueIntegral` v4 on the pitch fine integrator, body frame
   (held park gate, wind boost and leak fade, 10/s opposing bleed). Target: the banked-track lag, which R65 (`X42`)
   showed is body-vertical, where no yaw integrator can reach. Card `e8-pitch-int-sweep`. OFF is bit-identical.

@@ -638,6 +638,11 @@ and also asserts those three source properties, none of which fails to compile
   overshoot or a hunt sweeping through the cone gets today's leaky integrator. v2's bleed is unchanged.
   **v4 (after R64 / `X41`):** `park` is held (`_parkYFilt`: rises with τ 0.5 s, drops instantly) so a hunt's turning
   point, where `d|az|/dt` = 0, no longer opens the gate; the opposing-error bleed is 10/s instead of 2/s.
+- **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
+  `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target
+  `1 − clamp01(_offCloseFilt·3 s / max(off, 1°))` on the low-passed (0.2 s) total-error closing rate; it rises with
+  τ 0.5 s and decays (τ 1 s) only inside the fine cone, so it releases once per manoeuvre and cannot relay (L12/S5).
+  `LAW-LEDGER.md` L23. Card `oblique-28-bsg` (adds a pure-down `elDn28gc` leg).
 - **(e) `Cfg.PitchTrueIntegral` (2026-12-21 overnight, default OFF)** — (d) v4 on `_iPitch`, on the body-frame pitch
   error `asin(local.y)`: its own low-passed closing rate `_pCloseFilt` (updated every frame), held park `_parkPFilt`,
   the same `fineBlend·park` boost/fade and 10/s opposing bleed; the `_engP` reset and AoA-ceiling freeze stay outside

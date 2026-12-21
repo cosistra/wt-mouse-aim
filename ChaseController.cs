@@ -72,6 +72,9 @@ namespace NuclearOptionMouseAim
         // borrowing it would make the control law depend on a diagnostics toggle.
         private float _prevOffTrk = -1f;
         private float _stallFilt;
+        // BelowSuppressClosureGate (#82): low-passed -d(off)/dt (deg/s) and the per-manoeuvre release of the
+        // below-nose suppressor (0 = suppress as shipped, 1 = roll-and-pull). Written in Apply, read in the law.
+        private float _offCloseFilt, _bsRelease;
 
         // Fly Level autopilot (v0.24). When active, the chase ignores the marker and flies straight-and-
         // level at the heading captured on toggle-on (horizontal projection of the nose at that instant).
@@ -697,7 +700,7 @@ namespace NuclearOptionMouseAim
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
                 _aimAzRateFilt = 0f; _aimAzAcId = -1;     // fresh marker-rate feed-forward (v0.78)
-                _prevOffTrk = -1f; _stallFilt = 0f;       // fresh closure-stall gate (v0.83) — never wind on an engage step
+                _prevOffTrk = -1f; _stallFilt = 0f; _offCloseFilt = 0f; _bsRelease = 0f;       // fresh closure-stall gate (v0.83) — never wind on an engage step
                 // The native virtual-joystick crosshair is the LOCAL PLAYER's HUD (SceneSingleton<FlightHud>),
                 // one per process. A drone engaging must not reach into it — it isn't competing for the
                 // human's mouse, and blanking his crosshair from a drone's engage would be the harness
@@ -1515,6 +1518,24 @@ namespace NuclearOptionMouseAim
                 // trainer), which the one-law rule forbids. noseTurnDeg is roll-blind (it differences the
                 // FORWARD axis), so a pure roll-in cannot fake closure in either direction.
                 float closeFrac = 1f; // no valid previous sample => assume closing => never wind on frame 1
+                // #82 closure health for BelowSuppressClosureGate: total-error closing rate, before _prevOffTrk moves.
+                if (_prevOffTrk >= 0f && dt > 1e-5f)
+                    _offCloseFilt += (dt / (0.2f + dt)) * ((_prevOffTrk - off) / dt - _offCloseFilt);
+                {
+                    // Release the below-nose suppressor when the pushover it forces is NOT closing the error:
+                    // health = closing rate x BsCloseT / off (dimensionless: 1 = would close the whole error in
+                    // BsCloseT). R66 (L23): suppressed, the slow lanes close 0.5-1 deg/s at 6-13 deg off (health
+                    // ~0.1-0.3); unsuppressed they close 4-6 deg/s. The release RISES (tau 0.5 s, so a transient
+                    // cannot trip it) and only DECAYS once the error is inside the fine cone, so it is one release
+                    // per manoeuvre, never a relay: roll-and-pull closing fast cannot re-arm the suppressor that
+                    // made it hang (L12's shape, the S5 0.3 Hz rocking).
+                    // ponytail: BsCloseT = 3 s and the 1 deg floor are fixed; 3 s sits between the up mirror's
+                    // closure (28 deg in ~3.5 s, health ~1) and the hang (~10 s, health ~0.3).
+                    const float BsCloseT = 3f;
+                    float bsTarget = 1f - Mathf.Clamp01(_offCloseFilt * BsCloseT / Mathf.Max(off, 1f));
+                    if (bsTarget > _bsRelease) _bsRelease += (dt / (0.5f + dt)) * (bsTarget - _bsRelease);
+                    else if (off < Cfg.FineAngle.Value) _bsRelease += (dt / (1f + dt)) * (bsTarget - _bsRelease);
+                }
                 if (_prevOffTrk >= 0f && dt > 1e-5f)
                     closeFrac = Mathf.Clamp01(((_prevOffTrk - off) / dt) / Mathf.Max(noseTurnDeg / dt, 1e-3f));
                 _prevOffTrk = off;
@@ -2156,6 +2177,9 @@ namespace NuclearOptionMouseAim
             float belowSuppress = Arm(Cfg.BelowAlignSuppress)
                 ? Mathf.Clamp01(-alignFracH) * Mathf.Clamp01((1f - bigTurn) / downAlignTaper)
                 : Mathf.Clamp01(-alignFrac) * (1f - lateralHold) * Mathf.Clamp01((1f - bigTurn) / downAlignTaper);
+            // #82 BelowSuppressClosureGate (A/B, default off): hold the suppression only while the pushover it
+            // forces is closing; release to roll-and-pull once it stalls (_bsRelease, computed in Apply).
+            if (Arm(Cfg.BelowSuppressClosureGate)) belowSuppress *= 1f - _bsRelease;
             blendWeight *= (1f - belowSuppress);
             _belowSup = belowSuppress; _blendW = blendWeight; // recorder: which path ran, and the loop gain itself
             float rollErr = Mathf.Lerp(eFine, eAlign, blendWeight);
