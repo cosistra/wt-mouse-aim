@@ -31,3 +31,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - ~22:10 B7 approved (overnight) and flying. B5/R59 analysed: FAIL (stability, EW1 obDL2pe flip 0.100→0.201) +
   NULL (responsiveness) → PitchEffRelax not shipped, closed in §7 (ledger X37). Pitch demand is held down
   upstream of the latch → points at #82/L21 (B8). B6/R60 analyst started.
+- ~22:35 B7/R61 flew clean (ok, 0 clock flags → B5/B6 flags were battery). Ring merged (a3d1977, both builds
+  + check-architecture + test-lane-frame green, pushed). B8 + B9 approved (overnight), flying. B7 analyst
+  queued behind B6's (same docs).
