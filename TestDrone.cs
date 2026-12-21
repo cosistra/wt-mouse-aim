@@ -723,12 +723,21 @@ namespace NuclearOptionMouseAim
         internal static bool  AutorunActive => _autoQueue != null;
         private static float  _autoAt = -1f;              // unscaled time of the next autorun step
         private static int    _autoStage;                 // 0 wait mission, 1 settling, 2 launched, 3 armed, 4 done
+        // WTM_TIMESCALE=<k> (autorun.ps1 -TimeScale): game seconds per wall second. Fixed dt is untouched,
+        // so every physics step is the same size; only the steps per rendered frame grow. The game
+        // itself resets Time.timeScale (pause, mission events), so AutorunTick re-applies it rather than
+        // setting it once. Certified only by a 1x-vs-k A/B; `index-captures --check` guards each capture.
+        internal const string TimeScaleEnv = "WTM_TIMESCALE";
+        private static float  _autoScale = 1f;
 
         internal static void AutorunInit(BepInEx.Configuration.ConfigFile cf)
         {
             string q = System.Environment.GetEnvironmentVariable(AutorunEnv);
             if (string.IsNullOrWhiteSpace(q)) return;
             _autoQueue = q.Trim();
+            if (float.TryParse(System.Environment.GetEnvironmentVariable(TimeScaleEnv),
+                    System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var k))
+                _autoScale = Mathf.Clamp(k, 1f, 8f);
             cf.SaveOnConfigSet = false;
             Application.runInBackground = true;           // an unfocused window must not pause the night
             Cfg.DroneEnabled.Value = true;
@@ -736,7 +745,7 @@ namespace NuclearOptionMouseAim
             Cfg.Enabled.Value = true;
             Cfg.WriteControl.Value = true;
             Cfg.DebugLogging.Value = false;
-            WTMouseAimPlugin.Log.LogInfo($"[autorun] armed: queue '{_autoQueue}'. Launching once WTM-Range is live; "
+            WTMouseAimPlugin.Log.LogInfo($"[autorun] armed: queue '{_autoQueue}', timeScale {_autoScale:0.##}. Launching once WTM-Range is live; "
                 + "wtm-autorun.done + quit when it has flown.");
         }
 
@@ -749,6 +758,8 @@ namespace NuclearOptionMouseAim
             // The camera itself must stay — NO 0.35's physics LOD measures distance from its transform.
             var cam = Camera.main;
             if (cam != null && cam.cullingMask != 0) cam.cullingMask = 0;
+            // 0 = something paused the game: leave it paused rather than silently resume it.
+            if (_autoStage >= 1 && Time.timeScale != 0f && Time.timeScale != _autoScale) Time.timeScale = _autoScale;
             switch (_autoStage)
             {
                 case 0:   // the mission is live and we are its server

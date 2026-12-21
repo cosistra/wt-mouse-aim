@@ -689,6 +689,8 @@ namespace NuclearOptionMouseAim
                 Str("modVersion", WTMouseAimPlugin.PluginVersion);
                 Try(() => Str("modRevision", BuildRevision()));
                 Try(() => Str("gameVersion", Application.version));
+                Num("timeScale", Time.timeScale);          // index-captures --check expects game/wall = this
+                Num("fixedDeltaTime", Time.fixedDeltaTime);
                 Str("session", WTMouseAimPlugin.SessionId);
                 Num("run", WTMouseAimPlugin.RunIndex);
                 Num("rec", _recIndex);

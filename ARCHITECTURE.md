@@ -1023,7 +1023,15 @@ the merged model, which departs on nearly every airframe while complex replicate
 the ring centre (lanes ~9.7 km out). `AutorunTick` also sets the main camera's `cullingMask` to 0: nothing
 is drawn, while the camera transform the LOD measures from is kept. Every drone logs
 `[drone] #N physics -> SIMPLE|complex` on each flip, and every `# entry` line carries `simple=` and
-`camM=`. Filter out `entry_simple = 1` in any 0.35 analysis.
+`camM=`. **`entry_simple` is NOT a flight-mode marker:** every spawn flips SIMPLE→complex within
+0.1–0.2 s and the entry is sampled inside that window (R48), so use the `physics ->` log lines instead.
+
+**Time scale (v1.0.7).** `autorun.ps1 -TimeScale k` → `WTM_TIMESCALE` → `AutorunTick` holds
+`Time.timeScale = k` from stage 1 on, re-applying it because the game resets it itself (it leaves 0, a
+pause, alone). `fixedDeltaTime` is untouched, so each physics step is the same size and only the steps
+per rendered frame grow. Every sidecar records `timeScale`/`fixedDeltaTime`, and `index-captures --check`
+flags any capture whose game/wall ratio is off it by >2% or that stalled on >2% of its rows. That guards
+each capture; whether k>1 flies the same as 1x is settled only by an A/B against R48+R49.
 
 **v1.0.0 — that write is a LOAN, and `EndBatch` gives it back.** `ArmBatchEntry`'s overwrite of
 `ScenarioCardSet` is deliberate and unchanged, but nothing restored it: after the last fleet the setting

@@ -5,6 +5,10 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **Harness: time scale + clock check.** `autorun.ps1 -TimeScale k` (1–8) runs the game clock at k×,
+  sidecars record `timeScale`/`fixedDeltaTime`, and `index-captures --check` flags a capture that ran off
+  the requested speed or stalled. Uncertified until a 1×-vs-k A/B against the R48+R49 baseline
+  (R48 vs R49: 56/56 cells within 0.95–1.09×).
 - **Player-facing:** mouse-aim now only captures the cursor while the game window has focus.
   `SetCursorPos` warps the OS pointer regardless of focus, so a game that keeps updating in the
   background pins the desktop pointer to screen centre after an alt-tab. **Seen only in the harness**

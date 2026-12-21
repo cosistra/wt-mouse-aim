@@ -3,6 +3,7 @@ Unattended harness batch: boot the game into WTM-Range, fly -Queue, quit, then i
 
     ./harness/autorun.ps1 -Queue "oblique-6-c"                  # one fleet
     ./harness/autorun.ps1 -Queue "a;b,c" -TimeoutMin 90         # ScenarioBatchQueue syntax
+    ./harness/autorun.ps1 -Queue "oblique-6-c" -TimeScale 2     # game clock 2x (WTM_TIMESCALE)
 
 It deploys the HARNESS DLL for the run and puts the DLL that was there back afterwards. The queue
 reaches the mod through the WTM_AUTORUN env var, never through the cfg file
@@ -12,6 +13,7 @@ summary is printed and also saved beside the archived captures.
 param(
     [Parameter(Mandatory)][string]$Queue,
     [int]$TimeoutMin = 120,
+    [ValidateRange(1, 8)][double]$TimeScale = 1,
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
@@ -78,12 +80,13 @@ try {
 
     # --- fly. -closeafter is the game's own hard cap; the outer wait is the backstop ------------
     $env:WTM_AUTORUN = $Queue
+    $env:WTM_TIMESCALE = "$TimeScale"
     $argv = '-autoHost', '-mission', 'WTM-Range', '-state', 'SinglePlayer', '-socket', 'Offline',
             '-limitframerate', '60', '-closeafter', "$($TimeoutMin * 60)",
             '-screen-fullscreen', '0', '-screen-width', '640', '-screen-height', '360'
     $p = Start-Process (Join-Path $game 'NuclearOption.exe') -ArgumentList $argv -WorkingDirectory $game -WindowStyle Minimized -PassThru
-    Remove-Item Env:WTM_AUTORUN
-    Write-Host "[autorun] game pid $($p.Id), queue '$Queue', cap $TimeoutMin min"
+    Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE
+    Write-Host "[autorun] game pid $($p.Id), queue '$Queue', timeScale $TimeScale, cap $TimeoutMin min"
     if (-not $p.WaitForExit(($TimeoutMin + 5) * 60000)) {
         Stop-Process -Id $p.Id -Force
         $status = 'TIMEOUT: killed'
