@@ -629,10 +629,6 @@ namespace NuclearOptionMouseAim
             }
         }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 65c32a0 (Fix cockpit free-look, SkipCinematicView, and RMB orbit cursor capture)
         // One-line FBW parameter summary for the maneuver-recorder header ("what plane was this, really").
         internal string FbwHeader(Aircraft ac)
         {
@@ -1622,10 +1618,6 @@ namespace NuclearOptionMouseAim
                     // rolls off smoothly instead of clipping — removes the discontinuity a relay rides.
                     tgtP = Mathf.Clamp(tgtP + 0.5f * (float)System.Math.Tanh(aoaRecover * 0.5f), -1f, 1f);
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 65c32a0 (Fix cockpit free-look, SkipCinematicView, and RMB orbit cursor capture)
                 // Slew-rate-limit the chase outputs (anti-jerk against mouse jitter / a fresh flick).
                 // Symmetric on all three axes. _out* stay PURE chase values — manual override blends on
                 // TOP of them below, so when you release a manual axis it hands back to the live chase.

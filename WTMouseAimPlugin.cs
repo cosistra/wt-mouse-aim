@@ -121,7 +121,6 @@ namespace NuclearOptionMouseAim
             tex.Apply();
             return tex;
         }
-
         // Real frame time, sampled in Update (Time.unscaledDeltaTime reads a constant from FixedUpdate —
         // R27's 223,899 identical rows). The recorder's frameMs column reads this in both builds.
         internal static float FrameDt { get; private set; }
