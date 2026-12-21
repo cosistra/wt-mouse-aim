@@ -273,7 +273,12 @@ namespace NuclearOptionMouseAim
             //            the PRE-v0.58 law and must not be quoted as evidence about the shipped one.
             // Constant for a whole capture in every normal case, and that is fine — the dead-column
             // invariant withdraws an identically-zero column, which is itself the finding here.
-            "fbwOk,canOk,heloOk";
+            "fbwOk,canOk,heloOk," +
+            // v1.0.7. yawCapped = the yaw turn-rate demand hit omegaMax this frame, which FREEZES
+            // _iYaw (ChaseController). L19 could not tell whether Darkreach's hunt ran capped; this
+            // makes that one query. nearM = metres to the nearest other harness drone (TestDrone.
+            // MeasureSeparation), -1 = none or the public build. Filter near passes on it.
+            "yawCapped,nearM";
 
         // Segment tag stamped into every row (empty by default). The M1 ScenarioPlayer sets this per test
         // card segment ("az30", "reversal", "arm", …) so the offline scorer can slice one capture into
@@ -541,7 +546,7 @@ namespace NuclearOptionMouseAim
             float tgtPRaw, float aoaGU, float aoaGD, float aoaRec, float qSched, float pEff, bool settleOn,
             float aimRate, float iGate, float leadDeg,
             float bSup, float bWt, float phiLead,
-            bool fbwOk, bool canOk, bool heloOk,
+            bool fbwOk, bool canOk, bool heloOk, bool yawCapped,
             Aircraft ac)
         {
             if (_w == null) return;
@@ -590,6 +595,10 @@ namespace NuclearOptionMouseAim
             Vector3 datum = Vector3.zero;
             try { datum = Datum.originPosition; }
             catch { /* leave zero */ }
+            float nearM = -1f;
+#if HARNESS
+            nearM = TestDrone.NearestM(ac);
+#endif
             // v1.0.1 — SCOPED culture swap rather than 12 WTMouseAimPlugin.Inv() wraps, and the choice is
             // load-bearing: this row is the artifact the comma-decimal bug actually DESTROYS (a comma
             // decimal inside a comma-delimited file), and the column list has grown 45 -> 72 and will grow
@@ -614,7 +623,7 @@ namespace NuclearOptionMouseAim
                     $"{iGate:0.000},{leadDeg:0.00},{bSup:0.000},{bWt:0.000},{phiLead:0.00}," +
                     $"{WTMouseAimPlugin.FrameDt * 1000f:0.0},{dmg:0.000},{origDist:0.0}," +
                     $"{datum.x:0.0},{datum.y:0.0},{datum.z:0.0}," +
-                    $"{(fbwOk ? 1 : 0)},{(canOk ? 1 : 0)},{(heloOk ? 1 : 0)}");
+                    $"{(fbwOk ? 1 : 0)},{(canOk ? 1 : 0)},{(heloOk ? 1 : 0)},{(yawCapped ? 1 : 0)},{nearM:0}");
                 _samples++;
                 if (++_sinceFlush >= FlushRows) { _sinceFlush = 0; _w.Flush(); }
             }

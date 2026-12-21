@@ -1559,10 +1559,21 @@ namespace NuclearOptionMouseAim
                         // only integral on the axis, and its leak pins it at ki/leak ~1.6x the error near the
                         // target (R48: 0.07-0.41 deg standing azErr). Inside the fine cone, fade the leak out
                         // and raise the wind rate up to 4x; outside it, today's integrator exactly.
-                        // ponytail: the 3 (=4x) sets the integrator time constant to ~3.5 s against an 8 s leg;
-                        // derive it from the measured P gain if a lane shows a slow yaw overshoot.
-                        float yb = (!_collective && Arm(Cfg.YawTrueIntegral)) ? fineBlend : 0f;
-                        _iYaw   = Mathf.Clamp(_iYaw   + ( local.x * ki * (1f + 3f * yb) * iGate - _iYaw   * leak * (1f - yb)) * dt, -iCap, iCap);
+                        // ponytail: the 3 (=4x) sets the integrator time constant to ~3.5 s against an 8 s leg.
+                        // v2 (R54, L19): BLEED the integral while it OPPOSES an error above 0.5 deg. v1 failed
+                        // on exactly that state, twice: the bias wound on one leg fought the next after an
+                        // azimuth reversal (obUR6, 4 lanes), and Darkreach's decaying hunt is the same sign
+                        // fight on every crossing. Replayed over R54 arm B the gate fires on 18-40 % of rows in
+                        // a leg's first 3 s, through the whole Darkreach hunt, and on 0-0.3 % of any other
+                        // lane's settled tail, so the standing bias it exists to hold is left alone. A rate
+                        // schedule on yawEff was the other candidate and the corpus refutes it: Darkreach is
+                        // 5th of 10 on yawEff, speed and closure rate, not an outlier on any.
+                        // ponytail: 0.5 s bleed and 0.5 deg band are fixed; tie the band to FineBankDeadzone
+                        // if a lane hunts inside it.
+                        bool yti = !_collective && Arm(Cfg.YawTrueIntegral);
+                        float yb = yti ? fineBlend : 0f;
+                        float yBleed = (yti && local.x * _iYaw < 0f && Mathf.Abs(azErr) > 0.5f) ? 2f : 0f;
+                        _iYaw   = Mathf.Clamp(_iYaw   + ( local.x * ki * (1f + 3f * yb) * iGate - _iYaw   * (leak * (1f - yb) + yBleed)) * dt, -iCap, iCap);
                     }
                 }
                 else { _iPitch = _iYaw = 0f; }
@@ -1770,7 +1781,7 @@ namespace NuclearOptionMouseAim
                         // v1.0.0 PROBE LIVENESS. fbwResolved is ResolveFbw's return (the probe), NOT the
                         // narrower `fbwOk` local a few lines up. canOk is a constant 0 since v1.0.6 (the
                         // game removed the canard remap).
-                        fbwResolved, false, _heloOk,
+                        fbwResolved, false, _heloOk, yawCapped,
                         aircraft); // M0: the recorder reads alt/airDensity/pos/vel off it (fail-soft)
                 }
 

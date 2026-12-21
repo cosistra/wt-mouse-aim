@@ -107,8 +107,9 @@ def source_checks() -> None:
     header = re.search(r"private const string Header\s*=(.*?);\s*\n", strip_comments(rec), flags=re.S)
     assert header, "Recording.cs: could not parse the CSV Header"
     cols = "".join(re.findall(r'"([^"]*)"', header.group(1))).split(",")
-    assert tuple(cols[-3:]) == LIVENESS, \
-        f"CSV header must END with {','.join(LIVENESS)} (new columns append at the end); got {cols[-3:]}"
+    k = cols.index(LIVENESS[0]) if LIVENESS[0] in cols else -1
+    assert k >= 0 and tuple(cols[k:k + 3]) == LIVENESS, \
+        f"CSV header must carry {','.join(LIVENESS)} contiguously (v1.0.7 appended yawCapped,nearM after them)"
     assert len(cols) == len(set(cols)), "duplicate CSV column name"
 
     sample = strip_comments(body_of(rec, "public void Sample("))

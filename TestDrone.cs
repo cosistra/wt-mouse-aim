@@ -835,6 +835,7 @@ namespace NuclearOptionMouseAim
             // one gets skipped.
             if (_relaunch.Count > 0) RelaunchOwedLanes();
             if (_pending > 0) LaunchDue();
+            MeasureSeparation();
             if (_live.Count > 0) KeepComplex();   // own line: the PruneDead/else pair below is the interlock
             if (_live.Count > 0) PruneDead();
             // Sky completely empty — nothing alive, nothing still staggering in. That is the ONLY
@@ -1247,6 +1248,30 @@ namespace NuclearOptionMouseAim
         // game's own flip ourselves, at the same fixed-update timing its `SetPhysicsMode` awaits, and
         // never from the pilot-step seam, which runs while the aero jobs are scheduled. Once complex,
         // the patch keeps it there.
+        // SEPARATION (v1.0.7). Each drone's distance to its nearest live neighbour, every fixed tick,
+        // read by the recorder as the `nearM` column. The ring is packed by judgement rather than by a
+        // turn-circle bound now, so a near pass or a mid-air has to show up in the data instead of
+        // being designed out: filter on `nearM` (and `dmgFrac`, which already catches a hit).
+        // -1 = no other live drone. O(N^2) over at most 16 lanes, 120 pairs.
+        private static void MeasureSeparation()
+        {
+            for (int i = 0; i < _live.Count; i++) _live[i].NearM = -1f;
+            for (int i = 0; i < _live.Count; i++)
+            {
+                var a = _live[i].Aircraft; if (a == null) continue;
+                for (int j = i + 1; j < _live.Count; j++)
+                {
+                    var b = _live[j].Aircraft; if (b == null) continue;
+                    float m = Vector3.Distance(a.transform.position, b.transform.position);
+                    if (_live[i].NearM < 0f || m < _live[i].NearM) _live[i].NearM = m;
+                    if (_live[j].NearM < 0f || m < _live[j].NearM) _live[j].NearM = m;
+                }
+            }
+        }
+
+        internal static float NearestM(Aircraft ac) =>
+            ac != null && _byAircraftId.TryGetValue(ac.GetInstanceID(), out var d) ? d.NearM : -1f;
+
         private static void KeepComplex()
         {
             for (int i = 0; i < _live.Count; i++)
@@ -1953,6 +1978,7 @@ namespace NuclearOptionMouseAim
         public readonly float    HoldAlt;       // MSL at spawn — what the built-in level-hold flies
         public readonly float    SpawnedAt;     // Time.time at construction — bounds the pre-first-step wait
         public int               PhysMode = -1; // last seen Aircraft.simplePhysics (1/0), -1 = not yet (NO 0.35 physics LOD)
+        public float             NearM = -1f;   // metres to the nearest live drone, -1 = none (MeasureSeparation)
 
         // Has this drone been offered a test card? One attempt, on its first pilot step (see
         // OnPilotStep), so a suite that finishes — or was refused — is not restarted every tick.

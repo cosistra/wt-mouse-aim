@@ -5,6 +5,13 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **`YawTrueIntegral` v2 (A/B lever, default OFF).** v1 cut the standing azimuth offset 56–90 % but
+  failed its stability gate (`LAW-LEDGER.md` L19): integrator carry-over after an azimuth reversal, and a
+  decaying hunt on `Darkreach`. ON now also bleeds `_iYaw` at 2/s while it opposes an error above 0.5°,
+  the state both failures share. A `yawEff`-scheduled wind rate was considered and dropped: R54 puts
+  `Darkreach` 5th of 10 on `yawEff`, speed and closure rate. OFF is bit-identical.
+- **Two capture columns, 72 → 74:** `yawCapped` (the yaw demand hit `omegaMax`, freezing `_iYaw`) and
+  `nearM` (metres to the nearest other harness drone, −1 = none or the public build).
 - **Harness drones stay on full physics at any distance (harness build only).** NO 0.35 merges an
   uncrewed aircraft into simplified physics past 22 km from the camera, and re-placing a merged
   aircraft loses it. R54 lost every lane placed past 22 km (58 of 58), which voided the `ob-dwell`
