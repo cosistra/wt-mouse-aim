@@ -9,7 +9,9 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   uncrewed aircraft into simplified physics past 22 km from the camera, and re-placing a merged
   aircraft loses it. R54 lost every lane placed past 22 km (58 of 58), which voided the `ob-dwell`
   cards on 8 of 10 lanes. `DronePhysicsLodPatch` refuses the switch for drones only, which is what
-  0.34.1 did for every local aircraft (`LAW-LEDGER.md` L19).
+  0.34.1 did for every local aircraft (`LAW-LEDGER.md` L19). The game also only un-merges a freshly
+  spawned aircraft within 15 km of the camera, and a 16-lane ring sits at 15.4 km, so R55 flew all
+  160 captures merged (L20). `TestDrone.KeepComplex` now un-merges every drone after its first step.
 
 - **Two spent A/B switches deleted, one new one armed (harness-facing; the public law is unchanged).**
   `MarkerRateFeedForward` and `AlignRateLead` are gone from the cfg and hard-wired ON, which is what

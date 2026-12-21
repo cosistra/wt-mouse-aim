@@ -835,6 +835,7 @@ namespace NuclearOptionMouseAim
             // one gets skipped.
             if (_relaunch.Count > 0) RelaunchOwedLanes();
             if (_pending > 0) LaunchDue();
+            if (_live.Count > 0) KeepComplex();   // own line: the PruneDead/else pair below is the interlock
             if (_live.Count > 0) PruneDead();
             // Sky completely empty — nothing alive, nothing still staggering in. That is the ONLY
             // moment a queued fleet is allowed to start, so the two counters are the whole interlock.
@@ -1239,6 +1240,23 @@ namespace NuclearOptionMouseAim
         // by the mission. Unity reports a destroyed object as `null` WITHOUT throwing, so a stale
         // dictionary entry never announces itself — it just keeps a recycled instance id mapped to a
         // corpse. Prune every fixed step; the list is a handful of entries.
+        // The other half of DronePhysicsLodPatch (R55). The game SPAWNS an uncrewed aircraft merged
+        // (`SetSimplePhysics`, not routed through SetPhysicsMode) and only `CheckRadarAlt` flips it
+        // complex, and only within 15 km of the camera. A 16-lane ring sits at 15.4 km, so in R55 all
+        // 32 spawns stayed merged for the whole batch (160/160 captures void, LAW-LEDGER L20). Do the
+        // game's own flip ourselves, at the same fixed-update timing its `SetPhysicsMode` awaits, and
+        // never from the pilot-step seam, which runs while the aero jobs are scheduled. Once complex,
+        // the patch keeps it there.
+        private static void KeepComplex()
+        {
+            for (int i = 0; i < _live.Count; i++)
+            {
+                var d = _live[i]; var ac = d.Aircraft;
+                // PhysMode >= 0: the drone has taken a pilot step, so the spawn has finished building it
+                if (d.PhysMode >= 0 && ac != null && ac.simplePhysics && !ac.disabled) ac.SetComplexPhysics();
+            }
+        }
+
         private static void PruneDead()
         {
             for (int i = _live.Count - 1; i >= 0; i--)
@@ -2028,7 +2046,8 @@ namespace NuclearOptionMouseAim
     // card on 8 of 10 lanes, and a simple-physics replicate would measure a different flight model even
     // where it survived. 0.34.1 kept every local aircraft complex; this restores exactly that, for
     // harness drones only: a request to go SIMPLE is skipped (`false` leaves the default UniTask, which
-    // is already complete). Going complex is untouched, and so is every other aircraft.
+    // is already complete). Going complex is untouched, and so is every other aircraft. The spawn-time
+    // merge does not come through here; `TestDrone.KeepComplex` undoes it (R55).
     [HarmonyPatch(typeof(Aircraft), "SetPhysicsMode")]
     internal static class DronePhysicsLodPatch
     {
