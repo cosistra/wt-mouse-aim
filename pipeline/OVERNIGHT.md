@@ -111,3 +111,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   elevation (overshoot x1.6-6.3 up legs). PitchRateFeedForward v2 written + merged (e093f0e: drop raw samples above the
   full-stick pitch rate, second 0.3 s low-pass), DLL snapshotted; B22 (track) + B23 (steps, NULL expected) approved and
   flying. B21/R75 (gate v2) flew clean → analyst running.
+- 23:24 B21/R75 analysed: gate v2 FAIL (L30) — armed right but released late/partial (0/6 slow lanes at the bar),
+  still released on the pure-down roll-in. Gate v3 written + merged (04b7071: decide once at entry from the step's
+  sideways fraction), DLL snapshotted; B24 approved and flying. B22/R76 + B23/R77 (pitch FF v2) flew clean → analysts.
