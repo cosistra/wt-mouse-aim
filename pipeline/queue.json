@@ -314,7 +314,6 @@
     },
     {
       "id": "B14",
-      "status": "proposed",
       "queue": "oblique-28-bas",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION §7 #82 step 1 (the free diagnostic arm the B8 analyst named first), LAW-LEDGER L22 (R62: belowSuppress hand-off correlates with the ~3x below-nose closure deficit) and O6 (no arm has ever flown with belowSuppress ~0), LAW-WEAKNESS-MAP W11 (BelowAlignSuppress shipped default-ON, never measured against a large below-nose step). Control/BelowAlignSuppress is an armed A/B lever last swept R41 on 6 deg obliques (A2: structurally null). Card oblique-28-bas = oblique-28 verbatim with armToggle Control/BelowAlignSuppress, tags 28 -> 28bs, repeat 9",
@@ -327,7 +326,15 @@
       "risk": "L (no code; arm A is the law's own pre-v0.85 shipped form, flown in R31/R41; the S5 rocking it may show is a named readout, not a hazard)",
       "costMin": 13,
       "unblocks": "the #82 lever's design: CAUSAL -> a lever that releases belowSuppress on a closing below-nose diagonal, with these numbers as its pass; NOT CAUSAL -> #82 moves to the pushover authority and the belowSuppress lever is not written. Also closes W11 at corner and half of O6",
-      "rank": 9
+      "rank": 9,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); no lever needed",
+      "startedUtc": "2026-12-21T20:17:48.7441411Z",
+      "head": "0c7469c",
+      "run": "R66",
+      "summary": "debugtests\\archive\\R66-20261221\\autorun-summary.txt",
+      "finishedUtc": "2026-12-21T20:23:32.98955Z",
+      "verdict": "CAUSAL by the pre-registered letter, but the released form is not a lever template (n 4 v 4 per lane, Darkreach 2 v 4): with BelowAlignSuppress off (pre-v0.85 form, bSup > 0.9 share 0.00 on every lane) obDL28bs time to 2 deg falls x0.42-0.74 on the seven slow lanes (EW1 9.3->4.9 s, FastBomber1 11.6->5.9, Fighter1 9.8->7.2, Multirole1 9.8->4.8, SmallFighter1 10.6->7.0, VTOLTrainer1 9.3->3.9, trainer 7.3->3.1; 38-99 pct of the gap to obUR28bs closed) and obDR28bs x0.47-0.66, and 4 of 6 meet <= 6 s and >= 5.5 deg/s (EW1, Multirole1, VTOLTrainer1, FastBomber1 at the margin). Stability: no oscillation (0 bank/roll-rate episodes on 76 arm-A down legs, tail bank sd lower), but (2) fails on Fighter1/SmallFighter1 obDL28bs (+1-2 roll crossings), (3) on CAS1 obDR28bs (retreat 0 -> 0.4 deg), and (4) CAS1 x1.18/x1.29 and COIN obDR28bs x2.04 slower (over-banks to 84 deg, overshoots elevation). The hang is the hand-off to a pushover the law barely commands: suppressed rows at 6-10 deg off fly tgtPRaw +0.02-0.05 (g 0.8) against -0.43 (g 5.1) at the same off on the up mirror, with no downstream clip. Control: arm B reproduces R62 oblique-28 x0.97-1.02 on 10/10 lanes; the up-leg null misses strict min-max containment by 1-4 recorder ticks (COIN obUL28bs 0.2-0.5 s) from pEff-latch carry-over off the preceding down leg, not drift; product-scorecard A v B responsiveness x0.72, stability x1.00 (LAW-LEDGER L23).",
+      "status": "analysed"
     },
     {
       "id": "B15",
