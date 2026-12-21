@@ -510,6 +510,32 @@
       "status": "analysed",
       "run": "R75",
       "verdict": "FAIL, not provisional (n 4 v 4 per lane, Darkreach 2 v 4; LAW-LEDGER L30), and no clause fails only at the print floor. Responsiveness misses: obDL28g2 reaches 2 deg in 8.9-9.95 s on the six slow lanes (arm A 9.3-11.5, v1 R71 B 3.9-7.1), so 0 of 6 meet <= 6 s and >= 5.5 deg/s (bar 3), exposure is VOID on EW1/SmallFighter1/VTOLTrainer1, and scorecard B v A is x1.01/x1.00. Stability fails (2) roll crossings above arm A's max on 4/4 replicates on 7 lane-legs (elDn Fighter1 0.30 v 0.05), (3) Multirole1 elDn retreat 0.05 -> 4.7 deg with 3 bank reversals, (4) COIN obDR x1.28, and (5) elDn x1.70 Fighter1, x1.99 SmallFighter1, x1.13 FastBomber1. Control held (R71 arm A x0.95-1.04 on 60/60 lane-legs); the re-arm removed v1's pre-release, but the release is late and partial (bSup 0.25-0.46 mid-hang, the pull never returns) and snaps back to 0.97 at the 6 deg FineAngle reset, so the default stays OFF."
+    },
+    {
+      "id": "B22",
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); v2 merged at e093f0e",
+      "queue": "e9v2-pitch-ff-sweep",
+      "timeScale": 2,
+      "backlog": "PitchRateFeedForward v2 on the track, after B18/R73 (LAW-LEDGER L28)",
+      "question": "With raw step samples dropped and a second 0.3 s low-pass, does the pitch feed-forward keep v1's near-total cut of the banked-track lag while removing the 2 Hz stick noise and the Darkreach roll-in over-pull?",
+      "needsLever": "Landed and merged (e093f0e): Control/PitchRateFeedForward v2, default OFF, OFF bit-identical.",
+      "control": "Within-lane ABBA, per key, replicate 1 excluded (X27). Arm A within 0.90-1.10x R57 sweep-r25 (and R69 arm A) per key on tail mean elevErr and azErr (ring moved: report, do not hold). VOID if the run head lacks PitchRateFeedForward, or if arm B's tail mean outP is within 5 pct of arm A on every key while the errors do not move (the lever never reached the stick). v1 reference: R73 arm B per key (tags pf vs pf2, never pooled).",
+      "pass": "Pre-registered, per key, tSeg > 5, replicates 2-5. RESPONSIVENESS (body frame, as X42: elevErr/azErr rotated into body axes by the mean bank): mean body-vertical error on arm B <= 0.5x arm A on >= 6 of 8 keys, fleet median ratio <= 0.6; tail mean azErr on arm B <= 0.75x arm A on >= 6 of 8 keys (predicted to fall with the body-vertical error); and the body-vertical error does not reverse past -0.3 deg mean (nose leading the target = over-pull) on any key. STABILITY on every key (rows; sustained_turn segments publish no flip/wobble metrics): (1) outP sign crossings past +/-0.05 per segment <= arm A's replicate maximum; (2) sd(elevErr) and sd(azErr) <= 1.10x arm A, or <= arm A + 0.005 deg where arm A sits at the 0.01 deg print quantum (L24); (3) sd(outP) and sd(g) <= 1.10x arm A (a pitch hunt is felt as g), and any sd(outP) excess must not be a new spectral peak in 0.2-3 Hz; (4) entry transient tSeg 0-5: peak body-vertical error of the opposite sign to arm A's lag <= 0.5 deg or <= arm A's; (5) share of rows with aoaGU or aoaGD >= 1 not up vs arm A. Darkreach (lowest gLimit, largest FF stick) is reported separately and must pass (1)-(5) on its own. FAIL: any of (1)-(5) on any key, or the lag cut missed. v2 NOTE (pre-flight): (2) on sd(azErr) is reported but is NOT a FAIL on its own when the excess is the body-lateral residual L28 located (a yaw-axis error this lever cannot remove) and sd(elevErr) passes; every other clause stands as written.",
+      "impact": "H",
+      "evidence": "PLAUSIBLE (L28: responsiveness x0.00 body-vertical, stability failures located)",
+      "reach": "8 of 10 fixed-wing on the card",
+      "risk": "L-M (the second low-pass adds ~0.3 s of FF lag at a sweep onset)",
+      "costMin": 5,
+      "unblocks": "shipping the pitch feed-forward (largest responsiveness gain measured)",
+      "dependsOn": "B18",
+      "rank": 1,
+      "startedUtc": "2026-12-21T21:16:32.1581279Z",
+      "head": "e093f0e",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R76-20261221\\autorun-summary.txt",
+      "run": "R76",
+      "finishedUtc": "2026-12-21T21:19:53.3519303Z",
+      "verdict": "PASS on every pre-registered clause (n 4 v 4 on all 8 keys, not provisional), with (2) sd(azErr) passing through the pre-flight v2 NOTE. Responsiveness is unchanged from v1: tail body-vertical error 0.71-1.45 -> -0.05..+0.00 deg on 8/8 keys (median x0.00, v1 R73 the same), tail azErr x0.16-0.29 (v1 x0.16-0.29), nothing reverses past -0.3 (worst Darkreach -0.05); scorecard B v A terminal x0.25, az x0.23, el x0.44. Stability now passes where v1 failed: sd(outP) x0.57-1.08 (v1 x0.85-1.66) with the 2 Hz line gone from Darkreach/FastBomber1, sd(g) x0.96-1.03, 0 outP crossings, Darkreach roll-in -0.32..-0.40 deg (v1 -0.50..-0.57, bar 0.5), AoA gates never close; trainer sd(elevErr) x1.117 passes only at the print floor (0.0136 v A+0.005 0.0172), and sd(azErr) x1.40 VTOLTrainer1 / x1.15 Multirole1 is all slow body-lateral wander (2 s low-pass part 0.010->0.024, fast part flat, body-vertical sd down), which the NOTE excuses. Control holds (arm A v R69 A x1.00-1.06, v R73 A scorecard x1.01/x1.00); default stays OFF until B23's step gate passes (LAW-LEDGER L31)."
     }
   ]
 }
