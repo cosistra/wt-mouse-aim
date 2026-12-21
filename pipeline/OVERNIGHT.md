@@ -40,3 +40,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   DLL snapshot dll-history/v1.0.7-dedcf72-harness.dll (law = v3 lever, default OFF).
 - 22:01 B7/R61 analysed: FALSIFIED (X39) — OutputSlew stays 6.0; no ~2 Hz roll cycle at 250 m/s on either
   arm. Next O11 cell: reversal train at >= 350 m/s. Planner restocking.
+- 22:05 B8/R62 + B9/R63 flew clean (ok, 0 flags). v3 lever merged (dc0588e, both builds + arch green,
+  pushed), B10 approved; runner waits for the planner to commit its card (untracked cards block preflight).
+  B8 analyst running; B9 analyst after it.
