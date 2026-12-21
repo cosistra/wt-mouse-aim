@@ -93,3 +93,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   suppressor cause/cost pattern holds (3 of 6 slow lanes meet the bar with it off; COIN/VTOLTrainer1/trainer pay).
   Evidence supports B17's closure-health design; if B17 passes at corner, re-fly the gate below corner before any
   ship. New: CAS1/COIN low-q down legs slow on both arms (pull scaled by pEff x qSched 0.11-0.15) → §7 candidate.
+- 23:04 B17/R71 analysed: FAIL (L26) — my v1 gate armed during holds (health ~0 when settled), so steps began
+  with the suppressor off; responsiveness passed (x0.42-0.72) but roll crossings + pure-down retreat/slowdown failed.
+  v2 written on branch bsgate2 (arm outside the cone after 1 s, reset inside, release only on health < 0.5), card
+  oblique-28-bsg2, B21 proposed; merge + approve when the runner is idle.
