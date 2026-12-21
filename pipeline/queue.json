@@ -484,6 +484,32 @@
       "dependsOn": "the B18 lever; best flown after B18's verdict but answers a separate question",
       "rank": 3,
       "verdict": "FAIL on stability (1), (2), (4), (5); (3) is unmeasurable (wobbleEpisodesOutP deleted v1.0.5, NULL). The unclamped feed-forward turns each 6 deg step into a 0.20 rad/s filtered up-rate impulse, a 0.35-0.55 stick kick (peak |outP| tSeg 0-0.5 0.42-0.70 v 0.07-0.32), whose integral double-counts the elevation half: time to 1 deg x0.48-0.84 on 9 lanes (Darkreach x1.55, to 2 deg x1.105, n 4 v 2 PROVISIONAL), but overshootElDeg above arm A max on 24/40 lane-legs (18/20 up legs x1.6-6.3, Fighter1 obUL6 0.15->0.94 deg, every replicate, not a print-floor miss), aoaPeakDeg +10-18 pct on 15, one extra pitch reversal on EW1/Darkreach, az overshoot up on 5 lanes, no ring. Scorecard B v A x1.01/x1.00 (responsiveness <= 0.95 not met); control v R48+R49 x1.00/x1.00 and v R70 arm A x1.00/x1.00. The fix the data points at is gating the RAW per-tick up-rate sample at _rpsRefNow (0.37-0.57 rad/s; step sample 4.4 rad/s, R73 sweep 0.044), not a cap/slew on the filtered rate (a 0.1 rad/s cap keeps ~80 pct of the integral); LAW-LEDGER L29, LAW-CHARACTERIZATION s7 #83, default stays OFF."
+    },
+    {
+      "id": "B21",
+      "queue": "oblique-28-bsg2",
+      "timeScale": 3,
+      "backlog": "LAW-CHARACTERIZATION §7 #82, BelowSuppressClosureGate v2 after B17/R71's stability FAIL (LAW-LEDGER L26)",
+      "question": "With the release armed only outside the fine cone after 1 s, reset inside it, and requiring a clear stall (health < 0.5), does the gate keep v1's below-nose speed-up on the slow lanes while removing v1's added roll crossings, the pure-down retreat and the pure-down slowdown?",
+      "needsLever": "Landed on branch bsgate2 (20f1459, dispatcher, overnight): _bsArmT arming delay, reset in the fine cone, target 1 - clamp01(health/0.5). Same Cfg key, default OFF, OFF bit-identical. Merge into v0.96-harness BEFORE approving.",
+      "control": "Against R71 arm A per lane (tags gc vs g2, never pooled): arm A time to 2 deg within 0.90-1.10 of R71 arm A on every lane-leg; CAS1 obDR/obDL and COIN obDR missed R66 in R71 (pEff latch after the new legs, L26), so R71 arm A, not R66, is the reference. v1 reference: R71 arm B.",
+      "pass": "Per lane, scored on CLOSURE (time to off < 2 deg, 0-4 s closure rate), not sub-degree terminal error. Exclude replicate 1 (X27). Slow lanes = EW1, FastBomber1, Fighter1, Multirole1, SmallFighter1, VTOLTrainer1. EXPOSURE: on the slow lanes' obDL28g2, arm B's mean bSup over closing rows must fall >= 0.3 below arm A's, else the gate never released there (void for that lane). RESPONSIVENESS: on >= 4 of 6 slow lanes arm B obDL28g2 reaches 2 deg in <= 6 s and closes >= 5.5 deg/s over tSeg 0-4 (§7 #82), obDR28g2 moving the same way; product-scorecard responsiveness <= 0.95. STABILITY, every lane, every leg incl. elDn28g2: (1) wobbleEpisodesBank and wobbleEpisodesOutR 0 where arm A has 0; (2) stickFlipRateR not above arm A's replicate max (R66 arm A failed this on Fighter1/SmallFighter1 obDL); (3) no 0.2-0.5 Hz bank oscillation over any 20 s hold (S5 rocking) and retreatDeg not up (R66 arm A: CAS1 obDR 0 -> 0.4); (4) CAS1, COIN, Darkreach time to 2 deg not slower than arm A by > 15 pct (R66 arm A: COIN obDR x2.04); (5) elDn28g2: time to 2 deg not slower than arm A and no bank excursion past 60 deg that arm A does not show; product-scorecard stability <= 1.05. FAIL: any stability clause on any lane, or the responsiveness bar missed. ADDED: (2) is judged above the print floor: on the diagonals a +1 crossing per 20 s leg (0.05/s, one print step) passes unless it appears on 3 or more of 4 replicates; on elDn28g2 no excess at all. The RESPONSIVENESS lane count is relaxed to >= 3 of 6 slow lanes at the §7 #82 numbers, since v2 releases less by design; report v1's (R71 arm B) number beside each lane.",
+      "impact": "H",
+      "evidence": "ESTABLISHED-cause (L23); v1 failure mechanism located (L26)",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "M (the stricter trigger may not release on Fighter1/SmallFighter1, which already missed the bar under v1)",
+      "costMin": 20,
+      "unblocks": "shipping a fix for the maintainer's R58 below-nose report; then a below-corner re-fly (L25)",
+      "dependsOn": "B17",
+      "rank": 2,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); gate v2 merged",
+      "head": "546a4a0",
+      "startedUtc": "2026-12-21T21:07:15.7519615Z",
+      "finishedUtc": "2026-12-21T21:15:06.9990337Z",
+      "summary": "debugtests\\archive\\R75-20261221\\autorun-summary.txt",
+      "status": "analysed",
+      "run": "R75",
+      "verdict": "FAIL, not provisional (n 4 v 4 per lane, Darkreach 2 v 4; LAW-LEDGER L30), and no clause fails only at the print floor. Responsiveness misses: obDL28g2 reaches 2 deg in 8.9-9.95 s on the six slow lanes (arm A 9.3-11.5, v1 R71 B 3.9-7.1), so 0 of 6 meet <= 6 s and >= 5.5 deg/s (bar 3), exposure is VOID on EW1/SmallFighter1/VTOLTrainer1, and scorecard B v A is x1.01/x1.00. Stability fails (2) roll crossings above arm A's max on 4/4 replicates on 7 lane-legs (elDn Fighter1 0.30 v 0.05), (3) Multirole1 elDn retreat 0.05 -> 4.7 deg with 3 bank reversals, (4) COIN obDR x1.28, and (5) elDn x1.70 Fighter1, x1.99 SmallFighter1, x1.13 FastBomber1. Control held (R71 arm A x0.95-1.04 on 60/60 lane-legs); the re-arm removed v1's pre-release, but the release is late and partial (bSup 0.25-0.46 mid-hang, the pull never returns) and snaps back to 0.97 at the 6 deg FineAngle reset, so the default stays OFF."
     }
   ]
 }
