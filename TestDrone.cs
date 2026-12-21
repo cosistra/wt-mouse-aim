@@ -52,7 +52,7 @@ namespace NuclearOptionMouseAim
         // WHY A RING AND NOT THE OLD LINE ABEAM. The line spent `AbeamM + LaneM*k`, so lane 0 sat
         // 8 km out and lane 15 at 98 km — and DISTANCE TO THE WORLD ORIGIN IS A MEASUREMENT NOISE
         // AXIS, not a free parameter. The origin follows the operator's camera
-        // (`FloatingOrigin.OriginShift`, :19365), float32 grain at distance d is ~d*1.2e-7 m, and
+        // (`FloatingOrigin.OriginShift`, `FloatingOrigin.OriginShift`), float32 grain at distance d is ~d*1.2e-7 m, and
         // `Aircraft.gForce` is a finite difference off a rigidbody that multiplies that grain by 60.
         // R35 measured r(`origDist`, `gJitterG`) = 0.948 with a log-log slope of 0.885 — the grain
         // prediction almost exactly — and R39 found far-lane replicate sigma at 1.50x near-lane on
@@ -129,7 +129,7 @@ namespace NuclearOptionMouseAim
         private static float      _nextAt;       // Time.time it is due
         // THE LANE ORIGIN, AND WHY IT IS A `GlobalPosition` (v0.97.1). This is held across the WHOLE
         // stagger — up to 16 lanes x DroneStaggerSec — and a Unity world coordinate does not survive
-        // that window. `FloatingOrigin.OriginShift` (decompile :19365) re-centres the world on the
+        // that window. `FloatingOrigin.OriginShift` (decompile `FloatingOrigin.OriginShift`) re-centres the world on the
         // OPERATOR'S CAMERA whenever it drifts past 1024 m, translating every root GameObject by
         // -round(cam/64)*64 and moving `Datum.originPosition` with them. A raw `Vector3` captured
         // before such a shift still names the same NUMBERS afterwards, but those numbers now point at
@@ -658,7 +658,7 @@ namespace NuclearOptionMouseAim
         // flight is that it turns that first placement from a no-op into a +/- spread/2 VERTICAL MOVE.
         // On a variable-geometry airframe that move is 100% fatal: **31 of 31 dead at dz = +/-1500 m
         // against 0 of 32 at dz = 0**, across 230-440 m/s, Fisher p = 4.1e-5 on the airframe co-factor.
-        // `SwingWingController.RotatorInput.Animate` (:68680-68703) writes `transform.Rotate(...)` on an
+        // `SwingWingController.RotatorInput.Animate` (`SwingWingController.RotatorInput.Animate`) writes `transform.Rotate(...)` on an
         // unparented `AeroPart` every fixed step the wing is slewing, and the wing IS still slewing when
         // the anchor placement lands — a Transform write on a body mid-teleport, which is the exact act
         // the `MoveAssembly` graveyard names. This is the one path that hands it a non-zero move.
@@ -1053,7 +1053,7 @@ namespace NuclearOptionMouseAim
         // 141.7, the rotorcraft lower still.
         //
         // Asked BEFORE the spawn, off `Encyclopedia.Lookup` (a public static
-        // Dictionary<string, UnitDefinition> filled by `Encyclopedia.AfterLoad`, decompile :9718) —
+        // Dictionary<string, UnitDefinition> filled by `Encyclopedia.AfterLoad`, decompile `Encyclopedia.Lookup`) —
         // an aircraft instance would defeat the point, which is to refuse without creating a unit.
         // =========================================================================================
 
@@ -1073,12 +1073,12 @@ namespace NuclearOptionMouseAim
         // batch because a field was missing is worse than no probe at all. The out-value is
         // untouched on false by construction, so there is no zero for a caller to mistake for data.
         // The FBW's own corner speed, read off the PREFAB — no aircraft instance, same as everything
-        // else in this block. `ControlsFilter.GetFlyByWireParameters()` is public (:65710) and packs
-        // cornerSpeed at index 2 (`FlyByWire.GetParameters()`, :64959), so this needs no reflection —
+        // else in this block. `ControlsFilter.GetFlyByWireParameters()` is public (`ControlsFilter.GetFlyByWireParameters`) and packs
+        // cornerSpeed at index 2 (`FlyByWire.GetParameters()`, `ControlsFilter.FlyByWire.GetParameters`), so this needs no reflection —
         // it is the same public accessor the v0.55 FBW probe in ChaseController already reads
         // `_fbwCorner` out of, just asked of a prefab instead of a flying aircraft. `GetComponentInChildren`
         // with `includeInactive` because a prefab's hierarchy is inactive and `HeloControlsFilter`
-        // (:36005) derives from `ControlsFilter`, so rotorcraft resolve through the same call.
+        // (`HeloControlsFilter`) derives from `ControlsFilter`, so rotorcraft resolve through the same call.
         //
         // FAIL-SOFT, and NaN is the sentinel on purpose: 0 is a speed and would silently become an
         // entry condition. Cached per jsonKey — both to keep this off the per-lane launch path and
@@ -1128,21 +1128,21 @@ namespace NuclearOptionMouseAim
                 if (ad == null || ad.aircraftInfo == null || ad.aircraftParameters == null) return false;
 
                 // KM/H -> M/S. `aircraftInfo` is the encyclopedia's display block and is in km/h at
-                // every use site in the game (:2584, :10261-10262); `aircraftParameters` is already
+                // every use site in the game (`CameraCockpitState.EnterState`, `EncyclopediaBrowser.DisplayUnitInfo`); `aircraftParameters` is already
                 // m/s. Mixing the two is a silent factor of 3.6.
-                e.VStall = ad.aircraftInfo.stallSpeed / 3.6f;   // :62964
-                e.VMax   = ad.aircraftInfo.maxSpeed   / 3.6f;   // :62962
+                e.VStall = ad.aircraftInfo.stallSpeed / 3.6f;   // `AircraftInfo.stallSpeed`
+                e.VMax   = ad.aircraftInfo.maxSpeed   / 3.6f;   // `AircraftInfo.maxSpeed`
                 // NOT `aircraftParameters.maxSpeed`, which is the obvious field and the wrong one:
-                // it is a NORMALIZER (`aircraft.speed / maxSpeed` at :15557, :15922, :70341) reading
+                // it is a NORMALIZER (`aircraft.speed / maxSpeed` at `AutopilotHelo.AutoAim`, `AutopilotTiltwing.AutoAim`, `TiltWingController.FixedUpdate`) reading
                 // a flat 600 for every fast jet, so a check built on it concludes that the 141 m/s
                 // Cricket can do 250. The two agree only for rotorcraft.
                 // CORNER SPEED: the FLIGHT MODEL's, not the AI's. There are TWO `cornerSpeed` fields
-                // and until v0.96 this read the wrong one. `aircraftParameters.cornerSpeed` (:63097)
-                // is consumed only by the AI — throttle policy (:12996), glideslope (:13627), effort
-                // scaling (:15776) — while the thing that actually shapes the stick is
-                // `ControlsFilter.FlyByWire.cornerSpeed` (:64877): it is the pitch-rate demand's
+                // and until v0.96 this read the wrong one. `aircraftParameters.cornerSpeed` (`AircraftParameters.cornerSpeed`)
+                // is consumed only by the AI — throttle policy (`AIPilotCombatModes.UseFixedGuns`), glideslope (`AIPilotLandingState.JoinPattern`), effort
+                // scaling (`AutopilotPlane.AutoAim`) — while the thing that actually shapes the stick is
+                // `ControlsFilter.FlyByWire.cornerSpeed` (`ControlsFilter.FlyByWire.cornerSpeed`): it is the pitch-rate demand's
                 // saturation speed (`targetPitchAngVel = pitch * gLimitPositive * 9.81 /
-                // max(speed, cornerSpeed * 0.75)`, :65032) and the G-limit knee (:64845). Measured
+                // max(speed, cornerSpeed * 0.75)`, `ControlsFilter.FlyByWire.Filter`) and the G-limit knee (`ControlsFilter.AutoTrimmer.Trim`). Measured
                 // over the whole capture corpus (1604 sidecars, both numbers already recorded) they
                 // differ by 0.556x (Darkreach 100 vs 180) to 1.417x (AttackHelo1 170 vs 120) — so a
                 // `startSpeedCorner` card, whose entire claim is "every lane enters at the same
@@ -1150,7 +1150,7 @@ namespace NuclearOptionMouseAim
                 // back to the AI value, never to zero.
                 float fbwCorner = FbwCornerSpeed(jsonKey);
                 e.Corner = float.IsNaN(fbwCorner) ? ad.aircraftParameters.cornerSpeed : fbwCorner;
-                e.GLimit = ad.aircraftParameters.aircraftGLimit; // :63083
+                e.GLimit = ad.aircraftParameters.aircraftGLimit; // `AircraftParameters.aircraftGLimit`
                 // A definition that publishes no Vmax has nothing to check against; report unknown
                 // rather than hand back a ceiling of zero that would refuse everything.
                 return e.VMax > 0f;
@@ -1628,9 +1628,9 @@ namespace NuclearOptionMouseAim
             }
 
             // ONCE PER AIRCRAFT PER FIXED STEP — NOT once per PILOT. `Aircraft.pilots` is an ARRAY
-            // (Aircraft:60461 in the 0.34.1 decompile), every `Pilot` registers itself with `JobManager`
-            // in its own Awake (Pilot:85745), and `JobManager.PilotAeroInputs` walks that flat list
-            // calling `Pilot_OnAeroInputsApplied` on each one (:170214). So a TWO-SEAT airframe runs
+            // (Aircraft`Aircraft.pilots` in the 0.34.1 decompile), every `Pilot` registers itself with `JobManager`
+            // in its own Awake (Pilot`Pilot.Awake`), and `JobManager.PilotAeroInputs` walks that flat list
+            // calling `Pilot_OnAeroInputsApplied` on each one (`NuclearOption.Jobs.JobManager.PilotAeroInputs`). So a TWO-SEAT airframe runs
             // this postfix TWICE per fixed step, and everything below it twice with it.
             //
             // Measured in R26, and it is not a cosmetic doubling: `trainer` and `FastBomber1` (two
@@ -1641,9 +1641,9 @@ namespace NuclearOptionMouseAim
             // (t.up - _prevUp)/dt) read ZERO on the second call, because nothing had moved. The two
             // airframes' captures are not comparable to the other two and were not measuring the law.
             //
-            // The stamp, not the game's own `aircraft.pilots[0] == p` identity idiom (:85746, :85855):
+            // The stamp, not the game's own `aircraft.pilots[0] == p` identity idiom (`Pilot.Awake`, `Pilot.Pilot_OnInitialize`):
             // a pilot that dies returns PartResult.Remove and is dropped from JobManager's list
-            // (:170224), so keying on pilot 0 would silently stop ticking a drone whose front-seater
+            // (`NuclearOption.Jobs.JobManager.PilotAeroInputs`), so keying on pilot 0 would silently stop ticking a drone whose front-seater
             // was killed — and it would never reach the despawn above either, since that check sits on
             // the INVOKING pilot. The stamp keeps flying on whichever crew member is still alive, and
             // leaving the death check upstream of it means ANY seat's death still despawns.

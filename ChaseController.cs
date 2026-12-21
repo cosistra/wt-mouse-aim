@@ -1038,13 +1038,13 @@ namespace NuclearOptionMouseAim
                             var (lo, hi) = _twc.GetAngleLimits();
                             // O13 FIX (ledger O13/X30/H3) — THE TILTWING BRANCH WAS MISSING THE `1 −` ITS
                             // NOZZLE TWIN HAS, and the hover end is 0.18, not 0. `GetAngleLimits` is innocent:
-                            // it forwards rotatingJoints[0]'s (minAngle,maxAngle) (:70286-70289 -> :70205-70208),
-                            // and `RotatorInput.Animate` sets currentAngle = Lerp(minAngle,maxAngle,t) (:70237),
+                            // it forwards rotatingJoints[0]'s (minAngle,maxAngle) (`TiltWingController.GetAngleLimits` -> `TiltWingController.RotatorInput.GetAngleLimits`),
+                            // and `RotatorInput.Animate` sets currentAngle = Lerp(minAngle,maxAngle,t) (`TiltWingController.RotatorInput.Animate`),
                             // so (angle−lo)/(hi−lo) recovers `t` = the game's tilt COMMAND customAxis1 — where
-                            // 1.0 is WING-BORNE (:70344 customAxis1 = Lerp(0.18,1,tiltAtSpeed)) and the hover
-                            // end is PINNED AT 0.18 (:70336/:70347/:70352 AutoHover => 0.18). That is the
+                            // 1.0 is WING-BORNE (`TiltWingController.FixedUpdate` customAxis1 = Lerp(0.18,1,tiltAtSpeed)) and the hover
+                            // end is PINNED AT 0.18 (`TiltWingController.FixedUpdate`/`TiltWingController.FixedUpdate`/`TiltWingController.FixedUpdate` AutoHover => 0.18). That is the
                             // opposite convention to the `_sds` line below, which is already right because
-                            // swivelPosition = 1 − customAxis1 (:69365-69366, hover => 0 at :69348). So map
+                            // swivelPosition = 1 − customAxis1 (`SwivelDuctSystem.FixedUpdate`, hover => 0 at `SwivelDuctSystem.LocalSimFixedUpdate`). So map
                             // [1 -> 0, 0.18 -> 1]. 0.18 is TiltWingController's archetype-wide hover reference,
                             // a property of the game's controller and not of an airframe — ONE-LAW intact.
                             // MEASURED PRE-FIX (R44, QuadVTOL1, speedRamp ≡ 0 so heliBlend IS tiltFrac):

@@ -2045,13 +2045,13 @@ namespace NuclearOptionMouseAim
         // graveyard is the point of the comment.
         //
         // The problem both were aimed at is REAL and is still open (ledger #51). `AeroPart
-        // .CheckAttachment` (decompile :74349-74365) detaches purely on GEOMETRY — 0.5 m between the
-        // part's TRANSFORM and `attachInfo.localPosition`, the pose recorded at Awake (:84155),
+        // .CheckAttachment` (decompile `AeroPart.CheckAttachment`) detaches purely on GEOMETRY — 0.5 m between the
+        // part's TRANSFORM and `attachInfo.localPosition`, the pose recorded at Awake (`UnitPart.CreateAttachInfo`),
         // measured in its PARENT PART's frame, no force and no damage anywhere in the test — and
         // `UnitPart.TakeDamage`'s detach clause explicitly excludes AeroParts (`&& !(this is
-        // AeroPart)`, :84304), so for an aircraft that geometric test is the ONLY way a part can
+        // AeroPart)`, `UnitPart.TakeDamage`), so for an aircraft that geometric test is the ONLY way a part can
         // leave. It reads as intermittent because the detector is a SAMPLER: `Aircraft.PartChecker`
-        // (:60157-60180, driven from LocalSimFixedUpdate :61976) checks ONE part per fixed step,
+        // (`Aircraft.PartChecker`, driven from LocalSimFixedUpdate `Aircraft.LocalSimFixedUpdate`) checks ONE part per fixed step,
         // round-robin, so a short-lived excursion is caught with probability ~k/N and missed
         // otherwise. Observed rate: R33 Darkreach 1/35; R35 4/35, 2/35, and EW1 1/38.
         //
@@ -2064,7 +2064,7 @@ namespace NuclearOptionMouseAim
         // placements is what a tautology returns, not evidence that nothing was left behind — and the
         // skip meant it never examined the shared-body parts it was written to check.
         //
-        // (2) v0.97.0 CALLED THE GAME'S OWN `AeroPart.Repair` (:74231) on every non-detached part,
+        // (2) v0.97.0 CALLED THE GAME'S OWN `AeroPart.Repair` (`AeroPart.Repair`) on every non-detached part,
         // reasoning that it writes exactly the quantity CheckAttachment compares, in the frame it
         // compares in. That part is right — `Repair` does write exactly that — and it is as far as
         // the reasoning goes: R36, the first batch flown with it, lost **32 of 32 placements —
@@ -2077,7 +2077,7 @@ namespace NuclearOptionMouseAim
         // loop ran, every part transform still held the PRE-teleport pose: it read one
         // (`attachInfo.parentPart.xform`) and wrote another (`xform.position/rotation`), both
         // pre-teleport, so its arithmetic was near-correct and beside the point. The write DIRTIES
-        // the transform, and since `AeroPart.CreateRB` (:74418) unparents every part it bodies, a
+        // the transform, and since `AeroPart.CreateRB` (`AeroPart.CreateRB`) unparents every part it bodies, a
         // dirty transform plus a sync IS a body teleport — the parts went straight back to the OLD
         // lane. `Aircraft.rb` was untouched (the root part has `attachInfo == null`, so `Repair`
         // no-ops on it) and stayed at the anchor, so `Physics.Simulate` ran with the root 13.8-41 km
@@ -2090,7 +2090,7 @@ namespace NuclearOptionMouseAim
         // THE SIGNATURE, AND THE NATURAL EXPERIMENT IN THE SAME LOG. Each kill lands on a
         // `PlaceOnCondition` at `segment arm at 0.0s`, speed going ~150 m/s -> 10602-172586 m/s in ONE
         // fixed step, log reading `ABORT (aircraft gone)` / `despawned (pilot killed)`, with
-        // `Pilot.TakeGForceDamage` (:85989) doing the rest. **Replicate 1 is NOT placement-free** —
+        // `Pilot.TakeGForceDamage` (`Pilot.TakeGForceDamage`) doing the rest. **Replicate 1 is NOT placement-free** —
         // every one of R36's 32 carries a `# entry … snapBackM=0.0 … ctrlReset=1` line, so the
         // placement RAN on all of them, as a ZERO-DISPLACEMENT one. That is the experiment: 32
         // placements of 0 m — same unconditional `MoveAssembly` call, `Repair` loop included — were
@@ -2113,13 +2113,13 @@ namespace NuclearOptionMouseAim
         // `Physics.SyncTransforms()` as the last statement, and NO `rb.position` anywhere. Safe for
         // the exact reason the Repair loop was not — transform reads are uniformly stale, so the
         // formula lands on a self-consistent pre-move pose and the single sync commits one coherent
-        // new one. It is what `FloatingOrigin.OriginShift` (:19380-19384) does. (ii) RE-CAPTURE, NOT
-        // RESTORE: `UnitPart.CreateAttachInfo(attachInfo.parentPart)` (:84151) rebaselines to the
+        // new one. It is what `FloatingOrigin.OriginShift` (`FloatingOrigin.OriginShift`) does. (ii) RE-CAPTURE, NOT
+        // RESTORE: `UnitPart.CreateAttachInfo(attachInfo.parentPart)` (`UnitPart.CreateAttachInfo`) rebaselines to the
         // CURRENT pose, writes no transform and reads only relative geometry, so stale transforms
         // cannot hurt it; its costs are an `onParentDetached` subscription leaked on every call
-        // (:84156, `+=` with no `-=`, replacing the game's own detach reference for the rest of the
+        // (`UnitPart.CreateAttachInfo`, `+=` with no `-=`, replacing the game's own detach reference for the rest of the
         // flight) and a silently cleared `detachedFromParentPart`. Note also that `PartChecker`
-        // iterates the PRIVATE `Aircraft.partsWithAero` (:60559), not `partLookup`, so a mod-side
+        // iterates the PRIVATE `Aircraft.partsWithAero` (`Aircraft.partsWithAero`), not `partLookup`, so a mod-side
         // re-derivation is already looking at the wrong set. Do NOT move `xform` alongside `rb` in
         // the loop below — that is the mixed scheme, which is precisely what R36 flew — and do not
         // reintroduce either graveyard entry above.
@@ -2319,7 +2319,7 @@ namespace NuclearOptionMouseAim
             // damage this rig produces — and it is enough to end the run, because an aircraft with a
             // part missing is not the same airframe the previous replicate flew and cannot contribute
             // a comparable sample. THRESHOLD IS ANY DETACHMENT, deliberately not the game's own 0.12
-            // (the AI's "abandon this aircraft" test, decompile :12206/:13466): that number asks
+            // (the AI's "abandon this aircraft" test, decompile `AIHeloTransportState.EjectionCheck`/`AIPilotCombatModes.EjectionCheck`): that number asks
             // whether the thing can still fight, and this is a measurement rig.
             // Same _frameSet gate and the same CLEAN TRUNCATION as the floor above — the reason names
             // the ratio, so the CSV's '# stop' line says how bent it was without opening the rows;

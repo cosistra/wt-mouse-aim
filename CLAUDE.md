@@ -188,7 +188,7 @@ ilspycmd "<game>/NuclearOption_Data/Managed/Assembly-CSharp.dll" -o <somewhere>/
 (Or open that same `Assembly-CSharp.dll` in the [ILSpy](https://github.com/icsharpcode/ILSpy) or
 [dnSpy](https://github.com/dnSpy/dnSpy) GUI.) The classes worth reading: `Aircraft`,
 `PilotPlayerState`, `ControlsFilter`, `CameraCockpitState`,
-`CameraOrbitState`, `CameraStateManager`, `CameraManager`, `CursorManager`, `Gun`. These are the
+`CameraOrbitState`, `CameraStateManager`, `CursorManager`, `Gun`. These are the
 seams the mod patches or reads. Keep the decompiled output **outside** the repo (it's game code, not
 redistributable — see `LICENSE`).
 
@@ -197,8 +197,9 @@ only; cold parse 1.15 s, warm **0.03 s** off a cache written *beside the decompi
 `--json` warns loudly if you aim it inside) and keyed on `(path, mtime, size, PARSER_VERSION)`. Source
 resolves from the positional arg, else `$NUCLEAR_OPTION_DECOMPILE`, else the **0.34.1** default
 (the live game is **0.35.3** / Unity 6000.3 since 2026-12; its decompile is
-`E:/Downloads/modNO/decompiled-0353/Assembly-CSharp.decompiled.cs` — read *current behaviour* there, but
-the repo's `:NNNNN` citations still index 0.34.1 until they are swept)
+`E:/Downloads/modNO/decompiled-0353/Assembly-CSharp.decompiled.cs` — read *current behaviour* there.
+**Code comments cite game members by name** (`` `Aircraft.partDamageTracker` ``), swept 2026-12-21 and
+checked to resolve on 0.35.3; the docs' `:NNNNN` citations still index 0.34.1)
 `E:/Downloads/modNO/decompiled-0341/Assembly-CSharp.decompiled.cs`.
 ```
 python debugtests/index-decompiled.py --at 74349        # REVERSE a :NNNNN citation — the repo's own idiom
@@ -206,18 +207,18 @@ python debugtests/index-decompiled.py --type AeroPart   # fuzzy; lists candidate
 python debugtests/index-decompiled.py --member partLookup   # exact, falls back to substring
 python debugtests/index-decompiled.py --grep 'Detach|Attach' --list --selftest
 ```
-It covers **1,655 types / 23,032 members / 0 skipped declarations** (braces balanced, frame stack
-empty), and `--selftest` re-derives 16 known-good citations, so a bad `:NNNNN` in this repo fails a
+It covers **1,655 types / 23,032 members / 0 skipped declarations** on 0.34.1 and **1,953 / 28,322 / 5**
+on 0.35.3 (the 5 are three lambda `});` closers and ilspycmd's "update available" banner written into the
+file's last two lines; no member is lost), and `--selftest [path]` re-derives 16 known-good 0.34.1
+citations — so run against the 0.35.3 file it FAILS, which is the honest answer, so a bad `:NNNNN` in this repo fails a
 check instead of sending the next agent to the wrong line. Rough on purpose: base-vs-interface is an
 `^I[A-Z]` heuristic, explicit impls keep their qualifier, field `type` is head-minus-modifiers.
 **`--member` is the one to reach for on an inherited field** — `partLookup` is declared on `Unit`, so
 `--type Aircraft` will never list it.
 
-**The per-class tree at `E:/Downloads/modNO/decompiled/` is STALE — delete it, don't read it.** 27
-classes from Jun–Jul, pre-0.34: 14 still match exactly, **12 have drifted** (`Aircraft` alone is
-+10/−18 members) and **`CameraManager` no longer exists as a type at all**. Half-right is the worst
-state a reference can be in, because the half that is right is what makes you trust the half that
-isn't. Every `:NNNNN` in this repo indexes the single **0.34.1** monolith above and nothing else —
+**Never keep a per-class decompile tree beside the monolith.** One existed (27 classes, pre-0.34; 12 had
+drifted and `CameraManager` no longer existed) and was deleted: half-right is the worst state a reference
+can be in. Every `:NNNNN` in the docs indexes the single **0.34.1** monolith above and nothing else —
 the whole repo was swept from 0.34 to 0.34.1 line numbers in v0.97.2, so a citation in an old
 CHANGELOG entry or findings doc resolves against the current decompile like any other.
 

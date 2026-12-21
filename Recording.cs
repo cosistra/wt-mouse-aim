@@ -199,8 +199,8 @@ namespace NuclearOptionMouseAim
             "frameMs," +
             // v0.96. AIRFRAME DAMAGE — the fraction of THIS aircraft's parts that have DETACHED,
             // straight off the game's own aggregate (Aircraft.partDamageTracker is a public field,
-            // decompile :60561, constructed for every aircraft at :61257; PartDamageTracker at
-            // :79416). Free to read on every row: GetDetachedRatio (:79443) is event-driven and
+            // decompile `Aircraft.partDamageTracker`, constructed for every aircraft at `Aircraft.OnStartClient`; PartDamageTracker at
+            // `PartDamageTracker`). Free to read on every row: GetDetachedRatio (`PartDamageTracker.GetDetachedRatio`) is event-driven and
             // self-throttled to 1 Hz — it returns a CACHED float and walks nothing at all until a
             // part actually falls off.
             // Why a column at all: over-G damages the PILOT only (Pilot.TakeGForceDamage), so
@@ -213,7 +213,7 @@ namespace NuclearOptionMouseAim
             // "intact", and reporting a failed probe as zero is the exact confusion the fail-soft
             // rule exists to prevent. The sidecar's aeroPartCount is NOT a substitute — nothing on
             // the detach path calls RemoveFromUnit(), the only caller of DeregisterAeroPart
-            // (AeroPart:74749-74755), so it never decreases and a constant 35 is not evidence that
+            // (AeroPart`AeroPart.RemoveFromUnit`), so it never decreases and a constant 35 is not evidence that
             // nothing fell off.
             "dmgFrac," +
             // v0.96.2. Metres from the UNITY WORLD ORIGIN — deliberately the one quantity `posX/Y/Z`
@@ -225,7 +225,7 @@ namespace NuclearOptionMouseAim
             // |v-vPrev|/(dt*9.81) off the cockpit part's rigidbody, which multiplies that grain by 60.
             // R33 measured the consequence: replicate scatter in terminalOffDeg tracks gJitterG at
             // r = 0.886, and the game re-centres the origin on the OPERATOR'S CAMERA (OriginShift,
-            // :19365), so one operator moving mid-batch re-bands every lane at once. That is not a
+            // `FloatingOrigin.OriginShift`), so one operator moving mid-batch re-bands every lane at once. That is not a
             // hypothesis about geometry — R29 and R33 have the per-lane jitter ordering INVERTED
             // across the same ten lanes at the same distances, which rules distance out as the driver
             // and leaves the datum. It was recoverable then only by grepping spawn lines out of
@@ -235,7 +235,7 @@ namespace NuclearOptionMouseAim
             // v0.97. The datum origin itself, as a VECTOR. `origDist` says an origin shift HAPPENED;
             // these three say by how much and in which direction — which is the difference between
             // "the lane moved" and "the origin moved", and R35 could not separate those two at all.
-            // `Datum.originPosition` (`:19234`, a public static on the static class at `:19215`) is
+            // `Datum.originPosition` (`Datum.originPosition`, a public static on the static class at `Datum`) is
             // exactly what the game subtracts to produce `GlobalPosition`, i.e. the `posX/Y/Z` above,
             // so recording both makes the whole frame recoverable: world = pos + datum. A step in
             // `datum` with no step in `pos` is an OriginShift; a step in `pos` with none in `datum` is
@@ -584,7 +584,7 @@ namespace NuclearOptionMouseAim
             catch { /* leave 0 */ }
             // The datum that `pos` above is measured against. Unlike `origDist`, zero here IS a
             // plausible reading — `Datum.originPosition` is genuinely Vector3.zero before the first
-            // shift and after a reset (`:19267`) — so this one carries no failure sentinel and cannot
+            // shift and after a reset (`Datum.OnDatumDestroyed`) — so this one carries no failure sentinel and cannot
             // have one. That costs nothing: the pairing is what carries the signal, and `origDist`
             // failing to 0 alongside a plausible datum is already self-evidently a failed probe.
             Vector3 datum = Vector3.zero;
@@ -713,15 +713,15 @@ namespace NuclearOptionMouseAim
                     //
                     // Separate key names from the `maxSpeed` written below ON PURPOSE: that one is
                     // `aircraftParameters.maxSpeed`, which is a NORMALIZER (`aircraft.speed /
-                    // maxSpeed`, decompile :15557) reading a flat 600 for every fast jet, not a
+                    // maxSpeed`, decompile `AutopilotHelo.AutoAim`) reading a flat 600 for every fast jet, not a
                     // Vmax. Two different quantities must never share a key.
                     // `aircraftInfo` is the encyclopedia's display block and is in KM/H at every use
-                    // site in the game (:2584, :10261-10262) — converted here so the sidecar stays
+                    // site in the game (`CameraCockpitState.EnterState`, `EncyclopediaBrowser.DisplayUnitInfo`) — converted here so the sidecar stays
                     // one unit throughout.
                     var ad = d as AircraftDefinition;   // `Unit.definition` is a UnitDefinition
                     if (ad == null || ad.aircraftInfo == null) return;
-                    Num("infoStallSpeed", ad.aircraftInfo.stallSpeed / 3.6f);   // :62964
-                    Num("infoMaxSpeed",   ad.aircraftInfo.maxSpeed   / 3.6f);   // :62962
+                    Num("infoStallSpeed", ad.aircraftInfo.stallSpeed / 3.6f);   // `AircraftInfo.stallSpeed`
+                    Num("infoMaxSpeed",   ad.aircraftInfo.maxSpeed   / 3.6f);   // `AircraftInfo.maxSpeed`
                     // Free (same block) and recorded for completeness, but read it as ADVISORY: its
                     // sibling `emptyWeight` is documented template junk — 10700 shared by three
                     // airframes, 5200 by three more (AIRFRAMES.md trap 3) — so this block's masses

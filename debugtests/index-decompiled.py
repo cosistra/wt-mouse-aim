@@ -58,7 +58,7 @@ import sys
 import time
 
 DEFAULT_DECOMPILE = r"E:/Downloads/modNO/decompiled-0341/Assembly-CSharp.decompiled.cs"
-PARSER_VERSION = 3          # bump on any parser change; the cache key includes it
+PARSER_VERSION = 4          # bump on any parser change; the cache key includes it
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Member/type modifiers, dropped when recovering a field's declared type. Parameter modifiers
@@ -153,15 +153,19 @@ def param_paren(s):
     Not `s.find("(")`: a ValueTuple lives inside the type (`List<(Key k, string v)> options = ...`
     is a FIELD, `(bool ok, X y) Place(bool shift)` is a method whose RETURN type opens with one).
     So: the first paren at angle-bracket depth 0 that is preceded by something a name can end with."""
-    ang = 0
+    ang = skip = 0
     for i, c in enumerate(s):
-        if c == "<":
+        if skip:                                 # inside a tuple RETURN type: `public (bool, float[]) F()`
+            skip += {"(": 1, ")": -1}.get(c, 0)
+        elif c == "<":
             ang += 1
         elif c == ">":
             ang = max(0, ang - 1)
         elif c == "(" and ang == 0:
             head = TRAIL_GENERIC.sub("", s[:i]).rstrip()
-            if head and (head[-1].isalnum() or head[-1] in "_]`"):
+            if head.split()[-1:] and head.split()[-1] in MODIFIERS:
+                skip = 1                         # a modifier is never a method name (it was: "public")
+            elif head and (head[-1].isalnum() or head[-1] in "_]`"):
                 return i
     return -1
 
@@ -502,7 +506,7 @@ def main(argv):
     a = ap.parse_args(argv)
 
     if a.selftest:
-        return selftest()
+        return selftest(a.source)
     src = a.source or os.environ.get("NUCLEAR_OPTION_DECOMPILE") or DEFAULT_DECOMPILE
     idx = load(src, rebuild=a.rebuild)
     did = False
@@ -705,7 +709,7 @@ KNOWN_INSIDE = [
 ]
 
 
-def selftest():
+def selftest(source=None):
     import tempfile
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         p = os.path.join(d, "fixture.cs")
@@ -713,6 +717,9 @@ def selftest():
             f.write(FIXTURE)
         idx = parse(p)
         assert not idx["problems"], idx["problems"]          # braces balanced through the literals
+        # a tuple RETURN type after a modifier is not the parameter list (v4: it named the member "public")
+        assert classify("public (bool, float[]) GetParameters()", "class", "X") == ("method", "GetParameters")
+        assert classify("public static (float, float) Lim(int a)", "class", "X") == ("method", "Lim")
         by = {t["fq"]: t for t in idx["types"]}
         assert set(by) >= {"IHasThing", "Outer", "Outer.Mode", "Outer.<Seq>d__7", "Ping",
                            "Deep.Space.Inner"}, sorted(by)
@@ -753,7 +760,10 @@ def selftest():
         assert len(parse(bad)["skipped"]) == 1, parse(bad)["skipped"]
 
     # --- the real file, when this machine has it -------------------------------------------------
-    src = os.environ.get("NUCLEAR_OPTION_DECOMPILE") or DEFAULT_DECOMPILE
+    # The positional path WINS (2026-12-21): it used to be ignored, so `--selftest <0.35.3 decompile>`
+    # silently re-checked 0.34.1 and passed. The KNOWN_* citations index 0.34.1, so on any other
+    # decompile a failure here is the expected, honest answer.
+    src = source or os.environ.get("NUCLEAR_OPTION_DECOMPILE") or DEFAULT_DECOMPILE
     if not os.path.isfile(src):
         n = len(KNOWN_RANGES) + len(KNOWN_DECLS) + len(KNOWN_INSIDE)
         print(f"index-decompiled selftest: OK (parser only — no decompile at {src}, "
