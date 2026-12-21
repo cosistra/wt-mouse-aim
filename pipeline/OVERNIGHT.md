@@ -53,3 +53,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - 22:15 B9/R63 analysed: FAIL (X40) — LeadFloorContinuous bought nothing (responsiveness x0.99) and
   overshoot ticked up a print step on 3 cells; clamp kept, default untouched. Deleting the spent lever is left
   to the maintainer.
+- 22:16 B10/R64 + B11/R65 flew clean. B13 marked invalid by preflight (planner's untracked cards) →
+  re-approve once committed. B10 analyst running.
