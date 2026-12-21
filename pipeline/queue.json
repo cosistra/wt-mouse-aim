@@ -352,7 +352,7 @@
     },
     {
       "id": "B15",
-      "status": "done",
+      "status": "analysed",
       "queue": "oblique-28-lo-bas",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION §7 #82 step 1b (the B8 analyst's second ask: a below-corner oblique-28, where R58 flew), LAW-LEDGER L21 mechanism (b) (rolled past 90 deg, eFine and eAlign fight in sign: absent at corner in R62, <= 12 pct of rows except CAS1) and L22. Card oblique-28-lo-bas = oblique-28 segments verbatim (tags 28 -> 28lb) on stol-steps' entry verbatim (0.80x corner, throttle 0.25, 4000 m, 9-key roster without Darkreach, count 9; flown clean in R41, 36/36), armToggle Control/BelowAlignSuppress, repeat 9",
@@ -371,7 +371,8 @@
       "head": "887bea5",
       "run": "R68",
       "summary": "debugtests\\archive\\R68-20261221\\autorun-summary.txt",
-      "finishedUtc": "2026-12-21T20:36:09.0915570Z"
+      "finishedUtc": "2026-12-21T20:36:09.0915570Z",
+      "verdict": "(b) ABSENT below corner and arm contrast PARTIAL (n 4 v 4 per lane; EW1 void at 1.20x sc_cornerSpeed): on the shipped arm B, 0.00 of closing obDL28lb rows are rolled past 90 deg on 7 of 8 valid lanes (CAS1 0.36), and none parks. With BelowAlignSuppress off, obDL28lb time to 2 deg meets <= 6 s and >= 5.5 deg/s on 3 of 6 slow lanes (Fighter1 7.45->4.48 s, Multirole1 8.48->3.44, SmallFighter1 8.32->3.88); EW1 10.73->6.56 and FastBomber1 12.72->10.21 (exposure fail 0.29) miss, and CAS1 8.31->7.16 sits within 15 pct. Stability: no rocking on either arm (0 bank episodes on 288 legs, 0.2-0.5 Hz bank power <= 0.25), but the release keeps L23's cost: COIN obDL x2.17 (rolls to 111 deg, parks 62 rows), VTOLTrainer1 obDR x1.66, trainer obDR x1.27 with +1 roll crossing, and COIN obUR reaches 1.03x density-corrected stall on both arms. The up-leg null misses strict min-max on 10 of 18 lane-tags by <= 0.33 s, from arm-signed energy carry-over rather than drift; product-scorecard A v B responsiveness x0.83, stability x1.00 (LAW-LEDGER L25)."
     },
     {
       "id": "B16",
