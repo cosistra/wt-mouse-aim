@@ -10,6 +10,9 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   decaying hunt on `Darkreach`. ON now also bleeds `_iYaw` at 2/s while it opposes an error above 0.5°,
   the state both failures share. A `yawEff`-scheduled wind rate was considered and dropped: R54 puts
   `Darkreach` 5th of 10 on `yawEff`, speed and closure rate. OFF is bit-identical.
+- **Drone ring at 5 km for every fleet size (harness).** `LaneM` 6000 → 1950 m, so 16 lanes sit on the
+  5 km floor instead of a 15.4 km ring: about 3× less float-grain noise at spawn (R35: `gJitterG` tracks
+  origin distance at r = 0.948). Neighbours can now overlap turn circles; `nearM` flags a near pass.
 - **Two capture columns, 72 → 74:** `yawCapped` (the yaw demand hit `omegaMax`, freezing `_iYaw`) and
   `nearM` (metres to the nearest other harness drone, −1 = none or the public build).
 - **Harness drones stay on full physics at any distance (harness build only).** NO 0.35 merges an

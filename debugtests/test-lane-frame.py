@@ -44,7 +44,8 @@ SRC = Path(__file__).resolve().parent.parent / "TestDrone.cs"
 # Lane layout, from TestDrone.cs. Not imported - asserted against the source below, so a change to
 # either constant fails here rather than quietly re-scaling the model.
 ABEAM_M = 5000.0
-LANE_M = 6000.0
+LANE_M = 1950.0          # v1.0.7: 16 lanes on the 5 km floor (maintainer, 2026-12-21)
+LEGACY_LANE_M = 6000.0   # the line layout R35 flew; the stale-base model below re-derives it
 
 # The abeam distance R33 and R35 WERE ACTUALLY FLOWN AT, frozen on purpose. Part 2 replays a launch
 # that happened, and the archived `origDist` medians it has to reproduce were produced by a build
@@ -175,7 +176,7 @@ def launch(n_lanes, shift_after_lane, shift_m, datum_frame, abeam_m=LEGACY_ABEAM
     lanes = []
     for k in range(n_lanes):
         base = base_global + orig if datum_frame else base_world
-        world = base + (abeam_m + LANE_M * k)
+        world = base + (abeam_m + LEGACY_LANE_M * k)
         lanes.append(world - orig)   # the lane's datum position, which its run anchor then pins
         if k + 1 == shift_after_lane:
             orig -= shift_m          # the camera moved `shift_m`; every root follows, the datum too
@@ -217,23 +218,23 @@ def check_model():
     # --- the fix: one layout, whatever the origin does ------------------------------------------
     lanes, orig = launch(N, AFTER, SHIFT, datum_frame=True)
     gaps = [lanes[i + 1] - lanes[i] for i in range(N - 1)]
-    assert all(abs(g - LANE_M) < 1e-6 for g in gaps), (
-        f"lane spacing in the datum frame is {[round(g) for g in gaps]}, not a uniform {LANE_M:.0f} m"
+    assert all(abs(g - LEGACY_LANE_M) < 1e-6 for g in gaps), (
+        f"lane spacing in the datum frame is {[round(g) for g in gaps]}, not a uniform {LEGACY_LANE_M:.0f} m"
     )
     # `origDist` is still measured from a moving origin, so it does NOT go back to 7.709 + 6k - the
     # camera really is 32 km away now. What it must be is a single unbroken 6 km ladder: |d| = 6 km
     # between every adjacent pair, folding through zero at most once. That is the in-game signal.
     d = orig_dist(lanes, orig)
     steps = [d[i + 1] - d[i] for i in range(N - 1)]
-    assert all(abs(abs(s) - LANE_M) < 1e-6 for s in steps), (
+    assert all(abs(abs(s) - LEGACY_LANE_M) < 1e-6 for s in steps), (
         f"origDist steps are {[round(s) for s in steps]} - every adjacent lane pair must differ by "
-        f"exactly {LANE_M:.0f} m"
+        f"exactly {LEGACY_LANE_M:.0f} m"
     )
     assert sum(1 for i in range(len(steps) - 1) if steps[i] * steps[i + 1] < 0) <= 1, (
         "more than one sign change in the origDist ladder - the origin can only pass through the "
         "lane line once"
     )
-    print(f"  fixed:  datum spacing uniform {LANE_M:.0f} m over {N} lanes; origDist ladder "
+    print(f"  fixed:  datum spacing uniform {LEGACY_LANE_M:.0f} m over {N} lanes; origDist ladder "
           f"{d[0]/1000:.0f} -> {min(d)/1000:.0f} -> {d[-1]/1000:.0f} km, all steps +-6 km")
 
     # No shift at all must be untouched by the change: the fix is a no-op on a parked camera.
@@ -297,7 +298,8 @@ def check_ring():
     # Spot values, so a "simplification" of the closed form has to agree with arithmetic done by
     # hand. N=8 is the interesting one: at the old 8 km floor it was floor-bound, at 5 km it is the
     # chord that binds, which is exactly the packing the lower floor was lowered to buy.
-    for m, want in ((1, 5000.0), (2, 5000.0), (3, 5000.0), (8, 7839.38), (16, 15377.49)):
+    # v1.0.7: LaneM 1950 puts 16 lanes on the 5 km floor (4998 m by the chord), so the floor binds at every N.
+    for m, want in ((1, 5000.0), (2, 5000.0), (3, 5000.0), (8, 5000.0), (16, 5000.0)):
         got = ring_radius(m)
         assert abs(got - want) < 0.05, f"ring_radius({m}) = {got:.2f}, expected {want:.2f}"
 
@@ -336,11 +338,8 @@ def check_ring():
         )
         rfull = ring_radius(m2, 2, LANE_M)
         assert rfull <= r1 + 1e-6, f"N={n}: decks want a BIGGER ring ({rfull:.0f} > {r1:.0f})"
-        if n >= 5:
-            assert rfull < r1 - 1e-6, (
-                f"N={n}: two decks at a full spread buy no radius at all ({rfull:.0f} vs "
-                f"{r1:.0f}) - the packing is the first of the feature's two reasons to exist."
-            )
+        # (v1.0.7 deleted the 'decks shrink the ring at N>=5' assert: with the floor binding at
+        # every N there is no radius left to buy, so decks are now vertical separation only.)
     print(f"  ring:   radius 1/2/3/8/16 lanes-per-ring = "
           f"{'/'.join(f'{ring_radius(m):.0f}' for m in (1, 2, 3, 8, 16))} m; in-deck chord >= "
           f"{LANE_M:.0f} m for every N in 2..16, 1-2 decks, 5 spreads")
@@ -366,7 +365,7 @@ def check_ring():
     r = ring_radius(n)
     shared = [math.hypot(r * math.cos(2 * math.pi * k / n),
                          r * math.sin(2 * math.pi * k / n) + run) for k in range(n)]
-    assert max(shared) - min(shared) > 30000.0, (
+    assert max(shared) - min(shared) > r, (   # ~2r: 31 km at the old 15.4 km ring, ~10 km at 5 km
         "the shared-heading counterfactual no longer smears - re-derive before trusting the "
         "radial rule, because this is the comparison that justifies it."
     )
@@ -423,7 +422,7 @@ def check_ring():
     for k in range(16):
         deck, m = k % 2, 8
         th = 2.0 * math.pi * (k // 2) / m + deck * math.pi / m
-        r = ring_radius(m)                              # in-deck term only
+        r = LANE_M / (2.0 * math.sin(math.pi / m))      # in-deck term only (no floor: at 5 km the floor alone hides it)
         naive.append((r * math.cos(th), r * math.sin(th), TEST_DECK_M * (deck - 0.5)))
     bad = min(dist(naive[i], naive[j]) for i in range(16) for j in range(i + 1, 16))
     assert bad < LANE_M, "the uncharged-radius counterfactual no longer fails - re-derive"
