@@ -204,7 +204,6 @@
     },
     {
       "id": "B9",
-      "status": "proposed",
       "queue": "e5-lead-cont",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION §7 #14 (predFloor hard 0.30 step), LAW-LEDGER L7; Control/LeadFloorContinuous armed in v1.0.5, never flown (no capture carries arm_knob LeadFloorContinuous)",
@@ -217,7 +216,15 @@
       "risk": "M (arm 1 brakes the bank target less near a crossing: overshoot and roll reversals are the predicted failure, named in pass (b))",
       "costMin": 6,
       "unblocks": "shipping LeadFloorContinuous as a default, or deleting the lever and closing #14",
-      "rank": 6
+      "rank": 6,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); flies on the 5 km ring (merged a3d1977)",
+      "startedUtc": "2026-12-21T20:01:22.0507268Z",
+      "head": "fac9c6e",
+      "finishedUtc": "2026-12-21T20:04:27.0915278Z",
+      "summary": "debugtests\\archive\\R63-20261221\\autorun-summary.txt",
+      "run": "R63",
+      "verdict": "FAIL by the pre-registered letter, a null in substance (n 4 v 4 per lane, Darkreach 3 v 3 after a damage abort). Exposure separated (corner azErrPred/azErr 0.306 -> 0.557), but (a) held on 0 of 10 lanes: rmsPointingErrorDeg x0.99-1.02, time to 2 deg x0.98-1.02, settleTime95 mostly NULL on both arms, scorecard B vs A responsiveness x0.99 / stability x1.00. Stability (b) breached only on overshootAzDeg, at the 0.01-deg print step: COIN obUR6lf 0.115 v max 0.11, Darkreach obUL6lf 0.72 v 0.70, trainer obDR6lf 0.53 v 0.52; flip rates never above arm A's max, wobble 0 -> 0 (OutR NULL). Control x1.00/x1.00 vs R48+R49 on the ring; keep the clamp, do not flip LeadFloorContinuous (LAW-LEDGER X40, #14 closed).",
+      "status": "analysed"
     },
     {
       "id": "B11",
