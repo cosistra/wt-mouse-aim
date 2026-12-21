@@ -84,3 +84,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   on oblique-6-c steps). Planner truncated queue.json once (22:51) and restored it; B17's lost text restored by the
   dispatcher (2e90cce). B17/R71 flew clean → analyst running. B19 approved and flying. PitchRateFeedForward lever
   written on branch pff (both builds + checks green); merge + approve B18/B20 when the runner is idle.
+- 22:58 B16/R70 analysed: yaw v4 FAIL (X44; cut x0.72-0.82 misses 3-of-4, obUR6 crossings 0→2 persist).
+  Four yaw versions traded cut for swing without a clean pass → yaw parked; candidate v5 (zero _iYaw on leaving
+  the fine cone) noted, not flown. Effort moves to pitch (L24). Queue verified intact (20 rows).
