@@ -55,3 +55,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   to the maintainer.
 - 22:16 B10/R64 + B11/R65 flew clean. B13 marked invalid by preflight (planner's untracked cards) →
   re-approve once committed. B10 analyst running.
+- 22:17 Planner added B14 (oblique-28 × BelowAlignSuppress arm) and B15 (same, below corner). B13 re-approved,
+  B14 + B15 approved; runner flying B14 → B13 → B15. Planners now only run while the runner is idle.
