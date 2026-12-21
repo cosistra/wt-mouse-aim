@@ -419,8 +419,12 @@
       "rank": 3,
       "head": "7f0dae8",
       "startedUtc": "2026-12-21T20:48:10.1983049Z",
-      "status": "running",
-      "costMin": 20
+      "costMin": 20,
+      "run": "R71",
+      "finishedUtc": "2026-12-21T20:56:02.99957Z",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R71-20261221\\autorun-summary.txt",
+      "verdict": "FAIL: do not flip BelowSuppressClosureGate ON. Exposure and responsiveness pass: obDL28gc bSup drops 0.85-0.88 to 0.14-0.25, time to 2 deg x0.42-0.72 on the six slow lanes (4 of 6 at <= 6 s and >= 5.5 deg/s; Fighter1/SmallFighter1 miss), obDR same way, scorecard B v A x0.88 / x1.00. Stability fails: elDn28gc time to 2 deg is slower on EW1 x1.51, FastBomber1 x2.06 (2 of 4 never reach 2 deg), Fighter1 x1.32 and SmallFighter1 x1.47 (clause 5); retreatDeg rises 0 to 3.3-4.6 deg there (3, no 0.2-0.5 Hz rocking); stickFlipRateR is above arm A's max on 9 lane-legs (2: +1-2 crossings per leg on the diagonals, at the print floor, but +2-5 on elDn, not at the floor). Mechanism: the health term is ~0 in every settled hold, so the release saturates before each step (entry bSup 0.00-0.04 v 0.22-0.37) and arm B is just the suppressor switched off. Control reproduced R66 arm B at x0.97-1.04 on 37 of 40 lane-legs but MISSED CAS1 obDR x1.68 / obDL x1.24 and COIN obDR x1.72 (pEff entry latch), so clause 4's COIN obDR x1.23 is unreliable. n 4 v 4 per lane (Darkreach 2 v 4); LAW-LEDGER L26."
     },
     {
       "id": "B18",
