@@ -254,7 +254,6 @@
     },
     {
       "id": "B11",
-      "status": "proposed",
       "queue": "e7v3-yaw-int-sweep",
       "timeScale": 2,
       "backlog": "LAW-CHARACTERIZATION §7 #81 (YawTrueIntegral) on the regime its oblique runs never flew: a level sustained track. LAW-LEDGER G10/W9 (leaky yaw integral, no true integral on the axis), X38 (v2 offset cut x0.56). R57 sweep-r25 (B4, I14) measured a standing azimuth lag of +0.65..+1.13 deg on 8/8 keys at 2.5 deg/s, 2-3x the oblique tail offset B6/B10 target, with |iYaw| 0.002-0.005 against a 0.12 cap (leak equilibrium). Card is sweep-r25 verbatim with armToggle Control/YawTrueIntegral",
@@ -267,7 +266,15 @@
       "risk": "M (v1/v2 hunted on Darkreach; a steady lag is exactly the state the park gate releases the boost on, so a sustained-turn hunt is the predicted failure, named in (2))",
       "costMin": 5,
       "unblocks": "with B10, shipping YawTrueIntegral as a default across both regimes (steps and tracks); if B10 passes and this fails, v3 is a step-only fix and needs a track gate before it ships",
-      "rank": 8
+      "rank": 8,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); no lever needed",
+      "head": "571c3b7",
+      "startedUtc": "2026-12-21T20:13:06.0781974Z",
+      "finishedUtc": "2026-12-21T20:16:24.550675Z",
+      "verdict": "FAIL on responsiveness and on stability (1), (2) and (3); (4) passes; n 4 v 4 on all 8 keys, not provisional (LAW-LEDGER X42). Tail (tSeg > 5) mean azErr B/A is x0.88-1.03 (Darkreach 1.128 -> 1.159, Fighter1 0.656 -> 0.650, trainer 0.671 -> 0.589), 0 of 8 keys at or below x0.75 and fleet median x0.99, because at the track's 48-56 deg bank the lag is a body-pitch error (body-vertical 0.70-1.46 deg against body-lateral -0.09..+0.18 deg) and _iYaw winds on body local.x; scorecard B v A x0.99 responsiveness, stability not published for sustained_turn. Stability, scored from rows: the leak-faded _iYaw winds to about +0.035 in the roll-in and then drifts slowly through zero (sd iYaw x4-10), which adds tail outY crossings on Darkreach (1,0,1,0) and SmallFighter1 (0,1,1,1) against 0 on arm A, raises sd(azErr) x1.97 on Darkreach and x1.79 on Multirole1, and raises sd(outY) x1.12-1.56 on 7 of 8 keys; azErr never changes sign in any tail. Park > 0.5 on 100 pct of tail rows, so the gate did not choke it; control arm A vs R57 sweep-r25 x0.99-1.01 azErr and x0.95-1.00 elevErr, so the 5 km ring did not move the baseline; do not flip the default, and do not expect any yaw integrator to cut a banked track lag.",
+      "status": "analysed",
+      "run": "R65",
+      "summary": "debugtests\\archive\\R65-20261221\\autorun-summary.txt"
     },
     {
       "id": "B12",
