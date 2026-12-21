@@ -55,7 +55,8 @@
     },
     {
       "id": "B3",
-      "status": "proposed",
+      "status": "approved",
+      "approvedBy": "maintainer, in chat 2026-12-21",
       "queue": "oblique-6-c;ob-dwell-2",
       "timeScale": 3,
       "backlog": "harness verification of 4bfe088 (DronePhysicsLodPatch, the >22 km simple switch; LAW-LEDGER L19) and 2f9f76f (TestDrone.KeepComplex, the spawn merge; L20), neither flown yet",
@@ -72,7 +73,8 @@
     },
     {
       "id": "B4",
-      "status": "proposed",
+      "status": "approved",
+      "approvedBy": "maintainer, in chat 2026-12-21",
       "queue": "sweep-r25",
       "timeScale": 2,
       "backlog": "harness verification of 2f9f76f (TestDrone.KeepComplex) at 16 lanes, the case R55 voided (LAW-LEDGER L20)",
