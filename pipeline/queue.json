@@ -103,7 +103,6 @@
     },
     {
       "id": "B5",
-      "status": "approved",
       "approvedBy": "maintainer, in chat 2026-12-21, conditional on B3/B4 FIX HELD (met: dc939cf, 3fe4572). Not yet launched: paused by the maintainer",
       "queue": "e6-pitch-eff;ob-dwell-2",
       "timeScale": 3,
@@ -118,7 +117,10 @@
       "costMin": 21,
       "unblocks": "shipping PitchEffRelax as a default; the D1 candidate mechanism",
       "dependsOn": "B3",
-      "rank": 3
+      "rank": 3,
+      "head": "096894f",
+      "status": "running",
+      "startedUtc": "2026-12-21T19:28:41.1629902Z"
     },
     {
       "id": "B6",
@@ -157,7 +159,41 @@
       "costMin": 15,
       "unblocks": "O11 (high-speed roll limit cycle)",
       "dependsOn": "B3",
+      "rank": 7
+    },
+    {
+      "id": "B8",
+      "status": "proposed",
+      "queue": "oblique-6-c;oblique-28",
+      "timeScale": 3,
+      "backlog": "LAW-CHARACTERIZATION §7 #82 (below-nose targets close 4-8x slower; LAW-LEDGER L21, the maintainer's R58 report), which says a CARD comes first; also W11/S5 (BelowAlignSuppress never measured against a large below-nose step). oblique-28 is shipped, check-card clean, and has never flown (0 captures)",
+      "question": "On the shipped law at 0.95x corner, does a 28 deg step to a target below the nose (obDL28, el -19.8) close slower and less cleanly than its exact above-nose mirror (obUR28, el +19.8), and on how many of the 10 airframes? This is the drone measurement #82 needs before any lever is written (R58 was hand-flown, n 8, one airframe, marker motion confounding closure).",
+      "control": "oblique-6-c (unarmed) at the head of the batch vs R48+R49 oblique-6-c: python debugtests/product-scorecard.py <RUN> --card oblique-6-c --base R48,R49 --base-card oblique-6-c; every column median within 0.90-1.10 (Darkreach inside its 14-21 pct spread). If the run head includes 93d42a2 (the 5 km ring) this is also the ring re-baseline. Outside the band the batch is held and oblique-28 is not scored. oblique-28 has no prior run; its obDR28/obUL28 pair (both land on the horizon, el 0) is the internal null yardstick for how far two legs sit apart when nothing is wrong.",
+      "pass": "A measurement with no law change, so both outcomes are verdicts. Per lane, 4 scored replicates (replicate 0 excluded, X27), never pooled across lanes. Read blendRailPct and bankClampActivePct first: a lane with blendRailPct >= 90 on obDL28 or obUR28 is VOID for that lane. FINDING (S5/L21 reproduce on drones; the #82 lever is justified): on >= 4 of 10 lanes obDL28 sits outside the obDR28/obUL28 spread against obUR28 on terminalOffDeg AND settleTime95 (NULL on obDL28 while present on obUR28 counts as worse). NULL (retire S5 for v1.0.3+; L21 is then a hand-flight or marker-motion effect this step does not reproduce, and #82 is rescoped before any lever): obDL28 and obUR28 inside the mirror-pair spread on >= 8 of 10 lanes. Between the two: PARTIAL, name the lanes. Report beside the verdict, per lane, obDL28 vs obUR28: closure rate (deg/s of off over tSeg 0-4), stickFlipRateR, wobbleEpisodesOutR, retreatDeg, monotonicityIndex, and the L21 mechanism split on obDL28 rows: share with bSup > 0.9 (upright hand-off to the wings-level servo) and share with |phi| > 90 deg (rolled past 90, eFine vs eAlign sign fight). Those numbers become the #82 lever's pre-registered pass.",
+      "impact": "H",
+      "evidence": "PLAUSIBLE (L21: one airframe, hand-flown n 8, closure confounded by marker motion; S5: 13 of 15 segments one airframe, last flown v0.79)",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "L (shipped defaults, no lever; per the card note rail risk falls with step size in this family, 28 deg projects bankClampActivePct ~20 pct against RAILED_PCT 90)",
+      "costMin": 13,
+      "unblocks": "the #82 lever (choose pushover or full roll-and-pull below the nose instead of blending two channels that disagree) and its pass numbers; retires or keeps S5 and W11",
       "rank": 5
+    },
+    {
+      "id": "B9",
+      "status": "proposed",
+      "queue": "e5-lead-cont",
+      "timeScale": 3,
+      "backlog": "LAW-CHARACTERIZATION §7 #14 (predFloor hard 0.30 step), LAW-LEDGER L7; Control/LeadFloorContinuous armed in v1.0.5, never flown (no capture carries arm_knob LeadFloorContinuous)",
+      "question": "Does a turn-lead floor that is a smooth asymptote instead of a clamp corner close 6 deg steps faster without adding azimuth overshoot or roll/yaw stick reversals?",
+      "control": "e5-lead-cont arm 0 (the shipped clamp) vs R48+R49 oblique-6-c (same geometry and pins; R54's e7-yaw-int arm A reproduced at x1.00): python debugtests/product-scorecard.py <RUN> --card e5-lead-cont --arm 0 --base R48,R49 --base-card oblique-6-c, medians within 0.90-1.10, Darkreach inside its 14-21 pct spread. If the run head includes 93d42a2 (the 5 km ring), that check is also the ring re-baseline; outside the band the batch is held, not scored.",
+      "pass": "Per lane and tag, never on the fleet median alone. EXPOSURE first: on scored legs with |azErr| > 0.5, rows with azErrPred/azErr = 0.30 +/- 0.03 (R56 oblique-6-c: 2447 of 12593, 19 pct) must fall to ~0 on arm 1; if they do not separate, VOID. The effect is transient (after tSeg 4 the corner binds on 99 of 19040 R56 rows), so judge settle and overshoot, not the tail. PASS: (a) on >= 6 of 10 lanes arm 1 cuts settleTime95 or rmsPointingErrorDeg by >= 10 pct against arm 0, and product-scorecard responsiveness (arm 1 vs arm 0) <= 0.95; (b) STABILITY, against arm 0's own scatter (n 4 per arm): on no lane is arm 1's per-tag median overshootAzDeg, stickFlipRateR or stickFlipRateY above arm 0's replicate maximum on that tag, wobbleEpisodesOutR and wobbleEpisodesOutY stay at arm 0's count (0 -> >0 fails), and product-scorecard stability <= 1.05. FAIL: any clause of (b) on any lane (arm 1 brakes the bank target less, 0.56 vs 0.30 of the error at the corner, so overshoot is the predicted cost). NULL (retire L7 as a responsiveness mechanism, keep the clamp, close #14): exposure separates, (b) is clean, and (a) holds on fewer than 3 lanes.",
+      "impact": "M",
+      "evidence": "PLAUSIBLE (L7: two analyses show the corner binding and RR 6.5-36.1 near crossings; its cost never A/B'd)",
+      "reach": "10 of 10 fixed-wing (R56: the corner binds on 9.5-16.7 pct of scored rows on every lane, the smooth map also differs on a further 7-23 pct)",
+      "risk": "M (arm 1 brakes the bank target less near a crossing: overshoot and roll reversals are the predicted failure, named in pass (b))",
+      "costMin": 6,
+      "unblocks": "shipping LeadFloorContinuous as a default, or deleting the lever and closing #14",
+      "rank": 6
     }
   ]
 }
