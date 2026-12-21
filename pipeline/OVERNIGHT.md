@@ -100,3 +100,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - 23:05 B19/R72 analysed: FAIL (L27) — PitchTrueIntegral on steps: no carried bias (X41 does not transfer),
   no flips/wobble, but elevation overshoot up 0.01-0.04 deg on 17/40 lane-legs (every replicate). Default stays OFF.
   Pitch integrator v2 deferred until B18 (pitch feed-forward, no integrator state) reports.
+- 23:07 B18/R73 + B20/R74 flew clean → analysts. Gate v2 merged (546a4a0, both builds + checks green, pushed,
+  DLL snapshotted). B21 approved and flying.
