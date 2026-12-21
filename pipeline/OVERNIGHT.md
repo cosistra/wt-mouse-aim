@@ -38,3 +38,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   on branch yti-v3 (dedcf72: wind boost only while the yaw error is parked), card e7v3-yaw-int, both builds +
   checks green. Row B10 proposed; merge + approve after B9 (runner ignores needsLever). B7 analyst running.
   DLL snapshot dll-history/v1.0.7-dedcf72-harness.dll (law = v3 lever, default OFF).
+- 22:01 B7/R61 analysed: FALSIFIED (X39) — OutputSlew stays 6.0; no ~2 Hz roll cycle at 250 m/s on either
+  arm. Next O11 cell: reversal train at >= 350 m/s. Planner restocking.
