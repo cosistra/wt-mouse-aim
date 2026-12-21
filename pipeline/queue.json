@@ -260,7 +260,7 @@
       "costMin": 5,
       "unblocks": "a pitch true integral as a default; together with B10/B11 the leaky fine integrator is retired on both axes",
       "dependsOn": "B10 (the park gate must pass its stability gate on yaw before it is copied to pitch)",
-      "rank": 9
+      "rank": 12
     },
     {
       "id": "B13",
@@ -278,6 +278,40 @@
       "costMin": 12,
       "unblocks": "CLEAN closes O11's scripted half (only the sandbox hand-fly with a human on the mouse is left); CYCLE PRESENT gives finding 5 its first harness reproduction and the pass numbers for a q-normalised roll-damping lever, plus an OutputSlew 6 v 20 re-fly at this q",
       "rank": 10
+    },
+    {
+      "id": "B14",
+      "status": "proposed",
+      "queue": "oblique-28-bas",
+      "timeScale": 3,
+      "backlog": "LAW-CHARACTERIZATION §7 #82 step 1 (the free diagnostic arm the B8 analyst named first), LAW-LEDGER L22 (R62: belowSuppress hand-off correlates with the ~3x below-nose closure deficit) and O6 (no arm has ever flown with belowSuppress ~0), LAW-WEAKNESS-MAP W11 (BelowAlignSuppress shipped default-ON, never measured against a large below-nose step). Control/BelowAlignSuppress is an armed A/B lever last swept R41 on 6 deg obliques (A2: structurally null). Card oblique-28-bas = oblique-28 verbatim with armToggle Control/BelowAlignSuppress, tags 28 -> 28bs, repeat 9",
+      "question": "Is the upright belowSuppress hand-off the CAUSE of the R62 below-nose closure deficit? On oblique-28's diagonal down legs arm A (the pre-v0.85 body-frame form, multiplied by 1 - lateralHold, so ~0 suppression while |azErr| > 5 deg) against arm B (the shipped v0.85 form = R62's law): does obDL28/obDR28 time to 2 deg fall from 9.3-11.6 s toward obUR28's 3.0-3.9 s on the six slow lanes, and does anything rock?",
+      "control": "Within-lane ABBA, replicate 1 excluded (X27), per lane, never pooled. Arm B is the law R62 flew (every lever added since is default OFF; B9 LeadFloorContinuous FAILED, X40, so no default moved): arm B obDL28bs and obUR28bs time to off < 2 deg must sit within 0.80-1.20x R62 oblique-28's per-lane median on >= 8 of 10 lanes, and obUR28bs 0-4 s closure within 0.90-1.10x. A miss is reported as drift and the verdict stays arm A v arm B inside the batch. Up legs (obUR28bs, obUL28bs) are the in-batch null: belowSuppress is exactly 0 at or above the nose, so the two arms must agree there within arm B's replicate spread, else the batch is drift-dominated and HELD. No oblique-6-c head: R62's oblique-6-c already re-baselined the ring at x1.00/x1.00. Report product-scorecard.py <RUN> --card oblique-28-bas --arm 0 against --arm 1.",
+      "pass": "Pre-registered, per lane, on obDL28bs (obDR28bs reported beside it), scored on CLOSURE (time to off < 2 deg, 0-4 s closure rate), not sub-degree terminal error. Slow lanes = EW1, FastBomber1, Fighter1, Multirole1, SmallFighter1, VTOLTrainer1. EXPOSURE first: arm A share of closing obDL28bs rows with bSup > 0.9 must be < 0.2 on a lane, else that lane is uninformative. CAUSAL: on >= 4 of the 6 slow lanes arm A reaches 2 deg in <= 6 s and closes >= 5.5 deg/s over tSeg 0-4 (§7 #82's lever numbers), with obDR28bs moving the same way. NOT CAUSAL: arm A within +/-15 pct of arm B on time to 2 deg on >= 5 of 6 slow lanes (then #82 is the pitch side: the ~0.1-stick pushover, or mechanism (b)). Between: PARTIAL, name the lanes. STABILITY (a CAUSAL result is only usable as a lever template if all hold on arm A, per lane): (1) wobbleEpisodesBank and wobbleEpisodesOutR 0 on obDL28bs/obDR28bs (R62 arm-B: 0 on 40 below-nose legs); (2) stickFlipRateR not above arm B's replicate max; (3) no 0.2-0.5 Hz bank oscillation over the 20 s hold (S5's 0.3 Hz rocking, +/-43 deg) and retreatDeg not up; (4) CAS1, COIN, Darkreach time to 2 deg not slower than arm B by > 15 pct. Arm A is a DIAGNOSTIC, never a default: on a pure down step (az 0, not on this card) it suppresses fully in the body frame, the v0.85 failure.",
+      "impact": "H (a 2.4-3.4x slower capture of any target below the nose on 6 of 10 airframes, on a normal step, L22)",
+      "evidence": "PLAUSIBLE (L22: drone n 4 per lane, 6/10 lanes, bSup correlated 70-84 pct of closing rows; L21 hand-flown)",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "L (no code; arm A is the law's own pre-v0.85 shipped form, flown in R31/R41; the S5 rocking it may show is a named readout, not a hazard)",
+      "costMin": 13,
+      "unblocks": "the #82 lever's design: CAUSAL -> a lever that releases belowSuppress on a closing below-nose diagonal, with these numbers as its pass; NOT CAUSAL -> #82 moves to the pushover authority and the belowSuppress lever is not written. Also closes W11 at corner and half of O6",
+      "rank": 9
+    },
+    {
+      "id": "B15",
+      "status": "proposed",
+      "queue": "oblique-28-lo-bas",
+      "timeScale": 3,
+      "backlog": "LAW-CHARACTERIZATION §7 #82 step 1b (the B8 analyst's second ask: a below-corner oblique-28, where R58 flew), LAW-LEDGER L21 mechanism (b) (rolled past 90 deg, eFine and eAlign fight in sign: absent at corner in R62, <= 12 pct of rows except CAS1) and L22. Card oblique-28-lo-bas = oblique-28 segments verbatim (tags 28 -> 28lb) on stol-steps' entry verbatim (0.80x corner, throttle 0.25, 4000 m, 9-key roster without Darkreach, count 9; flown clean in R41, 36/36), armToggle Control/BelowAlignSuppress, repeat 9",
+      "question": "Below corner speed, where the maintainer's R58 report was flown, does a 28 deg below-nose step show the rolled-past-90 deg roll-channel fight (L21 b) on the shipped law (arm B), and does the belowSuppress arm contrast from B14 hold at low q?",
+      "control": "Within-lane ABBA, replicate 1 excluded (X27), per lane. Up legs (obUR28lb, obUL28lb) are the in-batch null: arms must agree within arm B's replicate spread, else drift-dominated and HELD. There is no prior run of this entry with these segments; the stol-steps R41 entry is the only reference (report arm-B entry spd and qSchedMin per lane against R41's 88-160 m/s, qSched ~0.43). Report product-scorecard.py <RUN> --card oblique-28-lo-bas --arm 0 against --arm 1.",
+      "pass": "Pre-registered, per lane. VALIDITY: grep 'ENTRY CONDITION NOT HELD' first; a capture whose median spd over obDL28lb exceeds 1.15x sc_cornerSpeed is VOID for the below-corner question (still scored for the arm contrast); fewer than 5 valid lanes = the card cannot hold below corner on a 28 deg descent and the verdict is INVALID-ENTRY (re-design, not re-fly). MEASUREMENT on arm B: per lane obDL28lb vs obUR28lb time to off < 2 deg and 0-4 s closure; L21 split on closing obDL28lb rows: share bSup > 0.9, share rolled past 90 deg (roll = atan2(azErr, elevErr) - phi, checked against sin(bank)). (b) PRESENT if the rolled-past-90 share is >= 25 pct on >= 3 valid lanes, ABSENT if < 12 pct on all but one. ARM CONTRAST, B14's thresholds: CAUSAL if arm A reaches 2 deg in <= 6 s and closes >= 5.5 deg/s over tSeg 0-4 on >= 4 of the lanes where arm B takes > 6 s; NOT CAUSAL if within +/-15 pct on all but one of them; exposure arm A bSup > 0.9 share < 0.2. STABILITY per lane and arm: wobbleEpisodesBank/OutR, stickFlipRateR vs the other arm's replicate max, no 0.2-0.5 Hz bank oscillation over the 20 s holds, aoaPeakDeg on up legs <= R41 stol-steps elUp40's lane max + 3 deg, no capture below 1.1x stall.",
+      "impact": "H (the regime of the maintainer's own field report, R58; a below-nose target is a normal track, not a hard manoeuvre)",
+      "evidence": "PLAUSIBLE (L21 mechanism (b): hand-flown, one airframe, n 8; absent at corner on drones, L22)",
+      "reach": "9 of 10 fixed-wing (Darkreach cannot fly 0.80x corner: FBW corner 1.50x stall)",
+      "risk": "L (no code; entry flown clean in R41; low throttle on 20 s climbing legs is the one placement risk, covered by the stall clause)",
+      "costMin": 13,
+      "unblocks": "the #82 lever's scope: whether it needs a rolled-past-90 branch (b PRESENT) or only the upright belowSuppress fix (b ABSENT); and whether B14's arm contrast generalises below corner (one law across speeds)",
+      "rank": 11
     }
   ]
 }
