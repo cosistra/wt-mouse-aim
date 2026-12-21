@@ -64,3 +64,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   lateral, so no yaw integrator can cut it. PitchTrueIntegral rebuilt on v4's gate, body frame (branch pti =
   yti-v4 + 2a2154a, both builds + checks green). B12 pass rewritten to score in body axes + azErr (pre-flight).
   When the runner is idle: merge pti, approve B12 (rank 4) and B16 (rank 5).
+- 22:36 B14/R66, B13/R67, B15/R68 flew clean. pti merged (7800318: yaw v4 + PitchTrueIntegral, both builds
+  + checks green, pushed), DLL snapshotted. B12 + B16 approved and flying. B14 analyst running (B13, B15 next).
