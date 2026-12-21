@@ -375,7 +375,7 @@
     },
     {
       "id": "B16",
-      "status": "done",
+      "status": "analysed",
       "queue": "e7v4-yaw-int",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION §7 #81 YawTrueIntegral, v4 after B10/R64's FAIL (LAW-LEDGER X41)",
@@ -396,7 +396,8 @@
       "head": "e2e3501",
       "summary": "debugtests\\archive\\R70-20261221\\autorun-summary.txt",
       "finishedUtc": "2026-12-21T20:43:10.5505374Z",
-      "run": "R70"
+      "run": "R70",
+      "verdict": "FAIL (n 4 v 4 on 9 lanes, Darkreach 3 v 3; PROVISIONAL on Darkreach only). Responsiveness misses its bar: weak-yaw tail |azErr| B/A x0.82 Fighter1, x0.80 Multirole1, x0.81 SmallFighter1, x0.72 VTOLTrainer1, so 2 of 4 reach <= 0.80 (bar 3 of 4); scorecard x0.86 / x1.00, control x1.00 / x1.00. Stability: (1) FAILS, obUR6 yaw stick crossings 0 -> 2 on 4/4 on Fighter1 and SmallFighter1 (counter-swing outY -0.051..-0.052 and -0.055..-0.057 against the 0.05 band); (4) FAILS, SmallFighter1 obUR6 overshoot None -> 0.75-0.76 and obDL6 1.01-1.02 -> 1.09 on 4/4; (2) passes (Darkreach tail +6.9 pct, per-leg crossings equal) and (3) passes (0 wobble on 312 segments). None of the misses is at the print floor (Fighter1's band margin is 0.001-0.002 on a 3-decimal column, the overshoot and responsiveness misses are well clear); v4 halves v3's carried bias but it still grows across replicates. Default stays OFF (LAW-LEDGER X44)."
     },
     {
       "id": "B17",
