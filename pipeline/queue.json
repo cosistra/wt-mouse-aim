@@ -71,7 +71,8 @@
       "rank": 1,
       "head": "4fac837",
       "startedUtc": "2026-12-21T15:26:38.4743012Z",
-      "status": "flagged",
+      "status": "analysed",
+      "verdict": "PASS, FIX HELD (LAW-LEDGER I13). 31 of 32 ob-dwell-2 placements past 22 km (22.9-29.5 km, where R54 lost 58/58) flew the full replicate. The 32nd is Darkreach's usual #51 damage abort (detached 0.114), not 'aircraft gone'. All 21 spawns log one '-> SIMPLE' then '-> complex', with nothing later. The oblique-6-c control reproduces R48+R49: every column median 0.99-1.01, responsiveness x1.00, stability x1.00, n 7 (Darkreach 5, its yaw-flip 1.40 is one extra crossing on one leg). It is --check clean. The CLOCK flags are all ob-dwell-2 replicate 4 (recs 111-120, speed 2.973, a stretch of 35-66 ms frames plus one 321 ms frame). Exclude that replicate. It moves nothing by more than 1.5 pct, and CAS1/COIN still match R54 within 3 pct.",
       "run": "R56",
       "summary": "debugtests\\archive\\R56-20261221\\autorun-summary.txt",
       "finishedUtc": "2026-12-21T15:32:29.5103753Z"
