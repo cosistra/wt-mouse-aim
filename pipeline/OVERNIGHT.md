@@ -66,3 +66,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   When the runner is idle: merge pti, approve B12 (rank 4) and B16 (rank 5).
 - 22:36 B14/R66, B13/R67, B15/R68 flew clean. pti merged (7800318: yaw v4 + PitchTrueIntegral, both builds
   + checks green, pushed), DLL snapshotted. B12 + B16 approved and flying. B14 analyst running (B13, B15 next).
+- 22:43 B12/R69 + B16/R70 flew clean. Analysts on B14 and B12 in parallel (B13, B15, B16 queued); planner
+  restocking while the runner is idle.
