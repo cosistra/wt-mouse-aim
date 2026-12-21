@@ -50,7 +50,7 @@
       "approvedBy": "maintainer, in chat 2026-12-21 (launched by hand, not by the runner)",
       "run": "R55",
       "head": "60b72d1",
-      "verdict": "VOID, no verdict on OutputSlew (n = 0 per arm). At count 16 the ring is 15 377 m, outside NO 0.35's 15 km complex-physics radius, so all 160 captures flew the simple one-body model: 32 'physics -> SIMPLE' log lines, 0 '-> complex', entry_simple = 1 on 160/160, and aoaPeak up to 180 deg (LAW-LEDGER L20). No earlier slew-r06 run exists, so there is no control. The merged-model numbers (r20 v r06: responsiveness x0.99, stability x1.01) are not evidence. The run does show the reversal train engaging the 6.0 limiter (11 066 v 1 420 at-rail intervals), so re-fly the pair at count <= 8.",
+      "verdict": "VOID, so there is no verdict on OutputSlew (n = 0 per arm, and no earlier slew-r06 run exists as a control). At count 16 the ring is 15 377 m, outside NO 0.35's 15 km complex-physics radius, so all 160 captures flew the simple one-body model: 32 'physics -> SIMPLE' log lines, 0 '-> complex', and entry_simple = 1 on 160/160 (LAW-LEDGER L20). The merged-model numbers (r20 v r06: responsiveness x0.99, stability x1.01, and the limiter occupancy) are not evidence. Re-fly the pair at count 8, repeat 9.",
       "summary": "debugtests/archive/R55-20261221/autorun-summary.txt"
     }
   ]
