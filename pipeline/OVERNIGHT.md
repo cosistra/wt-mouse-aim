@@ -107,3 +107,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   (vs the integrator's x0.46 / x0.52-0.69). Fails (3) 2 Hz stick noise 0.001-0.002 stick, (2) slow yaw-axis residual
   wander, (4) Darkreach roll-in over-pull -0.57 deg. v2 (own low-pass on the marker rate + roll-in ramp/clamp) to be
   designed once B20's step-kick numbers land.
+- 23:16 B20/R74 analysed: FAIL (L29) — on steps the marker jump kicked the stick 0.35-0.55 and doubled the
+  elevation (overshoot x1.6-6.3 up legs). PitchRateFeedForward v2 written + merged (e093f0e: drop raw samples above the
+  full-stick pitch rate, second 0.3 s low-pass), DLL snapshotted; B22 (track) + B23 (steps, NULL expected) approved and
+  flying. B21/R75 (gate v2) flew clean → analyst running.
