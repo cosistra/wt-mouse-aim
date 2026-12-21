@@ -102,6 +102,7 @@ namespace NuclearOptionMouseAim
             // postfix costs one integer compare per aircraft per fixed step while no drone is alive.
 #if HARNESS
             harmony.PatchAll(typeof(TestDronePatch));
+            harmony.PatchAll(typeof(DronePhysicsLodPatch));   // drones stay complex past 22 km (R54)
             TestDrone.AutorunInit(base.Config);
 #endif
             // ponytail: the load line is a LOAD LINE — version + keys + where the history lives.

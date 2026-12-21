@@ -199,6 +199,8 @@ namespace NuclearOptionMouseAim
         public static int DroneIdOf(int aircraftId) =>
             _byAircraftId.TryGetValue(aircraftId, out var d) ? d.Id : 0;
 
+        public static bool Owns(Aircraft ac) => ac != null && _byAircraftId.ContainsKey(ac.GetInstanceID());
+
         // =========================================================================================
         // LAUNCH
         // =========================================================================================
@@ -2016,5 +2018,21 @@ namespace NuclearOptionMouseAim
             if (TestDrone.Idle) return;      // one int compare — the cost of this file with no drone alive
             TestDrone.OnPilotStep(__instance);
         }
+    }
+
+    // KEEP DRONES ON FULL PHYSICS (R54). NO 0.35's physics LOD (`Aircraft.CheckRadarAlt`) merges an
+    // uncrewed aircraft into one simple body once it is >22 km from the camera, and the camera sits at
+    // the ring centre (R47 `FreezeHost`). A long card carries a fast jet ~21 km in one 86 s replicate, so
+    // its next re-placement moved a MERGED aircraft and the aircraft was gone: 58 of 58 lanes placed
+    // past 22 km lost it, 0 of 109 under 21.1 km (`LAW-LEDGER.md` L19). That voided every `ob-dwell`
+    // card on 8 of 10 lanes, and a simple-physics replicate would measure a different flight model even
+    // where it survived. 0.34.1 kept every local aircraft complex; this restores exactly that, for
+    // harness drones only: a request to go SIMPLE is skipped (`false` leaves the default UniTask, which
+    // is already complete). Going complex is untouched, and so is every other aircraft.
+    [HarmonyPatch(typeof(Aircraft), "SetPhysicsMode")]
+    internal static class DronePhysicsLodPatch
+    {
+        private static bool Prefix(Aircraft __instance, bool simplePhysics) =>
+            !simplePhysics || TestDrone.Idle || !TestDrone.Owns(__instance);
     }
 }

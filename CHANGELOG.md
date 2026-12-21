@@ -5,6 +5,12 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **Harness drones stay on full physics at any distance (harness build only).** NO 0.35 merges an
+  uncrewed aircraft into simplified physics past 22 km from the camera, and re-placing a merged
+  aircraft loses it. R54 lost every lane placed past 22 km (58 of 58), which voided the `ob-dwell`
+  cards on 8 of 10 lanes. `DronePhysicsLodPatch` refuses the switch for drones only, which is what
+  0.34.1 did for every local aircraft (`LAW-LEDGER.md` L19).
+
 - **Two spent A/B switches deleted, one new one armed (harness-facing; the public law is unchanged).**
   `MarkerRateFeedForward` and `AlignRateLead` are gone from the cfg and hard-wired ON, which is what
   every release since v0.78/v0.85 flew; an old cfg line with either key is ignored. Their cards

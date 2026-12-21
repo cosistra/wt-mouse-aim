@@ -841,7 +841,7 @@ nothing because `origDist` failing to 0 beside a plausible datum already reads a
 
 > **NOT IN THE PUBLIC DLL (v1.0.6).** Everything in L1.6 — `TestDrone.cs`, `ScenarioPlayer.cs`,
 > `PlayerSpawn.cs`, the run board, the `Drone`/`Sandbox`/`Scenario` config sections, the card checkboxes,
-> `TestDronePatch` and `PilotThrottlePatch` — exists only when built with `-p:Harness=true`, which
+> `TestDronePatch`, `DronePhysicsLodPatch` and `PilotThrottlePatch` — exists only when built with `-p:Harness=true`, which
 > defines `HARNESS` (the csproj removes the three files otherwise; the call sites in `WTMouseAimPlugin`,
 > `ChaseController`, `AimRig`, `Cfg` and `Recording` sit under `#if HARNESS`). The default
 > `dotnet build -c Release` is what `release.ps1` ships, and it refuses a DLL containing any of the three
@@ -1032,7 +1032,7 @@ the merged model, which departs on nearly every airframe while complex replicate
 the ring centre (lanes ~9.7 km out). `AutorunTick` also sets the main camera's `cullingMask` to 0: nothing
 is drawn, while the camera transform the LOD measures from is kept. Every drone logs
 `[drone] #N physics -> SIMPLE|complex` on each flip, and every `# entry` line carries `simple=` and
-`camM=`. **`entry_simple` is NOT a flight-mode marker:** every spawn flips SIMPLE→complex within
+`camM=`. **R54 found the freeze is not enough:** a long card carries a fast jet ~21 km per replicate, past 22 km, and re-placing the merged aircraft loses it, so `DronePhysicsLodPatch` (harness only) now refuses SIMPLE for drones outright. **`entry_simple` is NOT a flight-mode marker:** every spawn flips SIMPLE→complex within
 0.1–0.2 s and the entry is sampled inside that window (R48), so use the `physics ->` log lines instead.
 
 **Time scale (v1.0.7).** `autorun.ps1 -TimeScale k` → `WTM_TIMESCALE` → `AutorunTick` holds
@@ -2163,6 +2163,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `scenario` | `ScenarioPlayer.cs` | `ScenarioPlayer` | test-card playback + card recording. **One instance per aircraft since v0.86**; owns the safe-teleport primitive, card config, and the A/B arm schedule — full detail: [L1.6](#scenario--playback-placement-cards-and-arms) |
 | `drone` | `TestDrone.cs` | `TestDrone`, `Drone` | uncrewed aircraft: spawn · fly · despawn, N at once on a staggered launch and a lane ring — full detail: [L1.6](#drone--spawn-lanes-and-the-entry-gates) |
 | `drone_seam` | `TestDrone.cs` | `TestDronePatch` | writes a DRONE's `ControlInputs`; a no-op for every other aircraft — full detail: [L1.6](#drone_seam--the-per-pilot-write-seam) |
+| `drone_lod` | `TestDrone.cs` | `DronePhysicsLodPatch` | keeps a DRONE on complex physics past NO 0.35's 22 km LOD switch (R54); every other aircraft untouched |
 | `sandbox` | `PlayerSpawn.cs` | `PlayerSpawn` | puts the OPERATOR airborne on one key, to hand-fly the law with no mission built — full detail: [L1.6](#sandbox--hand-flying-the-law) |
 
 ### Game types we patch or read
@@ -2178,6 +2179,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `Unit.DisableUnit` + `Object.Destroy(go, 2f)` | called — the game's own removal path from `RemoveUnitOutcome.RemoveUnit`, minus the ejection branch (that fires only for an aircraft with a `Player`) | `drone` despawn |
 | `PilotPlayerState.PlayerThrottleAxis1Controls` | **patched** (prefix, skip-native, card only) | `seam_thr` |
 | `Pilot.Pilot_OnAeroInputsApplied` | **patched** (postfix) — fires for every pilot in the mission; no-ops unless the pilot's aircraft is in the drone dictionary | `drone_seam` |
+| `Aircraft.SetPhysicsMode` | **patched** (prefix, harness only) — skips a request to go SIMPLE for a drone, so `CheckRadarAlt`'s >22 km-from-camera LOD never merges a harness aircraft (R54: a merged aircraft re-placed by `MoveAssembly` is lost, 58/58). Going complex and every non-drone aircraft are untouched. The spawn-time `SetSimplePhysics` transient is not routed through it and still flips back within 0.2 s | `drone_lod` |
 | `Spawner.SpawnAircraft` | **called** (public) via `NetworkSceneSingleton<Spawner>.i`, with `player=null, loadout=null, HQ=null, hangar=null` — the encyclopedia browser's own throwaway-aircraft call shape. Gated on `Spawner.IsServer`; refuses cleanly otherwise | `drone` |
 | `Encyclopedia.TryGetPrefab` | **called** (public) to resolve `DroneAirframe` (a mission-file `jsonKey`) to a prefab; a miss refuses the launch | `drone` |
 | `Encyclopedia.Lookup`, `AircraftDefinition.aircraftInfo` | **read** (public static dictionary, filled by `AfterLoad`) — Vstall/Vmax/corner/g-limit for the v0.92 pre-spawn flyability gate, with **no aircraft instance**, which is the point: refusing after the spawn has already created the unit. `aircraftInfo` is in **km/h**; `aircraftParameters.maxSpeed` is a *normalizer* (a flat 600 for every fast jet), never a Vmax. Fail-soft — unreadable ⇒ no refusal | `drone` launch, `telem` sidecar |
