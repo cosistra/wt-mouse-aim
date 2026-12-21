@@ -102,3 +102,8 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   Pitch integrator v2 deferred until B18 (pitch feed-forward, no integrator state) reports.
 - 23:07 B18/R73 + B20/R74 flew clean → analysts. Gate v2 merged (546a4a0, both builds + checks green, pushed,
   DLL snapshotted). B21 approved and flying.
+- 23:12 B18/R73 analysed: FAIL as written (L28) but the largest responsiveness gain of the night —
+  PitchRateFeedForward takes the banked-track body-vertical lag 0.71-1.46 deg → ~0 on 8/8 keys, azErr x0.16-0.29
+  (vs the integrator's x0.46 / x0.52-0.69). Fails (3) 2 Hz stick noise 0.001-0.002 stick, (2) slow yaw-axis residual
+  wander, (4) Darkreach roll-in over-pull -0.57 deg. v2 (own low-pass on the marker rate + roll-in ramp/clamp) to be
+  designed once B20's step-kick numbers land.
