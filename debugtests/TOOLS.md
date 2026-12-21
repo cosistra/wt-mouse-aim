@@ -214,6 +214,11 @@ CSVs are the source of truth.
   unknown tags. With no RUNTAG it scans all 26 batches and prints only the flagged lanes. This is
   what catches a dead lane: R29's Darkreach flew **9** captures against 48 for every other lane, and
   that is invisible in every aggregate view.
+  **CLOCK (v1.0.7, needs `--with-rows`):** per capture, game-time/wall-time must equal the requested
+  timeScale within 2% (`sc_timeScale`, else 1), and at most 2% of rows may sit on a frame >2× the
+  capture median. A failure means Unity dropped simulated time or ran physics in stalled bursts.
+  Baseline R44/R46–R48: speed 0.994–1.002, hitches ≤0.8%. This guards a time-scale speed-up per
+  capture; it does not replace the 1×-vs-N× A/B that certifies the speed-up in the first place.
 - `--diff RUNA RUNB [--metric M] [--tag T]` — per (airframe, card, tag): `mean ± stdev%` in both
   batches and the B/A ratio, railed and `arm` segments excluded, grouped the way `compare-runs.py`
   groups and never pooled across airframes.

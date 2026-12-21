@@ -687,6 +687,46 @@ def _ranges(nums, cap=6):
     return ", ".join(spans[:cap]) + (f", +{len(spans) - cap} more" if len(spans) > cap else "")
 
 
+CLOCK_SPEED_TOL = 0.02   # R44/R46-R48: every capture's game/wall ratio was 0.994-1.002
+CLOCK_HITCH_MAX = 0.02   # same batches: at most 0.8% of rows sat on a frame >2x the capture median
+
+
+def clock_verdict(rows, want=1.0):
+    """rows = [(t, tWall, frameMs)] in t order -> (speed, hitch_frac, worst_ms, bad).
+
+    speed = game seconds per wall second over the whole capture; it must equal the requested
+    timeScale, or Unity clamped (maximumDeltaTime) and dropped simulated time because the CPU could
+    not keep up. hitch_frac = share of rows whose frame took >2x the median: each such frame ran a
+    burst of physics steps with no Update between them, which is the one way a faster clock can
+    change what the law sees. Neither proves the physics is unchanged -- the 1x-vs-Nx A/B does
+    that -- but a capture that fails either was not flown under the conditions the A/B certified."""
+    if len(rows) < 10:
+        return None
+    wall = rows[-1][1] - rows[0][1]
+    speed = (rows[-1][0] - rows[0][0]) / wall if wall > 0 else 0.0
+    f = sorted(r[2] for r in rows)
+    med = f[len(f) // 2]
+    hitch = sum(x > 2 * med for x in f) / len(f)
+    bad = abs(speed / want - 1) > CLOCK_SPEED_TOL or hitch > CLOCK_HITCH_MAX
+    return speed, hitch, f[-1], bad
+
+
+def _clock_flags(cx, run):
+    if not _has_rows(cx) or not {"tWall", "frameMs"} <= set(cols_of(cx, "rows")):
+        return []
+    want_col = "sc_timeScale" if "sc_timeScale" in cols_of(cx, "captures") else "1.0"
+    out = []
+    for cid, af, card, rec, want in cx.execute(
+            f"SELECT id, airframe, card, rec, coalesce({want_col}, 1.0) FROM captures "
+            "WHERE coalesce(run_tag,'') = ? ORDER BY rec", (run,)).fetchall():
+        rows = cx.execute("SELECT t, tWall, frameMs FROM rows WHERE capture_id = ? AND tWall IS NOT NULL "
+                          "AND frameMs IS NOT NULL ORDER BY t", (cid,)).fetchall()
+        v = clock_verdict(rows, want or 1.0)
+        if v and v[3]:
+            out.append((af, card, rec, f"{v[0]:.3f}", f"{want or 1.0:g}", f"{100 * v[1]:.1f}", f"{v[2]:.0f}"))
+    return out
+
+
 def check_run(cx, run, detail=True):
     """Completeness and integrity of one batch. Returns the number of flagged lanes.
 
@@ -753,6 +793,14 @@ def check_run(cx, run, detail=True):
     if warns:
         print("  PARSE WARNINGS (scorecard's stderr, per capture):")
         table(["file", "warning"], warns, count=False)
+
+    clock = _clock_flags(cx, run)
+    if clock:
+        print("  CLOCK (game time did not run at the requested speed, or the frames stalled -- "
+              "physics stepping is suspect for these captures):")
+        table(["airframe", "card", "rec", "speed", "want", "hitch%", "worst ms"], clock, count=False)
+    elif detail and _has_rows(cx):
+        print("  clock: every capture ran at the requested speed, no stalled stretches")
 
     unk = cx.execute("SELECT s.tag, count(*) FROM segments s JOIN captures c ON c.id = s.capture_id "
                      "WHERE coalesce(c.run_tag,'') = ? AND s.unknown_tag = 1 GROUP BY 1",
@@ -933,6 +981,11 @@ SELFTEST_SIDECAR = {
 
 
 def selftest():
+    # the clock verdict: a clean 2x capture passes, a clamped one (1.6x) and a stalled one fail
+    ok = [(i * 0.1, i * 0.05, 16.7) for i in range(40)]
+    assert not clock_verdict(ok, 2.0)[3] and clock_verdict(ok, 1.0)[3]
+    assert clock_verdict([(i * 0.08, i * 0.05, 16.7) for i in range(40)], 2.0)[3]
+    assert clock_verdict([(r[0], r[1], 200.0 if i % 10 == 0 else 16.7) for i, r in enumerate(ok)], 2.0)[3]
     import tempfile
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         base = os.path.join(d, "mouseaim-rec-v0.94.0-R99-d2-Fighter1-7-selftest-card-20260101-000000")
