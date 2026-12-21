@@ -122,7 +122,8 @@
     },
     {
       "id": "B6",
-      "status": "proposed",
+      "status": "approved",
+      "approvedBy": "maintainer, in chat 2026-12-21: v2 lever approved and built (12dfed7, merged f11118e: bleed while opposing an error > 0.5 deg; the yawEff rate schedule was dropped, R54 does not single out Darkreach); the reworded overshoot pass is accepted. Flies at the pre-5-km ring so the R48/R49 control stays comparable; the ring (branch v0.96-harness-wip, 93d42a2) merges after B5 and B6",
       "queue": "e7v2-yaw-int",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION §7 #81 YawTrueIntegral, v2 after B1/R54's stability FAIL (LAW-LEDGER L19)",
