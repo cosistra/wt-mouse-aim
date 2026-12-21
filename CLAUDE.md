@@ -7,7 +7,7 @@ Committed on purpose — a fresh checkout should be enough to get productive.
 ## READ A SLICE, NOT A FILE
 
 **This is a rule, not a suggestion, and it exists for a measured reason.** The standing docs in this
-repo total ~500 KB. An agent that opened the five it is usually pointed at spent **~85k tokens before
+repo total ~1.2 MB (2026-12). An agent that opened the five it is usually pointed at spent **~85k tokens before
 doing any work**, then spent more re-reading sections to edit them. One batch-analysis run cost ~300k
 tokens, almost none of it on the 563 MB SQLite corpus — the prose was the cost.
 
@@ -19,13 +19,15 @@ So every large doc here now starts with an **index** that maps topic → section
 
 | doc | size | how to slice it |
 |---|---|---|
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | ~190 KB | index at top → one `L1.x` subsystem section |
-| [`LAW-LEDGER.md`](LAW-LEDGER.md) | ~101 KB | **summary table at top** → fetch findings by ID (`X27`, `H7`, …) |
-| [`LAW-CHARACTERIZATION.md`](LAW-CHARACTERIZATION.md) | ~60 KB | §-index at top; **§7 is the numbered backlog** and has its own item index |
-| [`GENERALITY-REVIEW.md`](GENERALITY-REVIEW.md) | ~44 KB | finding index at top → one finding |
-| [`debugtests/CAPTURES-DB.md`](debugtests/CAPTURES-DB.md) | ~46 KB | index at top → schema, or the metric matrix, or the batch index |
-| [`debugtests/TOOLS.md`](debugtests/TOOLS.md) | ~41 KB | tool table at top → the one tool you are running |
-| [`CHANGELOG.md`](CHANGELOG.md) | ~274 KB | **never read whole** — grep for a version or a symbol |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | ~210 KB | index at top → one `L1.x` subsystem section |
+| [`LAW-LEDGER.md`](LAW-LEDGER.md) | ~150 KB | **summary table at top** → fetch findings by ID (`X27`, `H7`, …) |
+| [`LAW-CHARACTERIZATION.md`](LAW-CHARACTERIZATION.md) | ~85 KB | §-index at top; **§7 is the numbered backlog** and has its own item index |
+| [`GENERALITY-REVIEW.md`](GENERALITY-REVIEW.md) | ~58 KB | finding index at top → one finding |
+| [`debugtests/CAPTURES-DB.md`](debugtests/CAPTURES-DB.md) | ~76 KB | index at top → schema, or the metric matrix, or the batch index |
+| [`debugtests/TOOLS.md`](debugtests/TOOLS.md) | ~46 KB | tool table at top → the one tool you are running |
+| [`CHANGELOG.md`](CHANGELOG.md) | ~295 KB | **never read whole** — grep for a version or a symbol |
+| [`cards/README.md`](cards/README.md) | ~76 KB | `## The grid` → the one card's row; the sizing sections only when writing a card |
+| [`LAW-WEAKNESS-MAP.md`](LAW-WEAKNESS-MAP.md) | ~72 KB | TL;DR at top → one `W#` section |
 
 `grep` already does most of this; there is deliberately no query helper to learn.
 

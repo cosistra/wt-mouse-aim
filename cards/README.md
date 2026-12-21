@@ -211,7 +211,7 @@ that makes the wing hit its alpha ceiling before its g-limit.
 | card | isolates | pass / fail |
 |---|---|---|
 | `alpha-steps` | transient α: mirrored ±45° pitch steps | `aoaAboveCeilingPct` > 0 (else the card missed the regime); `aoaPeakOverCeiling` ≲ 1.1 — v0.57 measured a *reactive* gate relaying at 1.3–2.5×; `wobbleEpisodesAoa` = 0 |
-| `alpha-sweep` | sustained α at the ceiling — **the highest-value card in the set** | `aoaAboveCeilingPct` > 0 **and** `commandIntoCeilingPct` low: the law should back its own demand off, not leave the gate to do it. `qSchedMin` < 1 proves the v0.59 schedule engaged, `aoaRecoverActivePct` > 0 the recovery bias |
+| `alpha-sweep` | **RETIRED** (`"retired": true`, skipped by `check-card`): superseded by `alpha-pullup` — its azimuth-derived demand could not reach the α ceiling. Was: sustained α at the ceiling | `aoaAboveCeilingPct` > 0 **and** `commandIntoCeilingPct` low: the law should back its own demand off, not leave the gate to do it. `qSchedMin` < 1 proves the v0.59 schedule engaged, `aoaRecoverActivePct` > 0 the recovery bias |
 
 On these two, `aoaLimiterActivePct = 0` is **not** a good score — it means the card failed to reach
 the regime and every other number describes some other flight. If that happens, raise `startAlt`

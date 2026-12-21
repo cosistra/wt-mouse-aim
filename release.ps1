@@ -55,6 +55,9 @@ $manifest    = 'NuclearOption-MouseAim.nomnom.json'
 $repoSlug    = 'cosistra/wt-mouse-aim'
 
 function Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
+# $ErrorActionPreference does not stop on a failing EXTERNAL command. Without this, a failed tag
+# push let `gh release create` run anyway, and gh creates a missing tag from the DEFAULT branch.
+function Ok($what) { if ($LASTEXITCODE -ne 0) { throw "$what failed (exit $LASTEXITCODE) - nothing after it ran." } }
 
 # --- 1. Resolve version from source (single source of truth) -----------------------------------
 $verMatch = Select-String -Path $source -Pattern 'PluginVersion\s*=\s*"([^"]+)"' | Select-Object -First 1
@@ -66,7 +69,10 @@ Step "Releasing $tag"
 
 # Fail before anything is committed, not after (this guard used to sit down at the tag step, where
 # an already-taken tag aborted the run with a stray release commit already made).
-if (git tag -l $tag) { throw "Tag $tag already exists. Bump PluginVersion or delete the tag." }
+if (git tag -l $tag) {
+    throw "Tag $tag already exists. Bump PluginVersion, or - if an earlier run failed after tagging and " +
+          "there is no GitHub release for it - delete it (git tag -d $tag; git push origin --delete $tag) and re-run."
+}
 
 # --- 1b. Architecture-diagram drift gate -------------------------------------------------------
 # ARCHITECTURE.md is the system map agents (and humans) navigate by, so a drifted diagram must not
@@ -84,6 +90,10 @@ if (-not $SkipArchCheck) {
         if ($LASTEXITCODE -ne 0) {
             throw "ARCHITECTURE.md is out of date (see above). Update it, or re-run with -SkipArchCheck."
         }
+        # The offline suite (~30 s): every test-*.py, plus the self-tests of the tools they lean on.
+        Step "Running the offline test suite"
+        foreach ($t in Get-ChildItem 'debugtests/test-*.py') { & $py.Source $t.FullName | Out-Null; Ok $t.Name }
+        foreach ($t in 'scorecard','index-captures','check-architecture') { & $py.Source "debugtests/$t.py" --selftest | Out-Null; Ok "$t --selftest" }
     }
 }
 
@@ -112,28 +122,28 @@ if (-not (& dotnet --list-sdks 2>$null)) {
 }
 & $dotnet build $csproj -c Release
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+if (-not (Test-Path $dll)) { throw "Build did not produce $dll" }
 foreach ($t in 'TestDrone','ScenarioPlayer','PlayerSpawn') {
     if (Select-String -Path $dll -Pattern $t -SimpleMatch -Quiet) { throw "Public DLL contains harness type '$t' - refusing to ship." }
 }
-if (-not (Test-Path $dll)) { throw "Build did not produce $dll" }
 
 $hash = (Get-FileHash -Path $dll -Algorithm SHA256).Hash.ToLower()
 Write-Host "SHA-256: $hash"
 
 # --- 4. Tag + push -----------------------------------------------------------------------------
 Step "Tagging and pushing"
-git tag $tag
-git push origin HEAD
-git push origin $tag
+git tag $tag;            Ok 'git tag'
+git push origin HEAD;    Ok 'git push (branch)'
+git push origin $tag;    Ok 'git push (tag)'
 
 # --- 5. GitHub Release -------------------------------------------------------------------------
 Step "Publishing GitHub Release"
 $exists = $false
 try { gh release view $tag --repo $repoSlug *> $null; if ($LASTEXITCODE -eq 0) { $exists = $true } } catch {}
 if ($exists) {
-    gh release upload $tag $dll --repo $repoSlug --clobber
+    gh release upload $tag $dll --repo $repoSlug --clobber; Ok 'gh release upload'
 } else {
-    gh release create $tag $dll --repo $repoSlug --title $tag --notes $Notes
+    gh release create $tag $dll --repo $repoSlug --title $tag --notes $Notes; Ok 'gh release create'
 }
 
 # --- 6. Refresh NOMNOM manifest ----------------------------------------------------------------
@@ -162,8 +172,8 @@ Set-Content -LiteralPath $manifest -Value $text -Encoding UTF8 -NoNewline
 if (-not $NoCommit) {
     if (git status --porcelain -- $manifest) {
         git add -- $manifest
-        git commit -m "$tag - NOMNOM manifest bump"
-        git push origin HEAD
+        git commit -m "$tag - NOMNOM manifest bump"; Ok 'manifest commit'
+        git push origin HEAD; Ok 'manifest push'
     }
 }
 

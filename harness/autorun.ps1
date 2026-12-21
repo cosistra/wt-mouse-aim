@@ -55,7 +55,13 @@ $backup = Join-Path $env:TEMP 'wtm-autorun-dll.bak'
 # it left behind would "restore" the harness into the install for good.
 if (-not (Select-String -Path $dll -Pattern 'TestDrone' -SimpleMatch -Quiet)) { Copy-Item $dll $backup -Force }
 elseif (-not (Test-Path $backup)) { throw "the installed DLL is a harness build and $backup is missing: deploy the public DLL first" }
-if (-not $NoBuild) {
+if ($NoBuild) {
+    # The local build hook and a plain `dotnet build` both write the PUBLIC DLL here: flying that
+    # would boot, find no harness and deliver zero captures after a full wait.
+    if (-not (Select-String -Path "$repo\bin\Release\NuclearOption-MouseAim.dll" -Pattern 'TestDrone' -SimpleMatch -Quiet)) {
+        throw '-NoBuild, but bin\Release holds a PUBLIC build: drop -NoBuild or build with -p:Harness=true'
+    }
+} else {
     $dotnet = 'dotnet'
     if (-not (& dotnet --list-sdks 2>$null)) { $dotnet = Join-Path $HOME '.dotnet\dotnet.exe' }
     & $dotnet build "$repo\NuclearOption-MouseAim.csproj" -c Release -p:Harness=true | Out-Host
@@ -74,6 +80,7 @@ $cur = 0; if (Test-Path $runFile) { [void][int]::TryParse((Get-Content $runFile 
 if ($cur -lt $maxRun) { Set-Content $runFile $maxRun -NoNewline; Write-Host "[autorun] run counter $cur -> $maxRun (corpus max)" }
 
 $status = 'no done-file'
+$launched = Get-Date
 try {
     Copy-Item "$repo\bin\Release\NuclearOption-MouseAim.dll" $dll -Force
     Remove-Item $done -ErrorAction SilentlyContinue
@@ -85,22 +92,26 @@ try {
             '-limitframerate', '60', '-closeafter', "$($TimeoutMin * 60)",
             '-screen-fullscreen', '0', '-screen-width', '640', '-screen-height', '360'
     $p = Start-Process (Join-Path $game 'NuclearOption.exe') -ArgumentList $argv -WorkingDirectory $game -WindowStyle Minimized -PassThru
-    Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE
     Write-Host "[autorun] game pid $($p.Id), queue '$Queue', timeScale $TimeScale, cap $TimeoutMin min"
     if (-not $p.WaitForExit(($TimeoutMin + 5) * 60000)) {
         Stop-Process -Id $p.Id -Force
+        [void]$p.WaitForExit(30000)   # Stop-Process returns before the process is gone; `finally` checks it
         $status = 'TIMEOUT: killed'
     }
     Start-Sleep 3     # let the log writer release the file
     if (Test-Path $done) { $status = (Get-Content $done)[0] }
 }
 finally {
+    Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE -ErrorAction SilentlyContinue
     if (-not $p -or -not (Get-Process -Id $p.Id -ErrorAction SilentlyContinue)) { Copy-Item $backup $dll -Force }
 }
 
 # --- collect: index + archive before the next launch overwrites LogOutput.log -----------------
-$text  = Get-Content $log -Raw
-$run   = ([regex]'\[session\] run (R\d+)').Match($text).Groups[1].Value
+# A game that died before logging leaves the PREVIOUS session's log: indexing that would re-file an
+# old run under this one. So the run tag comes from the done-file (line 3), else from a log written
+# after the launch, else there is no run.
+$text  = if ((Get-Item $log).LastWriteTime -gt $launched) { Get-Content $log -Raw } else { '' }
+$run   = if (Test-Path $done) { (Get-Content $done)[2] } else { ([regex]'\[session\] run (R\d+)').Match($text).Groups[1].Value }
 $cards = ([regex]'\[card\] \d+ card\(s\) bound \([^)]*\)').Match($text).Value
 $exc   = ([regex]'Exception').Matches($text).Count
 $suite = ([regex]'\[card\] suite ended[^\r\n]*').Matches($text) | ForEach-Object Value

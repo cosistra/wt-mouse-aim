@@ -373,7 +373,7 @@ def levers(run, ticks, cfg):
 
     Two of these carry their own control, because this project already confirmed a
     correlation-based gate hypothesis and then had sham gates falsify it
-    (GATE-CHATTER-FINDINGS.md §1):
+    (LAW-LEDGER.md S4 / X9 -- GATE-CHATTER-FINDINGS.md §1 was folded in there):
 
     * `rSham` is the definitional twin of `rBwt`. `bWt` is built from
       `lateralHold = clamp01((|azErr| - bankDz)/alignHold)`, so it is an explicit algebraic
@@ -583,7 +583,7 @@ def loop_verdict(lv):
 
     FAIL needs all three: a live below-nose channel, a real correlation, AND a correlation the
     definitional twin `rSham` does not already account for. `rBwt` on its own is not evidence
-    — that is the lesson GATE-CHATTER-FINDINGS.md paid for.
+    — that is the lesson LAW-LEDGER.md S4 / X9 records.
     """
     live = [(t, l) for t, l in lv.items()
             if t != "= ALL" and l.get("rBwt") is not None

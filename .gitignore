@@ -35,3 +35,9 @@ __pycache__/
 
 # machine-move backup: captures.db + decompiled GAME CODE (not redistributable) — never commit
 NuclearOptionBackup/
+
+# Game code and corpora must never be committable (2026-12-21 review): the csproj globs *.cs,
+# so a decompile dropped in the tree would also be COMPILED, and release.ps1 commits with add -A.
+*.decompiled.cs
+decompiled*/
+*.db

@@ -1192,9 +1192,10 @@ namespace NuclearOptionMouseAim
         // KNOWN LIMITATION, NOT FIXED HERE: THIS GATE IS DENSITY-BLIND. `aircraftInfo`'s Vstall/Vmax
         // are sea-level figures and the placement writes a TAS, so true stall TAS at 6 km is about
         // sqrt(rho0/rho6000) = sqrt(1.225/0.660) = 1.36x the number checked here — a lane this gate
-        // passes can be below stall on a high deck. Not urgent: shipped cards already fly 6000 m
-        // (`oblique-below-c`) and 8000 m (`alpha-sweep`) without trouble, so the pairings in use are
-        // clear of it. What makes it REACHABLE is v0.99's `Cfg.DroneAltDeckM`, which puts half a fleet
+        // passes can be below stall on a high deck. It has bitten once: `oblique-below-c` put Darkreach
+        // at 0.95x corner = 95 m/s at 6000 m, under 1.10x its density-corrected stall, and the lane was
+        // dropped (2026-12-21). `debugtests/check-card.py` (stall-density) is density-aware and is what
+        // catches this before a flight; this gate still does not. What makes it REACHABLE is v0.99's `Cfg.DroneAltDeckM`, which puts half a fleet
         // above the card's own altitude on the operator's say-so. Fixing it means an ISA density model
         // and the deck altitude in hand at gate time, which is a bigger change than the exposure.
         //

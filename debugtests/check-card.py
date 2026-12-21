@@ -744,6 +744,11 @@ def run(paths, verbose=False):
             bad += 1
             continue
         card.setdefault("name", os.path.splitext(os.path.basename(p))[0])
+        if card.get("retired"):
+            # Kept on disk only so old captures keep their --cards dimension row; never flown again,
+            # so a structural FAIL on it must not turn the whole-grid check red (2026-12-21).
+            print("skip  %-22s %s  (retired)\n" % (card["name"], p))
+            continue
         probs = check_card(card, K, AF)
         fails = [x for x in probs if x[0] == FAIL]
         warns = [x for x in probs if x[0] == WARN]

@@ -3,7 +3,7 @@
 
 CLOSED INVESTIGATION, kept for reproduction only — do not reach for this to score a batch. The
 hypothesis below was answered in v0.85 (the below-nose roll-to-align positive feedback loop, see
-`debugtests/GATE-CHATTER-FINDINGS.md` §5a) and fixed behind `BelowAlignSuppress`/`AlignRateLead`.
+`LAW-LEDGER.md` S4 / X9; GATE-CHATTER-FINDINGS.md §5a was folded in there) and fixed behind `BelowAlignSuppress`/`AlignRateLead`.
 Its durable half — the cross-fight measurement — was folded into flightscore.py's lever block as
 `xfightPct` (off the shared `flightscore.opposed()`), which is what a routine batch should use;
 this tool survives so §5a's numbers can be regenerated from the same captures.

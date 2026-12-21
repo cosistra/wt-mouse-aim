@@ -1,5 +1,6 @@
 {
   "name": "alpha-sweep",
+  "retired": true,
   "cls": "Plane",
   "step": 0.02,
   "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, EW1, FastBomber1, Darkreach",
