@@ -1,0 +1,83 @@
+{
+  "name": "oblique-28-bsg2",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "#82 LEVER v2, ARMED - REQUIRES THE BelowSuppressClosureGate v2 BUILD (_bsArmT; bsgate2 merge, overnight 2026-12-21); VOID on a head without it. oblique-28-bsg verbatim (geometry, entry, pins, BelowAlignSuppress pinned ON, Control/BelowSuppressClosureGate swept ABBA, pure-down elDn28 and pure-up elUp28 legs) except name, tags (gc -> g2, never pooled with v1) and this note. WHY v2: R71 (LAW-LEDGER L26) v1 passed exposure and responsiveness (obDL time to 2 deg x0.42-0.72, 4 of 6 slow lanes at the bar) but failed stability: v1's release armed during holds (health ~0 when settled) so every step began with the suppressor off; roll crossings up on 9 lane-legs, elDn retreat 0 -> 3-4.6 deg on Fighter1/Multirole1/FastBomber1, elDn time to 2 deg x1.3-2.1 on 4 lanes. v2 arms only outside the fine cone after 1 s, resets inside it, and releases only on health < 0.5. PASS/FAIL: the pipeline row's. Exclude replicate 1 (X27). Score per lane.",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 9,
+  "armToggle": "Control/BelowSuppressClosureGate",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/BelowAlignSuppress",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "obDR28g2",
+      "dur": 20,
+      "az": 19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obDL28g2",
+      "dur": 20,
+      "az": 0.0,
+      "el": -19.8
+    },
+    {
+      "tag": "obUL28g2",
+      "dur": 20,
+      "az": -19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obUR28g2",
+      "dur": 20,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "elDn28g2",
+      "dur": 20,
+      "az": 0.0,
+      "el": -8.2
+    },
+    {
+      "tag": "elUp28g2",
+      "dur": 20,
+      "az": 0.0,
+      "el": 19.8
+    }
+  ]
+}

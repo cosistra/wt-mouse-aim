@@ -74,7 +74,7 @@ namespace NuclearOptionMouseAim
         private float _stallFilt;
         // BelowSuppressClosureGate (#82): low-passed -d(off)/dt (deg/s) and the per-manoeuvre release of the
         // below-nose suppressor (0 = suppress as shipped, 1 = roll-and-pull). Written in Apply, read in the law.
-        private float _offCloseFilt, _bsRelease;
+        private float _offCloseFilt, _bsRelease, _bsArmT; // _bsArmT: seconds the error has been outside the fine cone this manoeuvre
 
         // Fly Level autopilot (v0.24). When active, the chase ignores the marker and flies straight-and-
         // level at the heading captured on toggle-on (horizontal projection of the nose at that instant).
@@ -704,7 +704,7 @@ namespace NuclearOptionMouseAim
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
                 _aimAzRateFilt = 0f; _aimUpRateFilt = 0f; _aimAzAcId = -1;     // fresh marker-rate feed-forward (v0.78)
-                _prevOffTrk = -1f; _stallFilt = 0f; _offCloseFilt = 0f; _bsRelease = 0f;       // fresh closure-stall gate (v0.83) — never wind on an engage step
+                _prevOffTrk = -1f; _stallFilt = 0f; _offCloseFilt = 0f; _bsRelease = 0f; _bsArmT = 0f;       // fresh closure-stall gate (v0.83) — never wind on an engage step
                 // The native virtual-joystick crosshair is the LOCAL PLAYER's HUD (SceneSingleton<FlightHud>),
                 // one per process. A drone engaging must not reach into it — it isn't competing for the
                 // human's mouse, and blanking his crosshair from a drone's engage would be the harness
@@ -1540,10 +1540,27 @@ namespace NuclearOptionMouseAim
                     // made it hang (L12's shape, the S5 0.3 Hz rocking).
                     // ponytail: BsCloseT = 3 s and the 1 deg floor are fixed; 3 s sits between the up mirror's
                     // closure (28 deg in ~3.5 s, health ~1) and the hang (~10 s, health ~0.3).
-                    const float BsCloseT = 3f;
-                    float bsTarget = 1f - Mathf.Clamp01(_offCloseFilt * BsCloseT / Mathf.Max(off, 1f));
-                    if (bsTarget > _bsRelease) _bsRelease += (dt / (0.5f + dt)) * (bsTarget - _bsRelease);
-                    else if (off < Cfg.FineAngle.Value) _bsRelease += (dt / (1f + dt)) * (bsTarget - _bsRelease);
+                    // v2 (R71, L26): v1 was ARMED WRONG. Health is ~0 whenever the aircraft is SETTLED (nothing to
+                    // close), so the release climbed to 1 during every hold and the next step started with the
+                    // suppressor already off (bSup 0.004-0.04 in a step's first 1.5 s vs 0.22-0.37 unarmed): arm B
+                    // was just "suppressor off", and the pure-down step rolled to ~80 deg and retreated. Now:
+                    //   - the release only builds OUTSIDE the fine cone, and only after BsArmDelay there (the
+                    //     shipped suppressor engages ~1 s into a step; health before that is the roll-in, not the
+                    //     pushover), and it RESETS to 0 inside the cone — one release per manoeuvre, armed fresh;
+                    //   - it needs a clear stall: full release at health 0, none above BsHealthOk. The pure-down
+                    //     leg's suppressed pushover closes 2.5-5.3 deg/s (health ~0.4-1.0, L26) and must keep its
+                    //     suppression; the obDL hang (0.5-1 deg/s at 6-13 deg, health ~0.1-0.3) must not.
+                    // ponytail: BsCloseT 3 s, BsHealthOk 0.5, BsArmDelay 1 s fixed — regime constants from R66/R71.
+                    const float BsCloseT = 3f, BsHealthOk = 0.5f, BsArmDelay = 1f;
+                    if (off < Cfg.FineAngle.Value) { _bsArmT = 0f; _bsRelease = 0f; }
+                    else
+                    {
+                        _bsArmT += dt;
+                        float health = _offCloseFilt * BsCloseT / Mathf.Max(off, 1f);
+                        float bsTarget = 1f - Mathf.Clamp01(health / BsHealthOk);
+                        if (_bsArmT > BsArmDelay && bsTarget > _bsRelease)
+                            _bsRelease += (dt / (0.5f + dt)) * (bsTarget - _bsRelease);
+                    }
                 }
                 if (_prevOffTrk >= 0f && dt > 1e-5f)
                     closeFrac = Mathf.Clamp01(((_prevOffTrk - off) / dt) / Mathf.Max(noseTurnDeg / dt, 1e-3f));
