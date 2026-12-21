@@ -122,7 +122,7 @@ def source_checks() -> None:
 
     ctail = chase_c[chase_c.index("rec.Sample(") :]
     call = ctail[: ctail.index("aircraft)")]
-    assert "fbwResolved, _rsCtrl != null, _heloOk," in call, (
+    assert "fbwResolved, false, _heloOk," in call, (   # canOk constant 0 since v1.0.6 (NO 0.35 removed the canard)
         "the Sample() call must pass ResolveFbw's RETURN (fbwResolved), not Apply's narrower `fbwOk` "
         "local, which is fbwResolved && !_collective and would read 0 on every rotorcraft"
     )

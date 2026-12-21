@@ -3,6 +3,50 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.0.6 — Nuclear Option 0.35 (Unity 6), and the first public release since 0.68
+
+> **Public release.** Builds and loads on Nuclear Option **0.35.3** (Unity 6000.3, BepInEx 5.4.23.4,
+> ConfigurationManager 18.4.1). The test harness is **compiled out** of the shipped DLL. No gain, gate
+> or schedule changed; the one law change is forced by the game (the canard inversion, below).
+
+**What 0.35 broke, and the fixes.** Checked against a fresh 0.35.3 decompile, every type and field the
+mod reaches by reflection, and the bodies of the six patched methods. Two breaks:
+- **`RelaxedStabilityController` is gone.** The game deleted the KR-67 Ifrit's relaxed-stability pitch
+  remap: `Aircraft.FilterInputs` now hands the stick straight to `ControlsFilter.Filter`. The mod's v0.57
+  canard probe and `InvertCanardRemap` undid that remap, so with it gone they had nothing to undo. Both
+  are **deleted**. The CSV keeps its `canOk` column, written as a constant 0, so it is still 72 columns
+  and `captures.db` keeps its schema. Ledger `P5` is moot.
+- **`Loadout.weapons` → `Loadout.mounts`.** A loadout station can now carry cargo, so each `Mount`
+  wraps either a `WeaponMount` or a cargo load. The recorder's loadout sidecar reads `.mounts[i].WeaponMount`,
+  and skips cargo stations as it skips empty ones.
+
+Unchanged and verified: `ControlsFilter.FlyByWire`, which only gained a controls-lock multiplier and a
+public `Get/SetGLimit` (`gLimitPositive`, `alphaLimiter` and `alphaLimiterStrength` are still the
+reflected names). `HeloControlsFilter` is byte-identical. Every camera field the mod reaches through
+`Traverse` is still declared on its own class. `PilotPlayerState` now pins `pilotStrength` to 1 for
+non-living pilots. 0.35.0 → 0.35.3 changed none of the classes the mod touches. Unity 6 marks
+`Rigidbody.velocity` obsolete, which costs warnings only: the property still forwards to
+`linearVelocity`.
+
+**The harness is not in the public DLL.** `TestDrone`, `ScenarioPlayer` and `PlayerSpawn` are excluded
+unless the build passes `-p:Harness=true` (the csproj), and every call site elsewhere sits under
+`#if HARNESS`. That covers the hotkeys, the run board, the `Drone`/`Sandbox`/`Scenario` config sections,
+the card checkboxes, `TestDronePatch` and `PilotThrottlePatch`. Players cannot spawn or teleport anything
+in any form (NOMNOM §4). `release.ps1` refuses a DLL that names any of the three types, and finds the
+user-local .NET SDK when the `dotnet` on PATH has none. The recorder's `frameMs` now reads
+`WTMouseAimPlugin.FrameDt`, sampled in `Update` in both builds, and gives the same value as before.
+
+**For players coming from 0.68.0** (everything below shipped in between; see each version's entry):
+- **Rotorcraft:** the v0.58 helicopter rate normalisation never actually ran until 1.0.0 (ledger `H1`).
+  1.0.5 fixed an inverted tilt-wing blend that zeroed bank authority in forward flight (`O13`).
+- **Fixed-wing:** the below-the-nose roll-to-align loop was positive feedback (0.85). The two defects
+  behind the sustained-turn lag were fixed (0.83). A `>=` boundary in the pitch-effectiveness floor was
+  corrected (1.0.5, `#20`).
+- **Bug reports:** captures and logs are written in invariant culture, so a comma-decimal locale no
+  longer produces unreadable files (1.0.1).
+- Several A/B levers exist in F1 with defaults that reproduce the shipped law exactly. Leave them alone
+  unless you are testing.
+
 ## 1.0.5 — two confirmed bugs shipped, four hypotheses armed, and the wobble finally gets a card
 
 > **Control-law change.** Two default-behaviour fixes (both provable bugs), four A/B levers whose

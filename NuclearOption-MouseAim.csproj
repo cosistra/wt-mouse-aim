@@ -23,6 +23,17 @@
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 
+  <!-- THE HARNESS IS NOT IN THE PUBLIC DLL (v1.0.6). The drone harness, test-card player and sandbox
+       spawn/teleport aircraft — NOMNOM policy §4 territory — so the default build (the one release.ps1
+       ships, and the one a rebuild of the tag must reproduce for §2.2) compiles them OUT entirely:
+       no type, no hotkey, no F1 entry. Our own test runs build with:  dotnet build -c Release -p:Harness=true -->
+  <PropertyGroup Condition="'$(Harness)' == 'true'">
+    <DefineConstants>$(DefineConstants);HARNESS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Harness)' != 'true'">
+    <Compile Remove="TestDrone.cs;ScenarioPlayer.cs;PlayerSpawn.cs" />
+  </ItemGroup>
+
   <!-- Resolve <game> + BepInEx core reference dir, then declare the game/Unity/BepInEx
        references. Runs before RAR so these references are resolved and compiled against. -->
   <Target Name="LocateGame" BeforeTargets="BeforeResolveReferences">

@@ -127,7 +127,7 @@ assume; the mod's AoA block is the *only* alpha protection in the loop at card s
 ## What the law already does right (the pattern to copy)
 
 - **Fail-soft probes** supply the airframe truth: FBW pitch-rate params + gLimit/alphaLimiter
-  (v0.55), the canard remap range (v0.57), the helo FBW authority + tilt/nozzle archetypes
+  (v0.55), the canard remap range (v0.57 — removed v1.0.6, the game deleted the remap in 0.35), the helo FBW authority + tilt/nozzle archetypes
   (v0.58). Every consumer degrades to pre-probe behaviour on a miss.
 - **Physics does the scaling**: `bank = atan(ω·V/g)` makes one azimuth gain correct at every
   speed; `ωmax = gLimit·9.81/V` (the game's own law, reconstructed) caps demand at what the

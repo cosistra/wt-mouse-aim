@@ -20,7 +20,7 @@ namespace NuclearOptionMouseAim
     {
         public const string PluginGuid    = "com.no.wtmouseaim";
         public const string PluginName    = "WT Mouse Aim";
-        public const string PluginVersion = "1.0.5";
+        public const string PluginVersion = "1.0.6";
 
         internal static ManualLogSource Log;
 
@@ -79,6 +79,10 @@ namespace NuclearOptionMouseAim
         // 1x1 white texture for drawing dots/lines in OnGUI (IMGUI has no primitive line draw).
         private static Texture2D _px;
 
+        // Real frame time, sampled in Update (Time.unscaledDeltaTime reads a constant from FixedUpdate —
+        // R27's 223,899 identical rows). The recorder's frameMs column reads this in both builds.
+        internal static float FrameDt { get; private set; }
+
         private void Awake()
         {
             Log = Logger;
@@ -96,17 +100,21 @@ namespace NuclearOptionMouseAim
             // The drone seam is patched UNCONDITIONALLY, even with Drone/DroneEnabled off: the flag is
             // live-tunable from F1, so a conditional patch would need a restart to take effect. The
             // postfix costs one integer compare per aircraft per fixed step while no drone is alive.
+#if HARNESS
             harmony.PatchAll(typeof(TestDronePatch));
+#endif
             // ponytail: the load line is a LOAD LINE — version + keys + where the history lives.
             // (It used to mirror the entire changelog; that lives in CHANGELOG.md now.)
             Logger.LogInfo($"{PluginName} v{PluginVersion} loaded — WT-style mouse-aim instructor (EvolvedLegacy law). "
                 + $"Keys: [{Cfg.ToggleKey.Value}] master on/off, [{Cfg.FlyLevelKey.Value}] fly level, "
                 + $"[{Cfg.RecordKey.Value}] maneuver recorder, F1 config, RMB free-look. "
+#if HARNESS
                 // Card keys belong here too: CLAUDE.md promises this line lists every active binding.
                 + $"Cards: [{Cfg.ScenarioRunKey.Value}] run, [{Cfg.ScenarioRecordKey.Value}] record, "
                 + $"[{Cfg.ScenarioAbortKey.Value}] abort, [{Cfg.ScenarioEntryKey.Value}] on-condition. "
                 + $"Drones ({(Cfg.DroneEnabled.Value ? "on" : "off")}): [{Cfg.DroneSpawnKey.Value}] spawn, "
                 + $"[{Cfg.DroneDespawnKey.Value}] despawn all. "
+#endif
                 + "Version history: CHANGELOG.md.");
             Logger.LogInfo($"[session] run R{RunIndex}  id {SessionId}  ({RunTag}) — recordings, the anomaly file and this log share this id for cross-referencing.");
         }
@@ -132,7 +140,10 @@ namespace NuclearOptionMouseAim
             // this lived until v0.92.1 and why the recorder's `frameMs` column held one value for a
             // whole 352-capture batch. Unconditional, like the AimRig call below — it is a recorder
             // signal, not a drone signal, and the harness's own gate is inside it.
+            FrameDt = Time.unscaledDeltaTime;   // the recorder's frameMs (v1.0.6: owned here, not by the harness)
+#if HARNESS
             TestDrone.SampleFrameTime();
+#endif
 
             AimRig.Update();
 
@@ -155,6 +166,7 @@ namespace NuclearOptionMouseAim
             }
             else if (Time.time >= _toastUntil) { _toastRec = false; }
 
+#if HARNESS
             // Scenario player (M1). Key EDGES are a per-frame thing, so they're read here; everything
             // that has to be deterministic (the card clock, the demand write) happens on the fixed
             // step inside ScenarioPlayer.Tick. Ungated by Enabled so a running card can always be
@@ -177,16 +189,19 @@ namespace NuclearOptionMouseAim
             // above — this is for hand-flying the law, not part of the harness, and needing to arm
             // the drone subsystem to use it would be a lie about what it does.
             if (Input.GetKeyDown(Cfg.SandboxKey.Value)) PlayerSpawn.Trigger();
+#endif
         }
 
         // The mod's only fixed-step hook that exists independently of an aircraft. The drone harness
         // needs one: its launch stagger has to be counted on the same clock the run is measured on
         // (not a coroutine, and not the render frame), and with zero drones alive there is no pilot of
         // ours for the drone seam's per-pilot postfix to fire on. Also where frame time is sampled.
+#if HARNESS
         private void FixedUpdate()
         {
             TestDrone.FixedTick();
         }
+#endif
 
         // True while the active toast is a recorder toast (so OnGUI labels it REC/REC OFF, not ON/OFF).
         private static bool _toastRec;
@@ -197,7 +212,9 @@ namespace NuclearOptionMouseAim
             // player's — never a drone's, exactly as it already did for ChaseController.Player. Both are
             // null until he has an aircraft, so every read below is null-guarded.
             var rec  = ManeuverRecorder.Player;
+#if HARNESS
             var card = ScenarioPlayer.Player;
+#endif
 
             // Master-toggle toast — drawn BEFORE the overlay/enabled guard so it confirms an OFF flip too.
             if (Time.time < _toastUntil)
@@ -226,6 +243,7 @@ namespace NuclearOptionMouseAim
                 GUI.color = rc;
             }
 
+#if HARNESS
             // Scenario NOTICE — why a card refused to start, or that it just moved the aircraft onto
             // its entry condition. Drawn before every gate (and whether or not a card is running,
             // since the common case is that one DIDN'T start): pressing the run key must never look
@@ -252,6 +270,7 @@ namespace NuclearOptionMouseAim
             }
 
             DrawRunBoard();
+#endif
 
             if (!Cfg.ShowOverlay.Value || !Cfg.Enabled.Value)
                 return;
@@ -382,6 +401,7 @@ namespace NuclearOptionMouseAim
             }
         }
 
+#if HARNESS
         // =============================================================================================
         // HARNESS RUN BOARD (v0.90). An unattended drone batch is 20+ minutes of wall clock whose only
         // progress signal was `[card]` lines in LogOutput.log — so "is it still going?" and "how long
@@ -580,6 +600,7 @@ namespace NuclearOptionMouseAim
         }
 
         private static string Src(bool fromCard) => fromCard ? "[from card]" : "[from F1]";
+#endif
 
         // --- IMGUI primitives (origin top-left, y-down) ---
 

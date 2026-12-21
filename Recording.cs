@@ -265,9 +265,9 @@ namespace NuclearOptionMouseAim
             //            `fbwOk`, which is this AND !collective: on a rotorcraft this column reads 1
             //            while every v0.55 fixed-wing normalization stays correctly off. Two different
             //            quantities, so read this one as "the FBW block was readable", nothing more.
-            //   canOk  = the canard probe bound a RelaxedStabilityController (the [canard] line's
-            //            `field=`). 1 on the Ifrit only; it does NOT mean the remap is live this frame
-            //            (that also needs engine-on and V > 30 m/s — CanardActive).
+            //   canOk  = CONSTANT 0 since v1.0.6 (column kept so the schema does not move). It used to
+            //            mean the v0.57 canard probe bound a RelaxedStabilityController (1 on the Ifrit
+            //            only); Nuclear Option 0.35 deleted that class and the probe went with it.
             //   heloOk = the helo FBW resolved, Enabled and sane, i.e. the gate on the v0.58 rate
             //            normalization and authority bound. 0 on a rotorcraft means the capture measures
             //            the PRE-v0.58 law and must not be quoted as evidence about the shipped one.
@@ -395,7 +395,11 @@ namespace NuclearOptionMouseAim
                 // sidecar's jsonKey stays the authoritative grouping key for compare-runs.py, this is
                 // just so the folder is readable without opening anything. Both are empty for the
                 // player, so a crewed capture's filename is byte-identical to v0.85.
+#if HARNESS
                 int drone = TestDrone.DroneIdOf(_acId);
+#else
+                const int drone = 0;   // no drones exist in the public build
+#endif
                 string frame = "";
                 try { if (drone > 0 && _ac != null && _ac.definition != null) frame = _ac.definition.jsonKey; }
                 catch { /* naming is a bonus; the header and sidecar carry the real identity */ }
@@ -447,7 +451,11 @@ namespace NuclearOptionMouseAim
                 // set, so reading it apart from the card name is meaningless.
                 if (!string.IsNullOrEmpty(_overrideNote)) _w.WriteLine($"# override {_overrideNote}"); // v0.90: what the CARD pinned
                 if (!string.IsNullOrEmpty(_entryNote)) _w.WriteLine($"# entry {_entryNote}"); // v0.84: reset provenance
+#if HARNESS
                 _w.WriteLine($"# config {Cfg.SnapshotString(cc, ScenarioPlayer.ArmTagFor(acRef))}");
+#else
+                _w.WriteLine($"# config {Cfg.SnapshotString(cc, "")}");
+#endif
                 _w.WriteLine($"# fbw {fbwLine}");
                 _w.WriteLine(Header);
                 _startTime  = Time.time;
@@ -604,7 +612,7 @@ namespace NuclearOptionMouseAim
                     $"{alt:0.0},{rho:0.0000},{pos.x:0.0},{pos.y:0.0},{pos.z:0.0},{vel.x:0.00},{vel.y:0.00},{vel.z:0.00},{_segTag}," +
                     $"{(now - _segStart):0.000},{Time.realtimeSinceStartup:0.000},{thr:0.000},{aimRate:0.000}," +
                     $"{iGate:0.000},{leadDeg:0.00},{bSup:0.000},{bWt:0.000},{phiLead:0.00}," +
-                    $"{TestDrone.FrameDt * 1000f:0.0},{dmg:0.000},{origDist:0.0}," +
+                    $"{WTMouseAimPlugin.FrameDt * 1000f:0.0},{dmg:0.000},{origDist:0.0}," +
                     $"{datum.x:0.0},{datum.y:0.0},{datum.z:0.0}," +
                     $"{(fbwOk ? 1 : 0)},{(canOk ? 1 : 0)},{(heloOk ? 1 : 0)}");
                 _samples++;
@@ -733,11 +741,13 @@ namespace NuclearOptionMouseAim
                 Try(() => { if (ac.GetMaxThrust(out float mt)) Num("maxThrustN", mt); });
                 Try(() =>
                 {
-                    if (ac.loadout == null || ac.loadout.weapons == null) return;
+                    // NO 0.35: Loadout.weapons -> Loadout.mounts (a Mount wraps a WeaponMount OR a cargo load;
+                    // cargo stations have no WeaponMount and are skipped like an empty station).
+                    if (ac.loadout == null || ac.loadout.mounts == null) return;
                     var lb = new System.Text.StringBuilder("[");
-                    for (int i = 0; i < ac.loadout.weapons.Count; i++)
+                    for (int i = 0; i < ac.loadout.mounts.Count; i++)
                     {
-                        var w = ac.loadout.weapons[i];
+                        var w = ac.loadout.mounts[i].WeaponMount;
                         if (w == null) continue;                       // empty station
                         if (lb.Length > 1) lb.Append(", ");
                         lb.Append("{\"station\": ").Append(i)

@@ -120,6 +120,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<KeyCode> RecordKey;         // start/stop the CSV capture (default F8)
         public static ConfigEntry<float>   RecordRateHz;      // samples per second written to the CSV
 
+#if HARNESS   // harness config is compiled out of the public build (no F1 entries)
         // --- Scenario player (M1 of plans/instructor-feedback-loop.md): hotkey-gated test cards that
         // drive the AIM DEMAND (never the law) so a maneuver can be re-flown identically against a
         // later build. Idle unless a key is pressed. The per-card enable checkboxes are bound by
@@ -154,6 +155,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<float>   SandboxAlt;       // altitude for the above
         public static ConfigEntry<float>   SandboxSpeed;     // airspeed for the above
 
+#endif
         // --- Fly Level autopilot (v0.24): toggle a key to hold wings-level + nose-on-horizon at the
         // heading captured when you pressed it. Ignores the reticle; a stick nudge or re-press releases it.
         public static ConfigEntry<bool>    FlyLevelEnabled;   // master on/off for the feature
@@ -411,6 +413,7 @@ namespace NuclearOptionMouseAim
                 "How many samples per second the maneuver recorder writes to the CSV. Higher = finer time resolution (bigger files); 20/s resolves a normal correction well without bloating the file. Sampling runs on the physics step, so very high values are capped by the fixed-update rate. THIS IS THE INSTRUMENT'S NYQUIST LIMIT AND IT HAS A MEASURED ALIASING TRAP. This is a bare time-throttle with no anti-alias filter, and against the ~59.8 Hz control loop the default does not even land on a uniform grid: it delivers a measured 16.0 Hz in a repeating 3-sample cycle (60,770 gaps of 0.050 s against 180,953 of 0.066-0.067 s). Because the autocorrelation lag an analyser can report is a whole number of samples, the frequencies it can return are QUANTISED to 1/(k*0.0625) — a comb whose teeth are about 12% apart at 1.9 Hz and 17% apart at 2.7 Hz. The corpus shows the comb directly: 2,706 published wobble-frequency values pile onto 2.29, 2.67 and 3.20 Hz with EMPTY BINS BETWEEN THEM. Those are properties of the sampler, not of the aircraft, so do not read a frequency near them as physics. Any run whose result IS a frequency — a describing-function test, anything where the prediction is that oscillation frequency scales with a gain or a rate limit — should pin this up to 50-60 in the CARD's own config[] rather than rely on the default, which buys 25-30 Hz of Nyquist and tightens the comb to about 3%. It is deliberately NOT raised globally: the recorder is one writer per aircraft on the game's main thread, the flush interval is counted in ROWS (50) rather than seconds, and lane cost is already superlinear, so tripling the row rate across a 16-lane batch spends the frame-time budget that the same batch's own frameMs column exists to protect.",
                 new AcceptableValueRange<float>(5f, 60f)));
 
+#if HARNESS   // harness config is compiled out of the public build (no F1 entries)
             ScenarioRunKey      = cf.Bind("Scenario", "ScenarioRunKey", KeyCode.F6,
                 "Key that runs the enabled TEST CARDS (F1 > 'Scenario Cards') on the aircraft you're flying. A card scripts the AIM MARKER — a fixed sequence of steps, sweeps and fine-tracking segments, world-fixed at card start — while the instructor flies it exactly as it flies your mouse, and the maneuver recorder captures the whole thing with each segment named in the CSV. That makes a change to the mod measurable: run the same card before and after, diff the two CSVs. Press again (or touch the stick) to abort. Default F6.");
             ScenarioRecordKey   = cf.Bind("Scenario", "ScenarioRecordKey", KeyCode.F5,
@@ -481,6 +484,7 @@ namespace NuclearOptionMouseAim
                 "Airspeed (m/s) you are given, along your current heading. 250 matches the shipped cards' entry condition. NOT envelope-checked the way a drone lane is (v0.92 gates those pre-spawn): you are a pilot, not a batch, and refusing to place you would be more annoying than a slow acceleration — but a value outside the airframe's envelope will simply decay or overspeed, so check AIRFRAMES.md if the number matters.",
                 new AcceptableValueRange<float>(0f, 500f)));
 
+#endif
             FlyLevelEnabled     = cf.Bind("FlyLevel", "Enabled", true,
                 "Enable the 'Fly Level' toggle key. When you press it, the instructor locks the current heading and holds TRUE level flight — wings level, zero climb rate (the velocity vector on the horizon, accounting for angle-of-attack), ignoring the aim circle. Press again (or nudge the stick) to return to mouse-aim.");
             FlyLevelKey         = cf.Bind("FlyLevel", "Key", KeyCode.F7,
@@ -554,7 +558,9 @@ namespace NuclearOptionMouseAim
             // One ConfigEntry<bool> per test card (built-in + every JSON in the cards folder), so the
             // F1 panel is the enable/disable checklist without a line of custom UI. Fail-soft: a bad
             // card file is skipped with a log line. Bound last so the descriptions can quote the keys.
+#if HARNESS
             ScenarioPlayer.BindCards(cf);
+#endif
             LogSnapshot();
         }
 

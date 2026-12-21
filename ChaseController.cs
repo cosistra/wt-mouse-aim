@@ -249,19 +249,10 @@ namespace NuclearOptionMouseAim
         private bool  _fbwRefsTried, _fbwRefsOk;  // AccessTools field-ref bootstrap (attempted once per session)
         private AccessTools.FieldRef<ControlsFilter.FlyByWire, float> _fbwGLimRef, _fbwALimRef, _fbwALimStrRef;
 
-        // CANARD PROBE cache (v0.57). The KR-67 Ifrit is the one airframe with a RelaxedStabilityController:
-        // before the FBW ever sees the stick, the game REPLACES pitch with Lerp(AoA/canardRange, stick,
-        // |stick|) (decompiled Aircraft.FilterInputs -> RelaxedStabilityController.FilterInput). Small
-        // inputs act quadratically (x*|x| — a 0.05 stick delivers 0.0025) and the response is locally
-        // REVERSED for 0 < x < a/2 — the v56 recordings show the resulting ~5.3 Hz fine-aim limit cycle
-        // on the Ifrit only (buzz on up to 82% of a file, both assist states, back to v0.53). The mod
-        // inverts the remap (see InvertCanardRemap) so the game delivers the pitch the law intended.
-        // Same fail-soft rules as the FBW cache: missing component / renamed field => identity (old behaviour).
-        private RelaxedStabilityController _rsCtrl; // null = airframe has none (everything but the Ifrit)
-        private float _rsCanardRange;               // its serialized canardRange (deg)
-        private bool  _rsRefsTried, _rsRefsOk;
-        private AccessTools.FieldRef<Aircraft, RelaxedStabilityController> _rsCtrlRef;
-        private AccessTools.FieldRef<RelaxedStabilityController, float> _rsRangeRef, _rsEffRef;
+        // CANARD PROBE — REMOVED in v1.0.6. Nuclear Option 0.35 deleted RelaxedStabilityController: the
+        // Ifrit's relaxed-stability pitch remap no longer exists (Aircraft.FilterInputs now hands the stick
+        // straight to ControlsFilter.Filter), so the v0.57 inversion had nothing left to invert. The CSV
+        // keeps its `canOk` column, written as a constant 0, so the 72-column schema does not move.
 
         // HELO FBW PROBE cache (v0.58). Rotorcraft don't fly the base flyByWire the v0.55 probe reads:
         // HeloControlsFilter OVERRIDES Filter entirely and runs its own private heloFlyByWire — a 3-axis
@@ -533,7 +524,6 @@ namespace NuclearOptionMouseAim
             {
                 _fbwAcId = id;
                 _fbwFbw = null; _fbwEnabled = false;
-                ResolveCanard(ac); // v0.57: rebind the canard probe on the same aircraft-change edge
                 ResolveHelo(ac);   // v0.58: rebind the helo FBW + archetype probe on the same edge
                 try
                 {
@@ -591,60 +581,6 @@ namespace NuclearOptionMouseAim
             return _fbwEnabled && _fbwFbw != null && _fbwCorner > 1f && _fbwGLimit > 0.1f;
         }
 
-        // CANARD PROBE resolve (v0.57) — see the cache comment above. Called on the aircraft-change edge
-        // inside ResolveFbw so both probes rebind together. Fail SOFT: any miss leaves _rsCtrl null and
-        // the pitch path untouched (identity — exactly the pre-0.57 behaviour on every other airframe).
-        private void ResolveCanard(Aircraft ac)
-        {
-            _rsCtrl = null; _rsCanardRange = 0f;
-            try
-            {
-                if (!_rsRefsTried)
-                {
-                    _rsRefsTried = true;
-                    try
-                    {
-                        _rsCtrlRef  = AccessTools.FieldRefAccess<Aircraft, RelaxedStabilityController>("relaxedStabilityController");
-                        _rsRangeRef = AccessTools.FieldRefAccess<RelaxedStabilityController, float>("canardRange");
-                        _rsEffRef   = AccessTools.FieldRefAccess<RelaxedStabilityController, float>("effectiveness");
-                        _rsRefsOk = true;
-                    }
-                    catch (System.Exception e)
-                    {
-                        _rsRefsOk = false;
-                        WTMouseAimPlugin.Log.LogWarning($"[canard] field refs unavailable ({e.Message}) — linearization inactive.");
-                    }
-                }
-                if (_rsRefsOk)
-                {
-                    _rsCtrl = _rsCtrlRef(ac);
-                    if (_rsCtrl != null)
-                    {
-                        _rsCanardRange = _rsRangeRef(_rsCtrl);
-                        if (_rsCanardRange <= 0.1f) _rsCtrl = null; // insane range: stay identity
-                    }
-                    // v0.58 — log the resolve UNCONDITIONALLY. The v57 session shipped ZERO [canard] lines
-                    // and we couldn't tell "field null" from "probe never ran": the buzz was gone, the fit
-                    // was identity-correct, but the WHY (a Blueprinter/variant 'Multirole1' prefab with the
-                    // serialized field unwired vs. the probe failing) was unprovable. childScan is LOG-ONLY
-                    // forensics, NEVER a binding source: the game's own FilterInputs guards on this same
-                    // FIELD, so when it's null the game applies no remap either — binding _rsCtrl from
-                    // GetComponentInChildren and "inverting" would apply the inverse of a remap that isn't
-                    // happening, i.e. CREATE the exact pitch warp v0.57 removed. field=false/childScan=true
-                    // means an unwired clone (identity correct); false/false means no canard airframe.
-                    WTMouseAimPlugin.Log.LogInfo(
-                        $"[canard] resolve '{(ac.definition != null ? ac.definition.name : "<unknown>")}' " +
-                        $"field={_rsCtrl != null} childScan={ac.GetComponentInChildren<RelaxedStabilityController>(true) != null}" +
-                        (_rsCtrl != null ? WTMouseAimPlugin.Inv($" canardRange={_rsCanardRange:0.#} eff={_rsEffRef(_rsCtrl):0.##} — pitch linearization active.") : " — identity (matches the game)."));
-                }
-            }
-            catch (System.Exception e)
-            {
-                _rsCtrl = null;
-                WTMouseAimPlugin.Log.LogWarning($"[canard] probe failed ({e.Message}) — linearization inactive.");
-            }
-        }
-
         // HELO FBW + ARCHETYPE PROBE resolve (v0.58) — see the cache comment above. Called on the
         // aircraft-change edge inside ResolveFbw so all probes rebind together. heloFlyByWire is a
         // PRIVATE NESTED class (no compile-time type), so this reads it with Traverse instead of the
@@ -695,30 +631,6 @@ namespace NuclearOptionMouseAim
             }
         }
 
-        // v0.57 — invert the game's relaxed-stability pitch remap. The game computes
-        //   effective = Lerp(a, x, |x|) = a*(1-|x|) + x*|x|,   a = AoA/canardRange
-        // (RelaxedStabilityController.FilterInput; runs BEFORE the FBW, both assist states, V > 30 m/s).
-        // Solving effective(x) = p per sign-branch gives closed forms (branch by p vs a — e is increasing
-        // on each side of the tiny O(a²) dip at x∈[0,a/2]):
-        //   p >= a:  x = (a + sqrt(a² + 4(p−a)))/2      p < a:  x = (a − sqrt(a² + 4(a−p)))/2
-        // so the FBW receives exactly the pitch the control law intended. Without this, near-boresight
-        // corrections live inside the quadratic/reversed zone and limit-cycle at ~5 Hz (the Ifrit buzz).
-        private static float InvertCanardRemap(float p, float a)
-        {
-            float x = p >= a ? (a + Mathf.Sqrt(Mathf.Max(0f, a * a + 4f * (p - a)))) * 0.5f
-                             : (a - Mathf.Sqrt(Mathf.Max(0f, a * a + 4f * (a - p)))) * 0.5f;
-            return Mathf.Clamp(x, -1f, 1f);
-        }
-
-        // Is the canard remap live THIS frame? (component present, engine running — the game zeroes
-        // effectiveness on engine-off — and above the game's own 30 m/s gate.)
-        private bool CanardActive(float vMag)
-        {
-            if (_rsCtrl == null || vMag <= 30f) return false;
-            try { return _rsEffRef(_rsCtrl) != 0f; }
-            catch { return false; }
-        }
-
         // One-line FBW parameter summary for the maneuver-recorder header ("what plane was this, really").
         internal string FbwHeader(Aircraft ac)
         {
@@ -726,8 +638,7 @@ namespace NuclearOptionMouseAim
             {
                 if (ResolveFbw(ac))
                     return WTMouseAimPlugin.Inv($"cornerSpeed={_fbwCorner:0.#} maxPitchAngVel={_fbwMaxPitchVel:0.##} gLimit={_fbwGLimit:0.#} ") +
-                           WTMouseAimPlugin.Inv($"alphaLimiter={_fbwAlphaLimit:0.#} alphaLimiterStrength={_fbwAlphaLimStr:0.###} assist={(ac.flightAssist ? 1 : 0)}") +
-                           (_rsCtrl != null ? WTMouseAimPlugin.Inv($" canardRange={_rsCanardRange:0.#}") : "");
+                           WTMouseAimPlugin.Inv($"alphaLimiter={_fbwAlphaLimit:0.#} alphaLimiterStrength={_fbwAlphaLimStr:0.###} assist={(ac.flightAssist ? 1 : 0)}");
             }
             catch { /* fall through to unavailable */ }
             return "<unavailable>";
@@ -1681,7 +1592,7 @@ namespace NuclearOptionMouseAim
                 float tgtPRaw = tgtP; // v0.63: the law's pitch BEFORE the AoA block, for the recorder
                 tgtP *= tgtP < 0f ? aoaGateUp : aoaGateDn;
                 // v0.59 AoA RECOVERY BIAS — applied AFTER the gates (it must survive them: it's the term
-                // that flies the nose back INSIDE the envelope) and BEFORE the canard inversion (it's a
+                // that flies the nose back INSIDE the envelope) and BEFORE the output slew (it's a
                 // desired-effective-pitch term like the rest of tgtP). Nose-down = POSITIVE ci.pitch, so
                 // + excess past the +ceiling adds a positive (down) command; mirrored on the negative
                 // side. Capped well below full deflection — it recovers, it doesn't bunt. The integrator
@@ -1703,16 +1614,6 @@ namespace NuclearOptionMouseAim
                     // light excursions are unchanged) and the same ±0.5 asymptote (no added authority), but
                     // rolls off smoothly instead of clipping — removes the discontinuity a relay rides.
                     tgtP = Mathf.Clamp(tgtP + 0.5f * (float)System.Math.Tanh(aoaRecover * 0.5f), -1f, 1f);
-
-                // v0.57 CANARD LINEARIZATION — invert the Ifrit's relaxed-stability pitch remap so the
-                // FBW receives the pitch the law (and the AoA gate above) intended. tgtP here is the
-                // DESIRED EFFECTIVE pitch; what we hand the game is the stick that produces it. Applies
-                // only while the game's own remap is live (component present, engine on, V > 30 m/s);
-                // identity on every other airframe. Note this also carries the steady trim offset the
-                // fine integrator used to grind against (cancelling `a` takes ~-0.22 stick at cruise AoA
-                // — more than the whole iCap): the integrator now only mops up genuine residual.
-                if (CanardActive(vMag))
-                    tgtP = InvertCanardRemap(tgtP, aoaNow / _rsCanardRange);
 
                 // Slew-rate-limit the chase outputs (anti-jerk against mouse jitter / a fresh flick).
                 // Symmetric on all three axes. _out* stay PURE chase values — manual override blends on
@@ -1862,9 +1763,9 @@ namespace NuclearOptionMouseAim
                         tgtPRaw, aoaGateUp, aoaGateDn, aoaRecover, qSched, _pitchEff, _settleOn, _aimAzRateFilt,
                         iGate, leadDeg, _belowSup, _blendW, _phiLead,
                         // v1.0.0 PROBE LIVENESS. fbwResolved is ResolveFbw's return (the probe), NOT the
-                        // narrower `fbwOk` local a few lines up. The canard bit is the bound controller,
-                        // the same thing the [canard] line reports as `field=`.
-                        fbwResolved, _rsCtrl != null, _heloOk,
+                        // narrower `fbwOk` local a few lines up. canOk is a constant 0 since v1.0.6 (the
+                        // game removed the canard remap).
+                        fbwResolved, false, _heloOk,
                         aircraft); // M0: the recorder reads alt/airDensity/pos/vel off it (fail-soft)
                 }
 
@@ -2603,7 +2504,9 @@ namespace NuclearOptionMouseAim
             // AimRig.AimForward — same PlayerAxisControls invocation, so zero-tick lag by
             // construction rather than by Harmony patch ordering or Unity's Update/FixedUpdate order
             // (plan §5.1 M-1). No-op (two field reads) when no card is running.
+#if HARNESS
             ScenarioPlayer.For(aircraft).Tick(aircraft);
+#endif
 
             bool active = ChaseController.For(aircraft).BeginFrame(aircraft, fixedWing, pilotStrength);
 
@@ -2625,7 +2528,9 @@ namespace NuclearOptionMouseAim
                 // that is guaranteed to be in place when Aircraft.FilterInputs consumes the inputs
                 // immediately after this postfix. PilotThrottlePatch below owns the Update-time half.
                 // No-op when no card is running.
+#if HARNESS
                 ScenarioPlayer.For(aircraft).OwnInputs(aircraft);
+#endif
             }
         }
 
@@ -2662,6 +2567,7 @@ namespace NuclearOptionMouseAim
     // actually flying instead of what the lever says. It also freezes customAxis1, which native writes
     // in the same method — deliberate: that axis is another uncontrolled input during a capture.
     // simulatedThrottle keeps its value while skipped and resumes from the lever when the card ends.
+#if HARNESS   // throttle ownership exists only for a playing test card
     [HarmonyPatch(typeof(PilotPlayerState), "PlayerThrottleAxis1Controls")]
     internal static class PilotThrottlePatch
     {
@@ -2673,4 +2579,5 @@ namespace NuclearOptionMouseAim
             return !ScenarioPlayer.For(aircraft).OwnInputs(aircraft);
         }
     }
+#endif
 }

@@ -141,7 +141,7 @@ authoritative, not the letter).
 | `P1` | ESTABLISHED | The game has NO G governor | 269 |
 | `P2` | ESTABLISHED | Over-G damages the PILOT, never the airframe | 270 |
 | `P3` | ESTABLISHED | The game's alpha limiter is gated `if (num2 < 1f)` (`:65033`) and is therefore INACTIVE above corner q — which is w… | 271 |
-| `P5` | ESTABLISHED | The canard remap LATCHES OFF for good on the first engine-disable — a KR-67 that has ever had an engine out flies a different pitch plant, and `canOk` cannot tell you which | 272 |
+| `P5` | ESTABLISHED (**moot since NO 0.35** — the game deleted the remap; probe removed v1.0.6) | The canard remap LATCHES OFF for good on the first engine-disable — a KR-67 that has ever had an engine out flies a different pitch plant, and `canOk` cannot tell you which | 272 |
 | `P4` | ESTABLISHED | `aeroPartCount` cannot see damage | 272 |
 | `K1` | ESTABLISHED | The precursor reproduces | 278 |
 | `K2` | ESTABLISHED | The departure is an AoA/authority failure, not a G failure | 279 |

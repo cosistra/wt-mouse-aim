@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.0.5 -->
+<!-- ARCH-VERSION: 1.0.6 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -86,7 +86,7 @@ flowchart TB
         pilot_fx["Pilot<br/>Pilot_OnAeroInputsApplied<br/>(EVERY pilot's fixed step)"]
         spawner["Spawner · Encyclopedia · Unit<br/>SpawnAircraft · TryGetPrefab<br/>DisableUnit"]
         aircraft["Aircraft<br/>GetInputs · FilterInputs · rb"]
-        filters["ControlsFilter.FlyByWire<br/>HeloControlsFilter<br/>RelaxedStabilityController"]
+        filters["ControlsFilter.FlyByWire<br/>HeloControlsFilter"]
         camstates["CameraCockpitState<br/>CameraOrbitState<br/>CameraStateManager"]
         misc["CursorManager · GameManager<br/>Rewired · DynamicMap"]
         phys["Rigidbody flight physics"]
@@ -200,7 +200,7 @@ flowchart TB
         f2["🟦 seam PREFIX → scenario.Tick → chase.BeginFrame<br/>Tick advances the card clock + writes the scripted<br/>demand FIRST, so Apply's read below is same-tick<br/>then: decide ownership; return false to SKIP native<br/>(cockpit only — orbit needs native's view axes)"]
         f3["🟥 native body — runs only if not skipped"]
         f4["🟦 seam POSTFIX → chase.Apply<br/>always runs; writes ci.pitch/roll/yaw"]
-        f5["🟥 Aircraft.FilterInputs<br/>RelaxedStabilityController → FBW → surfaces"]
+        f5["🟥 Aircraft.FilterInputs<br/>FBW → surfaces (NO 0.35 removed the canard pre-filter)"]
         f6["🟥 JobManager.FixedUpdateEarly<br/>ScheduleJobs() FIRST, then PilotAeroInputs()"]
         f7["🟥 Pilot.Pilot_OnAeroInputsApplied — every pilot"]
         f8["🟦 drone_seam POSTFIX — live drone only<br/>0. v0.90.1 — ALREADY RUN THIS FIXED STEP? return.<br/>this fires once per PILOT and pilots is an ARRAY,<br/>so a two-seater ran 1..5 twice per physics step<br/>1. first step? scenario.StartSuite (its own card)<br/>2. scenario.Tick → this drone's AimDemand<br/>3. Drone.Fly → <b>chase.FlyUncrewed(ac, demand)</b><br/>&nbsp;&nbsp;&nbsp;(= BeginFrame + Apply; level-hold if no card)<br/>4. scenario.OwnInputs → throttle/brake, and when it<br/>DECLINES (a card declaring a hover, where a pinned<br/>throttle would be a commanded climb) →<br/>drone.HoldCollective on a rotorcraft lane<br/>5. Aircraft.FilterInputs OURSELVES — an uncrewed<br/>aircraft has no pilot state, and FilterInputs is<br/>only ever called FROM one, so the FBW would<br/>otherwise never run on it.<br/>Same ORDER as the player's f2..f5, one seam<br/>instead of two"]
@@ -366,7 +366,7 @@ flowchart TB
 
     subgraph PROBE["3 · PROBE THE AIRFRAME (reflection, all fail-soft — and since v1.0.0 each publishes a LIVENESS BIT)"]
         p1["<b>FBW probe</b> v0.55<br/>ControlsFilter.FlyByWire<br/>cornerSpeed · maxPitchAngularVel<br/>gLimit · alphaLimit<br/>ResolveFbw's RETURN is recorded as <b>fbwOk</b>"]
-        p2["<b>canard probe</b> v0.57<br/>RelaxedStabilityController<br/>KR-67 Ifrit only<br/>bound-or-not recorded as <b>canOk</b>"]
+        p2["<s>canard probe</s> v0.57 — <b>REMOVED v1.0.6</b><br/>NO 0.35 deleted RelaxedStabilityController<br/><b>canOk</b> column kept, always 0"]
         p3["<b>helo probe</b> v0.58<br/>private heloFlyByWire + TiltWing /<br/>SwivelDuct / Compound archetypes<br/><b>RETRYABLE since v1.0.0 — and until then it had<br/>NEVER RUN.</b> It reads _collective, which BeginFrame<br/>latches, but it was reachable only from ResolveFbw's<br/>AIRCRAFT-CHANGE edge. On the drone path that edge<br/>fires from the recorder's '# fbw' header write<br/>(StartCard → Toggle → FbwHeader → ResolveFbw),<br/>BEFORE that aircraft's first BeginFrame — so the<br/>probe hit 'if (!_collective) return;' and the edge<br/>was CONSUMED. Wrong edge for an input written after<br/>it: _heloOk stayed false for the aircraft's life and<br/>the v0.58 branch was dead on all 48 rotorcraft<br/>captures, 40 versions (debugtests/LAW-LEDGER.md H1).<br/>Now the probe carries its own trigger — it records<br/>the _collective it ran under (_heloProbedAs, set on<br/>EVERY path incl. the early return) and ResolveFbw<br/>re-probes when that changes. At most once per<br/>aircraft; fixed-wing byte-identical.<br/>resolved-or-not recorded as <b>heloOk</b>"]
     end
 
@@ -381,9 +381,8 @@ flowchart TB
         c2c["<b>AoA recovery bias</b> (v0.59, damped v0.62)<br/>restoring pitch ∝ predicted excess past either<br/>ceiling. Continuous + symmetric, exactly zero<br/>inside the envelope — the gates only CUT,<br/>so past the ceiling nothing flew it back in.<br/>v0.62: uses the TWO-SIDED predicted AoA<br/>(AoA + rate·lead), NOT the gates' one-sided<br/>preds — the lead is its damping term, so it<br/>fades as recovery develops instead of holding<br/>to the crossing (that was the +43→-47 bang-bang)"]
         c2d["fine-capture boost, gated by that schedule<br/>(NOT by speed — a slow LIGHT jet keeps its feel;<br/>only genuine near-ceiling AoA softens it)"]
         c3["fine leaky integrator (v0.24)<br/>FBW is a RATE law, so P alone parks short<br/><b>v0.83: gated on PERSISTENCE, not magnitude</b><br/>gate = max(fineBlend, stall), stall = the DIMENSIONLESS<br/>fraction of the nose's own rotation NOT closing the<br/>error, held through a slow-attack/fast-release filter.<br/>fineBlend alone was identically 0 at off &gt; FineAngle —<br/>the anti-residual term, off because a residual existed.<br/>The persistence filter IS the anti-windup; yawCapped<br/>suppresses the new path only"]
-        c4["invert canard remap (v0.57)<br/>so the game delivers the pitch we meant"]
         c5["output slew limit"]
-        c1 --> c2 --> c2b --> c2c --> c2d --> c3 --> c4 --> c5
+        c1 --> c2 --> c2b --> c2c --> c2d --> c3 --> c5
     end
 
     subgraph MAN["6 · MANUAL HANDOFF"]
@@ -430,7 +429,7 @@ Three airframe families need three different questions:
 | probe | reads | fixes |
 |---|---|---|
 | **FBW** (v0.55) | `ControlsFilter.FlyByWire` public params + private `gLimit`/`alphaLimit` trio via `AccessTools` field refs | achievability cap + AoA ceiling |
-| **canard** (v0.57) | `RelaxedStabilityController.canardRange` | KR-67 Ifrit's ~5.3 Hz fine-aim limit cycle — the game *replaces* pitch with a quadratic, locally-reversed remap before the FBW sees it, so the mod pre-inverts it |
+| ~~**canard** (v0.57)~~ **removed v1.0.6** | ~~`RelaxedStabilityController.canardRange`~~ | was: the KR-67 Ifrit's ~5.3 Hz fine-aim limit cycle — the game *replaced* pitch with a quadratic, locally-reversed remap before the FBW, so the mod pre-inverted it. **Nuclear Option 0.35 deleted the remap** (`Aircraft.FilterInputs` now calls `ControlsFilter.Filter` directly), so there is nothing left to invert |
 | **helo** (v0.58) | private nested `heloFlyByWire` via `Traverse` + tilt/nozzle archetype components | rotorcraft rate normalisation; tilt angle drives the hover regime. **RETRYABLE since v1.0.0 — before that it never fired at all; see below** |
 
 **Every probe fails soft.** A missing component, a disabled FBW, or a renamed field after a game update
@@ -554,8 +553,8 @@ and also asserts those three source properties, none of which fails to compile
 
 - Contents: the control law in `Apply`, nested `AnFrame`; also `DetectAnomalies`/`TrackManeuver`,
   the v0.55 FBW probe — per-airframe stick→pitch-rate params read from the game's
-  `ControlsFilter.FlyByWire`, fail-soft — and the v0.57 canard probe/`InvertCanardRemap` — undoes
-  the KR-67's `RelaxedStabilityController` pitch remap, fail-soft — and the v0.58 helo
+  `ControlsFilter.FlyByWire`, fail-soft — (the v0.57 canard probe/`InvertCanardRemap` was removed in
+  v1.0.6: Nuclear Option 0.35 deleted the remap it undid) — and the v0.58 helo
   probe/`ResolveHelo` — reads the private `heloFlyByWire` of `HeloControlsFilter` + tilt/nozzle
   archetype components to rate-normalize rotorcraft commands and drive the hover regime by tilt
   angle, fail-soft; rotorcraft are force-flown with EvolvedLegacy — and the v0.59 AoA-utilization
@@ -694,8 +693,8 @@ firing, so its **absence** was the only evidence and absence is not greppable pe
 Read them precisely, because two of the three are narrower than they look. `fbwOk` is `ResolveFbw`'s
 **return** — "the FBW block was readable", nothing more — and deliberately **not** `Apply`'s local of the
 same name, which is that AND `!_collective` and therefore reads 0 on every rotorcraft. `canOk` says a
-`RelaxedStabilityController` was **bound**, not that the remap is live this frame (that also needs
-engine-on and V > 30 m/s). `heloOk` is the gate on the whole v0.58 rate normalisation, so **0 on a
+`RelaxedStabilityController` was **bound** — and since v1.0.6 it is a **constant 0**: Nuclear Option
+0.35 deleted that class, so a post-1.0.6 capture's `canOk` carries no information. `heloOk` is the gate on the whole v0.58 rate normalisation, so **0 on a
 rotorcraft means the capture measures the pre-v0.58 law** and must not be quoted as evidence about the
 shipped one. All three are constant for a whole capture in the normal case, and that is not a defect:
 R40's dead-column invariant withdraws any numeric column that is identically 0.0 across a capture, so an
@@ -828,6 +827,16 @@ nothing because `origDist` failing to 0 beside a plausible datum already reads a
   pins nothing.
 
 ## L1.6 — `drone`: the uncrewed harness (v0.81 harness, v0.87 phase 2)
+
+> **NOT IN THE PUBLIC DLL (v1.0.6).** Everything in L1.6 — `TestDrone.cs`, `ScenarioPlayer.cs`,
+> `PlayerSpawn.cs`, the run board, the `Drone`/`Sandbox`/`Scenario` config sections, the card checkboxes,
+> `TestDronePatch` and `PilotThrottlePatch` — exists only when built with `-p:Harness=true`, which
+> defines `HARNESS` (the csproj removes the three files otherwise; the call sites in `WTMouseAimPlugin`,
+> `ChaseController`, `AimRig`, `Cfg` and `Recording` sit under `#if HARNESS`). The default
+> `dotnet build -c Release` is what `release.ps1` ships, and it refuses a DLL containing any of the three
+> type names. Why: the harness spawns and teleports aircraft (NOMNOM policy §4), and players must not be
+> able to reach it in any form. The recorder stays public with the identical 72-column CSV — `frameMs`
+> now reads `WTMouseAimPlugin.FrameDt` (sampled in `Update`, both builds) and `drone`/arm tag are 0/"".
 
 Every measurement this project has taken cost a human sitting in a cockpit for the length of the
 card. This subsystem removes that: the mod spawns its own aircraft, owns their `ControlInputs`, and
@@ -1291,7 +1300,7 @@ flowchart TB
     start --> card["<b>ScenarioPlayer.For(ac).Tick(ac)</b><br/>THIS drone's card, written HERE so it gets the<br/>same zero-tick property the player's card gets<br/>from the seam prefix: the demand for this step<br/>lands immediately before Fly reads it"]
     card --> fly["<b>Drone.Fly(d) = TestDrone.ChaseCard</b> (v0.87)<br/>card running ⇒ <b>chase.FlyUncrewed(ac, AimDemand)</b><br/>— the REAL law, BeginFrame + Apply, per aircraft.<br/>no card ⇒ the trivial level-hold (nothing to chase).<br/>declined ⇒ ABORT the card with the reason in the<br/>CSV's '# stop' line, never finish it on the<br/>level-hold and write a capture that reads clean.<br/>Per DRONE, not one static: N drones, N controllers"]
     fly --> thr["<b>ScenarioPlayer.OwnInputs(ac)</b><br/>throttle/brake, mirroring the player's seam<br/>postfix. Without it a card flies at whatever<br/>throttle happened to be set — and 0 is the game's<br/>airbrake trigger (the R18 false energy failure).<br/>v1.0.2: when it DECLINES (a card declaring a<br/>hover — a pinned throttle would be a commanded<br/>climb) a rotorcraft lane falls through to<br/><b>TestDrone.HoldCollective</b>, a PI whose<br/>integrator LEARNS that airframe's hover<br/>collective. One fixed 0.60 was not a hover for<br/>more than one airframe (R41)"]
-    thr --> filt["<b>ac.FilterInputs()</b> — by hand.<br/>RelaxedStabilityController + FBW are only ever<br/>called FROM a pilot state, and this aircraft has<br/>none, so raw inputs would reach the surfaces —<br/>a DIFFERENT plant from the one the law is tuned<br/>against (the FBW reads pitch/yaw as a RATE)"]
+    thr --> filt["<b>ac.FilterInputs()</b> — by hand.<br/>the FBW is only ever<br/>called FROM a pilot state, and this aircraft has<br/>none, so raw inputs would reach the surfaces —<br/>a DIFFERENT plant from the one the law is tuned<br/>against (the FBW reads pitch/yaw as a RATE)"]
 
     classDef mod fill:#1e3a8a,stroke:#60a5fa,color:#eff6ff
     classDef plat fill:#78350f,stroke:#fbbf24,color:#fffbeb
@@ -1900,7 +1909,7 @@ failure this file can have, so the guard is a dictionary miss rather than a heur
 `PilotAeroInputs()`, so this is the seam where an input write still reaches the current tick — and
 it is the same seam the player path writes from (`PilotPlayerState.FixedUpdateState` is called from
 inside it), which is why a drone capture is comparable to a human one. Then calls
-`Aircraft.FilterInputs()` by hand: the FBW and `RelaxedStabilityController` are only ever run *from
+`Aircraft.FilterInputs()` by hand: the FBW is only ever run *from
 a pilot state*, and an uncrewed aircraft has none. It fires once per **pilot**, not per aircraft —
 `Aircraft.pilots` is an array and `JobManager.PilotAeroInputs` walks it — so since v0.90.1 the
 per-aircraft body it calls (`TestDrone.OnPilotStep`) de-dupes on a `Time.fixedTime` stamp; the patch
@@ -2120,7 +2129,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `ControlsFilter.GetFlyByWireParameters()` | **called** (public, `:65710`) on a **PREFAB**, pre-spawn, with no aircraft instance — `Encyclopedia.i.TryGetPrefab` → `GetComponentInChildren<ControlsFilter>(true)` (which also catches `HeloControlsFilter : ControlsFilter`, `:36005`) → index **2** = `cornerSpeed` (`FlyByWire.GetParameters()`, `:64959`). **v0.96**, a second consumer of the same public accessor `chase`'s in-flight probe uses. This is the FLIGHT MODEL's corner speed (`:64877` — the pitch-rate saturation speed `:65032` and the G-limit knee `:64845`), **not** `aircraftParameters.cornerSpeed` (`:63097`), which only the AI reads and differs by 0.556×–1.417× across the roster. Fail-soft on a **NaN sentinel** (0 is a real speed and would silently become an entry condition) → falls back to the encyclopedia value with one warning per airframe; the per-key cache *is* the once-only mechanism | `drone` launch (`TryEnvelope`) |
 | `Aircraft.partDamageTracker.GetDetachedRatio()` | **read** (public field `:60561`, constructed `:61257`, class `PartDamageTracker` `:79416`, getter `:79443`) — direct, no reflection. The getter is event-driven and self-throttled to 1 Hz, so it hands back a cached float and is free on every row. Two callers, fail-soft in **opposite directions on purpose**: the recorder writes **−1** when it cannot read it (never 0 — 0 means intact), while `scenario`'s damage abort treats unreadable as *not damaged*, so a failed probe can never kill a good run | `telem` `dmgFrac` (col 65) + sidecar `detachedRatioAtStart`; `scenario` damage abort |
 | `HeloControlsFilter.heloFlyByWire` | read via `Traverse` (private nested) | `chase` helo probe |
-| `RelaxedStabilityController` | read via `AccessTools` field refs | `chase` canard probe |
+| ~~`RelaxedStabilityController`~~ | **gone in NO 0.35** — probe removed v1.0.6 | — |
 | `TiltWingController`, `SwivelDuctSystem`, `CompoundHeloController` | `GetComponentInChildren` | `chase` archetype fingerprint |
 | `CursorManager.visible` | read **and written** via reflection | `aim_rig` cache resync |
 | `Aircraft`, `GameManager`, `CameraStateManager`, `Rewired`, `DynamicMap`, `RadialMenuMain`, `NuclearOption.UI.LeaderboardMenu`, `TargetCalc`, `PlayerSettings` | public API | various |

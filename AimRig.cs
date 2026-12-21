@@ -100,7 +100,11 @@ namespace NuclearOptionMouseAim
             // still scores. Free-look (lookCapture) stays live: it moves the camera, not the aircraft.
             // The LOCAL player's card only (v0.86): _aimForward is his marker, and a drone flying its
             // own card must not take his mouse away from him.
+#if HARNESS
             bool aimCapture = flyHidden && !frozen && (inCockpit || inOrbit) && !ScenarioPlayer.PlayerPlaying;
+#else
+            bool aimCapture = flyHidden && !frozen && (inCockpit || inOrbit);
+#endif
             // Orbit free-look: WE drive the camera with the mouse (so it gets the same sensitivity as
             // aiming), so capture the cursor exactly like aiming (None+hidden + Win32 recenter) instead of
             // handing the look to native. Cockpit free-look stays native (Locked+hidden, below).

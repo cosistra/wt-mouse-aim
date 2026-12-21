@@ -102,8 +102,19 @@ if (-not $NoCommit) {
 
 # --- 3. Build ----------------------------------------------------------------------------------
 Step "Building Release"
-dotnet build $csproj -c Release
+# The PUBLIC build: no -p:Harness=true, so TestDrone/ScenarioPlayer/PlayerSpawn are compiled out
+# (see the csproj). Rebuilding the tag with this exact line reproduces the shipped DLL (NOMNOM 2.2).
+# A runtime-only `dotnet` on PATH has no SDK; fall back to the user-local install (dotnet-install.ps1).
+$dotnet = 'dotnet'
+if (-not (& dotnet --list-sdks 2>$null)) {
+    $local = Join-Path $HOME '.dotnet\dotnet.exe'
+    if (Test-Path $local) { $dotnet = $local } else { throw "No .NET SDK found (PATH or ~/.dotnet)." }
+}
+& $dotnet build $csproj -c Release
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+foreach ($t in 'TestDrone','ScenarioPlayer','PlayerSpawn') {
+    if (Select-String -Path $dll -Pattern $t -SimpleMatch -Quiet) { throw "Public DLL contains harness type '$t' - refusing to ship." }
+}
 if (-not (Test-Path $dll)) { throw "Build did not produce $dll" }
 
 $hash = (Get-FileHash -Path $dll -Algorithm SHA256).Hash.ToLower()

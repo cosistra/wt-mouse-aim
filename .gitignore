@@ -32,3 +32,6 @@ plans/
 debugtests/*/
 debugtests/*.csv
 __pycache__/
+
+# machine-move backup: captures.db + decompiled GAME CODE (not redistributable) — never commit
+NuclearOptionBackup/

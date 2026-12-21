@@ -123,9 +123,17 @@ built AND copied into the BepInEx plugins folder; the source tree alone never ru
 after every code change do both steps below (don't stop at a green build), then have the user fly
 it.
 ```
-dotnet build NuclearOption-MouseAim.csproj -c Release          # expect 0 errors; MSB3277 warning is harmless
+dotnet build NuclearOption-MouseAim.csproj -c Release          # PUBLIC build; expect 0 errors (MSB3277 + Unity-6 `velocity` CS0618 warnings are harmless)
+dotnet build NuclearOption-MouseAim.csproj -c Release -p:Harness=true   # OUR build: + drone harness / cards / sandbox
 cp bin/Release/NuclearOption-MouseAim.dll "<game>/BepInEx/plugins/WTMouseAim/"   # game must be closed to overwrite
 ```
+**Two builds, one tree (v1.0.6).** The default build compiles `TestDrone.cs`, `ScenarioPlayer.cs` and
+`PlayerSpawn.cs` OUT (csproj `Compile Remove`; every call site elsewhere is under `#if HARNESS`), so the
+public DLL has no harness type, hotkey or F1 entry — players cannot reach spawn/teleport in any form
+(NOMNOM §4). **Any harness work — flying cards, drone batches — needs `-p:Harness=true`**; a public DLL
+silently has no F2/F6/F4 keys. `release.ps1` builds the default and refuses a DLL naming any harness
+type. When adding a harness call site outside those three files, wrap it in `#if HARNESS` and build
+BOTH configurations before handing back.
 > **Local automation:** this repo's maintainer has git-ignored Claude Code hooks under `.claude/hooks/`
 > that auto build+deploy on any `*.cs` edit. A fresh checkout has **no** hooks — run the two commands
 > above manually (the DLL is locked while the game is running, so close it first).
@@ -170,10 +178,13 @@ camera state machine, sign conventions) **read the real decompiled source**. Gen
 # ILSpy CLI — install once, then decompile the game assembly to C#
 dotnet tool install -g ilspycmd
 ilspycmd "<game>/NuclearOption_Data/Managed/Assembly-CSharp.dll" -o <somewhere>/decompiled
+# With only the .NET 8 SDK: latest ilspycmd refuses to install and 8.x targets net6 — so
+#   dotnet tool install -g ilspycmd --version 8.2.0.7535
+#   DOTNET_ROOT=~/.dotnet DOTNET_ROLL_FORWARD=Major ilspycmd "<dll>" -r "<game>/NuclearOption_Data/Managed" > out.cs
 ```
 (Or open that same `Assembly-CSharp.dll` in the [ILSpy](https://github.com/icsharpcode/ILSpy) or
 [dnSpy](https://github.com/dnSpy/dnSpy) GUI.) The classes worth reading: `Aircraft`,
-`PilotPlayerState`, `ControlsFilter`, `RelaxedStabilityController`, `CameraCockpitState`,
+`PilotPlayerState`, `ControlsFilter`, `CameraCockpitState`,
 `CameraOrbitState`, `CameraStateManager`, `CameraManager`, `CursorManager`, `Gun`. These are the
 seams the mod patches or reads. Keep the decompiled output **outside** the repo (it's game code, not
 redistributable — see `LICENSE`).
@@ -182,6 +193,9 @@ redistributable — see `LICENSE`).
 only; cold parse 1.15 s, warm **0.03 s** off a cache written *beside the decompile* (never in the repo —
 `--json` warns loudly if you aim it inside) and keyed on `(path, mtime, size, PARSER_VERSION)`. Source
 resolves from the positional arg, else `$NUCLEAR_OPTION_DECOMPILE`, else the **0.34.1** default
+(the live game is **0.35.3** / Unity 6000.3 since 2026-12; its decompile is
+`E:/Downloads/modNO/decompiled-0353/Assembly-CSharp.decompiled.cs` — read *current behaviour* there, but
+the repo's `:NNNNN` citations still index 0.34.1 until they are swept)
 `E:/Downloads/modNO/decompiled-0341/Assembly-CSharp.decompiled.cs`.
 ```
 python debugtests/index-decompiled.py --at 74349        # REVERSE a :NNNNN citation — the repo's own idiom
@@ -296,7 +310,7 @@ fix the prose too.** A green checker on a wrong diagram is the failure mode to a
 ## Conventions
 - **ONE control law for ALL airframes, at all loads and speeds — no per-plane tuning.** This is
   the core design requirement (maintainer, 2026-07-18). Every gain, schedule, and gate must key
-  off (a) per-airframe parameters probed from the game's own components (the FBW/canard/helo
+  off (a) per-airframe parameters probed from the game's own components (the FBW/helo
   probes — always fail-soft) and (b) live physical state (dynamic pressure, AoA, measured rates
   and effectiveness — loadout/mass shows up as achieved-vs-commanded discrepancy, never as a
   constant). A fix that only works because a constant suits one plane is wrong even if it fixes

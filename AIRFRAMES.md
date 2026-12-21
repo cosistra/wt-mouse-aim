@@ -26,7 +26,7 @@ number you read somewhere else.
 | jsonKey | unitName | code | class | Vstall | Vmax | FBW corner | AI corner | gLimit | turnR m | mass kg |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `Fighter1` | FS-12 Revoker | FS-12 | fixed-wing | 72.2 | 401.4 | **160** | 180 | 9.0 | 1500 | 8680 |
-| `Multirole1` | KR-67 Ifrit | KR-67 | fixed-wing (canard/RSC) | 66.7 | 416.7 | **160** | 180 | 9.0 | 1700 | 16040 |
+| `Multirole1` | KR-67 Ifrit | KR-67 | fixed-wing (canard; RSC remap gone in NO 0.35) | 66.7 | 416.7 | **160** | 180 | 9.0 | 1700 | 16040 |
 | `SmallFighter1` | FS-20 Vortex | FS-20 | fixed-wing STOVL | 75.0 | 415.3 | **155** | 180 | 9.0 | 1200 | (prefab) |
 | `trainer` | T/A-30 Compass | T/A-30 | fixed-wing (**2 seats**) | 50.0 | 294.4 | **130** | 160 | 9.0 | 1000 | 6111 |
 | `VTOLTrainer1` | VT-7 Vagrant | VT-7 | fixed-wing VTOL (3-post ducted) | 50.0 | 294.4 | **160** | 160 | 8.0 | 1250 | 5890 |
