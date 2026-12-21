@@ -5,6 +5,13 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **`PitchTrueIntegral` (A/B lever, default OFF).** `YawTrueIntegral` v4 on the pitch fine integrator, body frame
+  (held park gate, wind boost and leak fade, 10/s opposing bleed). Target: the banked-track lag, which R65 (`X42`)
+  showed is body-vertical, where no yaw integrator can reach. Card `e8-pitch-int-sweep`. OFF is bit-identical.
+- **`YawTrueIntegral` v4 (A/B lever, default OFF).** v3 failed too (R64, `LAW-LEDGER.md` X41: responsiveness ×0.75,
+  still 2 yaw stick crossings on `obUR6` for Fighter1/SmallFighter1). Two leftovers fixed: the park test is held
+  ~0.5 s before it opens (it read ~1 at every hunt turning point), and the opposing-error bleed is 10/s, so the
+  bias carried from the previous leg is gone before the nose moves. Card `e7v4-yaw-int`. OFF is bit-identical.
 - **`YawTrueIntegral` v3 (A/B lever, default OFF).** v2 kept the offset cut (R60: ×0.56) but still added
   yaw stick crossings on `obUR6` and a `Darkreach` hunt (`LAW-LEDGER.md` X38): the 4× fine-cone wind fired on
   the entry overshoot. ON now applies the wind boost and leak fade only while the error is parked
