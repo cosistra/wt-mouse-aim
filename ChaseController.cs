@@ -1297,9 +1297,8 @@ namespace NuclearOptionMouseAim
                 // (1 wide-open .. 0 at the ceiling, predictive), so fold it into the achievable-rate cap: the
                 // demanded turn shrinks to what the wing can pull at this AoA and the law stops asking for a
                 // turn the limiter will chop. Floored at 0.3 so a wing AT the ceiling still holds a sustained
-                // turn (mirrors the qSched floor) instead of leveling. Applied to omegaMax ITSELF, so BOTH
-                // lockstep achievability sites (this shared block's omegaDes clamp AND EL's local omega clamp,
-                // which receives this same capped omegaMax as a param) cap identically. fbwOk is already
+                // turn (mirrors the qSched floor) instead of leveling. Applied to omegaMax ITSELF, so the one
+                // achievability clamp on omegaDes below (whose bankTR EL also flies) sees it. fbwOk is already
                 // !_collective — rotorcraft keep omegaMax untouched. Keyed to live AoA + probed ceiling only.
                 if (fbwOk) omegaMax *= Mathf.Max(0.3f, aoaGateUp);
 
@@ -1435,7 +1434,7 @@ namespace NuclearOptionMouseAim
                 // slew get a graded signal, not a step. STILL exactly 0 below 0.5 (B2 keeps ownership — no
                 // dead zone reintroduced), and azErrPred is still predFloor-floored, so a genuine 1-2 deg
                 // error still sizes a real bank (v0.61 reason the gate exists is preserved).
-                const float azRampW = 1.5f; // deg; regime constant (geometry of the hand-off, not per-plane). LOCKSTEP with EL.
+                const float azRampW = 1.5f; // deg; regime constant (geometry of the hand-off, not per-plane).
                 float azTR = azErrPred * Mathf.Clamp01((Mathf.Abs(azErr) - 0.5f) / azRampW);
                 float omegaDes = azTR * Mathf.Deg2Rad * Cfg.AssistTurnRateGain.Value;            // rad/s, signed
                 // MARKER-RATE FEED-FORWARD (v0.78) — the standing sustained-turn lag. In the turn360 card the
@@ -1468,8 +1467,6 @@ namespace NuclearOptionMouseAim
                 // made GENERALITY-REVIEW finding 16 call this inert. Off, the aircraft SKIDS instead: mean
                 // |outY| 2-4x higher, _iYaw saturating against the deficit the bank channel should supply.
                 // MarkerRateFeedForward is the A/B lever: off = bit-identical to v0.77, no restart needed.
-                // LOCKSTEP: ApplyEvolvedLegacy's local omega copy adds the SAME term at the same point,
-                // under the same rule as the azErrPred / achievability-cap lockstep notes.
                 if (Arm(Cfg.MarkerRateFeedForward)) omegaDes += _aimAzRateFilt * Mathf.Deg2Rad;
                 // ACHIEVABILITY CAP (v0.55) — the low-speed anti-windup. Below corner speed the FBW's
                 // deliverable pitch rate collapses (x q_ratio, see the probe above) but the turn-rate
@@ -1478,8 +1475,7 @@ namespace NuclearOptionMouseAim
                 // reported compounding low-speed oscillation. Capping omegaDes at the achievable rate
                 // shrinks bankTR = atan(omega*V/g) physically — coordPull (prop. to sin(bank)) shrinks with
                 // it. yawCapped also freezes _iYaw below (don't wind what can't be flown).
-                // v0.55 LOCKSTEP: ApplyEvolvedLegacy's local omega copy applies this SAME cap — the two
-                // sites must stay identical (same rule as the azErrPred lockstep note in that method).
+                // ApplyEvolvedLegacy receives the capped bankTR below; this is the only copy of the cap.
                 bool yawCapped = Mathf.Abs(omegaDes) > omegaMax;
                 if (yawCapped) omegaDes = Mathf.Clamp(omegaDes, -omegaMax, omegaMax);
                 float bankTR   = Mathf.Atan(omegaDes * Mathf.Max(Cfg.BankSpeedFloor.Value, vMag) / 9.81f) * Mathf.Rad2Deg; // deg, signed (v0.60: shared floor with EvolvedLegacy — finding 8)
@@ -1571,8 +1567,8 @@ namespace NuclearOptionMouseAim
                 // below (slew, manual override, write-out, anomaly/recorder/phase) is SHARED — only the
                 // per-axis shaping differs here. pullGate/yawScale/coordPull are surfaced for the debug trace.
                 float tgtP, tgtR, tgtY, pullGate, yawScale, coordPull;
-                ApplyEvolvedLegacy(t, local, vMag, sens, fineGain, alignFrac, alignFracH, bigTurn, azErr, azErrPred,
-                    phi, lateral, pitchRate, yawRate, rollRate, pitchDamp, damp, assist, dt, omegaMax, qSched,
+                ApplyEvolvedLegacy(t, local, vMag, sens, fineGain, alignFrac, alignFracH, bigTurn, azErr, bankTR,
+                    phi, lateral, pitchRate, yawRate, rollRate, pitchDamp, damp, assist, dt, qSched,
                     out tgtP, out tgtR, out tgtY, out pullGate, out yawScale, out coordPull);
 
                 // v0.56: the v0.55 assist-off pitch normalization (tgtP *= protected/achievable) was
@@ -1838,8 +1834,8 @@ namespace NuclearOptionMouseAim
         // Legacy — the same convergence properties, same anti-PIO, same no-bunt gate.
         private void ApplyEvolvedLegacy(
             Transform t, Vector3 local, float vMag, float sens, float fineGain, float alignFrac, float alignFracH, float bigTurn,
-            float azErr, float azErrPred, float phi, float lateral, float pitchRate, float yawRate, float rollRate,
-            float pitchDamp, float damp, float assist, float dt, float omegaMax, float qSched,
+            float azErr, float bankTR, float phi, float lateral, float pitchRate, float yawRate, float rollRate,
+            float pitchDamp, float damp, float assist, float dt, float qSched,
             out float tgtP, out float tgtR, out float tgtY,
             out float pullGate, out float yawScale, out float coordPull)
         {
@@ -1855,34 +1851,13 @@ namespace NuclearOptionMouseAim
             // PITCH — identical to Legacy.
             pullGate = Mathf.Lerp(1f, Mathf.Clamp01(alignFrac), Cfg.RollPitchCoordination.Value * bigTurn);
 
-            // CHANGE 2a — compute the speed-aware bank target LOCALLY and unconditionally.
-            // Legacy uses the passed-in targetBank which blends linear->atan() only when _yawWeak is high.
-            // Here we always use atan(omega*V/g) — the same formula as the turn-rate path in Apply's
-            // shared pre-compute (v0.37.1: tiny noise gate on raw azErr, not the big deadzone azBank carries).
-            const float gAcc = 9.81f;
-            // v0.51: PREDICTED error (azErr - headingRate*TurnLeadTime, computed in Apply), not raw —
-            // the anticipatory lead that kills the death-wobble limit cycle. This local copy and the
-            // shared bankTR block in Apply MUST stay in lockstep on which error they see.
-            // v0.67 SETTLE-EXIT RAMP — LOCKSTEP with Apply's shared azTR site (see the full rationale
-            // there): ramp the turn-rate demand in proportionally over [0.5, 0.5+azRampW] instead of the
-            // hard 0.5° step, so the settle→bankTR hand-off is no longer a gain cliff that re-arms the
-            // high-q relay (rec30). Still exactly 0 below 0.5° (B2 owns it); azErrPred still predFloor-floored.
-            const float azRampW = 1.5f; // deg; regime constant. MUST match the shared site.
-            float azTR = azErrPred * Mathf.Clamp01((Mathf.Abs(azErr) - 0.5f) / azRampW);
-            float omega  = azTR * Mathf.Deg2Rad * Cfg.AssistTurnRateGain.Value;                              // rad/s, signed
-            // MARKER-RATE FEED-FORWARD (v0.78) — LOCKSTEP with Apply's shared omegaDes site; the full measured
-            // rationale lives there. Same term, same unit gain, and applied at the same point: BEFORE the
-            // achievability cap below, so omegaMax bounds it too. A sustained marker sweep is now paid for by
-            // the feed-forward instead of by a standing azimuth lag (measured 9.54 deg at 12.07 deg/s).
-            if (Arm(Cfg.MarkerRateFeedForward)) omega += _aimAzRateFilt * Mathf.Deg2Rad;
-            // v0.55 ACHIEVABILITY CAP — the SAME clamp Apply's shared bankTR block applies to omegaDes
-            // (see the comment there); the two sites MUST stay in lockstep, same rule as the azErrPred
-            // note above. At low speed this shrinks the bank target physically instead of letting it slam
-            // +/-MaxBankAngle into a turn the collapsed pitch rate can't fly (the low-speed oscillation).
-            omega = Mathf.Clamp(omega, -omegaMax, omegaMax);
-            float Vb     = Mathf.Max(Cfg.BankSpeedFloor.Value, vMag);                                        // airspeed floor (shared with Apply's bankTR — v0.60)
-            float bankTRdeg = Mathf.Atan(omega * Vb / gAcc) * Mathf.Rad2Deg;                                // speed-correct bank, signed deg
-            float tBankE = Mathf.Clamp(bankTRdeg, -Cfg.MaxBankAngle.Value, Cfg.MaxBankAngle.Value);         // universal bank target
+            // CHANGE 2a — the speed-aware bank target, used unconditionally (no _yawWeak blend, unlike
+            // Apply's targetBank). `bankTR` IS Apply's atan(omega*V/g) — predicted error, v0.67 settle-exit
+            // ramp, v0.78 marker-rate feed-forward and v0.55 achievability cap all applied there, ONCE.
+            // Until 2026-12 this method recomputed all four from azErrPred/omegaMax and was kept identical
+            // to Apply's copy only by LOCKSTEP comments; same float ops in the same order, so passing the
+            // result in is bit-identical (2026-12-21 review, finding 7).
+            float tBankE = Mathf.Clamp(bankTR, -Cfg.MaxBankAngle.Value, Cfg.MaxBankAngle.Value);            // universal bank target
             // B2 FINE-SETTLE (v0.65). bankTR is zero here whenever |azErr| <= 0.5 (the omega presence gate),
             // so the last half-degree of azimuth gets no turn command and the law parks at the gate — rec13
             // ~0.5° at 220 m/s, rec20 1.48° at 271 m/s, where a coordinated turn (not yaw) is the only thing

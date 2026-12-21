@@ -5,6 +5,11 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **Law (refactor, bit-identical by construction):** `ApplyEvolvedLegacy` no longer recomputes the
+  turn-rate demand (settle-exit ramp → marker-rate feed-forward → achievability cap → atan bank) from
+  `azErrPred`/`omegaMax`; it receives Apply's `bankTR`, the only copy now. Same float ops in the same
+  order, so nothing flown changes; the "LOCKSTEP" comments that kept the two copies equal are gone, and
+  `MarkerRateFeedForward` is read at one site (lever sites 8 → 7, `test-arm-schedule.py`).
 - **Harness: time scale + clock check.** `autorun.ps1 -TimeScale k` (1–8) runs the game clock at k×,
   sidecars record `timeScale`/`fixedDeltaTime`, and `index-captures --check` flags a capture that ran off
   the requested speed or stalled. Uncertified until a 1×-vs-k A/B against the R48+R49 baseline

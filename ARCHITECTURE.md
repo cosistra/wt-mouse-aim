@@ -330,8 +330,9 @@ marked `(A/B lever)` — the knobs an attribution card sweeps — and the law no
 sweeping that entry and the live config value otherwise, so N aircraft can fly N different arms in the
 same instant; before this, the knob was a process-global `ConfigEntry` the law read globally and
 `scenario` had to stand the whole schedule down whenever a second aircraft was mid-card, making every
-A/B a one-drone serial run. Exactly **eight** sites are converted — the seven levers, with
-`MarkerRateFeedForward` counted twice because it is added at both lockstep `omega` sites
+A/B a one-drone serial run. Exactly **seven** sites are converted — one per lever (eight until
+2026-12, when `ApplyEvolvedLegacy`'s duplicate `omega` computation was removed and it began receiving
+Apply's capped `bankTR`; `MarkerRateFeedForward` had been read at both copies)
 (`RelativeTurnLead` was a lever and a site until **v0.99.1** deleted it: R39-D spent
 its A/B, so the knob went and the term hardwired to its shipped default) — and nothing
 else is: this is the sweep seam, not a general indirection layer over `cfg`. **A new A/B lever must be
@@ -532,8 +533,8 @@ one-caller pair, because neither fails to compile.
 
 #### v0.94 — the A/B sweep seam
 
-The seven `(A/B lever)` bools are read as `Arm(Cfg.X)` rather than `Cfg.X.Value` at exactly eight
-sites (`MarkerRateFeedForward` counts twice — both lockstep `omega` sites), so a swept aircraft
+The seven `(A/B lever)` bools are read as `Arm(Cfg.X)` rather than `Cfg.X.Value` at exactly seven
+sites (one each; eight until 2026-12 — see above), so a swept aircraft
 flies *its* arm and everything else reads the live config. (Five levers / six sites until
 **v0.99.1** retired `RelativeTurnLead` — a spent A/B lever is deleted outright, knob and branch,
 rather than left defaulted; four / five until **v1.0.5** added `AoaSchedFloorRelative` (#45),
@@ -564,8 +565,8 @@ and also asserts those three source properties, none of which fails to compile
   `FineGainBoost`, and adds a restoring pitch past the ceiling; the loaded-jet pitch-relay fix.
 
 - **v0.78** adds the marker-rate feed-forward: `_aimAzRateFilt` (signed marker azimuth rate, same
-  `HdgRateTau` LPF as `_headingRateFilt`) is added at UNIT gain to `omega` at **both** lockstep
-  sites, before the achievability cap so `omegaMax` bounds it — the fix for the standing 9.5° lag a
+  `HdgRateTau` LPF as `_headingRateFilt`) is added at UNIT gain to `omegaDes` (one site since
+  2026-12; `ApplyEvolvedLegacy` flies the resulting `bankTR`), before the achievability cap so `omegaMax` bounds it — the fix for the standing 9.5° lag a
   P-only loop must hold to fly a sweeping marker; gated by `Cfg.MarkerRateFeedForward` as the
   in-session A/B lever.
 

@@ -85,7 +85,7 @@ LEVERS = [
 ]
 # MarkerRateFeedForward is read at BOTH lockstep sites (the shared omegaDes and
 # ApplyEvolvedLegacy's own omega), so seven levers = eight call sites.
-LEVER_SITES = 8
+LEVER_SITES = 7   # 8 until 2026-12: EL re-read MarkerRateFeedForward for its own omega copy
 
 PROJ = """<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
