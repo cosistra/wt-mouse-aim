@@ -155,7 +155,6 @@
     },
     {
       "id": "B7",
-      "status": "proposed",
       "queue": "slew-r06;slew-r20",
       "timeScale": 3,
       "backlog": "OutputSlew 6 vs 20 (LAW-LEDGER L17), re-fly of B2, which R55 voided (L20); cards now count 8, repeat 9 as B2's analyst asked",
@@ -169,7 +168,15 @@
       "costMin": 15,
       "unblocks": "O11 (high-speed roll limit cycle)",
       "dependsOn": "B3",
-      "rank": 7
+      "rank": 7,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); flown before the ring merge, as written",
+      "startedUtc": "2026-12-21T19:46:29.3937684Z",
+      "head": "2981c80",
+      "run": "R61",
+      "finishedUtc": "2026-12-21T19:54:52.7114583Z",
+      "summary": "debugtests\\archive\\R61-20261221\\autorun-summary.txt",
+      "verdict": "FALSIFIED, not provisional (n 8 v 8 on 7 lanes, 6 v 6 on Darkreach; LAW-LEDGER X39): the rate limiter is not the ~2 Hz roll limit cycle at 250 m/s. The limiter is engaged (arm A rails on 15.1 pct of roll intervals with the stick past the field's +/-0.5; r20 cuts that x0.14), but the share above 2 stick/s only falls x0.79, stickFlipRateR is x1.00 (SmallFighter1 up 13 pct), and neither arm has any power near 2 Hz off the 0.5 Hz forcing's harmonics; the only off-harmonic peak (Multirole1/VTOLTrainer1, 1.2 Hz) sits at the same frequency on both arms, the card's FALSIFIED clause. Accuracy holds (terminalOffDeg/rms x1.02/x1.00, EW1 terminal 1.06) and scorecard r20 vs r06 is responsiveness x1.00, stability x1.00, so there is no case for raising the 6.0 default. Control: game 0.35, B3 passed, 144/144 caps, every spawn goes complex and stays there; speed is untested (231-309 m/s flown, field cycle at 348-423).",
+      "status": "analysed"
     },
     {
       "id": "B8",
