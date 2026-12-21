@@ -5,6 +5,10 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **`PitchRateFeedForward` (A/B lever, default OFF).** The pitch twin of the shipped marker-rate feed-forward: ON
+  asks the pitch FBW directly for the marker's body-pitch rate (`rate / rpsRef` of stick) and damps only the nose's
+  rate relative to the marker. Target: the 0.7–1.5° banked-track lag (R57), without integrator state (L24).
+  Cards `e9-pitch-ff-sweep`, `e9-pitch-ff`. OFF is bit-identical.
 - **`BelowSuppressClosureGate` (A/B lever, default OFF, backlog #82).** R66 (`LAW-LEDGER.md` L23) showed the
   below-nose roll suppression causes the ~3× slower close on below-nose targets (time to 2° ×0.42–0.74 without it,
   7 lanes), but removing it costs roll crossings on two airframes and slows two others. ON keeps the suppression
