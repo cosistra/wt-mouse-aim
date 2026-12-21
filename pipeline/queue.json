@@ -103,7 +103,8 @@
     },
     {
       "id": "B5",
-      "status": "proposed",
+      "status": "approved",
+      "approvedBy": "maintainer, in chat 2026-12-21, conditional on B3/B4 FIX HELD (met: dc939cf, 3fe4572). Not yet launched: paused by the maintainer",
       "queue": "e6-pitch-eff;ob-dwell-2",
       "timeScale": 3,
       "backlog": "PitchEffRelax (LAW-LEDGER L16), re-fly: R54's placement loss left it untested on 8 of 10 lanes (L19)",
