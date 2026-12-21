@@ -1044,6 +1044,14 @@ each capture; whether k>1 flies the same as 1x is settled only by an A/B against
 far: 2× (R50) and 3× (R52) fly the same. 4× (R53) also flies the same, but its frames burst and then run slow (18–27 ms against the 16.7 ms cap), so it fails
 `--check`, and a flagged `--check` exits 1, which makes autorun exit 1.
 
+**The pipeline (2026-12-21).** `harness/pipeline.ps1` sits one level above autorun. It flies the
+`approved` rows of `pipeline/queue.json` in `rank` order, one autorun per batch. It refuses a batch
+on uncommitted code, cards or harness, or on more than 10 lanes above 2×. It reads the run tag from
+the archive's `autorun-summary.txt` and stops after two non-ok batches in a row. It holds no LLM and
+moves statuses only. Proposing and analysing are two agent definitions in `.claude/agents/`; every
+verdict reports the same `debugtests/product-scorecard.py` table against R48+R49. The protocol (who
+writes which field, statuses, ranking) is `pipeline/README.md`.
+
 **v1.0.0 — that write is a LOAN, and `EndBatch` gives it back.** `ArmBatchEntry`'s overwrite of
 `ScenarioCardSet` is deliberate and unchanged, but nothing restored it: after the last fleet the setting
 still held the final entry, so the F1 panel, the run board and the next un-queued launch all quietly flew

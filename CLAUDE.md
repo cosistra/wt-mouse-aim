@@ -106,6 +106,7 @@ two fixes have been tried there and both were reverted, one of which destroyed t
 | [`debugtests/TOOLS.md`](debugtests/TOOLS.md) | every offline tool: what it answers, when to run it | running any `debugtests/*.py` |
 | `harness/WTM-Range/` | the isolated test mission (no units, pinned weather/wind/time) | changing the test range |
 | `harness/autorun.ps1` | **the unattended loop**: `-Queue "<ScenarioBatchQueue>"` → preflight, deploy harness DLL, boot into WTM-Range, fly, quit, index + archive; exit 0 only with every capture in and a clean `--check` (clock included). Mechanism: `ARCHITECTURE.md` L1.6 batch queue, *v1.0.7 AUTORUN* | running a batch without the maintainer |
+| [`pipeline/`](pipeline/README.md) + `harness/pipeline.ps1` | **the test pipeline**: `queue.json` holds batch recipes (`proposed` → maintainer `approved` → runner → analyst verdict). The runner flies approved rows through autorun. The `pipeline-planner` / `pipeline-analyst` agents in `.claude/agents/` propose batches and analyse them, and never approve. Ranking columns and the fixed product scorecard are in its README | proposing, approving or analysing a batch |
 
 ## Paths (all under `<game>`)
 - Build reference DLLs: `<game>\NuclearOption_Data\Managed\` and `<game>\BepInEx\core\` — the latter
