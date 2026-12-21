@@ -5,6 +5,10 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
+- **`YawTrueIntegral` v3 (A/B lever, default OFF).** v2 kept the offset cut (R60: ×0.56) but still added
+  yaw stick crossings on `obUR6` and a `Darkreach` hunt (`LAW-LEDGER.md` X38): the 4× fine-cone wind fired on
+  the entry overshoot. ON now applies the wind boost and leak fade only while the error is parked
+  (`|d|azErr|/dt|·1 s < max(|azErr|, 0.1°)`). Card `e7v3-yaw-int`. OFF is bit-identical.
 - **`YawTrueIntegral` v2 (A/B lever, default OFF).** v1 cut the standing azimuth offset 56–90 % but
   failed its stability gate (`LAW-LEDGER.md` L19): integrator carry-over after an azimuth reversal, and a
   decaying hunt on `Darkreach`. ON now also bleeds `_iYaw` at 2/s while it opposes an error above 0.5°,

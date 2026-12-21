@@ -633,6 +633,9 @@ and also asserts those three source properties, none of which fails to compile
   **v2 (after R54 / `L19`):** ON also bleeds `_iYaw` at 2/s while it opposes an error above 0.5° (`local.x·_iYaw < 0`,
   any `fineBlend`), the one state both v1 failures share: carry-over after an azimuth reversal and
   `Darkreach`'s decaying hunt. Replayed on R54 it fires in leg entries and the hunt, almost never in a settled tail.
+  **v3 (after R60 / `X38`):** the `fineBlend` boost and leak fade are further scaled by `park =
+  clamp01(1 − |_closeRateFilt|·1 s / max(|azErr|, 0.1°))` — on only while the error is parked, so an entry
+  overshoot or a hunt sweeping through the cone gets today's leaky integrator. v2's bleed is unchanged.
 
 - **#21 (`lateralHold` rails at 7.5°) needed no new knob and got none.** The rail point already *is*
   `Cfg.EvolvedAlignHoldDeg` — `lateralHold = clamp01((|azErr| − FineBankDeadzone)/EvolvedAlignHoldDeg)`,
