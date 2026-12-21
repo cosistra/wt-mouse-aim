@@ -1570,8 +1570,20 @@ namespace NuclearOptionMouseAim
                         // 5th of 10 on yawEff, speed and closure rate, not an outlier on any.
                         // ponytail: 0.5 s bleed and 0.5 deg band are fixed; tie the band to FineBankDeadzone
                         // if a lane hunts inside it.
+                        // v3 (R60, X38): v2's bleed works (iYaw -0.11 -> -0.01 by 0.77 s), but the 4x wind
+                        // still fires on the ENTRY overshoot, inside the 0.5 deg bleed band: fineBlend is a
+                        // function of error SIZE, and an error sweeping through zero is small. Gate the
+                        // boost (and the leak fade) on the error being PARKED: dimensionless, the error must
+                        // not change by its own size within ParkT. A standing offset (rate ~0) gets the full
+                        // v2 integrator; an overshoot or a hunt (rate >> size) gets today's leaky one.
+                        // ponytail: ParkT = 1 s, a third of the boosted integrator's ~3.5 s time constant,
+                        // so the integrator closing the offset itself (rate/size ~ 1/3.5 s) still reads
+                        // ~0.7 parked; 0.1 deg floor = noise floor on |azErr|. Tie ParkT to the integrator
+                        // time constant if FineIntegralGain moves.
+                        const float ParkT = 1f;
                         bool yti = !_collective && Arm(Cfg.YawTrueIntegral);
-                        float yb = yti ? fineBlend : 0f;
+                        float park = Mathf.Clamp01(1f - Mathf.Abs(_closeRateFilt) * ParkT / Mathf.Max(Mathf.Abs(azErr), 0.1f));
+                        float yb = yti ? fineBlend * park : 0f;
                         float yBleed = (yti && local.x * _iYaw < 0f && Mathf.Abs(azErr) > 0.5f) ? 2f : 0f;
                         _iYaw   = Mathf.Clamp(_iYaw   + ( local.x * ki * (1f + 3f * yb) * iGate - _iYaw   * (leak * (1f - yb) + yBleed)) * dt, -iCap, iCap);
                     }
