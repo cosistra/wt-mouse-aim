@@ -411,14 +411,14 @@
       "impact": "H",
       "evidence": "ESTABLISHED-cause (L23: suppressor causal by A/B on 7 lanes); the gate itself untested",
       "reach": "10 of 10 fixed-wing",
-      "risk": "M (the release could reintroduce the S5 rocking or COIN's 84 deg bank on the lanes wher[LOST]",
-      "unblocks": "[LOST] ... the maintainer's R58 below-nose report",
+      "risk": "M (the release could reintroduce the S5 rocking or COIN's 84 deg bank on the lanes where suppression helped)",
+      "unblocks": "shipping a fix for the maintainer's R58 below-nose report",
       "dependsOn": "B14",
       "rank": 3,
       "head": "7f0dae8",
       "startedUtc": "2026-12-21T20:48:10.1983049Z",
       "status": "running",
-      "recoveryNote": "RECOVERY NOTE (planner, 22:55): queue.json was truncated by the planner at 22:51 and rebuilt from HEAD; this row was never committed and is reconstructed from the planner's transcript. The text marked [LOST] was not recoverable - dispatcher, restore it from your own copy."
+      "costMin": 20
     },
     {
       "id": "B18",
