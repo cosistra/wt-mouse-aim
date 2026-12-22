@@ -273,7 +273,7 @@ default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-his
   off). IMPROVEMENTS.md items 1-5 implemented and committed; the status table is at the top of that file. v1.0.11 =
   4 recorder columns, law unchanged. Nothing approved, nothing flown, game not launched. Proposed rows still B30/B31/B35.
 
-# Day delegation — 2026-12-22 (from ~09:45 local, until the maintainer returns)
+# Day delegation — 2026-12-22 (from ~05:20 local, until the maintainer returns)
 
 The maintainer, in chat: "restart the pipeline and keep testing, not in a position to fly myself so keep running
 tests, experiments, improvements etc". Same Allowed / Never lists as the overnight window above, with one change from
@@ -301,3 +301,4 @@ maintainer; B35 is moot (its question was answered by B41/L46 and the gate is OF
 - Tools: --digest prints the v1.0.11 columns (e0d5aae); clauses.py --ref accepts armless runs (e2172fe).
 - **v1.0.12 (4481a82): lever CoordPullLiftSide, default OFF** (no pull with the target below the wing plane; #82/#84).
   Both builds + arch + test-arm-schedule/f1-menu/card-owns green; DLL snapshotted. Planner writing its row + cards.
+- 06:1x-07:10 paused: account usage limit hit mid-planner; resumed 07:10.
