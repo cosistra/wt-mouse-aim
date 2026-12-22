@@ -1526,7 +1526,7 @@
       "head": "9b28cef",
       "run": "R117",
       "status": "flagged",
-      "finishedUtc": "2026-12-22T15:00:21.5229230Z",
+      "finishedUtc": "2026-12-22T15:00:21.522923Z",
       "summary": "debugtests\\archive\\R117-20261222\\autorun-summary.txt",
       "verdict": "VOID, not scored: stopped part-way on the maintainer's request with e17-lift-wide unflown. Re-flown unchanged as B64."
     },
@@ -1594,10 +1594,15 @@
       "control": "Arm A v R112 arm A on the same three cards: (a) time to 2 deg within 0.85-1.15x on >= 32 of 40 step lane-legs; (b) corner-track median off within 0.85-1.15x or +/-0.15 deg on >= 8 of 10; (c) drift median off within 0.90-1.10x or +/-0.3 deg on >= 32 of 40. A card that misses is VOID. (d) coordPull = 0 on every arm B row. The wide card has no control run: it is judged A v B only.",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Eighth build of LiftVectorLaw (76bf132), after B62 (LAW-LEDGER L62). Changed since: while the target is mostly below, the marker's own downward rate is added to the lift wanted.",
       "id": "B64",
-      "status": "approved",
       "rank": 1,
       "evidence": "R116 (flown); B61/R117 was stopped part-way on the maintainer's request",
-      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')"
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "startedUtc": "2026-12-22T16:29:26.7146669Z",
+      "head": "56b9a6a",
+      "summary": "debugtests\\archive\\R118-20261222\\autorun-summary.txt",
+      "run": "R118",
+      "finishedUtc": "2026-12-22T16:47:26.6247272Z",
+      "status": "done"
     }
   ]
 }
