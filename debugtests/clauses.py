@@ -133,8 +133,10 @@ def leg_metrics(r, sm, fs_default=15.0):
 def load(cx, run, card=None):
     """-> legs [(tag, idx, role, type)], M {(af, arm, tag): [(rep, metrics)]}, dropped [(rec, why)]."""
     flagged = _clock_flagged(cx, run)
-    caps = cx.execute("SELECT id, airframe, replicate, arm, rec, aborted, coalesce(entry_snapBackM, 0) "
-                      "FROM captures WHERE run_tag = ? AND arm IN (0, 1) AND (? IS NULL OR card = ?) ORDER BY rec",
+    # a card flown with no arm (arm_knob NULL) loads as arm A, so it can be a --ref control
+    caps = cx.execute("SELECT id, airframe, replicate, coalesce(arm, 0), rec, aborted, coalesce(entry_snapBackM, 0) "
+                      "FROM captures WHERE run_tag = ? AND (arm IN (0, 1) OR (arm IS NULL AND arm_knob IS NULL)) "
+                      "AND (? IS NULL OR card = ?) ORDER BY rec",
                       (run, card, card)).fetchall()
     M, legs, dropped = {}, {}, []
     for cid, af, rep, arm, rec, ab, snap in caps:

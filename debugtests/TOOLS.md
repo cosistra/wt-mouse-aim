@@ -126,8 +126,8 @@ FAIL(wobble) | FAIL(harm) | HARM | NULL | NO-GAIN [PROVISIONAL]`.
 - **Measured false-positive rate (R97, B47, `L50`): 0 of 108 stability cells and 0 RESP cells** on the 9
   keys where the lever was idle (arms equal to 0.001 in `qSched`), n 4 v 4, one steady sustained-turn leg.
   A reversal card (obliques, drift) has no measured rate yet.
-- **`--ref` against an armless run prints `CONTROL … 0/0`.** `load()` keeps `arm IN (0,1)`, so a
-  sweep card with `arm` NULL (R95 `sweep-r45c`) loads nothing. Compute that control by hand.
+- **`--ref` accepts an armless run** (a card flown with no `armToggle`, `arm_knob` NULL): it loads as arm A.
+  `R97 --card e14-aoa-floor-r45c --ref R95:sweep-r45c` gives 10/10. Before 2026-12-22 it printed `0/0`.
 
 ## scorecard.py — scoring a test-card run
 
