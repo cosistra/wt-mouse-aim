@@ -1071,13 +1071,12 @@
       "startedUtc": "2026-12-22T02:22:27.1441606Z",
       "status": "analysed",
       "summary": "debugtests\\archive\\R93-20261222\\autorun-summary.txt",
-      "finishedUtc": "2026-12-22T02:28:30.1677230Z",
+      "finishedUtc": "2026-12-22T02:28:30.167723Z",
       "run": "R93",
       "verdict": "CONTROL MISSED as written on (a): arm A v R59 ob-dwell-2 and v R59 e6-pitch-eff arm A is 27/40 each against >= 32, because R59 flew with IntegralStallGate ON and every miss is a cell L46 moved with the gate or one L42/L44 already missed v R59; the like-for-like clause, arm A v R91 arm A (gate off, no FF), is 40/40 (scorecard x1.00/x1.00), iStall=0 on 90/90, pitchFF follows the arm, and exposure holds on 10/10 keys per up leg. Scored as if the control held it FAILS, n 4 v 4 (Darkreach 2 v 4, PROVISIONAL on that lane only): up-leg tail |elevErr| x0.23/x0.26 (<= 0.6 on 10/10 keys) passes, but down-leg do-no-harm fails on EW1 obDR (x1.29) and CAS1 obDL (x1.34), and stability misses (1) 22, (2) 3, (3) 13, (4) 21, (6) 5 cells; product scorecard B v A x0.86 / x1.00. The up-leg rocking is the feed-forward's, not the gate's: with the gate off in both arms Fighter1 obUR bank oscillation goes 3.2 [2.7-3.4] -> 7.0 deg (0.2-0.5 Hz share 0.03 -> 0.26) and Multirole1 obUR 2.4 -> 6.1 deg, a larger increment than with the gate on (5.2 -> 7.8/8.1 deg), so v3 must not ship (LAW-LEDGER L48)."
     },
     {
       "id": "B44",
-      "status": "analysed",
       "approvedBy": "Claude, day delegation 2026-12-22 (pipeline/OVERNIGHT.md); no new code, discriminator re-fly of B42",
       "queue": "e13-pti-dw-ng",
       "timeScale": 3,
@@ -1094,11 +1093,17 @@
       "unblocks": "the up-leg roll-coupling lever (if FF-specific) or a roll/azimuth-loop item (if any lag cut rocks)",
       "dependsOn": "B43",
       "rank": 1,
+      "head": "aee8793",
+      "startedUtc": "2026-12-22T03:29:14.9111187Z",
+      "run": "R94",
+      "summary": "debugtests\\archive\\R94-20261222\\autorun-summary.txt",
+      "status": "analysed",
+      "finishedUtc": "2026-12-22T03:35:17.5298122Z",
       "verdict": "INCONCLUSIVE as written, PROVISIONAL: arm A has n 3 on every key (replicate 2, an A replicate, dropped on CLOCK, hitch 15%; replicates 3-9 clean, hitch <= 0.9%), Darkreach 1 v 4. Controls pass: (a) arm A v R93 A and v R91 A 40/40 each (scorecard A v R93 A x1.00/x1.00), (b) pitchFF=0 and iStall=0 on 90/90 with pitchInt following the arm, (c) exposure 9/10 obUL and 8/10 obUR, (d) the v1.0.11 columns are non-null on 90/90 captures and ffP = 0 on every row, with tail |coordPull| on the up legs 0.05-0.23 on Fighter1/Multirole1/SmallFighter1/VTOLTrainer1, <= 0.02 on the other four and 0 on COIN/trainer. LAG-CUT CAUSES IT holds on 0 of 2 key cells: Fighter1 obUR bank oscillation goes 2.65 [2.57-3.06] -> 7.19 deg (the feed-forward's R93 arm B 6.98), but its 0.2-0.5 Hz share only 0.12 -> 0.19, short of A + 0.15; Multirole1 obUL goes 4.57 -> 4.45 deg, share 0.09 -> 0.10 (feed-forward 5.68). FEED-FORWARD-SPECIFIC fails because Fighter1 is 4.1 deg past A's range and the up-leg lag cut is x0.82/x0.71 against x0.62. As information, the standard clauses read HARM (EW1 obDR x1.07, CAS1 obDL off x1.05) with stability cells (1) 7, (2) 7, (3) 7, (4) 9, (6) 4, and the scorecard B v A reads x0.97 / x1.00. Fighter1 rocks as hard on a x0.95 lag cut as on the feed-forward's x0.26, and the rocking is in the roll loop (0.5-1.5 Hz outR 0.064 -> 0.141, azErr 0.12 -> 0.54 deg; outP, iPitch and coordPull flat), so the next step is a roll/azimuth-loop item on Fighter1's 0.53 Hz up-leg limit cycle, not a feed-forward fix (LAW-LEDGER L49)."
     },
     {
       "id": "B45",
-      "status": "proposed",
+      "status": "approved",
       "queue": "sweep-r25;sweep-r45c",
       "timeScale": 2,
       "backlog": "LAW-LEDGER D13 (ESTABLISHED standing banked-track lag) and L24/L28/L31 (the lag returns with PitchRateFeedForward OFF since v1.0.9: body-vertical 0.71-1.46 deg at 2.5 deg/s, 1.08-3.90 deg at 4.5 deg/s corner, R76/R81 arm A); LAW-CHARACTERIZATION s7 #84 (roll-in climb, L38 'pull-driven', L40 'coordinating pull scaled by yaw weakness'). First use of the v1.0.11 recorder columns (pErrTerm, coordPull, ffP, yawAssistW; IMPROVEMENTS #3) on a sustained turn. Both cards are shipped and armless (armToggle none), flown verbatim: sweep-r25 (2.5 deg/s, 250 m/s, 8 keys, count 16, last flown R57 on v1.0.7) and sweep-r45c (4.5 deg/s, 1.0x FBW corner, 10 keys, never flown under its own tag; R81 arm A is the same geometry). No new card. Planner pre-check (reconstructed coordPull = 0.8*|sin tBankE|*clamp01(|azErr|/2)*assist from R76/R81 arm A tail rows): coordPull ~0.20 against a total outP of only -0.11..-0.13 on six keys, and exactly 0 on Darkreach and EW1 (assist 0) where the world sag is largest, so the remainder (error term plus the absolute pitch-rate damping the ChaseController PitchRateFeedForward comment says 'opposes the very rate the turn needs') is net nose-DOWN. Note the PITCH ANTI-OVERSHOOT BRAKE (v0.25, PitchBrake 0.35) ramps in as off -> 0 and is documented to 'vanish once the nose stops turning', but in a banked turn the nose never stops turning. The new columns decide it exactly",
@@ -1112,11 +1117,12 @@
       "risk": "L",
       "costMin": 9,
       "unblocks": "the banked-track lag lever without the marker rate (L48 rocking): if DAMPING, damp pitchRate relative to the turn's own state-derived pitch rate g*sin(bank)*tan(bank)/V (bank flown, V, g; no marker, no constant); if STARVED, a physically sized coordinating pull (that same rate over the probed omegaMax, not the 0.8*sin(bank) stick with its azErr taper); and the #84 roll-in lever",
-      "rank": 1
+      "rank": 1,
+      "approvedBy": "Claude, day delegation 2026-12-22 (pipeline/OVERNIGHT.md); no new code"
     },
     {
       "id": "B46",
-      "status": "proposed",
+      "status": "approved",
       "queue": "oblique-28",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #82 (below-nose targets close slowly; all three BelowSuppressClosureGate versions FAILED, v3 on the released roll-out's roll crossings, L34) and LAW-LEDGER O1 ('what arrests the down leg?'), L21-L23 (R62: obDL28 time to 2 deg 9.3-11.6 s against 3.0-3.9 s on its mirror obUR28 on EW1/FastBomber1/Fighter1/Multirole1/SmallFighter1/VTOLTrainer1; the suppressed hang leaves a +0.02-0.05 push against a -0.43 pull on the mirror) and L39 (CoordPullFlownBank made the down legs x0.79-0.96 faster and the up legs slower: 'the target-bank pull was a nose-up bias'). Planner pre-check on R62 rows (tSeg 0.5-4, off > 2 deg), reconstructing coordPull = 0.8*|sin tBankE|*clamp01(|azErr|/2)*assist: on obDL28 the five slow lanes with assist 1 carry coordPull 0.55-0.61 nose-up while outP is still a PULL (-0.09..-0.16) with the target 13-15 deg BELOW the nose, bank 59-65 deg, bSup 0.81-0.83; on Darkreach and EW1 (assist 0, coordPull 0) outP is +0.04 / -0.02. So the coordinating pull may be cancelling the error term's pushover. Reconstruction is approximate (pErrTerm itself is not reconstructable from the pre-v1.0.11 columns); the v1.0.11 columns decide it. oblique-28 is shipped and armless (armToggle none), flown verbatim; last flown R62 on v1.0.7, so this is also its v1.0.11 re-baseline. No new card",
@@ -1130,11 +1136,12 @@
       "risk": "L",
       "costMin": 8,
       "unblocks": "the next #82 lever, aimed at the measured brake instead of the suppressor (all three suppressor gates failed): if the PULL, fade the coordinating pull with the target's body-vertical sign (no pull while the target is below the lift vector; state only, one law); if the error term is STARVED, the pEff/qSched path (L2/L25); and O1",
-      "rank": 2
+      "rank": 2,
+      "approvedBy": "Claude, day delegation 2026-12-22 (pipeline/OVERNIGHT.md); no new code"
     },
     {
       "id": "B47",
-      "status": "proposed",
+      "status": "approved",
       "queue": "e14-aoa-floor-r45c",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #45 (AoA-schedule authority; the absolute schedFloor 0.3 decides an outcome across a 27 -> 10 deg ceiling range) and LAW-LEDGER L3 (PLAUSIBLE ONE-LAW violation), K3 (the law's response to a non-responding plant is a graded stand-down). Control/AoaSchedFloorRelative is armed since v1.0.5 and is the only (A/B lever) in Cfg.cs with no capture in captures.db (every other lever has 90-1332). ON: floor = clamp01(aoaFade/aoaCeil) = 0.47 at alphaLimiter 10 (COIN, Darkreach, EW1, trainer), 0.34 CAS1, 0.31 FastBomber1/VTOLTrainer1, 0.28 SmallFighter1, 0.26 Fighter1/Multirole1. Planner pre-check (estimated from |aoa|/ceiling on each battery card's arm A): the schedule binds only on Darkreach on this geometry (R81, 65 pct of rows, mean schedule 0.835, estimated mean change +0.04), nowhere else. Card e14-aoa-floor-r45c = e9v2-pitch-ff-r45c verbatim with armToggle -> Control/AoaSchedFloorRelative, tag turn360r45cpf -> turn360r45casf",
@@ -1148,7 +1155,8 @@
       "risk": "M",
       "costMin": 7,
       "unblocks": "closing #45 either way (battery or idle-in-envelope), and a measured false-positive rate for the clause set every verdict now rests on",
-      "rank": 3
+      "rank": 3,
+      "approvedBy": "Claude, day delegation 2026-12-22 (pipeline/OVERNIGHT.md); no new code"
     }
   ]
 }
