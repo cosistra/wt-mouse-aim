@@ -1382,7 +1382,6 @@
     },
     {
       "id": "B56",
-      "status": "approved",
       "timeScale": 3,
       "question": "Does one lift vector driving roll and pitch remove the stalled seconds on down targets across the 10 fixed-wing airframes, without slowing the up legs or starting a bank oscillation a pilot would feel?",
       "impact": "H",
@@ -1397,11 +1396,16 @@
       "approvedBy": "Maintainer, chat 2026-12-22 ('keep running this pipeline ad nauseum')",
       "rank": 1,
       "evidence": "R106, R107 (flown), 10-airframe sim with 100 ms extra lag (offline)",
-      "backlog": "LAW-CHARACTERIZATION s7 #82. Fourth build of LiftVectorLaw (d6eb41c), after B54 (LAW-LEDGER L58) wallowed on down-right drift legs. Changed since: in a real turn the bank target runs smoothly through 90 deg; bank and roll react more gently near the target; the turn's pull gives way to a target sinking away."
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Fourth build of LiftVectorLaw (d6eb41c), after B54 (LAW-LEDGER L58) wallowed on down-right drift legs. Changed since: in a real turn the bank target runs smoothly through 90 deg; bank and roll react more gently near the target; the turn's pull gives way to a target sinking away.",
+      "head": "6a31ab2",
+      "startedUtc": "2026-12-22T12:16:25.9384438Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R109-20261222\\autorun-summary.txt",
+      "run": "R109",
+      "finishedUtc": "2026-12-22T12:34:22.8503747Z"
     },
     {
       "id": "B57",
-      "status": "approved",
       "timeScale": 3,
       "question": "On the moves that felt anemic by hand, does LiftVectorLaw remove the stalled seconds, and does it follow the dragged marker at least as closely as the shipped law?",
       "impact": "H",
@@ -1416,7 +1420,13 @@
       "approvedBy": "Maintainer, chat 2026-12-22 ('keep running this pipeline ad nauseum')",
       "rank": 2,
       "evidence": "R106, R107 (flown), 10-airframe sim with 100 ms extra lag (offline)",
-      "backlog": "LAW-CHARACTERIZATION s7 #82. Fourth build of LiftVectorLaw (d6eb41c), after B55 (LAW-LEDGER L58) wallowed on down-right drift legs. Changed since: in a real turn the bank target runs smoothly through 90 deg; bank and roll react more gently near the target; the turn's pull gives way to a target sinking away."
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Fourth build of LiftVectorLaw (d6eb41c), after B55 (LAW-LEDGER L58) wallowed on down-right drift legs. Changed since: in a real turn the bank target runs smoothly through 90 deg; bank and roll react more gently near the target; the turn's pull gives way to a target sinking away.",
+      "head": "6a31ab2",
+      "startedUtc": "2026-12-22T12:34:23.5673094Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R110-20261222\\autorun-summary.txt",
+      "run": "R110",
+      "finishedUtc": "2026-12-22T12:44:24.5896421Z"
     }
   ]
 }
