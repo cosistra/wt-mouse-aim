@@ -228,7 +228,7 @@ namespace NuclearOptionMouseAim
         // through the ±180 wrap, and the measured roll response (rad/s per unit of roll stick).
         private bool  _lvOver, _lvSteep, _lvFar, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
         private float _lvT = 9f, _lvSign, _rollAuth = 2f;
-        private float _lvElPrev = -9f, _lvElRate; // marker elevation (rad; -9 = none yet) and its filtered rate
+        private float _lvElPrev = -9f, _lvElRate, _lvSink; // marker elevation (rad; -9 = none yet), its filtered rate, and that rate with its downward peaks held
         private float _omegaMaxNow;      // rad/s: Apply's achievable-turn cap, after the AoA-margin cut
         private float _aoaRoomNow = 1f;  // that cut itself: 1 = full pull available, 0 = at the alpha ceiling
         private float _aimAzRateFilt;
@@ -712,7 +712,7 @@ namespace NuclearOptionMouseAim
                 _headingRateFilt = 0f; _tBankSlewed = 0f; // fresh heading-rate lead (v0.51) + bank-target slew (v0.54)
                 _eAlignSlew = 0f; // v0.61: clear cross-engagement carry (was a persistent static → stale seed on re-engage)
                 _phiRateFilt = 0f; _prevPhiValid = false; // v0.85: no bearing-rate lead across the engage gap
-                _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = 0f; _lvSign = 0f; _rollAuth = 2f; // fresh lift-vector mode (#82)
+                _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = _lvSink = 0f; _lvSign = 0f; _rollAuth = 2f; // fresh lift-vector mode (#82)
                 _alphaSchedFilt = 1f; // fresh AoA-utilization demand schedule (v0.59)
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
@@ -2007,7 +2007,7 @@ namespace NuclearOptionMouseAim
             bool lift = !_collective && _rpsRefNow > 1e-3f && vMag > 1f && !float.IsInfinity(_omegaMaxNow)
                         && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive) && Arm(Cfg.LiftVectorLaw);
             _lvOn = lift;
-            if (!lift) { _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = 0f; _lvSign = 0f; }
+            if (!lift) { _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = _lvSink = 0f; _lvSign = 0f; }
             else assist = 0f; // no coordinating pull and no yaw fade: the lift vector owns the turn
 
             // PITCH — identical to Legacy.
@@ -2367,7 +2367,7 @@ namespace NuclearOptionMouseAim
             const float kVert = 1.3f, kErr = 1.5f;     // 1/s: wanted closure rate per unit of error
             const float vertLead = 0.35f;              // s, lead on the vertical error (same tau as the heading-rate filter)
             const float slew = 120f;                   // deg/s
-            const float switchGain = 0.7f;             // the other mode must be 30 % faster before it takes over
+            const float switchGain = 0.7f;             // rolling over must be 30 % faster before it takes over
             float gv = G / vMag;
             Vector3 f = t.forward, u = t.up, r = t.right;
 
@@ -2395,7 +2395,10 @@ namespace NuclearOptionMouseAim
             float el = Mathf.Asin(Mathf.Clamp(aim.y, -1f, 1f));
             if (_lvElPrev > -9f) _lvElRate += dt / (0.35f + dt) * ((el - _lvElPrev) / dt - _lvElRate);
             _lvElPrev = el;
-            float sink = _lvSteep ? Mathf.Clamp(_lvElRate, -0.5f * _omegaMaxNow, 0f) : 0f;
+            // Once rolled over it is forgotten over 1.5 s: a hand moves in bursts, and in the pauses between them the aircraft started
+            // rolling upright and had to come back (R120 fineHE2a, Fighter1). Only then: a stale rate must not start a roll-over.
+            _lvSink = _lvOver ? Mathf.Min(_lvElRate, _lvSink + dt / (1.5f + dt) * (_lvElRate - _lvSink)) : _lvElRate;
+            float sink = _lvSteep ? Mathf.Clamp(_lvSink, -0.5f * _omegaMaxNow, 0f) : 0f;
             Vector3 lift = eDir * (vMag * rate) + upP * (G + vMag * sink);          // roll-and-pull lift
             turnRate = 0f;
 
@@ -2453,8 +2456,7 @@ namespace NuclearOptionMouseAim
             bool sideways = Mathf.Abs(px) > minLift && Mathf.Abs(px) > -py; // mostly lateral: only banked lift can do it
             if (_lvOver)
             {
-                if ((py > minLift && (ly > minLift || !sideways)) || (_lvT > 2f / pMax && tUp < switchGain * tOver && !sideways))
-                { _lvOver = false; _lvT = 0f; }
+                if (py > minLift && (ly > minLift || !sideways)) { _lvOver = false; _lvT = 0f; }
             }
             // `sideways` needs no py test: with a target far to the side and slightly low, py stays above minLift while ly
             // does not, and requiring both left the aircraft wings-level with no turn at all. The margin only has to stop

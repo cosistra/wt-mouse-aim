@@ -196,10 +196,10 @@ class ShippedLaw(Front):
 class LiftVectorLaw(Front):
     """Port of ChaseController.LiftVector + its stick lines (Control/LiftVectorLaw, #82). Change the C# and this together.
     steep=0,wide=0,far=0 is the build the maintainer flew in R108; far=0 the one of R111/R112;
-    sink=0 the one of R114; cap=0,sgn0=0,bias=0.7 the one of R116."""
+    sink=0 the one of R114; cap=0,sgn0=0,bias=0.7,rel=0,quick=1 the one of R116; rel=0,quick=1 the one of R120."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85):
-        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB=steep,wide,far,sink,cap,sgn0,bias;s.elP=None;s.elR=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1.5,quick=0):
+        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ=steep,wide,far,sink,cap,sgn0,bias,rel,quick;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -212,7 +212,8 @@ class LiftVectorLaw(Front):
         e=unit(ac) if dot(ac,ac)>1e-10 else u;upP=add((0.,1.,0.),f,-f[1]);cp=math.sqrt(dot(upP,upP));bank=math.atan2(-r[1],u[1])*R2D
         rate=min(1.5*off,om);el=math.asin(cl(aim[1],-1,1))
         if s.elP is not None: s.elR+=dt/(.35+dt)*((el-s.elP)/dt-s.elR)
-        s.elP=el;fy=cl(s.elR,-.5*om,0.) if s.kD and s.dn else 0.;L=add(tuple(V*rate*x for x in e),upP,G+V*fy);body=lambda v:math.atan2(dot(v,r),dot(v,u))*R2D
+        s.elH=min(s.elR,s.elH+dt/(s.kR+dt)*(s.elR-s.elH)) if s.kR and s.over else s.elR
+        s.elP=el;fy=cl(s.elH,-.5*om,0.) if s.kD and s.dn else 0.;L=add(tuple(V*rate*x for x in e),upP,G+V*fy);body=lambda v:math.atan2(dot(v,r),dot(v,u))*R2D
         if cp<.1:
             s.tb=cl(bank,-72,72);return s.tb,(s.wrap(body(L)) if deg>6 else 0.),0.
         uh=tuple(x/cp for x in upP);rh=cross(uh,f);ex,ey=dot(e,rh)*off,dot(e,uh)*off;near=1-c01((deg-3)/5)
@@ -229,7 +230,7 @@ class LiftVectorLaw(Front):
         to=abs(dang(bank,bo))*D2R/pm+.35+off/max(om,.05)+.5*abs(bo)*D2R/pm
         tu=abs(dang(bank,bu))*D2R/pm+max(0.,-ey)/((2+cp if s.kB>.7 else 3)*gv)+abs(ex)/(1.5*gv);side=abs(px)>ml and abs(px)>-py
         if s.over:
-            if (py>ml and (ly>ml or not side)) or (s.T>2/pm and tu<.7*to and not side): s.over=False;s.T=0.;s.tb=cl(bank,-72,72)
+            if (py>ml and (ly>ml or not side)) or (s.kQ and s.T>2/pm and tu<.7*to and not side): s.over=False;s.T=0.;s.tb=cl(bank,-72,72)
         elif ly<ml and s.T>.3/pm and (side or (py<ml and deg>6 and to<(s.kB if s.T>2/pm else .7)*tu)): s.over=True;s.T=0.;s.sg=0.
         def own():
             if u[1]<=0: return 0.

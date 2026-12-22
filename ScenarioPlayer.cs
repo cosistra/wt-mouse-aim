@@ -2123,12 +2123,6 @@ namespace NuclearOptionMouseAim
         // re-derivation is already looking at the wrong set. Do NOT move `xform` alongside `rb` in
         // the loop below — that is the mixed scheme, which is precisely what R36 flew — and do not
         // reintroduce either graveyard entry above.
-        // Each AeroPart differences its OWN velocity too, for impact damage when two parts touch (`AeroPart.OnCollisionEnter`).
-        // Left stale, a reset that cut 100 m/s read as a crash: Darkreach lost a part in ~1 of 8 such resets against 2 of 349
-        // at unchanged speed, CargoJet1 in 6 of 6 (R119). There is no zero escape hatch here, so it gets the new velocity.
-        private static readonly System.Reflection.FieldInfo PartVelPrev =
-            typeof(AeroPart).GetField("velocityPrev", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-
         internal static void MoveAssembly(Aircraft ac, Rigidbody rb, Quaternion dRot, Vector3 pivot,
                                           Vector3 dPos, Quaternion rot1, Vector3 vel)
         {
@@ -2138,7 +2132,6 @@ namespace NuclearOptionMouseAim
             for (int i = 0; i < n; i++)
             {
                 var pr = parts[i] != null ? parts[i].rb : null;
-                if (parts[i] is AeroPart) PartVelPrev?.SetValue(parts[i], vel);
                 if (pr == null || pr == rb) continue;          // root, or merged onto it
                 pr.position        = pivot + dRot * (pr.position - pivot) + dPos;
                 pr.rotation        = dRot * pr.rotation;
