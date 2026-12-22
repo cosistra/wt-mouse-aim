@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Flies the moves that have rocked real aircraft on the ten fitted airframes. Exit 1 if the law under test rocks again.
+"""Flies the moves that have rocked real aircraft on the twelve fitted airframes. Exit 1 if the law under test rocks again.
 
     python debugtests/sim/moves.py [LAW ...] [-j 8]     # LAW as in battery.py; default: lift. Use -j 1 while the game runs.
     python debugtests/sim/moves.py shipped lift:steep=0,wide=0 lift
@@ -21,7 +21,7 @@ from plantsim import *
 import stall
 
 CARDS = os.path.join(HERE, "..", "..", "cards")
-LIMIT = {"drift": 0, "steep": 45, "wide": 0, "dive": 0}       # rocking legs of 360; bank reversals of 40 deg or more in 80 moves (R108 build: 116)
+LIMIT = {"drift": 0, "steep": 54, "wide": 0, "dive": 0}       # rocking legs of 432; bank reversals of 40 deg or more in 96 moves (R108 build: 116 in 80)
 
 
 def fly(law, P, V, marker, T, lag, start=(0., 0.), settle=180, until=None):
@@ -80,9 +80,9 @@ def job(a):
         if r is None: return a, None
         return a, reversals(r[0], 40.), next((i / 60 for i, o in enumerate(r[1]) if i > 30 and o < 3), 16.)
     if suite == "dive":
-        r = fly(law, P, c[0] * P["Vc"], lambda t: (180, -80), 9, c[1], (0., -60.), settle=0, until=3.)
+        r = fly(law, P, c[0] * P["Vc"], lambda t: (180, -80), 15, c[1], (0., -60.), settle=0, until=3.)
         if r is None: return a, None
-        t = next((i / 60 for i, o in enumerate(r[1]) if i > 30 and o < 3), None); return a, int(t is None), t or 9.
+        t = next((i / 60 for i, o in enumerate(r[1]) if i > 30 and o < 3), None); return a, int(t is None), t or 15.
     card = json.load(open(os.path.join(CARDS, c[0] + ".json"), encoding="utf-8")); m, T = card_marker(card)
     r = fly(law, P, card["startSpeedCorner"] * P["Vc"], m, T, c[1], settle=0)
     if suite == "wide" and r is not None:
