@@ -348,3 +348,10 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
 - Causes behind L57, reproduced offline (scratch `lift/dw.py`, `lift/tt.py`): (1) the `sideways` entry to rolled-over mode has
   no minimum error, so a 1-2 deg miss flips it; (2) `Darkreach` in the 4.5 deg/s turn is alpha-limited and spends its lift climbing
   back to the marker, so it banks 35-45 deg where the shipped law banks 60.
+- **CURRENT STATE, handoff (2026-12-22 13:26 local), supersedes the ones above.** B54 (drone cards + `e17-lift-wide`) then B55
+  (`hand-down;hand-down2;hand-track`) are flying on the third `LiftVectorLaw` build (merged at bca8f37). The runner is a background task of
+  the session that launched it. The maintainer waits for a PushNotification saying the game is free, then hand-flies `LiftVectorLaw` off/on
+  in F1 (public build with the lever is installed; the runner puts it back after the batch).
+  Next: `stall.py <RUN> --card <card>` per card; judge by the rows' own rules (`osc` and the new `swngs` column); record in `LAW-LEDGER.md`,
+  the batch index and the queue; fix and fly again. Open: `Darkreach` turn lag only partly fixed in the sim (9.7 to 8.0 deg, shipped 6.9).
+  If the session was cleared, resume with: "read the last entry of pipeline/OVERNIGHT.md and carry on with the pipeline".
