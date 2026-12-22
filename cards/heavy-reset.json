@@ -1,0 +1,55 @@
+{
+  "name": "heavy-reset",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "CargoJet1, Darkreach, EW1",
+  "count": 3,
+  "note": "HARNESS CHECK, not a law test: does a reset that cuts 50 m/s or more still cost a heavy airframe a part (Darkreach ~1 of 8, CargoJet1 6 of 6 in R119)? Full throttle and two down-diagonals so every reset has a speed to cut. armToggle is there because every card declares one.",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 11,
+  "armToggle": "Control/LiftVectorLaw",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "obDR28lv",
+      "dur": 20,
+      "az": 19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obDL28lv",
+      "dur": 20,
+      "az": 0.0,
+      "el": -19.8
+    }
+  ]
+}
