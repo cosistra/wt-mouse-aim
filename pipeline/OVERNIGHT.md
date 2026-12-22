@@ -168,3 +168,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   (L35 addendum): EW1's roll-in "over-pull" is mostly the body-vertical metric — both arms climb ~2 deg above target in
   world elevation on the roll-in; arm A's azimuth lag masked it. FF adds ~0.2 deg. Default stays ON. Planner restocking
   with the roll-in climb as priority 1.
+- 02:54 Planner restocked (B29-B31). Roll-in climb is real but only on slow rollers at corner (EW1 3.0 s to 80%
+  bank, climbs 1.94 deg; Darkreach 5.1 s, 1.38 deg; fast rollers ~0): the pitch pull arrives before the bank. B29
+  (no code, same 4.5 deg/s turn at 250 m/s where EW1 rolls fast) approved and flying; it gates the RollEffNorm lever
+  rows B30/B31, which stay proposed.
