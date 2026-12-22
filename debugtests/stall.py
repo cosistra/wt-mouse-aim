@@ -117,29 +117,33 @@ def achievable(x, pr):
 def unfold(s):
     """Continuous bank (deg) from the asin(right.y) column. The column peaks at 90 - |nose pitch|, not at 90, so picking
     b or 180-b row by row misses the crossing whenever the nose is up or down. rollRate carries the estimate over the
-    top instead; below 55 deg, where the two readings are far apart, the nearer one pulls it back (0.3 s, no drift)."""
-    sg = 1 if sum((b["bank"] - a["bank"]) * a["rollRate"] for a, b in zip(s, s[1:]) if abs(a["bank"]) < 45) >= 0 else -1
-    out = [s[0]["bank"]]
-    for a, b in zip(s, s[1:]):
-        dt = b["t"] - a["t"]
-        want = out[-1] + sg * math.degrees((a["rollRate"] + b["rollRate"]) / 2) * dt
-        near = min((q + 360 * round((want - q) / 360) for q in (b["bank"], 180 - b["bank"])), key=lambda q: abs(q - want))
-        out.append(want + (dt / (0.3 + dt) * (near - want) if abs(b["bank"]) < 55 else 0.0))
-    return out
+    top instead; below 55 deg, where the two readings are far apart, the nearer one pulls it back (0.3 s, no drift).
+    Both are + for right wing down (R62-R105, every airframe). Never infer the sign per leg: past 90 deg it reads inverted.
+    A leg can also start past 90, so both starts are tried and the one the readings disagree with least is kept."""
+    def run(b0):
+        out, miss = [b0], 0.0
+        for a, b in zip(s, s[1:]):
+            dt = b["t"] - a["t"]
+            want = out[-1] + math.degrees((a["rollRate"] + b["rollRate"]) / 2) * dt
+            near = min((q + 360 * round((want - q) / 360) for q in (b["bank"], 180 - b["bank"])), key=lambda q: abs(q - want))
+            pull = dt / (0.3 + dt) * (near - want) if abs(b["bank"]) < 55 else 0.0
+            out.append(want + pull); miss += abs(pull)
+        return miss, out
+    b = s[0]["bank"]
+    return min(run(b), run(180 - b if b >= 0 else -180 - b), key=lambda r: r[0])[1]
 
 
 def load_factor(s, bank):
     """Signed lift / weight per row: path acceleration + gravity, along the body-up the unfolded bank gives.
     Uses the velocity frame, so it is off by cos(AoA) and a little sideslip; [] without velocity columns."""
     if any(x.get("velX") is None for x in s): return []
-    sg = 1 if sum((b - a) * x["rollRate"] for a, b, x in zip(bank, bank[1:], s)) >= 0 else -1   # + = right wing down
     out = []
     for i in range(len(s)):
         a, b = s[max(0, i - 2)], s[min(len(s) - 1, i + 2)]; dt = b["t"] - a["t"]
         acc = [(b[k] - a[k]) / dt for k in ("velX", "velY", "velZ")]; acc[1] += G
         v = [s[i][k] for k in ("velX", "velY", "velZ")]; V = math.hypot(*v) or 1.0; f = [k / V for k in v]
         h = math.hypot(f[0], f[2]) or 1e-6; rh = (f[2] / h, 0.0, -f[0] / h)
-        up = (f[1] * rh[2], f[2] * rh[0] - f[0] * rh[2], -f[1] * rh[0]); q = math.radians(sg * bank[i])
+        up = (f[1] * rh[2], f[2] * rh[0] - f[0] * rh[2], -f[1] * rh[0]); q = math.radians(bank[i])
         out.append(sum(c * (math.cos(q) * u + math.sin(q) * r) for c, u, r in zip(acc, up, rh)) / G)
     return out
 
@@ -382,6 +386,9 @@ def selftest():
         s = synth(lambda t: 1.0, dt, bank=over)
         for x in s: x["bank"] = math.degrees(math.asin(math.sin(math.radians(x["bank"])) * math.cos(math.radians(20))))
         assert max(x["bank"] for x in s) < 71 and near(max(unfold(s)), 125, 9) and not oscillation(s), (dt, max(unfold(s)), oscillation(s))
+    # a leg flown mostly past 90 deg: a sign guessed per leg inverted here (R105 hand-down reversal)
+    s = synth(lambda t: 1.0, bank=lambda t: 60 + 70 * min(1.0, t / 0.6) + 15 * min(1.0, t / 6)); u = unfold(s)
+    assert near(u[-1], 145, 9) and not oscillation(s), (u[-1], oscillation(s))
     f = feel([dict(x, velX=0.0, velY=0.0, velZ=200.0, alt=3000.0) for x in synth(lambda t: 1.0, bank=lambda t: 60 * min(1, t))])
     assert near(f["nmin"], 0.5, 0.02) and f["neg"] == 0 and f["over"] == 0 and near(f["fine"], 60, 1), f   # level at 60 deg: 0.5 of weight along body-up
     f = feel([dict(x, velX=0.0, velY=-2 * G * x["t"], velZ=200.0, alt=0.0) for x in synth(lambda t: 1.0, bank=lambda t: 1.0, T=1.0)])
