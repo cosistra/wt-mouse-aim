@@ -144,3 +144,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - 02:23 Planner restocked with three do-no-harm checks of the v1.0.8 default, no code: B26 (track at 0.80x
   corner), B28 (4.5 deg/s track at corner, 10 airframes), B27 (28 deg steps below corner; also re-checks R68).
   All approved; runner flying B26 -> B28 -> B27.
+- 02:31 B26/R80 and B28/R81 FLAGGED, CLOCK only: stalls on rec 1-5 (the session's first replicate, which X27
+  excludes; worst frame ~0.55 s), all captures in, 0 exceptions. The runner stopped on its two-non-ok rule. Not a
+  retry: analysts check the flagged recs are unscored; runner restarted for B27, which had not flown. Darkreach R81
+  rec 70 damage abort noted for the analyst.
