@@ -195,3 +195,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   pull replaces what the lever removes within ~0.5 s. Lever PARKED (default OFF; B33 also failed it). Roll-in climb
   stays a characterised §7 #84 item; no further guess-levers on it tonight. Planner asked to restock from the wider
   backlog.
+- 03:32 Planner restocked from the wider backlog (B34-B36, no code). Approved and flying: B34 (v1.0.8 default
+  on the oblique drift card, the most player-like card, last flown on v1.0.7) and B36 (inert on 12 deg steps at
+  corner). B35 (IntegralStallGate A/B, never measured on fixed-wing) held until B34 shows whether the gate still acts
+  with the feed-forward on. B30/B31 re-ranked 4/5, not approved.
