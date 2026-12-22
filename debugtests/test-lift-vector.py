@@ -52,7 +52,7 @@ class Law {
     LiftVector(t,l,V,Mathf.Atan(w*V/G)*Mathf.Rad2Deg,q,y,Dt,out float d,out float turn);
     float fb=Mathf.Clamp01(1-off/6),fg=3*(1+2.5f*fb),damp=.25f+.35f*Mathf.Clamp01(1-off/25),bt=Mathf.Clamp01((off-6)/19);
     float tP=-l.y*fg*qS+(q-turn)*damp-turn/rps; tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
-    float tR=Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.2f, tY=l.x*fg*(1-.65f*bt)-y*.25f;
+    float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp(2.5f/Mathf.Max(_rollAuth,.5f),.4f,2f), tY=l.x*fg*(1-.65f*bt)-y*.25f;
     _rollRateFilt+=Dt/(.06f+Dt)*(p-_rollRateFilt); float s=6*Dt;
     oP=Mathf.MoveTowards(oP,Mathf.Clamp(tP,-1,1),s);_outR=Mathf.MoveTowards(_outR,Mathf.Clamp(tR,-1,1),s);oY=Mathf.MoveTowards(oY,Mathf.Clamp(tY,-1,1),s);
     float a=MathF.Atan2(-Vector3.Dot(v,t.up),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg,b=MathF.Atan2(-Vector3.Dot(v,t.right),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg;

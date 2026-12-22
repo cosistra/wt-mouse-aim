@@ -663,13 +663,14 @@ and also asserts those three source properties, none of which fails to compile
 - **(k) `Cfg.LiftVectorLaw` (#82, R100, L53, 2026-12-22 day, default OFF)** — replaces the roll reference and the turn
   terms, not the stages around them. Active only on fixed-wing with an FBW probe (`_rpsRefNow > 0`, `_omegaMaxNow` finite) and
   not in Fly Level. `assist` is zeroed, so `coordPull = 0` and yaw is unfaded; `pullGate = 1`. `LiftVector(...)` builds
-  `L = V·w + g·up` and holds one latch, `_lvOver`. *Upright:* `tan(bank) = lx·ly / max(ly², (0.6g)²)`, with `lx` from
-  Apply's own `bankTR` and `ly = g·cos(pitch) + V·1.3·elevErr` (led 0.35 s), so the target stays finite through zero lift.
+  `L = V·w + g·up` and holds one latch, `_lvOver`. *Upright:* `tan(bank) = lx·max(0, ly) / max(ly², (0.6g)²)`, with `lx` from
+  Apply's own `bankTR` and `ly = g·cos(pitch) + V·1.3·elevErr` (led 0.35 s, rate capped at 0.7 `_omegaMaxNow`), so the target stays finite
+  through zero lift and a push is flown wings-level.
   *Over:* body-up goes onto `L` through any bank and the P term pulls. It enters `_lvOver` when the wanted upward lift is
   under 0.6 g and either the demand is mostly sideways or the time to close is under 0.7× the push's; it leaves when `L`
   points up again. The times use `_rollAuth`, the measured roll rate per stick. The turn's own pitch rate
   `g(n − 1/n)/V`, sized off the smaller of flown and wanted bank (L55) and faded by `ly/g`, goes in as `ffP`. The push is capped at `LiftVectorPushG`. The roll servo uses the
-  `LiftVector` error with 2× `RollDamping`; `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Everything
+  `LiftVector` error with 3× `RollDamping` and the gain scaled by `2.5/_rollAuth` (0.4–2); `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Everything
   after (AoA gates, recovery, output slew, manual override) is shared. Recorder: `bWt` = `_lvOver`, `tBankE` = its target.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
   `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target

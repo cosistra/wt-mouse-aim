@@ -2324,33 +2324,36 @@ namespace NuclearOptionMouseAim
             else _rollRateFilt = rollRate;
             float rollRateF = _rollRateFilt;
 
-            float rollD = Cfg.RollDamping.Value;
+            float rollD = Cfg.RollDamping.Value, rollK = Cfg.RollGain.Value;
             if (lift)
             {
-                // Twice the shipped damping: this reference moves faster than the slewed bank target it replaces.
-                rollErr = Mathf.Clamp(lvRollErr * Mathf.Deg2Rad, -1.5f, 1.5f); rollD *= 2f;
+                // Gain divided by the measured roll response, so every airframe closes bank at the same rate: a fixed
+                // gain rocked Fighter1 (~6 rad/s per stick) +/-45 deg in the 10-airframe sim. Three times the shipped
+                // damping: this reference moves faster than the slewed bank target it replaces.
+                rollErr = Mathf.Clamp(lvRollErr * Mathf.Deg2Rad, -1.5f, 1.5f); rollD *= 3f;
+                rollK *= Mathf.Clamp(2.5f / Mathf.Max(_rollAuth, 0.5f), 0.4f, 2f);
                 _belowSup = 0f; _blendW = _lvOver ? 1f : 0f; // recorder: bWt = rolled over and pulling
             }
-            tgtR = Mathf.Clamp((rollErr - rollRateF * rollD) * Cfg.RollGain.Value, -1f, 1f);
+            tgtR = Mathf.Clamp((rollErr - rollRateF * rollD) * rollK, -1f, 1f);
         }
 
         // LIFT-VECTOR ROLL REFERENCE (LiftVectorLaw, #82). To move the nose at rate w while flying at V the
         // aircraft needs lift per unit mass L = V*w + g*up. Three cases, one vector:
         //   lift needed is upward   -> bank so body-up lies along L (a coordinated turn);
-        //   it is about zero or down -> stay near wings-level and PUSH, or
+        //   it is about zero or down -> stay wings-level and PUSH, or
         //                            -> roll body-up onto L and PULL. The faster by time-to-close wins.
         // The shipped channels sum a horizon-frame bank, a body-frame push and a pull sized off the bank, and they
         // park where the three cancel (R100: 10 deg off, stick ~0). Here pitch only ever closes the error that lies in
         // the plane of symmetry, and roll keeps bringing the error into that plane, so there is no such balance point.
         // Returns the bank target (deg, for the recorder), the signed roll error (deg) and the turn's own pitch rate.
-        // ponytail: gains below come from an offline sim fitted on Fighter1 alone; the 10-airframe batch judges them.
+        // ponytail: gains below come from an offline sim fitted to captures of the 10 airframes; the drone batch judges them.
         private float LiftVector(Transform t, Vector3 local, float vMag, float bankWant, float pitchRate, float yawRate,
                                  float dt, out float rollErrDeg, out float turnRate)
         {
             const float G = 9.81f, minLift = 0.6f * G; // below this upward lift, bank stops turning the aircraft
             const float kVert = 1.3f, kErr = 1.5f;     // 1/s: wanted closure rate per unit of error
             const float vertLead = 0.35f;              // s, lead on the vertical error (same tau as the heading-rate filter)
-            const float pushBank = 25f, slew = 120f;   // deg, deg/s
+            const float slew = 120f;                   // deg/s
             const float switchGain = 0.7f;             // the other mode must be 30 % faster before it takes over
             float gv = G / vMag;
             Vector3 f = t.forward, u = t.up, r = t.right;
@@ -2391,9 +2394,11 @@ namespace NuclearOptionMouseAim
             // Upright: Apply's own lateral demand (bankWant = atan(w*V/g): lead, marker rate and caps included),
             // carried by whatever vertical lift is wanted. The max() keeps it finite and continuous through zero lift.
             float lx = G * Mathf.Tan(Mathf.Clamp(bankWant, -85f, 85f) * Mathf.Deg2Rad);
-            float ly = G * cosPitch + vMag * kVert * eyPred;
-            float cap = ly < 0f ? pushBank : Cfg.MaxBankAngle.Value;
-            float bankUp = Mathf.Clamp(Mathf.Atan(lx * ly / Mathf.Max(ly * ly, minLift * minLift)) * Mathf.Rad2Deg, -cap, cap);
+            // The vertical rate is capped like the lateral one, or a big up-diagonal gets a bank far too shallow. Pushing
+            // is flown wings-level: banking away from the target is right only at negative g, which slow airframes never reach.
+            float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred, -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
+            float cap = Cfg.MaxBankAngle.Value;
+            float bankUp = Mathf.Clamp(Mathf.Atan(lx * Mathf.Max(0f, ly) / Mathf.Max(ly * ly, minLift * minLift)) * Mathf.Rad2Deg, -cap, cap);
 
             // Rolled over: the same demand, but lift may point anywhere.
             float px = Vector3.Dot(lift, rightH), py = Vector3.Dot(lift, upH);

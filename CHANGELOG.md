@@ -7,7 +7,7 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 - **New A/B lever `Control/LiftVectorLaw`, default OFF (law unchanged).** Replaces the bank target, coordinating pull,
   below-nose suppressor and roll-to-align blend with one wanted lift vector, `L = V·w + g·up`. Roll puts body-up on `L`;
-  below the nose it pushes near wings-level or rolls over and pulls, whichever is faster by a live time-to-close estimate.
+  below the nose it pushes wings-level or rolls over and pulls, whichever is faster by a live time-to-close estimate.
   Pitch closes the error in the plane of symmetry and is fed the flown turn's own pitch rate. Pitch P/I/damping, the AoA
   gates, `qSched`, yaw and the output slew are unchanged. Rotorcraft, Fly Level and airframes without a fly-by-wire
   probe keep the shipped law. Why: hand-flown R100 parked ~10° above a target below the nose with push and coordinating
