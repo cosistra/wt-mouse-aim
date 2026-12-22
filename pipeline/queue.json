@@ -1742,24 +1742,6 @@
       "evidence": "R119, R122: CargoJet1 breaks at every reset that cuts its speed",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
       "status": "approved"
-    },
-    {
-      "id": "B71",
-      "status": "proposed",
-      "queue": "bat-lvt-track;bat-lvt-corner;bat-lvt-step;bat-lvt-ob28;bat-lvt-drift;bat-lvt-lo28",
-      "timeScale": 2,
-      "backlog": "Standard battery (pipeline/battery.json) for Control/LiftVectorLaw: the ship gate for a default flip",
-      "question": "Does Control/LiftVectorLaw PASS the standard battery, all six cards?",
-      "needsLever": "Control/LiftVectorLaw merged, default OFF, OFF bit-identical (check before approving).",
-      "control": "Per card: arm A v that template's most recent arm A run on the same law, `python debugtests/clauses.py <RUN> --card <card> --ref <earlier RUN>`, tail |elevErr| within 0.90-1.10x or +/-0.3 deg on >= 80 pct of key-legs; header knob follows the arm on every capture.",
-      "pass": "Per card, `python debugtests/clauses.py <RUN> --card <card>` (the standard clause set, docstring), replicates >= 2 (X27). SHIP = PASS on all six cards. Any FAIL(wobble)/FAIL(harm)/HARM on any card blocks the flip; NULL/NO-GAIN everywhere = the knob buys nothing. A card-specific excuse must be written into this field before the batch flies, never after.",
-      "impact": "H",
-      "evidence": "",
-      "reach": "10 of 10 fixed-wing",
-      "risk": "M",
-      "costMin": 64,
-      "unblocks": "the Control/LiftVectorLaw default decision",
-      "rank": 99
     }
   ]
 }
