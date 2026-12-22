@@ -1221,11 +1221,12 @@
       "unblocks": "with B48, the CoordPullLiftSide battery; a NULL here with a B48 PASS separates the step brake from the sustained down-leg error (O1)",
       "rank": 2,
       "approvedBy": "Claude, day delegation 2026-12-22 (pipeline/OVERNIGHT.md); lever merged in v1.0.12 (4481a82)",
-      "status": "approved"
+      "status": "analysed",
+      "verdict": "VOID as written on exposure (c): 0/7 keys reach |coordPull| B <= 0.3x A (0.38-0.73), because on a sustained track the lever settles inside its own 1 deg fade band. Control v R94 40/40, header clean. Scored anyway it FAILS: down-leg tail |elevErr| x0.75-0.88 (obDL) and x0.66-0.84 (obDR) against <= 0.60, 0/6 slow keys on either leg; up legs worse on 4 keys (EW1 obUR x1.16). Stability fails: clauses.py HARM, 56 cells, Fighter1 obUL rocking 5.3 -> 7.6 deg (the two key cells hold). The error left is body-lateral: the target sits 3-13 deg to the low side of the wing plane while the bank holds its horizon target, so no pitch-only lever closes it. Lever closed, default stays OFF (LAW-LEDGER L54)."
     },
     {
       "id": "B50",
-      "status": "approved",
+      "status": "analysed",
       "queue": "e16-turn-ff-r25;e16-turn-ff-r45c;e16-turn-ff-dw",
       "timeScale": 2,
       "backlog": "LAW-LEDGER D13 (ESTABLISHED standing banked-track lag), L51 (R95/B45: the tail lag is ERROR ALONE, T ~ E, the error a P-only path needs to command the turn's own pitch rate; damping D +0.02 is cancelled by iPitch, the coordinating pull is ~0 in a steady turn), L28/L31 (PitchRateFeedForward v2 removed that lag, x0.00-0.47 at 4.5 deg/s, by feeding the MARKER's rate) and L48/L49 (the marker-rate feed-forward rocks the drift card's up legs, and Fighter1 rocks on any up-leg operating-point change). The B45 analyst's own next step: a feed-forward of the steady-turn pitch rate computed from the aircraft's own state, no marker. LAW-CHARACTERIZATION s7 #83/#84. Body-vertical lag on the shipped law: 0.71-1.45 deg at 2.5 deg/s (sweep-r25), 1.10-1.90 deg at 4.5 deg/s corner, Darkreach 3.98.",
@@ -1240,7 +1241,8 @@
       "costMin": 28,
       "unblocks": "the banked-track lag without the marker rate (#83's successor); if it passes, PitchRateFeedForward can be retired for good",
       "rank": 3,
-      "approvedBy": "maintainer, in chat 2026-12-22 (agreed to the dispatcher list after hand-flying R100); lever merged in v1.0.13 (b46ca79)"
+      "approvedBy": "maintainer, in chat 2026-12-22 (agreed to the dispatcher list after hand-flying R100); lever merged in v1.0.13 (b46ca79)",
+      "verdict": "FAIL, PROVISIONAL (Darkreach drift arm A n 2; the misses are not marginal). Controls and exposure pass on all three cards. The term does remove the steady-turn lag: body-vertical 0.71-1.90 -> 0.00-0.05 deg on 17 of 18 key-cards, Darkreach corner 3.89 -> 1.51 (x0.39), tail |azErr| x0.09-0.44. Cost: roll-in climb misses on 10/10 keys (+0.17-0.67 deg); drift down legs harmed on 7/10 keys (COIN obDL 1.3 -> 8.0 deg, CAS1 x2.2) because it pulls whenever banked, target below or not; Fighter1 obUR rocking 3.2 -> 5.8 deg misses, Multirole1 obUL 5.1 -> 4.5 passes. Stability cells 0 (r25, but peak AoA up > 10 % on EW1 and VTOLTrainer1), 2 (r45c, EW1), 122 (drift); near 80 deg bank the 1/cos(bank) term spikes to -0.9 stick on the three fast jets. No battery, default stays OFF; a reuse must gate it on the target being on the lift side, bound it at high bank and phase it in on the roll-in (LAW-LEDGER L55)."
     }
   ]
 }
