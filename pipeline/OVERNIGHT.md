@@ -309,3 +309,19 @@ maintainer; B35 is moot (its question was answered by B41/L46 and the gate is OF
   lever + three cards are drafted, not applied, in `plans/b50-pitch-turn-ff-patch.py` (git-ignored; run from the repo
   root with the runner idle, then build both, check-architecture, test-arm-schedule, check-card, scorecard
   --selftest). B30/B31 parked, B35 moot: maintainer's call.
+
+# Renewed delegation — 2026-12-22 from ~11:20 local
+
+The maintainer, in chat after hand-flying: "you can keep approving tests". No end time was given. The Allowed / Never
+lists above apply, except that nothing is pushed unless asked. A default flips only on a full `harness/battery.py` PASS.
+Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
+
+## Log
+- R100, hand-flown by the maintainer (`Fighter1`, v1.0.12; archived in `debugtests/archive/R100-20261222-hand`, not
+  indexed): down-diagonal changes feel "completely anemic", with a spot where the law is "completely fighting itself";
+  PitchRateFeedForward ON is nicer on a moving target but overshoots a little and does not help down-right; no wobble at
+  380 m/s. Rows agree: in recording 01 (shipped law, target below, off > 6 deg, marker still) 34 of 45 s close by less
+  than 2 deg in the next second, at median push +0.22 v coordinating pull 0.20, net stick +0.02, 1 g, bank 39 deg.
+- B50 lever merged (v1.0.13, b46ca79, default OFF) and approved; B30/B31/B35 rejected (maintainer agreed). Watch in B50:
+  the term pulls whenever banked, so it can deepen the down-diagonal stall. Its drift-card down-leg HARM clause covers it.
+- An independent review of the whole approach is running (read-only).

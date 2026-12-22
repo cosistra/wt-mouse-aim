@@ -739,7 +739,7 @@
     },
     {
       "id": "B31",
-      "status": "proposed",
+      "status": "rejected",
       "queue": "e10-roll-eff",
       "timeScale": 3,
       "backlog": "Step-regime do-no-harm gate for B30's lever (RollEffNorm), flown first because a raised roll gain on slow rollers is the change most likely to ring the one lightly damped mode the corpus has: LAW-WEAKNESS-MAP W2, Darkreach ~0.35 Hz azimuth/bank mode (zeta ~0.044) on the oblique-6 family only, on no other airframe. Same pattern as B20/B25 for the pitch feed-forward. Card e10-roll-eff = e9v2-pitch-ff verbatim (oblique-6-c geometry, 0.95x corner, 10 lanes, repeat 9) with armToggle Control/PitchRateFeedForward -> Control/RollEffNorm and tags obXX6pf2 -> obXX6rn; PitchRateFeedForward stays at its v1.0.8 default ON on both arms. Mechanism and lever: see B30. No s7 #n yet",
@@ -754,11 +754,12 @@
       "costMin": 6,
       "unblocks": "a RollEffNorm default (B30 PASS + B31 PASS or NULL); if it rings, the lever is dead before the track test",
       "dependsOn": "the lever (main session, after approval); B29's verdict (withdraw if B29 REFUTES the roll-authority reading)",
-      "rank": 4
+      "rank": 4,
+      "rejectedWhy": "maintainer, in chat 2026-12-22 (agreed to the dispatcher list after hand-flying R100): step gate for B30, which is rejected"
     },
     {
       "id": "B30",
-      "status": "proposed",
+      "status": "rejected",
       "queue": "e10-roll-eff-r45c",
       "timeScale": 3,
       "backlog": "Dispatcher priority 1: the roll-in world-elevation climb (L35 dispatcher addendum). R81 rows (sweep-r45c composite, 4.5 deg/s at 1.0x corner, replicates 2-9), per key-arm medians: time to 80 pct of steady bank (t80), measured |rollRate|/|outR| before t80 at |outR| > 0.15 (rollEff), roll-in min world elevErr (tSeg 0-8), and min outP while |bank| < 0.6x steady. Arm A (FF off): EW1 t80 3.00 s, rollEff 0.82 rad/s/stick, elevErr min -1.94, pull -0.31; Darkreach 5.08 s, 0.42, -1.38, -0.12; FastBomber1 2.34 s, 1.40, -0.42, -0.21; the seven others t80 1.36-1.93 s, rollEff 1.88-2.63, elevErr min -0.39..+0.17 (only VTOLTrainer1 below -0.06), pull -0.03..-0.09. EW1 capture 6894 in detail: outR peaks 0.58 at bank 6 deg and decays to 0.31 while bank is 31 deg against tBankE 60, rollRate never exceeds 0.38 rad/s; off passes 1.5 deg at tSeg 1.5 (HOLD -> FINE) and outP goes -0.10 -> -0.33 at bank 22-36 deg, so the pull arrives before the bank and the nose climbs to -1.96 deg by tSeg 3.3. Same keys at 250 m/s and 2.5 deg/s (R76 arm A): rollEff rises with q (EW1 2.35, Darkreach 1.71, fast rollers 3.1-4.5), EW1 t80 1.52 s and no climb (0.00); Darkreach still -0.81 with pull -0.34 at partial bank. Arm B (FF on, the v1.0.8 law) reads -0.23..-0.55 on every fast roller, but that is a STANDING world-elevation offset from tSeg ~2 on (Fighter1 elevErr -0.35 with azErr +0.2 at 57 deg bank, body-vertical ~0: the L31/L35 body-lateral residual projected into elevation), not a roll-in transient. So the ~2 deg roll-in climb is real, confined to slow-rolling airframes at the q where they roll slowly, and the rows point at roll authority (W2: the roll loop has no plant-authority normalisation; the pitch loop has _pitchEff). The lever raises the roll loop's gain where measured roll effectiveness is low, so slow rollers reach bank before the pull builds; a pull-timing gate was considered and not proposed because it trades the climb for a slower turn entry, the opposite of the requirement. Card e10-roll-eff-r45c = e9v2-pitch-ff-r45c verbatim (sweep-r45c: 4.5 deg/s, 40 s, 1.0x corner, 4000 m, throttle 0.70, 10 keys, repeat 9) with armToggle Control/PitchRateFeedForward -> Control/RollEffNorm and tag turn360r45cpf -> turn360r45crn; PitchRateFeedForward stays at its v1.0.8 default ON on both arms, so arm A = R81 arm B's law. No s7 #n yet",
@@ -773,7 +774,8 @@
       "costMin": 7,
       "unblocks": "with B31, a RollEffNorm default; closes the L35 roll-in question and W2's 'build the roll twin of _pitchEff'",
       "dependsOn": "the lever (main session, after approval); B29's verdict (withdraw if B29 REFUTES); best after B31",
-      "rank": 5
+      "rank": 5,
+      "rejectedWhy": "maintainer, in chat 2026-12-22 (agreed to the dispatcher list after hand-flying R100): B29/R83 (L38) shows the roll-in climb is pull-driven, not roll-authority-driven"
     },
     {
       "id": "B32",
@@ -855,7 +857,7 @@
     },
     {
       "id": "B35",
-      "status": "proposed",
+      "status": "rejected",
       "queue": "e12-istall-dw",
       "timeScale": 3,
       "backlog": "An armed lever never flown on a fixed-wing airframe: Control/IntegralStallGate (v0.83, default ON). LAW-LEDGER S3 is why it exists. LAW-CHARACTERIZATION s1 says it 'has never been A/B-ed unsaturated'. Its only arm, R44 rotor-weathervane, read null at n 2 per cell (LAW-LEDGER H7 note). Rows pre-check over every v1.0.7/v1.0.8 card: the share of rows with iGate > 0.2 while off > 8 deg is <= 0.005 on oblique-6-c and the 28 deg family, 0 on every sweep and step card, and 0.13 on ob-dwell-2/e6-pitch-eff, all of it on the DOWN legs. R59 tail: open on 65-86 pct of rows on Fighter1/Multirole1/SmallFighter1/VTOLTrainer1 (EW1 obDL 53 pct), with _iPitch at +0.03..+0.04 mean (push) and a max of 0.095 against the 0.12 cap. Card e12-istall-dw = e6-pitch-eff verbatim with armToggle Control/IntegralStallGate and tags pe -> is",
@@ -870,7 +872,8 @@
       "costMin": 13,
       "unblocks": "either deleting a shipped branch with no fixed-wing evidence, or knowing that the only integral push on a persistent below-nose error is worth keeping",
       "dependsOn": "best flown after B34: its arm B rows say whether the gate still binds with the FF on. If B34 arm B shows the gate open on < 5 pct of DOWN-leg tail rows on every key, reject this row as moot.",
-      "rank": 6
+      "rank": 6,
+      "rejectedWhy": "maintainer, in chat 2026-12-22 (agreed to the dispatcher list after hand-flying R100): answered by B41/R91 (L46); the gate is OFF by default since v1.0.10"
     },
     {
       "id": "B36",
@@ -1221,7 +1224,7 @@
     },
     {
       "id": "B50",
-      "status": "proposed",
+      "status": "approved",
       "queue": "e16-turn-ff-r25;e16-turn-ff-r45c;e16-turn-ff-dw",
       "timeScale": 2,
       "backlog": "LAW-LEDGER D13 (ESTABLISHED standing banked-track lag), L51 (R95/B45: the tail lag is ERROR ALONE, T ~ E, the error a P-only path needs to command the turn's own pitch rate; damping D +0.02 is cancelled by iPitch, the coordinating pull is ~0 in a steady turn), L28/L31 (PitchRateFeedForward v2 removed that lag, x0.00-0.47 at 4.5 deg/s, by feeding the MARKER's rate) and L48/L49 (the marker-rate feed-forward rocks the drift card's up legs, and Fighter1 rocks on any up-leg operating-point change). The B45 analyst's own next step: a feed-forward of the steady-turn pitch rate computed from the aircraft's own state, no marker. LAW-CHARACTERIZATION s7 #83/#84. Body-vertical lag on the shipped law: 0.71-1.45 deg at 2.5 deg/s (sweep-r25), 1.10-1.90 deg at 4.5 deg/s corner, Darkreach 3.98.",
@@ -1235,7 +1238,8 @@
       "risk": "M",
       "costMin": 28,
       "unblocks": "the banked-track lag without the marker rate (#83's successor); if it passes, PitchRateFeedForward can be retired for good",
-      "rank": 3
+      "rank": 3,
+      "approvedBy": "maintainer, in chat 2026-12-22 (agreed to the dispatcher list after hand-flying R100); lever merged in v1.0.13 (b46ca79)"
     }
   ]
 }
