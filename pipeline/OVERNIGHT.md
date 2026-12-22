@@ -249,3 +249,8 @@ default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-his
   8/8, azErr x0.16-0.28) and enters Darkreach's turn more gently (-0.16 v v2's -0.40 deg); FAIL as written on one cell
   (EW1 sd(outP) x1.153, under half a print step, on arm A's own 2 Hz line). Not shipped: the drift card (L44) decides.
   Waiting on B41 analysis and B42.
+- 04:19 B41/R91 analysed: IntegralStallGate (SHIPPED ON since before tonight) = HARM as pre-registered (L46,
+  §7 #85). It cuts the down-leg error x0.79-0.95 but winds up a push it carries into the up leg (_iPitch +0.03..+0.06
+  at up-leg start): reversal overshoot grows on 7 keys (CAS1 obDL 0.63 -> 2.15 deg), and it is ~half of the drift
+  card's up-leg bank rocking (Fighter1 obUR 2.9 -> 5.1 deg). It only binds on this card. Not flipped by me: it is a
+  pre-tonight shipped feature, so turning it off is put to the maintainer (online). L42/L44 were measured on top of it.
