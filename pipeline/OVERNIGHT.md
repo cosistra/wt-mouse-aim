@@ -231,7 +231,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   lag by any means grows the rocking, the problem is the roll/azimuth loop near the cone, not the feed-forward.
 
 ## Resume after /clear (handoff, kept current)
-State at the time of writing: shipped law = **v1.0.9** (PitchRateFeedForward back OFF; same law as v1.0.7 plus
+State at the time of writing: shipped law = **v1.0.10** (PitchRateFeedForward OFF, IntegralStallGate OFF; v1.0.7 plus
 default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-history/INDEX.md`.
 - Feed-forward: v2/v3 both FAIL on the drift card (L42/L44, bank rocking grows); B42 (PitchTrueIntegral on the drift
   card) discriminates "any lag cut wobbles" v "FF-specific" — read its verdict in queue.json / LAW-LEDGER.
@@ -254,3 +254,7 @@ default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-his
   at up-leg start): reversal overshoot grows on 7 keys (CAS1 obDL 0.63 -> 2.15 deg), and it is ~half of the drift
   card's up-leg bank rocking (Fighter1 obUR 2.9 -> 5.1 deg). It only binds on this card. Not flipped by me: it is a
   pre-tonight shipped feature, so turning it off is put to the maintainer (online). L42/L44 were measured on top of it.
+- 04:22 MAINTAINER DECISION (online): IntegralStallGate OFF. **v1.0.10 (a2d23d5)** flips its default OFF;
+  CHANGELOG/ARCH/version synced, both builds + checks green, pushed, DLL snapshotted, harness cfg set false.
+  B42/R92 (PitchTrueIntegral discriminator) flew clean — analyst told its arms carried the gate (confound).
+  B43 (FF v3 on the drift card, gate OFF in both arms; card e9v3-pitch-ff-dw-ng) approved and flying.
