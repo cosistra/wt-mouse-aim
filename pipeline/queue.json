@@ -371,7 +371,7 @@
       "head": "887bea5",
       "run": "R68",
       "summary": "debugtests\\archive\\R68-20261221\\autorun-summary.txt",
-      "finishedUtc": "2026-12-21T20:36:09.0915570Z",
+      "finishedUtc": "2026-12-21T20:36:09.091557Z",
       "verdict": "(b) ABSENT below corner and arm contrast PARTIAL (n 4 v 4 per lane; EW1 void at 1.20x sc_cornerSpeed): on the shipped arm B, 0.00 of closing obDL28lb rows are rolled past 90 deg on 7 of 8 valid lanes (CAS1 0.36), and none parks. With BelowAlignSuppress off, obDL28lb time to 2 deg meets <= 6 s and >= 5.5 deg/s on 3 of 6 slow lanes (Fighter1 7.45->4.48 s, Multirole1 8.48->3.44, SmallFighter1 8.32->3.88); EW1 10.73->6.56 and FastBomber1 12.72->10.21 (exposure fail 0.29) miss, and CAS1 8.31->7.16 sits within 15 pct. Stability: no rocking on either arm (0 bank episodes on 288 legs, 0.2-0.5 Hz bank power <= 0.25), but the release keeps L23's cost: COIN obDL x2.17 (rolls to 111 deg, parks 62 rows), VTOLTrainer1 obDR x1.66, trainer obDR x1.27 with +1 roll crossing, and COIN obUR reaches 1.03x density-corrected stall on both arms. The up-leg null misses strict min-max on 10 of 18 lane-tags by <= 0.33 s, from arm-signed energy carry-over rather than drift; product-scorecard A v B responsiveness x0.83, stability x1.00 (LAW-LEDGER L25)."
     },
     {
@@ -428,7 +428,6 @@
     },
     {
       "id": "B18",
-      "status": "analysed",
       "queue": "e9-pitch-ff-sweep",
       "timeScale": 2,
       "backlog": "LAW-LEDGER X42 (the 2.5 deg/s banked-track lag is the PITCH loop's body-vertical standing error, 0.70-1.46 deg at 48-56 deg bank) and A1 (the azimuth twin, MarkerRateFeedForward, ESTABLISHED at 48-75 pct of the standing azimuth error, hard-wired 2026-12-21). R57 sweep-r25 tail rows (tSeg > 5, replicates 2-5, 8 keys): pitchRate = fbwTgtPR = 0.032-0.035 rad/s, so the FBW delivers exactly the rate it is asked for and the deficit is demand; yawWeak 0.00-0.02, so coordPull ~ 0; outP -0.10..-0.22 is supplied only by the P term on the error plus _iPitch at its leak equilibrium (-0.017..-0.029), and rate damping (ChaseDamping + PitchBrake) opposes the steady turn rate on top. L24 (B12, R69): the pitch axis CAN close it, PitchTrueIntegral cut the body-vertical error x0.37-0.50 on 8/8 keys, but failed stability at the print floor (FastBomber1 sd(outP) x1.16 from _iPitch still winding across the tail; nulled elevErr dithering +/-0.03 deg), saturated the 0.12 cap on Darkreach (residual 0.72 deg) and was still winding at tSeg 40 on FastBomber1/Multirole1. The feed-forward supplies the stick directly: an alternative to B12's integrator for the same lag (W9), with no integrator state. No s7 #n yet",
@@ -444,11 +443,17 @@
       "unblocks": "a track-lag fix that needs no integrator; with B20 (steps) it decides a default; if it passes, B12's PitchTrueIntegral is only needed for any residual",
       "dependsOn": "the lever (main session, after approval); independent of B12 (L24 FAIL at the print floor; a different mechanism for the same lag, and the two compose)",
       "rank": 1,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); PitchRateFeedForward merged",
+      "head": "42399f9",
+      "startedUtc": "2026-12-21T21:00:07.6722488Z",
+      "finishedUtc": "2026-12-21T21:03:27.2267714Z",
+      "run": "R73",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R73-20261221\\autorun-summary.txt",
       "verdict": "FAIL (n 4 v 4 on all 8 keys, not provisional). Responsiveness passes and beats L24's integrator: the tail body-vertical error is nulled on 8/8 keys (0.71-1.46 -> -0.05..+0.00 deg, median ratio x0.00 vs PitchTrueIntegral's x0.37-0.50), tail azErr is x0.16-0.29, and nothing reverses past -0.3 (worst -0.05). Stability fails as written on three clauses. (3) sd(outP) is x1.15-1.66 on 6/8 keys: fast 2 Hz stick noise from differentiating the marker, with sd(g) x0.96-1.02. (2) sd(azErr) is x1.44/x1.55 on Multirole1/VTOLTrainer1, past the +0.005 allowance too, and x1.11/x1.17 on Fighter1/SmallFighter1: a slow wander of the +0.22..+0.34 deg body-lateral residual that rotates in. (4) Darkreach over-pulls to -0.50..-0.57 deg at roll-in against <= 0.5. (1) and (5) pass with 0 crossings; only trainer sd(elevErr) x1.127 is a print-floor case, and it passes; the control holds (arm A v R57/R69 A x0.99/x1.00). Default stays OFF (LAW-LEDGER L28)."
     },
     {
       "id": "B19",
-      "status": "analysed",
       "queue": "e8-pitch-int",
       "timeScale": 3,
       "backlog": "Step/reversal gate for PitchTrueIntegral. B12 (R69, L24) halved the banked-track lag (body-vertical x0.37-0.50, 8/8) and failed stability only at the print floor; its analyst kept the default OFF because the unload/reversal risk (a wound _iPitch, -0.07..-0.12 on the track, dumping as a g bump) was never flown. The yaw twin failed every step card through state carried across a reversal (LAW-LEDGER X38, X41: obUR6 yaw crossings 0 -> 2 on Fighter1/SmallFighter1, 4/4), and the pitch lever shares that gate and those constants. This card flies the reversal half (the diamond reverses elevation DL6 -> UL6 and UR6 -> DR6). The unload half (a banked track that stops) has no card in the grid; only alpha-pullup has a track then a hold. Card e8-pitch-int = e7v4-yaw-int verbatim (oblique-6-c geometry, 10 lanes, repeat 9) with armToggle Control/PitchTrueIntegral, tags yi4 -> pi",
@@ -463,11 +468,17 @@
       "unblocks": "a PitchTrueIntegral default flip (L24 responsiveness + this reversal gate; the unload half still needs a card)",
       "dependsOn": "none: B12 is analysed (L24), and its analyst named this risk as the reason the default stays OFF",
       "rank": 2,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); lever already merged (7800318)",
+      "startedUtc": "2026-12-21T20:56:25.569012Z",
+      "head": "2e90cce",
+      "run": "R72",
+      "summary": "debugtests\\archive\\R72-20261221\\autorun-summary.txt",
+      "status": "analysed",
+      "finishedUtc": "2026-12-21T20:59:30.0753791Z",
       "verdict": "FAIL as pre-registered on (2), and on (5) as literally worded; n 4 v 4 on 9 lanes (Darkreach 3 v 3, which passes every clause). No carried pitch bias at the reversal (_iPitch at tSeg 0 -0.004..+0.003 on B v -0.005..+0.003 on A; counter-swing outP <= 0.04 on both arms, under the 0.05 band), but overshootElDeg exceeds arm A's max on 17 of 40 lane-legs: 12 by one 0.01 deg quantum on every replicate, and CAS1/COIN by 0.02-0.04 (COIN obDR6 0.15 -> 0.19, 4/4), so this is not a print-floor-only miss. Peak pull |outP| (tSeg 0.5-2) is +0.011-0.012 over A's max on EW1 obDL6, FastBomber1 obUR6 and trainer obDL6, from a faster _iPitch wind during the approach (peak x1.05-1.3). Stability is otherwise clean: flips (1), wobble (3) 0 and tail (4) pass on all 40, rms x0.975-1.018 and time to 1 deg <= x1.018, scorecard B v A x1.00/x1.00, control x1.00/x1.00 v R48+R49 and v R70 A; default stays OFF (LAW-LEDGER L27)."
     },
     {
       "id": "B20",
-      "status": "analysed",
       "queue": "e9-pitch-ff",
       "timeScale": 3,
       "backlog": "Step-regime gate and responsiveness test for PitchRateFeedForward (B18's lever). The feed-forward is NOT inert on steps: a marker step is a one-frame jump, so the low-passed marker rate is an impulse whose integral is the step's body-pitch component, and the lever commands the nose through the step on top of the P term. Card e9-pitch-ff = e7v4-yaw-int verbatim (oblique-6-c geometry, 10 lanes, repeat 9) with armToggle Control/PitchRateFeedForward, tags yi4 -> pf",
@@ -483,6 +494,13 @@
       "unblocks": "a PitchRateFeedForward default (B18 PASS + B20 PASS or NULL)",
       "dependsOn": "the B18 lever; best flown after B18's verdict but answers a separate question",
       "rank": 3,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); PitchRateFeedForward merged",
+      "head": "5daccce",
+      "startedUtc": "2026-12-21T21:03:27.6320637Z",
+      "finishedUtc": "2026-12-21T21:06:32.9727407Z",
+      "run": "R74",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R74-20261221\\autorun-summary.txt",
       "verdict": "FAIL on stability (1), (2), (4), (5); (3) is unmeasurable (wobbleEpisodesOutP deleted v1.0.5, NULL). The unclamped feed-forward turns each 6 deg step into a 0.20 rad/s filtered up-rate impulse, a 0.35-0.55 stick kick (peak |outP| tSeg 0-0.5 0.42-0.70 v 0.07-0.32), whose integral double-counts the elevation half: time to 1 deg x0.48-0.84 on 9 lanes (Darkreach x1.55, to 2 deg x1.105, n 4 v 2 PROVISIONAL), but overshootElDeg above arm A max on 24/40 lane-legs (18/20 up legs x1.6-6.3, Fighter1 obUL6 0.15->0.94 deg, every replicate, not a print-floor miss), aoaPeakDeg +10-18 pct on 15, one extra pitch reversal on EW1/Darkreach, az overshoot up on 5 lanes, no ring. Scorecard B v A x1.01/x1.00 (responsiveness <= 0.95 not met); control v R48+R49 x1.00/x1.00 and v R70 arm A x1.00/x1.00. The fix the data points at is gating the RAW per-tick up-rate sample at _rpsRefNow (0.37-0.57 rad/s; step sample 4.4 rad/s, R73 sweep 0.044), not a cap/slew on the filtered rate (a 0.1 rad/s cap keeps ~80 pct of the integral); LAW-LEDGER L29, LAW-CHARACTERIZATION s7 #83, default stays OFF."
     },
     {
@@ -643,7 +661,6 @@
     },
     {
       "id": "B28",
-      "status": "analysed",
       "queue": "e9v2-pitch-ff-r45c",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #83; L31's scope line (one track: 2.5 deg/s at 250 m/s, 8 keys) and its clause (4): Darkreach roll-in over-pull -0.32..-0.40 deg against a 0.5 bar, mechanism per L28 'the marker starts moving before the bank is established' (not verified in code), so a faster onset should enlarge it. Card e9v2-pitch-ff-r45c = sweep-r45c verbatim (4.5 deg/s, 40 s, 1.0x FBW corner, 4000 m, throttle 0.70, 10 keys, count 10) with armToggle Control/PitchRateFeedForward, tag turn360r45c -> turn360r45cpf, repeat 5 -> 9. RE-BASELINE NOTE (v1.0.8): every sustained-turn arm A flown on v1.0.7 (R57 sweep-r25, R65, R69, R73, R76 arm A) no longer describes the shipped law; R76 arm B (head e093f0e, the same law code as 110c534 except the default-OFF gate v3) IS the v1.0.8 sweep-r25 baseline, so sweep-r25 needs no re-fly. Step controls stay valid (L33: oblique-6-c x1.00/x1.00). sweep-r45c and sweep-r45 have never flown; this row's arm B becomes sweep-r45c's v1.0.8 baseline",
@@ -664,12 +681,12 @@
       "head": "16eb666",
       "finishedUtc": "2026-12-22T00:31:04.2063832Z",
       "summary": "debugtests\\archive\\R81-20261222\\autorun-summary.txt",
+      "status": "analysed",
       "run": "R81",
       "verdict": "FAIL on stability (4) on EW1 and (5) on Darkreach. Responsiveness PASSES (n 4 v 4, Darkreach 4 v 2 so PROVISIONAL there): tail body-vertical lag 1.08-3.90 deg -> within +/-0.02 deg on 9 keys and Darkreach x0.47 (10/10 <= x0.5, median x0.00), tail |azErr| x0.11-0.50 (median x0.17), scorecard B v A x0.17/x0.17/x0.38. No wobble: 0 outP crossings on all 78 scored captures, sd(outP) x0.46-0.95, sd(g) <= x1.04, no added bank reversals, no new outP peak (the 2.0 Hz line is arm A's own). EW1's sd(azErr) x1.95 is the slow body-lateral residual, excused by the L31 NOTE. (4) EW1 over-pulls in the roll-in by -0.68..-0.80 deg on 4/4 replicates (bar 0.5, arm A -0.29), one dip at tSeg ~3.3 s; Darkreach passes the roll-in alone (-0.14/-0.07 deg). (5) Darkreach's AoA up-gate is lit on 100% of B rows against 93-95% of A rows (+0.058, bar 0.02). The default stays a large gain on this track but is not harm-free as pre-registered (LAW-LEDGER L35)."
     },
     {
       "id": "B27",
-      "status": "analysed",
       "queue": "e9v2-pitch-ff-lo28",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #83 and #82. L33: v2 is inert on 6 deg steps at 0.95x corner only. L25 (R68): the below-corner 28 deg oblique baseline that #82's suppressor work compares against was flown on v1.0.7, without the feed-forward; every later oblique-28-lo arm A flies with it ON. Card e9v2-pitch-ff-lo28 = oblique-28-lo-bas verbatim with armToggle Control/BelowAlignSuppress -> Control/PitchRateFeedForward (BelowAlignSuppress at its shipped default ON on both arms, BelowSuppressClosureGate OFF) and tags 28lb -> 28lbf",
@@ -685,11 +702,13 @@
       "unblocks": "a v1.0.8-valid below-corner oblique-28 baseline for #82's suppressor work (R68 arm B re-validated or retired)",
       "dependsOn": "none",
       "rank": 3,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); do-no-harm check of the v1.0.8 default, no lever",
       "head": "16eb666",
       "startedUtc": "2026-12-22T00:31:36.3644097Z",
       "summary": "debugtests\\archive\\R82-20261222\\autorun-summary.txt",
       "run": "R82",
       "finishedUtc": "2026-12-22T00:37:28.7348401Z",
+      "status": "analysed",
       "verdict": "FAIL as written, on stability (1) only: overshootElDeg exceeds arm A's replicate max on 2 of 36 lane-legs, CAS1 obDR 5.35 v 5.25 deg (one roll-out overshoot, ~0.002 more pull, no cycle) and Fighter1 obUL 1.24 v 1.22 deg (inside R68's same-law spread 1.19-1.25); n 4 v 4 per lane, EW1 VOID for below corner (1.19x sc_cornerSpeed). Otherwise the default is inert on 28 deg below-corner steps: exposure 36/36 (peak |outP| B/A x0.90-1.11), time to 2 deg x0.96-1.03, no flip-rate, bank-wobble, S5, AoA or stall change, scorecard B v A x1.01/x1.00. Control PASS: arm A reproduces R68 arm B (time to 2 deg x0.99-1.03 on 36/36, obDL bSup within 0.013), so R68 stays the v1.0.8 below-corner baseline (L37)."
     },
     {
@@ -735,7 +754,7 @@
       "costMin": 6,
       "unblocks": "a RollEffNorm default (B30 PASS + B31 PASS or NULL); if it rings, the lever is dead before the track test",
       "dependsOn": "the lever (main session, after approval); B29's verdict (withdraw if B29 REFUTES the roll-authority reading)",
-      "rank": 2
+      "rank": 4
     },
     {
       "id": "B30",
@@ -754,7 +773,7 @@
       "costMin": 7,
       "unblocks": "with B31, a RollEffNorm default; closes the L35 roll-in question and W2's 'build the roll twin of _pitchEff'",
       "dependsOn": "the lever (main session, after approval); B29's verdict (withdraw if B29 REFUTES); best after B31",
-      "rank": 3
+      "rank": 5
     },
     {
       "id": "B32",
@@ -876,7 +895,7 @@
       "summary": "debugtests\\archive\\R87-20261222\\autorun-summary.txt",
       "run": "R87",
       "status": "analysed",
-      "finishedUtc": "2026-12-22T01:41:18.6163290Z",
+      "finishedUtc": "2026-12-22T01:41:18.616329Z",
       "verdict": "FAIL as written, PROVISIONAL (Darkreach arm A n 2; the other 9 lanes n 4 v 4, replicate 1 excluded): the shipped default is inert on 9 of 10 lanes, with exposure 40/40, time to 2 deg x0.976-1.020 and to 1 deg x0.986-1.010, no stability cell past the print quantum, and product-scorecard B v A x1.00 / x1.00. Darkreach obDL12pf fails responsiveness (time to 2 deg 3.33 v 3.05 s, x1.09) and stability (1) overshootElDeg 0.40 v A max 0.36 and (5) overshootAzDeg 1.90 v 1.79, every B replicate above both A replicates; obDR12pf az 1.46 v 1.44 misses by one quantum past the floor (3 of 4). Stability check: no flip-rate, bank-wobble, S5 or AoA change on any lane; the Darkreach effect is one deeper overshoot (about 1 deg more bank), not a cycle. The damage abort (rec 50) was on arm A; arm B is the v1.0.8 12 deg baseline, and arm A v R29 is reported only (scorecard x1.06 / x1.00), LAW-LEDGER L41."
     },
     {
@@ -904,6 +923,27 @@
       "finishedUtc": "2026-12-22T01:59:15.7244604Z",
       "summary": "debugtests\\archive\\R88-20261222\\autorun-summary.txt",
       "verdict": "FAIL, PROVISIONAL: n 4 v 3 after dropping the CLOCK-flagged rec 70-81 (replicate 8 = arm B on 9 lanes); FastBomber1 is 4 v 2 and Darkreach 1 v 3, both below 3 v 3, and the FAIL holds with the flagged recs kept. Control (a) PASS (35/40 v R59, 39/40 v R86 arm A) and exposure (c) 10/10; responsiveness passes as with v2 (up-leg tail |elevErr| x0.11-0.56 on 10/10 keys, medians x0.24/x0.26), but obDL is worse on CAS1 (x1.18) and FastBomber1 (x1.17) and stability fails on (1) 19, (2) 5, (3) 10, (4) 16 and (6) 6 cells. v3 is indistinguishable from v2 (R88 B v R86 B scorecard x1.00/x1.00), so the R86 bank rocking is NOT gone: Fighter1 obUR bank oscillation 5.2 -> 8.1 deg (v2 7.8), 0.2-0.5 Hz bank share 0.12 -> 0.64 (v2 0.57); this refutes L42's projection mechanism (LAW-LEDGER L44). The Darkreach abort (rec 50) was on arm A replicate 5, in the arm segment at tSeg 0.42, before any scored leg; scorecard B v A x0.98 / x1.00 does not see the wobble."
+    },
+    {
+      "id": "B38",
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); FF v3 merged 13c61ff",
+      "queue": "e9v3-pitch-ff-sweep",
+      "timeScale": 3,
+      "backlog": "§7 #83, v3 on the steady banked track",
+      "question": "Does v3 keep v2's banked-track lag removal (L31)?",
+      "needsLever": "Landed and merged (13c61ff): PitchRateFeedForward v3 (projection on a 1 s low-passed body-up), default OFF, OFF bit-identical.",
+      "control": "Within-lane ABBA, per key, replicate 1 excluded (X27). Arm A within 0.90-1.10x R57 sweep-r25 (and R69 arm A) per key on tail mean elevErr and azErr (ring moved: report, do not hold). VOID if the run head lacks PitchRateFeedForward, or if arm B's tail mean outP is within 5 pct of arm A on every key while the errors do not move (the lever never reached the stick). v1 reference: R73 arm B per key (tags pf vs pf2, never pooled).",
+      "pass": "Pre-registered, per key, tSeg > 5, replicates 2-5. RESPONSIVENESS (body frame, as X42: elevErr/azErr rotated into body axes by the mean bank): mean body-vertical error on arm B <= 0.5x arm A on >= 6 of 8 keys, fleet median ratio <= 0.6; tail mean azErr on arm B <= 0.75x arm A on >= 6 of 8 keys (predicted to fall with the body-vertical error); and the body-vertical error does not reverse past -0.3 deg mean (nose leading the target = over-pull) on any key. STABILITY on every key (rows; sustained_turn segments publish no flip/wobble metrics): (1) outP sign crossings past +/-0.05 per segment <= arm A's replicate maximum; (2) sd(elevErr) and sd(azErr) <= 1.10x arm A, or <= arm A + 0.005 deg where arm A sits at the 0.01 deg print quantum (L24); (3) sd(outP) and sd(g) <= 1.10x arm A (a pitch hunt is felt as g), and any sd(outP) excess must not be a new spectral peak in 0.2-3 Hz; (4) entry transient tSeg 0-5: peak body-vertical error of the opposite sign to arm A's lag <= 0.5 deg or <= arm A's; (5) share of rows with aoaGU or aoaGD >= 1 not up vs arm A. Darkreach (lowest gLimit, largest FF stick) is reported separately and must pass (1)-(5) on its own. FAIL: any of (1)-(5) on any key, or the lag cut missed. v2 NOTE (pre-flight): (2) on sd(azErr) is reported but is NOT a FAIL on its own when the excess is the body-lateral residual L28 located (a yaw-axis error this lever cannot remove) and sd(elevErr) passes; every other clause stands as written. v3 NOTE (pre-flight): the 1 s up-axis filter delays the FF ~1 s on the roll-in; the tail-window clauses decide.",
+      "impact": "H",
+      "evidence": "L31 (v2 PASS)",
+      "reach": "8 keys (the sweep card's)",
+      "risk": "L",
+      "costMin": 5,
+      "unblocks": "re-shipping with B37/B39",
+      "dependsOn": "B34",
+      "rank": 2,
+      "status": "invalid",
+      "verdict": "runner preflight: e9v3-pitch-ff-sweep flies 16 lanes at once; more than 10 is certified only at 2x or below (R53)"
     },
     {
       "id": "B39",
@@ -1008,6 +1048,31 @@
       "status": "analysed",
       "run": "R92",
       "verdict": "INCONCLUSIVE as written; n 4 v 4 (Darkreach 2 v 4), not provisional. Controls pass (arm A v R86/R88 arm A 37/40 each, pitchFF=0 and pitchInt following the arm on 90/90, exposure 9/10 on each up leg), but PitchTrueIntegral cuts the up-leg tail |elevErr| only x0.78/x0.72 (obUL/obUR medians) against the x0.62 FEED-FORWARD-SPECIFIC needs, and LAG-CUT CAUSES IT holds on 1 of its 2 key cells: Fighter1 obUR bank oscillation 6.1 [5.9-7.0] -> 8.1 deg (the feed-forward's 8.1; share 0.25 -> 0.42), Multirole1 obUL only 4.5 -> 4.8 deg (share 0.03 both). Stability is far milder than the feed-forward's (B37 clauses (1) 5, (2) 7, (3) 4, (4) 8, (6) 0 cells against R88's 19/5/10/16/6), but Fighter1 rocks about 2 deg more on both up legs (obUL 5.8 -> 8.0); scorecard B v A x0.99 / x1.00. Confound: IntegralStallGate was ON in both arms (iStall=1 on 90/90), so arm A already carries the gate's rocking (R91 gate off 2.9 deg, gate on 5.2) and PTI winds the same _iPitch the gate opens; the Fighter1 growth cannot be pinned on the lag cut alone, and the question needs a gate-off re-fly (LAW-LEDGER L47)."
+    },
+    {
+      "id": "B43",
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); after the maintainer's v1.0.10 IntegralStallGate-OFF decision",
+      "queue": "e9v3-pitch-ff-dw-ng",
+      "timeScale": 3,
+      "backlog": "LAW-CHARACTERIZATION §7 #83, PitchRateFeedForward v3 after B34/R86 (LAW-LEDGER L42)",
+      "question": "With IntegralStallGate OFF in both arms (v1.0.10), does PitchRateFeedForward v3 still grow the drift card's up-leg bank rocking, or was that the gate?",
+      "needsLever": "Landed and merged (13c61ff): PitchRateFeedForward v3 (projection on a 1 s low-passed body-up), default OFF, OFF bit-identical.",
+      "control": "(a) Arm A v R59 ob-dwell-2 and R59 e6-pitch-eff arm A (v1.0.7; differs from arm A only by default-OFF levers), per key per leg, replicates 2-9 v R59 2-5: tail |elevErr| within 0.90-1.10x or +/-0.3 deg on >= 32 of 40 key-legs. A miss holds the verdict. (b) Entry: the '[card] entry condition set ... (0.95x corner)' line per lane. Report the throttle-0.70 speed drift per leg (R59 Multirole1: 287 m/s on obDL, 331 on obUR) beside any key-level claim. (c) Exposure (corrected after R86: on a steady rate both arms need the same stick, so outP cannot show the FF): arm B's tail |elevErr| on UP legs <= 0.9x arm A on >= 6 of 10 keys, else VOID (v3 not acting). (d) The header pitchFF=0/1 alternates ABBA. VOID on a head without a2d23d5, or with iStall=1 in any header. Also: arm A v R91 arm A (gate off, no FF) tail |elevErr| within 0.90-1.10x or +/-0.3 deg on >= 32 of 40 key-legs. Darkreach: report n (R84/R85 each lost a Darkreach replicate to a damage abort) and mark it PROVISIONAL below 3 v 3.",
+      "pass": "Pre-registered, per key, per leg, tSeg > 5 unless stated, replicates 2-9 (4 v 4, X27). DOWN legs (obDR2pf3n, obDL2pf3n) and UP legs (obUL2pf3n, obUR2pf3n) are scored separately, never pooled. RESPONSIVENESS (UP legs): tail |elevErr| on B <= 0.6x A on >= 7 of 10 keys (fleet median <= 0.6), and tail off on B <= 0.85x A on >= 7 of 10 keys. DO-NO-HARM (DOWN legs): tail |elevErr| and tail off on B <= 1.05x A, or <= A + 0.1 deg, on EVERY key. STABILITY on every key-leg (B median v arm A's replicate maximum): (1) outP sign crossings past +/-0.05 per leg, stickFlipRateP, stickFlipRateR; (2) tail sd(elevErr) and sd(azErr) <= 1.10x A or <= A + 0.005 deg; (3) sd(outP) and sd(g) <= 1.10x A, and no new 0.2-3 Hz outP peak; (4) REVERSAL, legs 2-4, tSeg 0-4: overshootElDeg and overshootAzDeg <= max(0.3 deg, A's replicate maximum), and peak |outP| over tSeg 0-1 within A's range + 0.05 (no carried-rate kick); (5) aoaPeakDeg median not up > 10 pct, and the share of rows with aoaGU < 1 or aoaGD < 1 not up > 0.02, reported on its own line (the clause the maintainer has pending from L35/L36); (6) bank reversals >= 5 deg not above A's replicate maximum, and the 0.2-0.5 Hz share of bank power <= A + 0.10. Tolerance: print quantum as B25 (a cell misses only if B's median exceeds A's replicate maximum by more than 0.01 deg or 0.005/s), and a cell counts only if >= 3 of 4 B replicates individually exceed it. product-scorecard B v A stability <= 1.05. PASS = UP responsiveness + DOWN do-no-harm + stability (1)-(4) and (6) on every key. FAIL = DOWN legs worse on any key, or any of (1)-(4), (6) on any key. (5) alone is reported, not decided here. v3 KEY CELLS (the R86 wobble): Fighter1 obUR bank oscillation amplitude and the 0.2-0.5 Hz bank share must sit within arm A's range (clause (6)); report them against R86/R88 arm B (with the gate: 5.3 -> 7.8/8.1 deg) and R91 arm A (gate off, no FF: Fighter1 obUR 2.9 deg). A FAIL is followed by a new lever row, not a re-scope.",
+      "impact": "H",
+      "evidence": "mechanism from code (rawUp on live t.up) + R86 rows",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "M (down-leg worsening may be unrelated to the projection; v3 fixes only the rocking path)",
+      "costMin": 14,
+      "unblocks": "re-shipping the feed-forward (with B38 track and B39 steps)",
+      "dependsOn": "B41",
+      "rank": 1,
+      "head": "2bf283f",
+      "startedUtc": "2026-12-22T02:22:27.1441606Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R93-20261222\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T02:28:30.1677230Z",
+      "run": "R93"
     }
   ]
 }
