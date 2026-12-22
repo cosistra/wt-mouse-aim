@@ -189,3 +189,9 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   on all 10 lanes, down legs faster x0.79-0.96 with more azimuth overshoot (+0.03-0.12 deg). The target-bank pull on
   roll-in is a nose-up push the up steps use. Not shippable as written whatever B32 shows. Candidate v2: size off the
   bank flown only while world elevErr says the nose is at/above the target. Waiting on B32.
+- 03:21 B32/R84 analysed: CoordPullFlownBank FAIL on the track too (L40). Control PASS. EW1 climb x0.98 (bar
+  0.6); Darkreach x0.59 (provisional); COIN roll-in bank overshoot crosses the 5 deg reversal counter. My mechanism was
+  half right: coordPull is weighted by yaw weakness (≈0 on four fast jets, 0.40 on EW1), and on EW1 the error-feedback
+  pull replaces what the lever removes within ~0.5 s. Lever PARKED (default OFF; B33 also failed it). Roll-in climb
+  stays a characterised §7 #84 item; no further guess-levers on it tonight. Planner asked to restock from the wider
+  backlog.
