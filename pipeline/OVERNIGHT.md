@@ -265,3 +265,5 @@ default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-his
 - 04:28 B42/R92 analysed: INCONCLUSIVE (L47, OPEN). PitchTrueIntegral cut the up-leg lag only x0.72-0.78 with
   the stall gate on in both arms; Fighter1 rocking grew to 8.1 deg (same as the FF), Multirole1 barely. Confounded by
   the gate (now OFF in v1.0.10). Re-fly with the gate off after B43, with the FF-specific cut clause re-registered.
+- 04:28 B43 flown (see queue.json for run/status); NOT yet analysed — the next session analyses it first.
+  Loop stopped here for the maintainer's /clear.
