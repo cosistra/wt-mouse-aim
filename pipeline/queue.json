@@ -669,7 +669,7 @@
     },
     {
       "id": "B27",
-      "status": "proposed",
+      "status": "analysed",
       "queue": "e9v2-pitch-ff-lo28",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #83 and #82. L33: v2 is inert on 6 deg steps at 0.95x corner only. L25 (R68): the below-corner 28 deg oblique baseline that #82's suppressor work compares against was flown on v1.0.7, without the feed-forward; every later oblique-28-lo arm A flies with it ON. Card e9v2-pitch-ff-lo28 = oblique-28-lo-bas verbatim with armToggle Control/BelowAlignSuppress -> Control/PitchRateFeedForward (BelowAlignSuppress at its shipped default ON on both arms, BelowSuppressClosureGate OFF) and tags 28lb -> 28lbf",
@@ -684,7 +684,13 @@
       "costMin": 13,
       "unblocks": "a v1.0.8-valid below-corner oblique-28 baseline for #82's suppressor work (R68 arm B re-validated or retired)",
       "dependsOn": "none",
-      "rank": 3
+      "rank": 3,
+      "head": "16eb666",
+      "startedUtc": "2026-12-22T00:31:36.3644097Z",
+      "summary": "debugtests\\archive\\R82-20261222\\autorun-summary.txt",
+      "run": "R82",
+      "finishedUtc": "2026-12-22T00:37:28.7348401Z",
+      "verdict": "FAIL as written, on stability (1) only: overshootElDeg exceeds arm A's replicate max on 2 of 36 lane-legs, CAS1 obDR 5.35 v 5.25 deg (one roll-out overshoot, ~0.002 more pull, no cycle) and Fighter1 obUL 1.24 v 1.22 deg (inside R68's same-law spread 1.19-1.25); n 4 v 4 per lane, EW1 VOID for below corner (1.19x sc_cornerSpeed). Otherwise the default is inert on 28 deg below-corner steps: exposure 36/36 (peak |outP| B/A x0.90-1.11), time to 2 deg x0.96-1.03, no flip-rate, bank-wobble, S5, AoA or stall change, scorecard B v A x1.01/x1.00. Control PASS: arm A reproduces R68 arm B (time to 2 deg x0.99-1.03 on 36/36, obDL bSup within 0.013), so R68 stays the v1.0.8 below-corner baseline (L37)."
     }
   ]
 }
