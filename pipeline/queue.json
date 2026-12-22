@@ -1628,6 +1628,44 @@
       "finishedUtc": "2026-12-22T17:00:13.6116972Z",
       "summary": "debugtests\\archive\\R119-20261222\\autorun-summary.txt",
       "status": "flagged"
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw (default OFF).",
+      "unblocks": "maintainer's blind comparison",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "queue": "hand-steep;hand-down;hand-down2;hand-track",
+      "costMin": 24,
+      "pass": "Scored per flight by debugtests/sim/flown.py (replicate 1, aborted and CLOCK captures dropped), arm A v arm B of the same run. Per-leg counts are reported, not judged: they flag bank changes the marker asks for (L60). (1) STALL: hand-down + hand-down2 ob* legs, fleet stalled seconds B <= 0.4x A. (2) FLEET, each of the four cards: rocking seconds B <= A, reversals B <= 1.1x A, mean error B <= 1.05x A. (3) SWEEP: hand-steep legs fineHS2a and obUR73hs2b, mean error over both legs B <= 1.10x A on each of Fighter1, Multirole1, SmallFighter1 and on >= 8 of 10 airframes. (4) PLANE: on no card does an airframe rock more than 1.0 s per flight longer in B than in A. (5) SAFETY: no arm B capture with |AoA| above 35 deg where arm A stays below, no floor abort. An airframe below 2 scored flights in an arm is reported, not judged. KILL (this build only): (1) above 0.7x, or (3) above 1.25x on >= 2 of the three fighters, or rocking above A on >= 2 cards, or (5) fails. Otherwise a miss is ITERATE.",
+      "id": "B66",
+      "rank": 1,
+      "question": "Does the ninth build keep the eighth build's gains on the replayed hand moves, and does rolling sooner at targets far below reduce Fighter1's rocking?",
+      "control": "Arm A v R116 arm A, all four cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
+      "evidence": "R116 (L63), review and simulator (L64)",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Ninth build. Changed since B63: sideways demand capped by the true sideways error (azimuth pole), roll direction reset on every exit from rolled-over, push / roll-over estimate corrected with a smaller margin long after the last switch, assist-off stick scale.",
+      "status": "approved"
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "9 and 8 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw (default OFF).",
+      "unblocks": "maintainer's blind comparison",
+      "queue": "lift-slow;lift-fast",
+      "costMin": 22,
+      "pass": "Per airframe, replicate 1, CLOCK-flagged and aborted captures dropped; at 5 replicates arms hold 2 each, so n = 2 v 2 IS judged here and any miss is re-flown before a law change. (1) STEPS: fleet mean time to 2 deg over all ob* legs B <= 0.9x A on each card, no airframe above 1.10x (or +0.5 s) on its card total. (2) BELOW: obDR50be, B <= 0.9x A on >= 6 airframes of each card, none above 1.10x (or +0.5 s). (3) ROCKING: no leg where B exceeds A by more than 1 s of rocking or 1.0 slow swing. (4) SAFETY: aborts B <= A + 1; no arm B capture with |AoA| above 35 deg where arm A stays below. KILL (this build) = (1) above 1.0x on either card, or >= 3 airframes failing (3), or (4). Otherwise a miss is ITERATE.",
+      "question": "Does LiftVectorLaw hold up slow and heavy (0.78x corner) and fast and light (1.4x corner, 30% fuel)?",
+      "control": "No corpus control (new cards): arm A of this batch is the reference. Entry check: placed speed within 5% of the card, fuel as pinned.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Ninth build. First flights of lift-slow and lift-fast.",
+      "id": "B67",
+      "rank": 2,
+      "evidence": "No lift batch has entered below 0.94x or above 1.0x corner speed; sim predicts gains at both ends.",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "status": "approved"
     }
   ]
 }
