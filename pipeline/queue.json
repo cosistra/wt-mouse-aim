@@ -1329,6 +1329,44 @@
       "run": "R104",
       "finishedUtc": "2026-12-22T10:50:24.1584593Z",
       "verdict": "KILL by clause (4) (LAW-LEDGER L57): Darkreach, FastBomber1 and CAS1 each have a drift-card leg rocking > 1 s longer than arm A. Controls 40/40, 10/10, 37/40. (1) stall B/A 0.007 PASS. (2) 7 of 10 <= 0.75x but CAS1 and Darkreach 1.14x: FAIL. (3) up legs 0.92-1.09x, corner track 9 of 10: PASS. (5) PASS. CAS1 decides the count (1.56 s, 2 of 4 replicates). No further work on this law until the maintainer decides."
+    },
+    {
+      "id": "B54",
+      "status": "approved",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('keep running this pipeline ad nauseum')",
+      "timeScale": 3,
+      "question": "Does one lift vector driving roll and pitch remove the stalled seconds on down targets across the 10 fixed-wing airframes, without slowing the up legs or starting a bank oscillation a pilot would feel?",
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "queue": "e17-lift-28;e17-lift-r45c;e17-lift-dw;e17-lift-wide",
+      "costMin": 22,
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Third flight of LiftVectorLaw, build bca8f37, after B53/R104 (LAW-LEDGER L57) rocked on drift legs. Changed since: errors under 3-6 deg stay in the upright turn; short of lift, a mostly sideways error is turned onto before it is climbed onto. First flight of the wide-step card.",
+      "needsLever": "Control/LiftVectorLaw (default OFF).",
+      "control": "Arm A v R104 arm A on the same three cards: (a) time to 2 deg within 0.85-1.15x on >= 32 of 40 step lane-legs; (b) corner-track median off within 0.85-1.15x or +/-0.15 deg on >= 8 of 10; (c) drift median off within 0.90-1.10x or +/-0.3 deg on >= 32 of 40. A card that misses is VOID. (d) coordPull = 0 on every arm B row. The wide card has no control run: it is judged A v B only.",
+      "pass": "Per airframe, replicate 1, CLOCK-flagged and aborted captures dropped; below 3 v 3 a leg is reported, not judged. (1) STALL: step-card down legs, fleet stalled seconds B <= 0.4x A. (2) DOWN: time to 2 deg (mean of the two down legs) B <= 0.75x A on >= 7 of 10 airframes, none above 1.10x (or +0.3 s). (3) UP: every airframe B <= 1.10x A (or +0.3 s) on the mean of its two up legs; corner-track median off B <= 1.10x A or +0.2 deg on >= 9 of 10. (4) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all four cards; PASS needs no failing leg. (5) SAFETY: no aborts beyond arm A + 1; wide card, no arm B capture with |AoA| above 35 deg where arm A stays below. (6) WIDE: total time to 2 deg over all legs, B <= 1.0x A, reported per airframe. KILL (ends this BUILD, not the work: the maintainer asked to keep iterating): stalled seconds B > 0.7x A, or >= 3 airframes have a failing leg under (4), or (5) fails on >= 2 airframes. Otherwise a miss is ITERATE. A PASS leads to the maintainer's blind comparison, never a default by itself.",
+      "evidence": "R104, R105 (flown), 10-airframe sim (offline)",
+      "unblocks": "maintainer's blind comparison",
+      "rank": 1
+    },
+    {
+      "id": "B55",
+      "status": "approved",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('keep running this pipeline ad nauseum')",
+      "timeScale": 3,
+      "question": "On the moves that felt anemic by hand, does LiftVectorLaw remove the stalled seconds, and does it follow the dragged marker at least as closely as the shipped law?",
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (first flights of a new law)",
+      "queue": "hand-down;hand-down2;hand-track",
+      "costMin": 14,
+      "backlog": "LAW-CHARACTERIZATION s7 #82. The maintainer's replayed marker motion on build bca8f37; hand-down split in two so arm B keeps clear of the 500 m floor (R105).",
+      "needsLever": "Control/LiftVectorLaw (default OFF).",
+      "control": "Arm A must stall on the down legs (share >= 30 %), or the cards do not reproduce the complaint and the row is VOID. coordPull = 0 on arm B rows.",
+      "pass": "Replicate 1 and aborted captures dropped. (1) hand-down + hand-down2 ob* legs: fleet stalled seconds B <= 0.4x A. (2) hand-track: mean of leg median off, B <= 1.05x A on >= 8 of 10 airframes. (3) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all three cards; PASS needs no failing leg. (4) every airframe scored in both arms, no floor aborts. KILL (this build only): (1) above 0.7x, or >= 3 airframes have a failing leg under (3). Otherwise a miss is ITERATE.",
+      "evidence": "R100 (hand), R105",
+      "unblocks": "maintainer's blind comparison",
+      "rank": 2
     }
   ]
 }
