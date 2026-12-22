@@ -1281,7 +1281,6 @@
     },
     {
       "id": "B52",
-      "status": "approved",
       "approvedBy": "Maintainer, chat 2026-12-22 ('keep going')",
       "queue": "hand-down;hand-track",
       "timeScale": 3,
@@ -1297,11 +1296,16 @@
       "costMin": 26,
       "unblocks": "the blind hand A/B",
       "rank": 2,
-      "note": "Pass rule (3) made unambiguous before this row ever flew."
+      "note": "Pass rule (3) made unambiguous before this row ever flew.",
+      "startedUtc": "2026-12-22T10:50:24.7436835Z",
+      "head": "2d30549",
+      "summary": "debugtests\\archive\\R105-20261222\\autorun-summary.txt",
+      "status": "done",
+      "run": "R105",
+      "finishedUtc": "2026-12-22T11:00:21.0701872Z"
     },
     {
       "id": "B53",
-      "status": "approved",
       "approvedBy": "Maintainer, chat 2026-12-22 ('keep going')",
       "queue": "e17-lift-28;e17-lift-r45c;e17-lift-dw",
       "timeScale": 3,
@@ -1316,7 +1320,13 @@
       "pass": "Per airframe, replicates 2-9, CLOCK-flagged and aborted captures dropped; below 3 v 3 a leg is reported, not judged. (1) STALL: step-card down legs, fleet stalled seconds B <= 0.4x A. (2) DOWN: time to 2 deg (mean of the two down legs) B <= 0.75x A on >= 7 of 10 airframes, none above 1.10x (or +0.3 s). (3) UP: every airframe B <= 1.10x A (or +0.3 s) on the mean of its two up legs; corner-track median off B <= 1.10x A or +0.2 deg on >= 9 of 10. (4) FELT ROCKING, no averaging: a leg fails when its mean corrected rocking seconds (FEEL table, stall.py at 2f654c5 or later) exceed arm A's by more than 1 s with >= 3 replicates in both arms; PASS needs no failing leg. (5) SAFETY: no aborts beyond arm A + 1. KILL: stalled seconds B > 0.7x A, or >= 3 airframes have a failing leg under (4). A kill ends work on this law until the maintainer decides. Otherwise a miss is ITERATE. A PASS leads to the replay cards, a wide-step card and the maintainer's blind comparison, never a default by itself.",
       "evidence": "R103 (flown), 10-airframe sim (offline)",
       "unblocks": "B52",
-      "rank": 1
+      "rank": 1,
+      "startedUtc": "2026-12-22T10:36:33.724778Z",
+      "head": "121b95c",
+      "summary": "debugtests\\archive\\R104-20261222\\autorun-summary.txt",
+      "status": "done",
+      "run": "R104",
+      "finishedUtc": "2026-12-22T10:50:24.1584593Z"
     }
   ]
 }
