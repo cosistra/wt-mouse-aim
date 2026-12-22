@@ -182,3 +182,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   (g 1.70 at 44 deg v 1.39 level) and the nose climbs. Lever CoordPullFlownBank written + merged (c1aaa0d: pull sized
   off the bank flown, capped at the target; equal once banked), both builds + checks green, DLL snapshotted.
   B32 (4.5 deg/s track at corner) and B33 (6 deg steps, do-no-harm) approved with pass written before flight; flying.
+- 03:14 B32/R84 and B33/R85 flew 90/90 each, FLAGGED on the usual session-start CLOCK stalls (rec 1-7,
+  replicate 1, X27-excluded); Darkreach damage abort in each (rec 70 / rec 50). Runner stopped on its two-non-ok rule.
+  Analysts on both.
