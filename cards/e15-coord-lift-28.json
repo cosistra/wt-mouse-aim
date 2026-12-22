@@ -1,0 +1,67 @@
+{
+  "name": "e15-coord-lift-28",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "CoordPullLiftSide (v1.0.12, default OFF, NEVER FLOWN) ON THE 28 deg OBLIQUES AT 0.95x CORNER, ARMED: arm A = OFF (shipped v1.0.12 law, bit-identical to v1.0.11), arm B = ON. oblique-28-bas verbatim (= oblique-28 geometry, roster, entry, pins, count 10, with repeat 9: 1 warm-up + 4 per arm per lane) except name, armToggle (Control/BelowAlignSuppress -> Control/CoordPullLiftSide), tags (28 -> 28cl, never pooled with R62/R96's untagged legs or any other suffix) and this note. WHY: R96 (B46, LAW-LEDGER L52) measured that on obDL28 the coordinating pull (C -0.09..-0.15) outweighs the error term's pushover (E +0.035..+0.098) on the five slow lanes (Fighter1, SmallFighter1, Multirole1, FastBomber1, VTOLTrainer1) and on EW1 (yawAssistW 0.29), turning the net pitch command into a PULL with the target 10-12 deg below; obDL28 is 2.4-3.4x slower than its mirror obUR28. The lever scales coordPull by clamp01(1 + asin(local.y)deg / 1 deg): full pull with the target at or above the wing plane, none 1 deg below it. HYPOTHESIS: arm B removes the brake on the down diagonals and leaves the up diagonals untouched (target above the wing plane = full pull). PASS (pipeline row, per lane, replicates 2-9, X27): obDL28cl and obDR28cl time to off < 2 deg B <= 0.7x A on >= 4 of the 6 slow lanes (EW1, FastBomber1, Fighter1, Multirole1, SmallFighter1, VTOLTrainer1) on each leg; CAS1/COIN/trainer within 1.10x; roll stick crossings (0.05 dead-band, L34 clause 2) not above arm A's replicate max; no clauses.py HARM or (1)-(4)/(6) cell. FAIL: any of those stability cells (the 1 deg fade band adds vertical gain near the wing plane, so a pitch-stick or roll chatter cell is the expected failure), or up-leg time to 2 deg B > 1.05x A. Per lane, never pooled.",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 9,
+  "armToggle": "Control/CoordPullLiftSide",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "obDR28cl",
+      "dur": 20,
+      "az": 19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obDL28cl",
+      "dur": 20,
+      "az": 0.0,
+      "el": -19.8
+    },
+    {
+      "tag": "obUL28cl",
+      "dur": 20,
+      "az": -19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obUR28cl",
+      "dur": 20,
+      "az": 0.0,
+      "el": 19.8
+    }
+  ]
+}
