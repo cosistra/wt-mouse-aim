@@ -156,3 +156,10 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   MAINTAINER DECISION (one sub-degree roll-in dip on EW1 v a 10/10 lag cut). Candidate lever: a roll-in ramp on the
   feed-forward keyed to achieved v commanded bank. The ledger file was briefly truncated by a concurrent writer and
   restored from HEAD by the analyst; checked intact (L35, L36 present).
+- 02:40 B26/R80 analysed: FAIL as written (L36) on one clause, (5) AoA up-gate share: trainer 0.59 -> 0.83,
+  COIN 0.00 -> 0.05 (gate only to 0.99). Everything else holds; no wobble; gain on 9/9 (sag x0.00-0.05, azErr
+  x0.23-0.56). Only 5 of 9 keys actually flew below corner at throttle 0.25. DISPATCHER NOTE: the analyst's proposed
+  "AoA-aware FF" lever is redundant — the feed-forward is already inside the AoA ceiling (ChaseController.cs:1721
+  multiplies the whole tgtP, ffP included, by aoaGateUp after ApplyEvolvedLegacy). The (5) misses in B26 and B28
+  measure the existing ceiling engaging more often, with AoA peak inside its 10% bar; not built. MAINTAINER: decide
+  whether clause (5) should count a protection that engages as harm. Default kept ON.
