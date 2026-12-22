@@ -2462,7 +2462,14 @@ namespace NuclearOptionMouseAim
             // The slewed bank target rolled at half stick and swung back the other way when the marker passed astern, 3 s
             // behind the shipped law (R111 hand-steep Fighter1, L60).
             _lvFar = off * Mathf.Rad2Deg > (_lvFar ? 45f : 100f);
-            if (_lvFar) { turning = 0f; _lvOver = true; _lvT = 0f; }
+            if (_lvFar)
+            {
+                turning = 0f; _lvOver = true; _lvT = 0f;
+                // Straight at the target, no gravity share: `rate` shrinks at the alpha limit, gravity does not, and a weak
+                // turner levelled out at 22 deg of bank and bled its speed away (sim, VTOLTrainer1, 150 deg).
+                lift = eDir;
+                bankOver = Mathf.Atan2(Vector3.Dot(eDir, rightH), Vector3.Dot(eDir, upH)) * Mathf.Rad2Deg;
+            }
             if (turning > 0f && ly < minLift)
             {
                 float shallow = Mathf.Atan(lx * Mathf.Max(0f, ly) / (minLift * minLift)) * Mathf.Rad2Deg;
