@@ -129,3 +129,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   Closed: PitchEffRelax (X37), OutputSlew 20 (X39), LeadFloorContinuous (X40), roll cycle at high speed (X43 —
   hand-fly Fighter1 >= 350 m/s, marker ~1 deg off, to finish it).
 - DLLs for a binary search: dll-history/INDEX.md.
+- 02:11 Resumed after the usage reset. B25/R79 flew clean (130/130). Analysts on B24 (gate v3) and B25
+  (pitch FF v2 steps, 6 v 6). Loop resumed; stop at 07:00.
