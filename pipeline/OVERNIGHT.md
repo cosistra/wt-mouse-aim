@@ -135,3 +135,9 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   misses were noise. With B22's track PASS that meets the flip rule: **v1.0.8 (110c534) ships PitchRateFeedForward ON**
   (CHANGELOG, ARCH, version synced; both builds + checks green; pushed; DLL dll-history/v1.0.8-110c534-harness.dll).
   Live harness cfg line set to true (it was created false last night). Planner restocking (below-corner check first).
+- 02:18 B24/R78 analysed: gate v3 FAIL (L34). The entry-shape latch works (diagonals released from frame 1,
+  pure-down untouched) and diagonals close x0.44-0.56, but the released roll-out reverses the roll stick in pairs
+  (+1-2 crossings per leg on Fighter1/SmallFighter1/Multirole1, 3-4 of 4 replicates) — v1's cost, inherited. Gate
+  parked. MAINTAINER DECISION: are +1-2 roll-out crossings acceptable for a ~2x faster below-nose close? If yes, it is a
+  re-registered row, not a reinterpretation. Next technical step: decompose the roll-out doublet from rows (outR, bWt,
+  targetBank, rollRate). Also: elDn inherits the diagonals' altitude on this card (leg-order confound).
