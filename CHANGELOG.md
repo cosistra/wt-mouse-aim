@@ -3,6 +3,16 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.0.8 (unreleased) — the nose keeps up with a moving target in a turn
+
+- **`PitchRateFeedForward` is ON by default.** In a banked turn tracking a moving marker the nose used to trail
+  the target by 0.7–1.45° (body-vertical), because the only source of the turn's pitch rate was the error itself and
+  the pitch damping resisted the very rate the turn needs. The law now asks the pitch FBW directly for the marker's
+  pitch rate (v2: marker jumps ignored, rate smoothed twice). Measured on 8 airframes at 0.95× corner (R76,
+  `LAW-LEDGER.md` L31): the vertical lag goes to ~0 and the azimuth lag to ×0.22, with no stick reversals, no added
+  stick noise and no change in g. On 6° marker steps it does nothing (R79, L33: 6 v 6 replicates, every metric
+  within arm A's spread). Not yet flown: below corner speed. Set it OFF in F1 for the pre-1.0.8 law.
+
 ## 1.0.7 (unreleased) — the harness runs itself; the cursor is left alone when the game is not focused
 
 - **`PitchRateFeedForward` v2 (A/B lever, default OFF).** v1 took the banked-track lag to ~0 (R73, L28) but added 2 Hz
