@@ -2423,11 +2423,13 @@ namespace NuclearOptionMouseAim
 
             _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, bankUp, slew * dt);
             rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
-            // The pitch rate a level turn at the bank flown needs, g(n - 1/n)/V: supplied, not bought with error.
-            // Fades with the upward lift wanted, so it never holds the nose up over a target below.
-            float cosB = u.y / cosPitch;
-            if (cosB > 1f / Mathf.Max(1f, _fbwGLimit))
-                turnRate = (1f / cosB - cosB) * gv * Mathf.Clamp01(ly / G);
+            // The pitch rate a level turn needs, g(n - 1/n)/V: supplied, not bought with error. Sized off the SMALLER of
+            // the bank flown and the bank wanted: 1/cos(bank) alone spiked to -0.9 stick near 80 deg of roll-in overshoot
+            // and its cut-off toggled (R102/B50, L55). Fades with the upward lift wanted, so it never holds the nose up
+            // over a target below, which is what that lever did on 7 of 10 airframes.
+            float cosT = Mathf.Cos(Mathf.Min(Mathf.Abs(bank), Mathf.Abs(_tBankSlewed)) * Mathf.Deg2Rad);
+            cosT = Mathf.Max(cosT, 1f / Mathf.Max(1f, _fbwGLimit));
+            turnRate = (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G);
             return _tBankSlewed;
         }
 

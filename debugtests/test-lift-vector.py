@@ -40,7 +40,7 @@ class Law {
   bool _lvOver; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   // --- the aircraft and the copied stick lines ---
-  const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps,pe=1; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f;
+  const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f;
   static Vector3 Dir(float az,float el){az*=Mathf.Deg2Rad;el*=Mathf.Deg2Rad;return new Vector3(MathF.Sin(az)*MathF.Cos(el),MathF.Sin(el),MathF.Cos(az)*MathF.Cos(el));}
   public Law(float speed,float bank){V=speed;t.forward=Dir(0,0);float b=bank*Mathf.Deg2Rad;t.right=new Vector3(MathF.Cos(b),-MathF.Sin(b),0);t.up=Vector3.Cross(t.forward,t.right);v=t.forward;_tBankSlewed=bank;}
   public float off,bank; public bool over=>_lvOver; public float nz;
@@ -73,7 +73,10 @@ class Law {
     foreach(var sg in new[]{1f,-1f}){ var s=new Law(190,0){_omegaMaxNow=.46f}; float b=0,d=0; for(int i=0;i<30;i++) b=s.LiftVector(s.t,L(10*sg,0),190,40*sg,0,0,Dt,out d,out _); Check(b*sg>20&&d*sg>20,$"roll sign {sg}: bank {b} err {d}"); }
     // 2 the turn's own pitch rate: g(n-1/n)/V at 60 deg, zero wings level, zero once the target is well below
     { var s=new Law(200,60){_omegaMaxNow=.46f}; s.LiftVector(s.t,L(0,0),200,60,0,0,Dt,out _,out float w); Check(MathF.Abs(w-G*1.5f/200)<1e-3f,$"turn rate {w}");
-      var z=new Law(200,0){_omegaMaxNow=.46f}; z.LiftVector(z.t,L(0,0),200,0,0,0,Dt,out _,out w); Check(MathF.Abs(w)<1e-6f,$"level turn rate {w}"); }
+      var z=new Law(200,0){_omegaMaxNow=.46f}; z.LiftVector(z.t,L(0,0),200,0,0,0,Dt,out _,out w); Check(MathF.Abs(w)<1e-6f,$"level turn rate {w}");
+      // rolled well past the wanted bank the term must not spike (R102: 1/cos at 80 deg asked for -0.9 stick), nor hold the nose up over a low target
+      float top=0; for(float b=0;b<180;b+=1){ var h=new Law(200,b){_omegaMaxNow=.46f,_tBankSlewed=60,_lvT=-9}; h.LiftVector(h.t,L(0,0),200,60,0,0,Dt,out _,out w); top=MathF.Max(top,w); } Check(top<G*1.7f/200,$"turn rate spikes to {top}");
+      var g=new Law(200,45){_omegaMaxNow=.46f,_lvT=-9}; g.LiftVector(g.t,L(0,-10),200,45,0,0,Dt,out _,out w); Check(w<1e-6f,$"turn rate {w} over a target 10 deg below"); }
     // 3 bank target is continuous as the wanted lift passes through zero
     { float prev=0; bool first=true; for(float el=1;el>-6;el-=.02f){ var s=new Law(190,0){_omegaMaxNow=.46f,_lvT=-9}; float b=0; for(int i=0;i<60;i++) b=s.LiftVector(s.t,L(0,el),190,10,0,0,Dt,out _,out _); if(!first)Check(MathF.Abs(b-prev)<2.5f,$"bank jump {prev}->{b} at el {el}"); prev=b;first=false; } }
     // 4 closed loop: no parking anywhere below, beside or above the nose, from level and banked entries

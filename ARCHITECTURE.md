@@ -668,7 +668,7 @@ and also asserts those three source properties, none of which fails to compile
   *Over:* body-up goes onto `L` through any bank and the P term pulls. It enters `_lvOver` when the wanted upward lift is
   under 0.6 g and either the demand is mostly sideways or the time to close is under 0.7× the push's; it leaves when `L`
   points up again. The times use `_rollAuth`, the measured roll rate per stick. The turn's own pitch rate
-  `g(n − 1/n)/V`, faded by `ly/g`, goes in as `ffP`. The push is capped at `LiftVectorPushG`. The roll servo uses the
+  `g(n − 1/n)/V`, sized off the smaller of flown and wanted bank (L55) and faded by `ly/g`, goes in as `ffP`. The push is capped at `LiftVectorPushG`. The roll servo uses the
   `LiftVector` error with 2× `RollDamping`; `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Everything
   after (AoA gates, recovery, output slew, manual override) is shared. Recorder: `bWt` = `_lvOver`, `tBankE` = its target.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
