@@ -327,10 +327,11 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
 - An independent review of the whole approach is running (read-only).
 - **CURRENT STATE, handoff (2026-12-22 evening).** The maintainer is out and asked for autonomous work on `Control/LiftVectorLaw`
   (#82, default OFF), agents allowed, new airframes included. Nothing is pushed.
-  - Tenth build is on `v0.96-harness`. Evidence: `LAW-LEDGER.md` L64 to L68. B69/R123 (replayed hand moves) misses one clause
-    (reversals on `hand-steep`, 1.21x); B70/R124 (`CargoJet1`) PASS; the eighth build passed the standard cards (B64/R118).
-  - Flying: B71 (standard cards again) then B72 (slow end, fast end). Next: B73, the ship-gate battery (`bat-lvt-*`, 64 min).
-    A battery PASS leads to the maintainer's blind comparison, never to a default flip by itself.
-  - In reserve, simulator only: `lift:own=.5` in `sim/plantsim.py`, bank target slewed at half the measured roll rate instead of
-    120 deg/s. Halves simulated rocking on `hand-steep`, costs about 1 % in time to target.
+  - Twelfth build is on `v0.96-harness` (6fb8471). Evidence: `LAW-LEDGER.md` L68 to L73. Standard cards and drifts PASS; hand moves miss
+    one clause by 0.01 (B78). The ship-gate battery FAILED on the tenth build (B73, L70) and has not been re-flown since.
+  - The PUBLIC build of 6fb8471 is installed in the game for the maintainer's hand flight; the DLL it replaced is
+    `dll-history/installed-before-build12-*.dll`. The maintainer's cfg already has `LiftVectorLaw = true`.
+  - Open decision for the maintainer: battery clause (4) counts a harder first-second pull as a fault, so no more responsive law can
+    pass it. Change that clause, or rely on the blind comparison. Not to be loosened by an agent.
+  - Known costs: a dive pull-out starts with a half roll, about 0.9 s late (L70); `Darkreach` corner tracking 2.6 to 2.9 deg.
   - Law edits go in the worktree `.claude/worktrees/lift-vector`, never in the main checkout while the runner is active.
