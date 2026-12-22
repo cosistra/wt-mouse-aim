@@ -1171,7 +1171,8 @@
       "run": "R97",
       "summary": "debugtests\\archive\\R97-20261222\\autorun-summary.txt",
       "finishedUtc": "2026-12-22T03:54:37.5192356Z",
-      "status": "done"
+      "status": "analysed",
+      "verdict": "NO-GAIN as written, PROVISIONAL (Darkreach n 3 v 3; rec 80 damage abort), L50: not PASS, not NULL, not FAIL. Control holds (arm A v R95 sweep-r45c 10/10, x0.98-1.02) and exposure holds (Darkreach tail qSched 0.883 -> 0.922). On Darkreach, the only key where the lever acts, tail body-vertical lag goes 3.92 -> 3.43 deg (x0.875, bar 0.85) and roll-in climb 1.43 -> 1.72 deg (+0.29, bar 0.1), so responsiveness is not met. Stability is clean: 0 clauses.py cells, no row past the 8.5 deg ceiling, aoaPeakDeg 7.20 -> 7.26, aoaRec 0, sd(g) x0.98. A/A null on the 9 inert keys gives 0/108 stability cells and 0 RESP (scorecard B v A x1.00 / x1.00), so no battery; #45's departure test (E4 then E5) is still open."
     }
   ]
 }

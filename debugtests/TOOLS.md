@@ -123,6 +123,11 @@ FAIL(wobble) | FAIL(harm) | HARM | NULL | NO-GAIN [PROVISIONAL]`.
   card every leg is a responsiveness leg. A `sustained_turn` leg is scored on body-vertical error (X42),
   and world `elevErr` is printed beside it (L35 addendum). Spectra use the measured row rate (16 Hz),
   not the 15 Hz the scratch scripts assumed, so peak frequencies read ~7 % higher than in L42/L44.
+- **Measured false-positive rate (R97, B47, `L50`): 0 of 108 stability cells and 0 RESP cells** on the 9
+  keys where the lever was idle (arms equal to 0.001 in `qSched`), n 4 v 4, one steady sustained-turn leg.
+  A reversal card (obliques, drift) has no measured rate yet.
+- **`--ref` against an armless run prints `CONTROL … 0/0`.** `load()` keeps `arm IN (0,1)`, so a
+  sweep card with `arm` NULL (R95 `sweep-r45c`) loads nothing. Compute that control by hand.
 
 ## scorecard.py — scoring a test-card run
 
