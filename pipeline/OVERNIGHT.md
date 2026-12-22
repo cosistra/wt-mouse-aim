@@ -177,3 +177,8 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   Darkreach rolls 2x faster and climbs MORE (2.44 deg). The climb is pull-driven: the pull that closes the azimuth
   lag built during the roll arrives before the bank can make it horizontal (EW1 2.58 g v ~2.0 steady). RollEffNorm
   is the wrong lever: B30/B31 NOT approved (left proposed; rejecting is the maintainer's status). §7 #84 added.
+- 03:07 Mechanism found in the R81 rows: the coordinating pull is sized off the TARGET bank (tBankE 51-60 deg
+  ~1 s into the roll-in) while the aircraft is still at 12-30 deg, so the final bank's level-turn pull arrives early
+  (g 1.70 at 44 deg v 1.39 level) and the nose climbs. Lever CoordPullFlownBank written + merged (c1aaa0d: pull sized
+  off the bank flown, capped at the target; equal once banked), both builds + checks green, DLL snapshotted.
+  B32 (4.5 deg/s track at corner) and B33 (6 deg steps, do-no-harm) approved with pass written before flight; flying.
