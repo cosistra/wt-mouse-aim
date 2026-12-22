@@ -229,3 +229,19 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   path was ~0.2 deg/s against the 2.5 deg/s fed forward). The feed-forward stays OFF in any form. Discriminator B42
   approved and flying (no new code): the drift card with PitchTrueIntegral on the arm — if cutting the standing up-leg
   lag by any means grows the rocking, the problem is the roll/azimuth loop near the cone, not the feed-forward.
+
+## Resume after /clear (handoff, kept current)
+State at the time of writing: shipped law = **v1.0.9** (PitchRateFeedForward back OFF; same law as v1.0.7 plus
+default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-history/INDEX.md`.
+- Feed-forward: v2/v3 both FAIL on the drift card (L42/L44, bank rocking grows); B42 (PitchTrueIntegral on the drift
+  card) discriminates "any lag cut wobbles" v "FF-specific" — read its verdict in queue.json / LAW-LEDGER.
+- Parked: BelowSuppressClosureGate v3 (L34, maintainer trade-off), CoordPullFlownBank (L39/L40), yaw/pitch integrators,
+  RollEffNorm (B30/B31 left proposed, not approved).
+- Maintainer decisions pending: see the "Decisions for you" list in the 04:10 summary (gate trade-off, AoA clause (5),
+  --check ignoring replicate-1 clock stalls, B30/B31 rejection).
+- Every batch since ~02:20 flags a one-frame session-start stall on replicate 1; the runner then stops after two —
+  re-run `harness/pipeline.ps1` and let the analyst confirm the flagged recs are replicate 1.
+- To resume the overnight loop in a fresh session: `/loop pipeline tick: follow pipeline/README.md → Dispatcher tick,
+  under the overnight delegation in pipeline/OVERNIGHT.md (stop at 07:00 local 2026-12-22)`.
+- Analyst prompts must carry the queue.json blob-from-HEAD rule and "never open a doc for writing before its content
+  is ready" (LAW-LEDGER.md was truncated to 0 bytes once tonight).
