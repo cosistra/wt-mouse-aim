@@ -203,3 +203,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   replicate 1). NOTE FOR THE MAINTAINER: since ~02:20 every batch flags this way (one ~540 ms frame at session start on
   the first lanes), so the runner's two-non-ok stop now fires on every pair. X27 already excludes replicate 1, so no
   scored data is affected; worth teaching --check to ignore replicate-1 clock stalls. Analysts on both.
+- 03:47 B36/R87 analysed: FAIL as written, PROVISIONAL (L41). The default is inert on 12 deg steps on 9 of 10
+  airframes (time to 2 deg x0.976-1.020, no stability cell past the print quantum). Darkreach down legs only (n 2 v 4):
+  obDL12 x1.09 slower, overshoot +0.04 el / +0.11 az deg, one deeper overshoot, no cycle. First 12 deg baseline since
+  R29 recorded. Darkreach is again the airframe where the feed-forward leaks (L33/L35/L41).
