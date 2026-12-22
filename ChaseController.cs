@@ -228,7 +228,7 @@ namespace NuclearOptionMouseAim
         // through the ±180 wrap, and the measured roll response (rad/s per unit of roll stick).
         private bool  _lvOver, _lvSteep, _lvFar, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
         private float _lvT = 9f, _lvSign, _rollAuth = 2f;
-        private float _lvElPrev = -9f, _lvElRate, _lvSink; // marker elevation (rad; -9 = none yet), its filtered rate, and that rate with its downward peaks held
+        private float _lvElPrev = -9f, _lvElRate, _lvSink, _lvLead; // marker elevation (rad; -9 = none yet), its filtered rate, that rate with its downward peaks held, and the pitch rate that follows it (rad/s)
         private float _omegaMaxNow;      // rad/s: Apply's achievable-turn cap, after the AoA-margin cut
         private float _aoaRoomNow = 1f;  // that cut itself: 1 = full pull available, 0 = at the alpha ceiling
         private float _aimAzRateFilt;
@@ -2163,7 +2163,7 @@ namespace NuclearOptionMouseAim
             float ffP = 0f, pRateRel = pitchRate;
             if (lift)
             {
-                lvTurn *= _alphaSchedFilt;        // near the alpha limit a full 72 deg turn cannot be flown: it pumped the stick
+                lvTurn = (lvTurn + _lvLead) * _alphaSchedFilt;        // near the alpha limit a full 72 deg turn cannot be flown: it pumped the stick
                 ffP = -lvTurn / _rpsRefNow;       // the pitch rate the flown turn itself needs (the B50 term)
                 pRateRel = pitchRate - lvTurn;
                 // Target far off to the side or behind: "below the nose" is only the bank of the moment, gone once the roll is done.
@@ -2404,6 +2404,7 @@ namespace NuclearOptionMouseAim
             // target for 2 s (R132 hand-down2, L75).
             _lvSink = Mathf.Max(-0.5f * _omegaMaxNow, _lvOver ? Mathf.Min(_lvElRate, _lvSink + dt / (1f + dt) * (_lvElRate - _lvSink)) : _lvElRate);
             float sink = _lvSteep ? Mathf.Min(_lvSink, 0f) : 0f;
+            _lvLead = 0f;
             Vector3 lift = eDir * (vMag * rate) + upP * (G + vMag * sink);          // roll-and-pull lift
             turnRate = 0f;
 
@@ -2434,9 +2435,14 @@ namespace NuclearOptionMouseAim
             // more than the true sideways error and the marker's own rate justify.
             float lxMax = vMag * (kErr * Mathf.Abs(ex) + Mathf.Abs(_aimAzRateFilt) * Mathf.Deg2Rad * cosPitch) + 0.1f * G;
             lx = Mathf.Clamp(lx, -lxMax, lxMax);
+            // Follow the marker's own vertical rate, or the nose trails a climbing one by rate/gain, 2 to 4 deg (R146 drift legs,
+            // L79): 80 % of it as pitch rate, and a climb into the bank as well. Not a sink: it takes the lift wanted to
+            // nothing, where its direction swings and the fighters rocked (sim, a marker sinking nearly straight down).
+            float follow = near * Mathf.Clamp(_lvElRate, -0.5f * _omegaMaxNow, 0.5f * _omegaMaxNow);
+            _lvLead = 0.8f * follow * Mathf.Max(0f, u.y);
             // The vertical rate is capped like the lateral one, or a big up-diagonal gets a bank far too shallow. Pushing
             // is flown wings-level: banking away from the target is right only at negative g, which slow airframes never reach.
-            float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred + sink, -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
+            float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred + sink + Mathf.Max(0f, follow), -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
             // Short of lift (the AoA gate is cutting the pull) and mostly sideways of the target: the climb gives way to
             // the turn, or it holds the bank shallow and the nose falls behind (R104 Darkreach, 35-45 deg flown for 60).
             // cos(2*angle off sideways) fades it to nothing on a true up-diagonal, where the climb is the job.
