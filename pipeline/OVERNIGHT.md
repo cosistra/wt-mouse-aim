@@ -342,3 +342,9 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
     Use it to reject, never to pass.
 - **B53/R104 = KILL, B52/R105 = ITERATE (`LAW-LEDGER.md` L57).** `LiftVectorLaw` is stopped until the maintainer decides. Nothing is
   approved or flying. `cards/e17-lift-wide.json` is ready and unflown; `hand-down` needs more height for arm B.
+- **Maintainer, 2026-12-22 after L57: "I want you to keep running this pipeline ad nauseum"; offers to hand-fly an
+  intermediate step; asked for a notification when done.** So a KILL ends that BUILD, not the work: fix, new row, fly again.
+  Row rules stay pre-registered and unedited after flight; default OFF, no push and no release are unchanged.
+- Causes behind L57, reproduced offline (scratch `lift/dw.py`, `lift/tt.py`): (1) the `sideways` entry to rolled-over mode has
+  no minimum error, so a 1-2 deg miss flips it; (2) `Darkreach` in the 4.5 deg/s turn is alpha-limited and spends its lift climbing
+  back to the marker, so it banks 35-45 deg where the shipped law banks 60.
