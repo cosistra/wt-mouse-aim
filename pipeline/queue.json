@@ -1069,10 +1069,11 @@
       "rank": 1,
       "head": "2bf283f",
       "startedUtc": "2026-12-22T02:22:27.1441606Z",
-      "status": "done",
+      "status": "analysed",
       "summary": "debugtests\\archive\\R93-20261222\\autorun-summary.txt",
       "finishedUtc": "2026-12-22T02:28:30.1677230Z",
-      "run": "R93"
+      "run": "R93",
+      "verdict": "CONTROL MISSED as written on (a): arm A v R59 ob-dwell-2 and v R59 e6-pitch-eff arm A is 27/40 each against >= 32, because R59 flew with IntegralStallGate ON and every miss is a cell L46 moved with the gate or one L42/L44 already missed v R59; the like-for-like clause, arm A v R91 arm A (gate off, no FF), is 40/40 (scorecard x1.00/x1.00), iStall=0 on 90/90, pitchFF follows the arm, and exposure holds on 10/10 keys per up leg. Scored as if the control held it FAILS, n 4 v 4 (Darkreach 2 v 4, PROVISIONAL on that lane only): up-leg tail |elevErr| x0.23/x0.26 (<= 0.6 on 10/10 keys) passes, but down-leg do-no-harm fails on EW1 obDR (x1.29) and CAS1 obDL (x1.34), and stability misses (1) 22, (2) 3, (3) 13, (4) 21, (6) 5 cells; product scorecard B v A x0.86 / x1.00. The up-leg rocking is the feed-forward's, not the gate's: with the gate off in both arms Fighter1 obUR bank oscillation goes 3.2 [2.7-3.4] -> 7.0 deg (0.2-0.5 Hz share 0.03 -> 0.26) and Multirole1 obUR 2.4 -> 6.1 deg, a larger increment than with the gate on (5.2 -> 7.8/8.1 deg), so v3 must not ship (LAW-LEDGER L48)."
     }
   ]
 }
