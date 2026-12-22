@@ -287,3 +287,9 @@ maintainer; B35 is moot (its question was answered by B41/L46 and the gate is OF
 - qedit fix: its staged blob skipped the autocrlf clean filter (`hash-object --path`), so every edit staged a
   whole-file CRLF rewrite; selftest now runs under core.autocrlf=true and fails without the fix. Lock retries
   Windows PermissionError on create/remove (one flake in ~27 runs).
+- B44/R94 flew, flagged: CLOCK on replicate 2 (recs 11-20, hitch 15%, worst 153 ms, speed 2.967 v 3); replicates 3-9
+  clean, replicate 1 INFO. Clock-flag survey R80-R94: replicate-1 stalls on 6 batches, scored-replicate stalls only
+  on R88 (reps 7-9) and R94 (rep 2). R94's rep 2 coincided with the dispatcher compiling test-arm-schedule.py's C#
+  probe and a planner querying captures.db: **probably self-inflicted load. Rule from here: no dotnet builds, test
+  suites or db scans by the dispatcher while a batch is flying.** Analyst scoring R94 with those recs dropped.
+- test-arm-schedule.py fixed (c05f7fa): its lever regex missed '(A/B lever; ...)' markers; now 10 levers / 10 sites.
