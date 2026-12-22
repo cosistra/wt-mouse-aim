@@ -12,6 +12,10 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   gates, `qSched`, yaw and the output slew are unchanged. Rotorcraft, Fly Level and airframes without a fly-by-wire
   probe keep the shipped law. Why: hand-flown R100 parked ~10° above a target below the nose with push and coordinating
   pull equal and opposite, and B48 (`LAW-LEDGER.md` L53) showed that removing one term only moves the balance point.
+- Second pass, from two adversarial reviews and the 10-airframe sim (after B51 took off): a target far to the side and
+  slightly low no longer leaves the aircraft wings-level (the two modes now cover every demand); the lateral demand is not
+  capped by the shipped 72° bank clamp and closes as fast as the vertical one on large errors; no turn pull while
+  inverted; the roll-response measurement is bounded and ignores manual roll.
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
 - Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
   and `ffP` carries the turn's own pitch rate. No new columns.

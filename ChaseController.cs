@@ -2052,7 +2052,9 @@ namespace NuclearOptionMouseAim
             // shrinks the 15-20 deg servo overshoot that sustained the slow 0.5 Hz big-turn cycle.
             // Applied BEFORE coordPull so the pull sizes off the bank actually being commanded.
             float lvRollErr = 0f, lvTurn = 0f;
-            if (lift) tBankE = LiftVector(t, local, vMag, tBankE, pitchRate, yawRate, dt, out lvRollErr, out lvTurn);
+            // The bank clamp would cap the lateral demand at 3 g while the vertical one runs to the g-limit, so a large
+            // demand goes in unclamped (LiftVector caps the bank itself).
+            if (lift) tBankE = LiftVector(t, local, vMag, Mathf.Abs(bankTR) > Mathf.Abs(tBankE) + 1f ? bankTR : tBankE, pitchRate, yawRate, dt, out lvRollErr, out lvTurn);
             float slewR = lift ? 0f : Cfg.BankSlewRate.Value; // LiftVector slews its own target
             if (slewR > 0f) tBankE = Mathf.MoveTowards(_tBankSlewed, tBankE, slewR * dt);
             if (!lift) _tBankSlewed = tBankE;
@@ -2358,10 +2360,10 @@ namespace NuclearOptionMouseAim
             float gv = G / vMag;
             Vector3 f = t.forward, u = t.up, r = t.right;
 
-            // Measured roll response, sampled only while the aircraft is answering a real stick input.
-            if (Mathf.Abs(_outR) > 0.15f && _rollRateFilt * _outR > 0f)
+            // Measured roll response, sampled only while the aircraft is answering a real stick input of ours.
+            if (_engR <= 0f && Mathf.Abs(_outR) > 0.15f && _rollRateFilt * _outR > 0f)
             {
-                float a = Mathf.Abs(_rollRateFilt / _outR);
+                float a = Mathf.Min(8f, Mathf.Abs(_rollRateFilt / _outR)); // a stick already coming off reads far too high
                 _rollAuth += dt / ((a > _rollAuth ? 0.15f : 1f) + dt) * (a - _rollAuth);
             }
             float pMax = Mathf.Clamp(_rollAuth, 0.5f, 3f);
@@ -2394,6 +2396,9 @@ namespace NuclearOptionMouseAim
             // Upright: Apply's own lateral demand (bankWant = atan(w*V/g): lead, marker rate and caps included),
             // carried by whatever vertical lift is wanted. The max() keeps it finite and continuous through zero lift.
             float lx = G * Mathf.Tan(Mathf.Clamp(bankWant, -85f, 85f) * Mathf.Deg2Rad);
+            // While the error is large the lateral part closes at least as fast as the vertical, or the last degrees drag.
+            float wantX = vMag * Mathf.Clamp(kErr * ex, -_omegaMaxNow, _omegaMaxNow) * Mathf.Clamp01((off * Mathf.Rad2Deg - 2f) / 4f);
+            if (Mathf.Abs(wantX) > Mathf.Abs(lx)) lx = wantX;
             // The vertical rate is capped like the lateral one, or a big up-diagonal gets a bank far too shallow. Pushing
             // is flown wings-level: banking away from the target is right only at negative g, which slow airframes never reach.
             float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred, -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
@@ -2414,17 +2419,21 @@ namespace NuclearOptionMouseAim
             bool sideways = Mathf.Abs(px) > minLift && Mathf.Abs(px) > -py; // mostly lateral: only banked lift can do it
             if (_lvOver)
             {
-                if (py > minLift || (_lvT > 2f / pMax && tUp < switchGain * tOver && !sideways))
-                {
-                    _lvOver = false; _lvT = 0f;
-                    _tBankSlewed = Mathf.Clamp(bank, -Cfg.MaxBankAngle.Value, Cfg.MaxBankAngle.Value);
-                }
+                if ((py > minLift && (ly > minLift || !sideways)) || (_lvT > 2f / pMax && tUp < switchGain * tOver && !sideways))
+                { _lvOver = false; _lvT = 0f; }
             }
-            else if (py < minLift && ly < minLift && _lvT > 0.3f / pMax
-                     && (sideways || (off * Mathf.Rad2Deg > Cfg.FineAngle.Value && tOver < switchGain * tUp)))
+            // `sideways` needs no py test: with a target far to the side and slightly low, py stays above minLift while ly
+            // does not, and requiring both left the aircraft wings-level with no turn at all.
+            else if (ly < minLift && _lvT > 0.3f / pMax
+                     && (sideways || (py < minLift && off * Mathf.Rad2Deg > Cfg.FineAngle.Value && tOver < switchGain * tUp)))
             { _lvOver = true; _lvT = 0f; _lvSign = 0f; }
 
-            if (_lvOver) { rollErrDeg = HoldWrap(BodyAngle(lift, u, r)); return bankOver; }
+            if (_lvOver)
+            {
+                _tBankSlewed = Mathf.Clamp(bank, -Cfg.MaxBankAngle.Value, Cfg.MaxBankAngle.Value); // seeds the hand-back
+                rollErrDeg = HoldWrap(BodyAngle(lift, u, r));
+                return bankOver;
+            }
 
             _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, bankUp, slew * dt);
             rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
@@ -2434,7 +2443,7 @@ namespace NuclearOptionMouseAim
             // over a target below, which is what that lever did on 7 of 10 airframes.
             float cosT = Mathf.Cos(Mathf.Min(Mathf.Abs(bank), Mathf.Abs(_tBankSlewed)) * Mathf.Deg2Rad);
             cosT = Mathf.Max(cosT, 1f / Mathf.Max(1f, _fbwGLimit));
-            turnRate = (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G);
+            if (u.y > 0f) turnRate = (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G); // inverted, it would pull at the ground
             return _tBankSlewed;
         }
 

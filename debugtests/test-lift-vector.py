@@ -37,7 +37,7 @@ class Transform { public Vector3 forward,up,right; public Vector3 TransformDirec
 class E { public float Value; public E(float v){Value=v;} }
 static class Cfg { public static E FineAngle=new E(6), MaxBankAngle=new E(72), LiftVectorPushG=new E(2); }
 class Law {
-  bool _lvOver; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
+  bool _lvOver; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   // --- the aircraft and the copied stick lines ---
   const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f;
@@ -84,6 +84,10 @@ class Law {
     foreach(var V in new[]{150f,190f,260f}) foreach(var e in new[]{0f,40f,-60f}) foreach(var c in new[]{(20f,-20f),(-20f,-20f),(2f,-10f),(-2f,-10f),(6f,-12f),(0f,-20f),(0f,-10f),(20f,0f),(-20f,20f),(0f,20f),(4f,-4f),(30f,-8f)}){
       var r=Fly(V,e,c.Item1,c.Item2); if(r.t2>worst){worst=r.t2;at=$"V{V} bank{e} {c}";} stall=MathF.Max(stall,r.stall);
       Check(r.t2<9&&r.stall<1.5f&&r.rock<15&&r.sw<=8&&r.nmin>-2.6f,$"V{V} bank{e} {c}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0} switches {r.sw} nmin {r.nmin:0.0}"); }
+    // 4b far to the side and slightly low: must bank and turn, not fly on wings-level (code review 2026-12-22)
+    foreach(var V in new[]{190f,260f}) foreach(var az in new[]{60f,-90f,120f,-150f}) foreach(var el in new[]{-.5f,-1f,-1.5f,-2f,-3f}){
+      var s=new Law(V,0); for(int i=0;i<180;i++) s.Step(Dir(0,0)); float t2=99,flat=0; for(int i=0;i<1500;i++){ s.Step(Dir(az,el)); if(s.off<2&&t2>90)t2=i*Dt; if(s.off>20&&MathF.Abs(s.bank)<15)flat+=Dt; }
+      Check(t2<20&&flat<2.5f,$"wide V{V} ({az},{el}): t2 {t2:0.0} wings-level {flat:0.0} s"); }
     // 5 moving marker: tracks without rocking
     foreach(var m in new[]{(2.5f,0f),(4.5f,0f),(2f,2f),(2f,-2f),(-3f,-3f)}){ var r=Fly(170,0,0,0,m.Item1,m.Item2); Check(r.stall<1.5f&&r.rock<20,$"drag {m}: stall {r.stall:0.0} rock {r.rock:0} switches {r.sw}"); }
     // 6 a slow roller still closes the diagonals
