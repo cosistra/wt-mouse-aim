@@ -108,7 +108,7 @@ function Restore-ScreenPrefs {
 $scr = Get-ScreenPrefs
 $ours = ($scr.Keys | Where-Object { $_ -match 'Resolution Width_h' -and $scr[$_] -eq 640 }) -and ($scr.Keys | Where-Object { $_ -match 'Resolution Height_h' -and $scr[$_] -eq 360 })
 if (-not $ours) { if ($scr.Count) { $scr | ConvertTo-Json | Set-Content $scrBak } else { Remove-Item $scrBak -ErrorAction SilentlyContinue } }
-Add-Type -Namespace Wtm -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int cmd);'
+Add-Type -Namespace Wtm -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int cmd); [DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr h);'
 
 $status = 'no done-file'
 $launched = Get-Date
@@ -124,11 +124,11 @@ try {
             '-screen-fullscreen', '0', '-screen-width', '640', '-screen-height', '360'
     $p = Start-Process (Join-Path $game 'NuclearOption.exe') -ArgumentList $argv -WorkingDirectory $game -WindowStyle Minimized -PassThru
     Write-Host "[autorun] game pid $($p.Id), queue '$Queue', timeScale $TimeScale, cap $TimeoutMin min"
-    # Keep its window hidden (no taskbar button either). MainWindowHandle only ever names a visible one.
+    # Keep its window minimised, without taking the focus (7); the taskbar button stays, so a run can be seen.
     $until = (Get-Date).AddMinutes($TimeoutMin + 5)
     while (-not $p.WaitForExit(500) -and (Get-Date) -lt $until) {
         $p.Refresh()
-        if ($p.MainWindowHandle -ne [IntPtr]::Zero) { [void][Wtm.Win]::ShowWindow($p.MainWindowHandle, 0) }
+        if ($p.MainWindowHandle -ne [IntPtr]::Zero -and -not [Wtm.Win]::IsIconic($p.MainWindowHandle)) { [void][Wtm.Win]::ShowWindow($p.MainWindowHandle, 7) }
     }
     if (-not $p.HasExited) {
         Stop-Process -Id $p.Id -Force
