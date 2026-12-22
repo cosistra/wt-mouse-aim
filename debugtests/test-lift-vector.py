@@ -126,6 +126,10 @@ class Law {
     // 5i in a hard turn the turn's own pull fades in as the wanted lift drops through minLift: no switch that chatters (R135 obDR60lw, L75)
     { float prev=0,top=0; bool first=true; for(float el=3;el>-8;el-=.02f){ var s=new Law(230,70){_omegaMaxNow=.46f,_lvT=-9,_tBankSlewed=70,_aimAzRateFilt=5}; var m=Dir(25,el); s.LiftVector(s.t,new Vector3(Vector3.Dot(m,s.t.right),Vector3.Dot(m,s.t.up),Vector3.Dot(m,s.t.forward)),230,70,0,0,Dt,out _,out float w); if(!first) top=MathF.Max(top,MathF.Abs(w-prev)); prev=w; first=false; }
       Console.WriteLine($"turn pull: largest step {top:0.0000}"); Check(top<.01f,$"turn pull steps by {top:0.0000} rad/s"); }
+    // 5j 4 deg from a still target it never starts a roll-over (a flatter turn does pass 90 deg, without a step) (R141 hand-down obDL16hd1b Fighter1, L77)
+    { int n=0; for(int V=150;V<=250;V+=20) for(int b=-80;b<=80;b+=20) for(int k=0;k<12;k++){ float a=k*30*Mathf.Deg2Rad; var s=new Law(V,b){_omegaMaxNow=.4f,_lvT=9}; var m=Dir(4*MathF.Sin(a),4*MathF.Cos(a));
+        s.LiftVector(s.t,new Vector3(Vector3.Dot(m,s.t.right),Vector3.Dot(m,s.t.up),Vector3.Dot(m,s.t.forward)),V,0,0,0,Dt,out _,out _); if(s._lvOver&&s._lvT<1) n++; }
+      Console.WriteLine($"near roll-overs {n}"); Check(n==0,$"near roll-overs {n}"); }
     // 6 a slow roller still closes the diagonals
     foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
     Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }

@@ -198,10 +198,10 @@ class LiftVectorLaw(Front):
     steep=0,wide=0,far=0 is the build the maintainer flew in R108; far=0 the one of R111/R112;
     sink=0 the one of R114; cap=0,sgn0=0,bias=0.7,rel=0,quick=1 the one of R116; rel=0,quick=1 the one of R120;
     own=0,tap=0 the one of R123 to R128; own=0,tap=1 the one of R129 to R131;
-    rel=1.5,soft=0,lim=0 the one of R132 to R137, and all of the older ones; rg=0 the one of R138 to R140, and all of the older ones."""
+    rel=1.5,soft=0,lim=0 the one of R132 to R137, and all of the older ones; rg=0 the one of R138 to R140, and all of the older ones; sf=0 the one of R141 to R143, and all of the older ones."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1):
-        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6):
+        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -234,7 +234,7 @@ class LiftVectorLaw(Front):
         tu=abs(dang(bank,bu))*D2R/pm+max(0.,-ey)/((2+cp if s.kB>.7 else 3)*gv)+abs(ex)/(1.5*gv);side=abs(px)>ml and abs(px)>-py
         if s.over:
             if (py>ml and (ly>ml or not side)) or (s.kQ and s.T>2/pm and tu<.7*to and not side): s.over=False;s.T=0.;s.tb=cl(bank,-72,72)
-        elif ly<ml and s.T>.3/pm and (side or (py<ml and deg>6 and to<(s.kB if s.T>2/pm else .7)*tu)): s.over=True;s.T=0.;s.sg=0.
+        elif ly<ml and s.T>.3/pm and ((side and deg>s.kN) or (py<ml and deg>6 and to<(s.kB if s.T>2/pm else .7)*tu)): s.over=True;s.T=0.;s.sg=0.
         def own():
             if u[1]<=0: return 0.
             c=max(math.cos(min(abs(bank),abs(s.tb))*D2R),1/max(1.,S.gLimit))
