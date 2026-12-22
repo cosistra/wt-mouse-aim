@@ -258,3 +258,7 @@ default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-his
   CHANGELOG/ARCH/version synced, both builds + checks green, pushed, DLL snapshotted, harness cfg set false.
   B42/R92 (PitchTrueIntegral discriminator) flew clean — analyst told its arms carried the gate (confound).
   B43 (FF v3 on the drift card, gate OFF in both arms; card e9v3-pitch-ff-dw-ng) approved and flying.
+- NEXT SESSION (after /clear), maintainer plan: implement `pipeline/IMPROVEMENTS.md` items 1-5 in order (shared
+  clause scorer with a selftest that reproduces R76/R86/R88/R91 verdicts, the six-card battery generator, law-term CSV
+  columns, --check ignoring replicate-1 stalls, atomic queue/doc writes). Also finish whatever B42/B43 left: any queue
+  row `done`/`flagged` with no verdict gets an analyst first.
