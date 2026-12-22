@@ -325,3 +325,18 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
 - B50 lever merged (v1.0.13, b46ca79, default OFF) and approved; B30/B31/B35 rejected (maintainer agreed). Watch in B50:
   the term pulls whenever banked, so it can deepen the down-diagonal stall. Its drift-card down-leg HARM clause covers it.
 - An independent review of the whole approach is running (read-only).
+- **CURRENT STATE, handoff (2026-12-22 ~13:40 local).** The maintainer: "have at it and go undisturbed by my inputs until
+  you find a good solid state"; merging into the local branch `v0.96-harness` confirmed, no push. Goal: `Control/LiftVectorLaw`
+  (#82, default OFF), one lift vector for roll and pitch.
+  - B51/R103 (first flight, build af71aee): removes the down-diagonal stall, FAILS on up legs and rocking (`LAW-LEDGER.md` L56).
+  - Build f701076 carries the fixes. B53 (same three cards) then B52 (the maintainer's replayed hand moves) are approved and
+    launched with `pwsh -NoProfile -File harness/pipeline.ps1`. Rules are on the rows; do not edit them after flight.
+  - Score with `python debugtests/stall.py <RUN> --card <card>`: stall/T2 table, then the FEEL table (all legs, rocking on
+    unfolded bank). While a batch flies: one light process only, no builds, no `captures.db` scans (R103's 30 CLOCK flags
+    fell while parallel sims were running).
+  - After a PASS: fly a wide-step card (60-150 deg azimuth, slightly low; no card covers it, and the sim found a dead zone and a
+    loss of control there, both fixed), then the maintainer's blind comparison: eight 60 s trials, order shuffled and sealed,
+    each rated for response, "fighting itself", wobble and unwanted roll before unsealing.
+  - Offline sim (scratch, not in the repo): `%TEMP%/claude/s/892541389838/scratchpad/{plant,lift}`; `lift/lv.py` is the port, the
+    flown build = `RN=2.5,RD=.3,CV=.7,PB=0,PT=1,IZ=1,UC=1,XE=1.5,XO=2,PR=1,FS=1`; `lift/grid2.py` = 581 cases, `lift/w2.py` = wide steps.
+    Use it to reject, never to pass.
