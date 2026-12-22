@@ -199,3 +199,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   on the oblique drift card, the most player-like card, last flown on v1.0.7) and B36 (inert on 12 deg steps at
   corner). B35 (IntegralStallGate A/B, never measured on fixed-wing) held until B34 shows whether the gate still acts
   with the feed-forward on. B30/B31 re-ranked 4/5, not approved.
+- 03:41 B34/R86 and B36/R87 flew 90/90 each, FLAGGED on the session-start CLOCK stall again (rec 1-6,
+  replicate 1). NOTE FOR THE MAINTAINER: since ~02:20 every batch flags this way (one ~540 ms frame at session start on
+  the first lanes), so the runner's two-non-ok stop now fires on every pair. X27 already excludes replicate 1, so no
+  scored data is affected; worth teaching --check to ignore replicate-1 clock stalls. Analysts on both.
