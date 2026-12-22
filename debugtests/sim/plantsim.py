@@ -198,10 +198,10 @@ class LiftVectorLaw(Front):
     steep=0,wide=0,far=0 is the build the maintainer flew in R108; far=0 the one of R111/R112;
     sink=0 the one of R114; cap=0,sgn0=0,bias=0.7,rel=0,quick=1 the one of R116; rel=0,quick=1 the one of R120;
     own=0,tap=0 the one of R123 to R128; own=0,tap=1 the one of R129 to R131;
-    rel=1.5,soft=0,lim=0 the one of R132 to R137, and all of the older ones."""
+    rel=1.5,soft=0,lim=0 the one of R132 to R137, and all of the older ones; rg=0 the one of R138 to R140, and all of the older ones."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1):
-        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1):
+        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -267,5 +267,5 @@ class LiftVectorLaw(Front):
         tP=pe*s.qS+s.iP+(S.pitchRate-w)*s.pdamp-w/s.rps
         tP=cl(min(tP,max(0.,2+S.u[1])*G/S.V/s.rps),-1,1)
         tY=cl(s.lx*3*s.fg*lerp(1,.35,s.bt)+s.iY-S.yawRate*.25,-1,1)
-        near=1-c01((s.off-3)/5);tR=cl((cl(d*D2R,-1.5,1.5)-s.rrf*.3)*cl((2.5-1.1*near)/cl(s.ra,.5,10),.3,2),-1,1);s.oR=mt(s.oR,tR,6*dt)
+        near=(1-c01((s.off-3)/5))*(1-s.kX*c01((abs(d)-45)/45));tR=cl((cl(d*D2R,-1.5,1.5)-s.rrf*.3)*cl((2.5-1.1*near)/cl(s.ra,.5,10),.3,2),-1,1);s.oR=mt(s.oR,tR,6*dt)
         s.d=dict(tB=tB,mode=s.mode,pe=pe,phi=s.phi);return s.aoaBlock(tP),tR,tY
