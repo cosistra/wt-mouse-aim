@@ -1077,7 +1077,7 @@
     },
     {
       "id": "B44",
-      "status": "approved",
+      "status": "analysed",
       "approvedBy": "Claude, day delegation 2026-12-22 (pipeline/OVERNIGHT.md); no new code, discriminator re-fly of B42",
       "queue": "e13-pti-dw-ng",
       "timeScale": 3,
@@ -1093,7 +1093,8 @@
       "costMin": 14,
       "unblocks": "the up-leg roll-coupling lever (if FF-specific) or a roll/azimuth-loop item (if any lag cut rocks)",
       "dependsOn": "B43",
-      "rank": 1
+      "rank": 1,
+      "verdict": "INCONCLUSIVE as written, PROVISIONAL: arm A has n 3 on every key (replicate 2, an A replicate, dropped on CLOCK, hitch 15%; replicates 3-9 clean, hitch <= 0.9%), Darkreach 1 v 4. Controls pass: (a) arm A v R93 A and v R91 A 40/40 each (scorecard A v R93 A x1.00/x1.00), (b) pitchFF=0 and iStall=0 on 90/90 with pitchInt following the arm, (c) exposure 9/10 obUL and 8/10 obUR, (d) the v1.0.11 columns are non-null on 90/90 captures and ffP = 0 on every row, with tail |coordPull| on the up legs 0.05-0.23 on Fighter1/Multirole1/SmallFighter1/VTOLTrainer1, <= 0.02 on the other four and 0 on COIN/trainer. LAG-CUT CAUSES IT holds on 0 of 2 key cells: Fighter1 obUR bank oscillation goes 2.65 [2.57-3.06] -> 7.19 deg (the feed-forward's R93 arm B 6.98), but its 0.2-0.5 Hz share only 0.12 -> 0.19, short of A + 0.15; Multirole1 obUL goes 4.57 -> 4.45 deg, share 0.09 -> 0.10 (feed-forward 5.68). FEED-FORWARD-SPECIFIC fails because Fighter1 is 4.1 deg past A's range and the up-leg lag cut is x0.82/x0.71 against x0.62. As information, the standard clauses read HARM (EW1 obDR x1.07, CAS1 obDL off x1.05) with stability cells (1) 7, (2) 7, (3) 7, (4) 9, (6) 4, and the scorecard B v A reads x0.97 / x1.00. Fighter1 rocks as hard on a x0.95 lag cut as on the feed-forward's x0.26, and the rocking is in the roll loop (0.5-1.5 Hz outR 0.064 -> 0.141, azErr 0.12 -> 0.54 deg; outP, iPitch and coordPull flat), so the next step is a roll/azimuth-loop item on Fighter1's 0.53 Hz up-leg limit cycle, not a feed-forward fix (LAW-LEDGER L49)."
     },
     {
       "id": "B45",
