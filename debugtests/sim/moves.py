@@ -7,6 +7,7 @@
   drift  a target sliding away in six directions (R104, R106, LAW-LEDGER L57/L58)
   steep  a still target far below and a few degrees to the side (hand-flown R108, L59)
   wide   60 to 150 deg to the side, from cards/e17-lift-wide.json; a leg that never gets within 2 deg is LATE (L60)
+  dive   nose 60 deg down, target just past straight down: azimuth reads 180 deg there (LAW-LEDGER L64)
   hand   the maintainer's own marker, from cards/hand-*.json
 Each is flown with 0 and 100 ms of extra stick lag: the fitted planes rock like the real ones only with the lag. The sim can
 REJECT a build. It cannot pass one: past stall and sideslip it was never fitted, and a drone batch or a hand flight decides.
@@ -20,7 +21,7 @@ from plantsim import *
 import stall
 
 CARDS = os.path.join(HERE, "..", "..", "cards")
-LIMIT = {"drift": 0, "steep": 45, "wide": 0}       # rocking legs of 360; bank reversals of 40 deg or more in 80 moves (R108 build: 116)
+LIMIT = {"drift": 0, "steep": 45, "wide": 0, "dive": 0}       # rocking legs of 360; bank reversals of 40 deg or more in 80 moves (R108 build: 116)
 
 
 def fly(law, P, V, marker, T, lag, start=(0., 0.), settle=180, until=None):
@@ -78,6 +79,10 @@ def job(a):
         r = fly(law, P, k * P["Vc"], lambda t: (az * min(1, t / .3), el * min(1, t / .3)), 16, lag, settle=120, until=3.)
         if r is None: return a, None
         return a, reversals(r[0], 40.), next((i / 60 for i, o in enumerate(r[1]) if i > 30 and o < 3), 16.)
+    if suite == "dive":
+        r = fly(law, P, c[0] * P["Vc"], lambda t: (180, -80), 9, c[1], (0., -60.), settle=0, until=3.)
+        if r is None: return a, None
+        t = next((i / 60 for i, o in enumerate(r[1]) if i > 30 and o < 3), None); return a, int(t is None), t or 9.
     card = json.load(open(os.path.join(CARDS, c[0] + ".json"), encoding="utf-8")); m, T = card_marker(card)
     r = fly(law, P, card["startSpeedCorner"] * P["Vc"], m, T, c[1], settle=0)
     if suite == "wide" and r is not None:
@@ -94,9 +99,10 @@ CASES = {
     "drift": [(s, d, n) for s in ((.95, 0), (1.1, 0), (1.4, 25)) for d in ((2.5, -2.5), (1.5, -2.5), (-2.5, -1.25), (4, -1), (.5, -2.5), (2.5, 2.5)) for n in (0, 6)],
     "steep": [(s, m) for s in ((1., 6), (1.4, 0)) for m in ((7, -62), (-2, -35), (12, -40), (4, -20))],
     "wide": [("e17-lift-wide", n) for n in (0, 3)],
+    "dive": [(1.4, n) for n in (0, 3)],
     "hand": [(c, n) for c in ("hand-steep", "hand-down", "hand-down2", "hand-track") for n in (0, 6)],
 }
-UNIT = {"drift": ("rocking legs", "mean deg off"), "steep": ("bank reversals", "mean s to 3 deg"), "wide": ("late legs", "mean s to 2 deg"), "hand": ("bank reversals", "mean deg off")}
+UNIT = {"drift": ("rocking legs", "mean deg off"), "steep": ("bank reversals", "mean s to 3 deg"), "wide": ("late legs", "mean s to 2 deg"), "dive": ("late legs", "mean s to 3 deg"), "hand": ("bank reversals", "mean deg off")}
 
 
 def main():

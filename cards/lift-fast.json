@@ -1,0 +1,79 @@
+{
+  "name": "lift-fast",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, EW1, FastBomber1, Darkreach",
+  "count": 8,
+  "note": "FAST AND LIGHT END: 1.4x corner speed, full throttle, 30% fuel, where the game's own rate limit falls with speed and roll is quickest. LiftVectorLaw off/on (default OFF). Every other lift card enters at 0.94 to 1.0x corner speed on full fuel. Three legs of e17-lift-28, one 60 deg flick, then a target 50 deg almost straight below (the push or roll-over choice, LAW-LEDGER L64) and the climb back. Drones carry the game's DefaultPlayerLoadout, so 'heavy' is what every other card already flies. Arm A is the reference; no corpus control exists. CAS1 and COIN are left out: 1.4x corner is above their Vmax floor.",
+  "startSpeed": 250,
+  "startSpeedCorner": 1.4,
+  "startAlt": 4000,
+  "repeat": 5,
+  "armToggle": "Control/LiftVectorLaw",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "0.30"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "obDR28lv",
+      "dur": 20,
+      "az": 19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obDL28lv",
+      "dur": 20,
+      "az": 0.0,
+      "el": -19.8
+    },
+    {
+      "tag": "obUL28lv",
+      "dur": 20,
+      "az": -19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obDR60lw",
+      "dur": 20,
+      "az": 40.0,
+      "el": -1.0
+    },
+    {
+      "tag": "obDR50be",
+      "dur": 20,
+      "az": 43.0,
+      "el": -50.0
+    },
+    {
+      "tag": "obUR50be",
+      "dur": 20,
+      "az": 46.0,
+      "el": 0.0
+    }
+  ]
+}

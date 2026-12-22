@@ -1139,8 +1139,8 @@ namespace NuclearOptionMouseAim
                     float qRatio = vMag * vMag * rho / (_fbwCorner * _fbwCorner * 1.225f);
                     float rpsRef = _fbwGLimit * 9.81f / Mathf.Max(vMag, 0.75f * _fbwCorner);
                     if (qRatio < 1f) rpsRef *= Mathf.Clamp(qRatio, 0.3f, 1f);
-                    _rpsRefNow = rpsRef;
                     omegaMax = (aircraft.flightAssist || qRatio > 1.2f) ? rpsRef : _fbwMaxPitchVel;
+                    _rpsRefNow = omegaMax;                        // rad/s per full stick: with assist off below 1.2x corner q it is the raw rate
                     qSched   = Mathf.Clamp(qRatio, 0.3f, 1f); // the game's own q clamp, reused as the schedule
                 }
 
@@ -2421,6 +2421,11 @@ namespace NuclearOptionMouseAim
             // While the error is large the lateral part closes at least as fast as the vertical, or the last degrees drag.
             float wantX = vMag * Mathf.Clamp(kErr * ex, -_omegaMaxNow, _omegaMaxNow) * Mathf.Clamp01((off * Mathf.Rad2Deg - 2f) / 4f);
             if (Mathf.Abs(wantX) > Mathf.Abs(lx)) lx = wantX;
+            // bankWant is built on azimuth, which has a pole: nose 60 deg down and the target just past straight down reads as
+            // 180 deg of azimuth, a full-rate turn that flips side as the nose swings (sim, VTOLTrainer1 +-90 deg of bank). Never
+            // more than the true sideways error and the marker's own rate justify.
+            float lxMax = vMag * (kErr * Mathf.Abs(ex) + Mathf.Abs(_aimAzRateFilt) * Mathf.Deg2Rad * cosPitch) + 0.1f * G;
+            lx = Mathf.Clamp(lx, -lxMax, lxMax);
             // The vertical rate is capped like the lateral one, or a big up-diagonal gets a bank far too shallow. Pushing
             // is flown wings-level: banking away from the target is right only at negative g, which slow airframes never reach.
             float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred + sink, -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
@@ -2440,7 +2445,7 @@ namespace NuclearOptionMouseAim
             float bankOver = Mathf.Atan2(px, py) * Mathf.Rad2Deg;
 
             // Time to close each way: roll there, then turn; the pull also has to roll back out.
-            float pushRate = (1f + Cfg.LiftVectorPushG.Value) * gv;
+            float pushRate = (cosPitch + Cfg.LiftVectorPushG.Value) * gv;          // in a dive gravity helps the push less
             float tOver = Mathf.Abs(Mathf.DeltaAngle(bank, bankOver)) * Mathf.Deg2Rad / pMax + 0.35f
                         + off / Mathf.Max(_omegaMaxNow, 0.05f) + 0.5f * Mathf.Abs(bankOver) * Mathf.Deg2Rad / pMax;
             float tUp   = Mathf.Abs(Mathf.DeltaAngle(bank, bankUp)) * Mathf.Deg2Rad / pMax
@@ -2452,9 +2457,10 @@ namespace NuclearOptionMouseAim
                 { _lvOver = false; _lvT = 0f; }
             }
             // `sideways` needs no py test: with a target far to the side and slightly low, py stays above minLift while ly
-            // does not, and requiring both left the aircraft wings-level with no turn at all.
+            // does not, and requiring both left the aircraft wings-level with no turn at all. The margin only has to stop
+            // chatter, so long after the last switch it is small: at 30 % it pushed for 5 s at targets a roll reaches in 4.
             else if (ly < minLift && _lvT > 0.3f / pMax
-                     && (sideways || (py < minLift && off * Mathf.Rad2Deg > Cfg.FineAngle.Value && tOver < switchGain * tUp)))
+                     && (sideways || (py < minLift && off * Mathf.Rad2Deg > Cfg.FineAngle.Value && tOver < (_lvT > 2f / pMax ? 0.85f : switchGain) * tUp)))
             { _lvOver = true; _lvT = 0f; _lvSign = 0f; }
 
             // The more of a real turn is wanted (0.3 g sideways to 0.6 g), the more the bank is simply the direction of (lx, ly).
@@ -2485,6 +2491,7 @@ namespace NuclearOptionMouseAim
                 _lvOver = turning > 0.5f;
                 _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, shallow + turning * (direct - shallow), slew * dt);
                 rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
+                _lvSign = 0f; // the next roll-over starts the short way round, not the way the last one went
                 turnRate = (1f - turning * (1f - near)) * UprightRate(); // big errors go without: it stacked on the P pull past the alpha limit
                 return _tBankSlewed;
             }
@@ -2497,6 +2504,7 @@ namespace NuclearOptionMouseAim
                 return bankOver;
             }
 
+            _lvSign = 0f;
             _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, bankUp, slew * dt);
             rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
             turnRate = UprightRate();
