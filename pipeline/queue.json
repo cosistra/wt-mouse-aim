@@ -2247,7 +2247,13 @@
       "control": "Arm A v R141 arm A, all four cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "R141 Fighter1 hand-down obDL16hd1b (L77)",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Fifteenth build: no roll-over starts within FineAngle of the target.",
-      "status": "approved"
+      "startedUtc": "2026-12-22T22:24:39.4302817Z",
+      "head": "07a4d16",
+      "run": "R144",
+      "finishedUtc": "2026-12-22T22:37:36.6398037Z",
+      "summary": "debugtests\\archive\\R144-20261223\\autorun-summary.txt",
+      "status": "done",
+      "verdict": "ITERATE by one clause. (1) stalled 0.00x PASS. (2) rocking 1.61>0, 3.69>0, 0.95>0.07, 0.35>0 s and mean error 13.2>10.2, 16.1>8.2, 43.1>42.0, 13.1>11.6 deg PASS; reversals 2.27>1.88, 6.05>0.80, 2.58>1.05 PASS, hand-steep 4.62>5.17 = 1.12x MISS (limit 1.10x). (3) PASS, 9 of 10 (EW1 1.19x, L76). (4) PASS, no airframe rocks longer than shipped. (5) PASS. (6) 0.98 and 0.67 s, 1.01x PASS. (7) 1 reversal PASS. LAW-LEDGER L78."
     },
     {
       "timeScale": 3,
@@ -2265,6 +2271,31 @@
       "id": "B91",
       "rank": 2,
       "evidence": "the fifteenth build changes what happens within 6 deg of the target",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "startedUtc": "2026-12-22T22:37:37.6278723Z",
+      "head": "07a4d16",
+      "run": "R145",
+      "finishedUtc": "2026-12-22T22:55:40.9362647Z",
+      "summary": "debugtests\\archive\\R145-20261223\\autorun-summary.txt",
+      "status": "done",
+      "verdict": "PASS every clause. Control 39/40, 10/10, 38/40. Stall 0.003x. Down legs <= 0.75x on 7 of 10, worst Darkreach 1.07x; up <= 1.07x; corner track better on 9 of 10, Darkreach +0.19 deg; no failing leg for rocking or slow swings; wide 0.95x; aborts 3 v 3, all airframe damage within 1.3 s of spawning. LAW-LEDGER L78."
+    },
+    {
+      "id": "B92",
+      "queue": "bat-lvt-track;bat-lvt-corner;bat-lvt-step;bat-lvt-ob28;bat-lvt-drift;bat-lvt-lo28",
+      "timeScale": 2,
+      "backlog": "Standard battery (pipeline/battery.json) for Control/LiftVectorLaw: the ship gate for a default flip",
+      "question": "Does Control/LiftVectorLaw PASS the standard battery, all six cards? A PASS leads to the maintainer's blind comparison, never a default flip by itself.",
+      "needsLever": "Control/LiftVectorLaw, fifteenth build, default OFF.",
+      "control": "Per card: arm A v that template's most recent arm A run on the same law, `python debugtests/clauses.py <RUN> --card <card> --ref <earlier RUN>`, tail |elevErr| within 0.90-1.10x or +/-0.3 deg on >= 80 pct of key-legs; header knob follows the arm on every capture. Reference: R137, same cards.",
+      "pass": "Per card, `python debugtests/clauses.py <RUN> --card <card>` (the standard clause set, docstring), replicates >= 2 (X27). SHIP = PASS on all six cards. Any FAIL(wobble)/FAIL(harm)/HARM on any card blocks the flip; NULL/NO-GAIN everywhere = the knob buys nothing. A card-specific excuse must be written into this field before the batch flies, never after.",
+      "impact": "H",
+      "evidence": "R144, R145 (L78)",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "M",
+      "costMin": 64,
+      "unblocks": "the Control/LiftVectorLaw default decision",
+      "rank": 1,
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
       "status": "approved"
     }
