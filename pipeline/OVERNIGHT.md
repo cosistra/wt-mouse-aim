@@ -272,3 +272,18 @@ default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-his
   the control held it FAILS, and the up-leg rocking is the feed-forward's (Fighter1 obUR 3.2 -> 7.0 deg with the gate
   off). IMPROVEMENTS.md items 1-5 implemented and committed; the status table is at the top of that file. v1.0.11 =
   4 recorder columns, law unchanged. Nothing approved, nothing flown, game not launched. Proposed rows still B30/B31/B35.
+
+# Day delegation — 2026-12-22 (from ~09:45 local, until the maintainer returns)
+
+The maintainer, in chat: "restart the pipeline and keep testing, not in a position to fly myself so keep running
+tests, experiments, improvements etc". Same Allowed / Never lists as the overnight window above, with one change from
+README's ship gate: **a default flips only on a full `harness/battery.py` PASS**, never on one or two cards. Rows
+approved here carry `approvedBy: "Claude, day delegation 2026-12-22"`. B30/B31 (RollEffNorm) stay parked for the
+maintainer; B35 is moot (its question was answered by B41/L46 and the gate is OFF since v1.0.10).
+
+## Day log
+- B44 approved: PitchTrueIntegral on the drift card with the stall gate off (card e13-pti-dw-ng). Re-asks B42 on the
+  like-for-like law; also the first flight of v1.0.11's recorder columns (IMPROVEMENTS #3 confirm).
+- qedit fix: its staged blob skipped the autocrlf clean filter (`hash-object --path`), so every edit staged a
+  whole-file CRLF rewrite; selftest now runs under core.autocrlf=true and fails without the fix. Lock retries
+  Windows PermissionError on create/remove (one flake in ~27 runs).

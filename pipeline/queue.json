@@ -1074,6 +1074,26 @@
       "finishedUtc": "2026-12-22T02:28:30.1677230Z",
       "run": "R93",
       "verdict": "CONTROL MISSED as written on (a): arm A v R59 ob-dwell-2 and v R59 e6-pitch-eff arm A is 27/40 each against >= 32, because R59 flew with IntegralStallGate ON and every miss is a cell L46 moved with the gate or one L42/L44 already missed v R59; the like-for-like clause, arm A v R91 arm A (gate off, no FF), is 40/40 (scorecard x1.00/x1.00), iStall=0 on 90/90, pitchFF follows the arm, and exposure holds on 10/10 keys per up leg. Scored as if the control held it FAILS, n 4 v 4 (Darkreach 2 v 4, PROVISIONAL on that lane only): up-leg tail |elevErr| x0.23/x0.26 (<= 0.6 on 10/10 keys) passes, but down-leg do-no-harm fails on EW1 obDR (x1.29) and CAS1 obDL (x1.34), and stability misses (1) 22, (2) 3, (3) 13, (4) 21, (6) 5 cells; product scorecard B v A x0.86 / x1.00. The up-leg rocking is the feed-forward's, not the gate's: with the gate off in both arms Fighter1 obUR bank oscillation goes 3.2 [2.7-3.4] -> 7.0 deg (0.2-0.5 Hz share 0.03 -> 0.26) and Multirole1 obUR 2.4 -> 6.1 deg, a larger increment than with the gate on (5.2 -> 7.8/8.1 deg), so v3 must not ship (LAW-LEDGER L48)."
+    },
+    {
+      "id": "B44",
+      "status": "approved",
+      "approvedBy": "Claude, day delegation 2026-12-22 (pipeline/OVERNIGHT.md); no new code, discriminator re-fly of B42",
+      "queue": "e13-pti-dw-ng",
+      "timeScale": 3,
+      "backlog": "LAW-CHARACTERIZATION §7 #83; B42/R92 (L47) INCONCLUSIVE because its arms carried IntegralStallGate; B43/R93 (L48) measured the feed-forward with the gate off",
+      "question": "With the stall gate off in both arms (v1.0.10+), does PitchTrueIntegral (a lag cut that does not feed the marker rate forward) grow the drift card's up-leg bank rocking the way the feed-forward does in R93?",
+      "needsLever": "None: Control/PitchTrueIntegral is merged (default OFF). Card e13-pti-dw-ng = e13-pti-dw with tags pti -> ptin.",
+      "control": "(a) Arm A (all levers off = shipped v1.0.11 law) v R93 arm A and R91 arm A, tail |elevErr| within 0.90-1.10x or +/-0.3 deg on >= 32 of 40 key-legs (clauses.py --ref), else VOID. (b) pitchFF=0 and iStall=0 in every header, pitchInt following the arm ABBA; VOID otherwise. (c) EXPOSURE: arm B tail |elevErr| on UP legs <= 0.9x arm A on >= 5 of 10 keys, else the integrator did not cut the lag: VOID. (d) Item-3 instrument check (reported, not held): the v1.0.11 columns pErrTerm/coordPull/ffP/yawAssistW are non-empty; ffP = 0 on every row.",
+      "pass": "Discriminator, ships nothing. Per key, per leg, replicates 2-9 (4 v 4, X27). KEY CELLS: Fighter1 obUR and Multirole1 obUL bank oscillation amplitude (peak-to-peak/2 over tSeg > 5) and the 0.2-0.5 Hz share of bank power, against arm A and against R93 arm B. 'LAG-CUT CAUSES IT': on >= 2 key cells arm B's amplitude exceeds arm A's replicate max by >= 1 deg AND the bank share exceeds arm A + 0.15, exposure met. 'FEED-FORWARD-SPECIFIC': exposure met, key cells within arm A's range (+0.3 deg, share + 0.10), and the up-leg tail |elevErr| cut at least half of R93's x0.23-0.26 (i.e. B/A <= 0.62 fleet median). Anything else INCONCLUSIVE, with numbers. Report the standard clause set (clauses.py) as information.",
+      "impact": "H",
+      "evidence": "L42/L44/L48",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "L",
+      "costMin": 14,
+      "unblocks": "the up-leg roll-coupling lever (if FF-specific) or a roll/azimuth-loop item (if any lag cut rocks)",
+      "dependsOn": "B43",
+      "rank": 1
     }
   ]
 }

@@ -58,12 +58,16 @@ class Lock:
         while True:
             try:
                 os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)); return self
-            except FileExistsError:
+            except (FileExistsError, PermissionError):  # Windows: a lock pending delete reads as PermissionError
                 if time.time() - t0 > self.timeout:
                     raise SystemExit(f"qedit: {self.path} held for {self.timeout}s. If no writer is alive, delete it.")
                 time.sleep(0.02)
 
     def __exit__(self, *a):
+        for _ in range(50):  # Windows: a scanner holding the file makes remove fail briefly
+            try: os.remove(self.path); return
+            except FileNotFoundError: return
+            except PermissionError: time.sleep(0.02)
         os.remove(self.path)
 
 
@@ -95,7 +99,7 @@ def edit(row, patch, new=False, path=QUEUE, stage=True):
             top = _git(["rev-parse", "--show-toplevel"], os.path.dirname(path)).decode().strip()
             rel = os.path.relpath(path, top).replace(os.sep, "/")
             base = json.loads(_git(["show", f":{rel}"], top).decode("utf-8"))
-            sha = _git(["hash-object", "-w", "--stdin"], top, dumps(apply(base, row, patch, new)).encode("utf-8")).decode().strip()
+            sha = _git(["hash-object", "-w", f"--path={rel}", "--stdin"], top, dumps(apply(base, row, patch, new)).encode("utf-8")).decode().strip()
             _git(["update-index", "--cacheinfo", f"100644,{sha},{rel}"], top)
 
 
@@ -106,7 +110,7 @@ def selftest():
         qp = os.path.join(d, "queue.json")
         q = {"_doc": "t", "batches": [{"id": f"B{i}", "status": "done", "n": 0} for i in range(1, 4)]}
         write_atomic(qp, dumps(q))
-        _git(["init", "-q"], d); _git(["add", "queue.json"], d)
+        _git(["init", "-q"], d); _git(["config", "core.autocrlf", "true"], d); _git(["add", "queue.json"], d)
         _git(["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "t"], d)
         # someone else's unstaged edit to B3 must never be staged by us
         q3 = json.load(open(qp, encoding="utf-8")); q3["batches"][2]["n"] = 99; write_atomic(qp, dumps(q3))
@@ -122,6 +126,9 @@ def selftest():
         edit("B1", {"n": None}, path=qp)
         w = {r["id"]: r for r in json.load(open(qp, encoding="utf-8"))["batches"]}
         assert "n" not in w["B1"] and w["B4"]["status"] == "proposed"
+        # the staged blob must be the clean (LF) form `git add` writes, or every edit diffs the whole file
+        ns = _git(["diff", "--cached", "--numstat"], d).split()
+        assert int(ns[1]) < 5, f"staged blob skipped the autocrlf filter (whole-file diff {ns})"
         assert open(qp, "rb").read().endswith(b"}\r\n") and b"\n" not in open(qp, "rb").read().replace(b"\r\n", b"")
         assert dumps(json.load(open(QUEUE, encoding="utf-8"))).encode() == open(QUEUE, "rb").read(), \
             "pipeline/queue.json is not in the format dumps() writes"
