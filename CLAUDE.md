@@ -101,7 +101,7 @@ two fixes have been tried there and both were reverted, one of which destroyed t
 | path | what it is | read it before |
 |---|---|---|
 | `cards/` + [`cards/README.md`](cards/README.md) | the shipped test-card **grid** (JSON, no C#) — the field table, the `sel[0]` rule, the launch procedure, and the rules `scorecard.py --selftest` enforces | adding or flying a card |
-| [`AIRFRAMES.md`](AIRFRAMES.md) | the 14 real jsonKeys with Vstall/Vmax/corner/gLimit/mass, and six traps in the underlying fields. **Nothing else in the repo records this** | writing any `airframe` list or `startSpeed` |
+| [`AIRFRAMES.md`](AIRFRAMES.md) | the 16 real jsonKeys with Vstall/Vmax/corner/gLimit/mass, and six traps in the underlying fields. **Nothing else in the repo records this** | writing any `airframe` list or `startSpeed` |
 | [`debugtests/CAPTURES-DB.md`](debugtests/CAPTURES-DB.md) | column-by-column reference for `captures.db`, plus the batch index | writing any SQL |
 | [`debugtests/TOOLS.md`](debugtests/TOOLS.md) | every offline tool: what it answers, when to run it | running any `debugtests/*.py` |
 | `harness/WTM-Range/` | the isolated test mission (no units, pinned weather/wind/time) | changing the test range |

@@ -12,9 +12,9 @@ There is **no JSON or text data file** for this — the definitions are Unity Sc
 fields" note. Cross-validated against the mod's own `.airframe.json` sidecar for `Multirole1`: 6/6
 overlapping fields exact.
 
-## The 14 jsonKeys
+## The 16 jsonKeys
 
-10 fixed-wing, 3 rotary/tiltwing, 1 event-only. Speeds in **m/s** (converted here — do not re-derive,
+12 fixed-wing, 3 rotary/tiltwing, 1 event-only. `UCAV1` and `CargoJet1` came with NO 0.35; their numbers are read from the 0.35.3 `resources.assets` and, for `UCAV1`, the R58 sidecar. Speeds in **m/s** (converted here — do not re-derive,
 see trap 2), mass in kg, `turnR` in m.
 
 **Two corner-speed columns, and they are different numbers** — see [trap 6](#six-traps-in-the-underlying-fields).
@@ -35,6 +35,8 @@ number you read somewhere else.
 | `EW1` | EW-25 Medusa | EW-25 | fixed-wing STOVL | 33.3 | 286.1 | **130** | 120 | 6.0 | 1250 | (prefab) |
 | `FastBomber1` | Alkyon AB-4 | AB-4 | fixed-wing (**2 seats**) | 63.9 | 479.2 | **200** | 180 | 5.0 | 3000 | 34100 |
 | `Darkreach` | SFB-81 Darkreach | SFB-81 | fixed-wing | 66.7 | 279.2 | **100** | 180 | 5.0 | 1500 | 54311 |
+| `UCAV1` | Q-4D Hammerhead | Q-4D | fixed-wing (**uncrewed**, NO 0.35) | 72.2 | 401.4 | **160** | 180 | 9.0 | 1500 | 3151 |
+| `CargoJet1` | C-75 Mercator | C-75 | fixed-wing (cargo jet, NO 0.35) | 66.7 | 263.9 | — | — | 3.0 | — | 172645 |
 | `AttackHelo1` | SAH-46 Chicane | SAH-46 | helicopter | 0 | 100.0 | **170**† | 120 | 3.0 | 750 | 7550 |
 | `UtilityHelo1` | UH-90 Ibis | UH-90 | helicopter (compound) | 0 | 133.9 | — | 120 | 3.5 | 750 | 7300 |
 | `QuadVTOL1` | VL-49 Tarantula | VL-49 | quad tiltwing | 0 | 148.6 | — | 120 | 3.0 | 750 | 28900 |

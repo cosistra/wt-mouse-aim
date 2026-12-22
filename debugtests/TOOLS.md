@@ -354,7 +354,7 @@ count, A/B knob and — since v0.91 — **how many drones fly and what each one 
 comma list indexed by lane and wrapping (`"Fighter1, Multirole1, SmallFighter1"` = a three-airframe
 fleet), and `count` defaults to the number of keys in it. **Keys come from
 [`AIRFRAMES.md`](../AIRFRAMES.md)**, which is also where you check that every airframe in the list can
-actually fly the card's `startSpeed` — there are 14 real jsonKeys and an invented one costs a
+actually fly the card's `startSpeed` — there are 16 real jsonKeys and an invented one costs a
 refused lane. **v0.93: a card can instead say `startSpeedCorner`**, an entry speed as a multiple of
 each lane airframe's own corner speed, which is the way to make one card flyable by a roster whose
 Vmax spans 141–479 m/s. So **nothing in F1 needs to match the
