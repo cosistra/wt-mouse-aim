@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.0.8 -->
+<!-- ARCH-VERSION: 1.0.9 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -638,7 +638,7 @@ and also asserts those three source properties, none of which fails to compile
   overshoot or a hunt sweeping through the cone gets today's leaky integrator. v2's bleed is unchanged.
   **v4 (after R64 / `X41`):** `park` is held (`_parkYFilt`: rises with τ 0.5 s, drops instantly) so a hunt's turning
   point, where `d|az|/dt` = 0, no longer opens the gate; the opposing-error bleed is 10/s instead of 2/s.
-- **(g) `Cfg.PitchRateFeedForward` (2026-12-21 overnight; default ON since v1.0.8 — R76 PASS on the track, R79 PASS/NULL on steps, `LAW-LEDGER.md` L31/L33)** — the pitch twin of the hard-wired marker-rate
+- **(g) `Cfg.PitchRateFeedForward` (2026-12-21 overnight; default ON in v1.0.8 only — R76/R79 PASS; back OFF in v1.0.9 after R86 enlarged the bank oscillation on the drift card, `LAW-LEDGER.md` L31/L33/L42)** — the pitch twin of the hard-wired marker-rate
   feed-forward: `_aimUpRateFilt` = `(aimDir − _prevAim)/dt · t.up` (same sample, guard and `HdgRateTau` as
   `_aimAzRateFilt`; same units/sign as `pitchRate`), and `_rpsRefNow` = the `rpsRef` reconstruction of the FBW's
   `targetPitchAngVel` per unit stick (0 without a probe). In `ApplyEvolvedLegacy`: `tgtP += −_aimUpRateFilt/_rpsRefNow`

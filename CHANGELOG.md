@@ -3,6 +3,15 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.0.9 (unreleased) — the pitch feed-forward is off again
+
+- **`PitchRateFeedForward` is back OFF by default** (it was ON in 1.0.8, never released). On the oblique drift card,
+  the most player-like stimulus in the grid, it enlarges the existing ~5° bank oscillation on the climbing legs (Fighter1
+  5.3 → 7.8°, the 0.2–0.5 Hz bank share 0.13 → 0.57) and worsens the descending leg on three airframes, separated on
+  4 of 4 replicates (R86, `LAW-LEDGER.md` L42). Its gains on a steady banked track (L31) are real; the likely cause is
+  that it reads the marker's motion against the aircraft's live up-axis, so the aircraft's own rocking feeds back into
+  pitch. The lever stays for a v3. The 1.0.8 law is otherwise unchanged.
+
 ## 1.0.8 (unreleased) — the nose keeps up with a moving target in a turn
 
 - **`CoordPullFlownBank` (A/B lever, default OFF).** Sizes the turn's coordinating pull from the bank actually
