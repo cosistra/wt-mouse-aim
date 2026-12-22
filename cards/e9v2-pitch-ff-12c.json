@@ -1,0 +1,66 @@
+{
+  "name": "e9v2-pitch-ff-12c",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "note": "PitchRateFeedForward v2 (the v1.0.8 default, ON) ON 12-DEG OBLIQUE STEPS AT CORNER, ARMED (pipeline row B36). oblique-12-c verbatim (geometry, roster of 10, 0.95x FBW corner, 4000 m, throttle 0.70, pins) except name, segment tags (obXX12 -> obXX12pf, never pooled with R29), armToggle Control/PitchRateFeedForward, repeat 8 -> 9 (1 warm-up + 4 per arm per lane; 8 is not 4k+1) and this note. Arm A = OFF = the pre-v1.0.8 law; arm B = ON = shipped. Header field pitchFF=0/1. WHY: the mid-size retarget sits between the two step sizes the default has been checked on (6 deg at 0.95x corner: R79/B25 PASS at 6 v 6, L33; 28 deg below corner: R82/B27, L37, two overshoot cells), and this card last flew at R29 on mod 0.93.0, so no capture describes the shipped law's 12-deg response. A 12-deg step's raw marker sample is a one-frame jump far above _rpsRefNow, so v2 drops it and the FF should be inert. PASS = inert (time to 2 deg and overshoot within arm A's scatter, no added crossings): arm B becomes the v1.0.8 12-deg baseline. FAIL = any stability clause, or an elevation kick at step onset (the L29 v1 signature). Numbers: the pipeline row. Exclude replicate 1 (X27). Score per leg; never pool across tags (CAPTURES-DB gotcha 24).",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 9,
+  "armToggle": "Control/PitchRateFeedForward",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0,
+      "el": 8.49
+    },
+    {
+      "tag": "obDR12pf",
+      "dur": 8,
+      "az": 8.49,
+      "el": 0
+    },
+    {
+      "tag": "obDL12pf",
+      "dur": 8,
+      "az": 0,
+      "el": -8.49
+    },
+    {
+      "tag": "obUL12pf",
+      "dur": 8,
+      "az": -8.49,
+      "el": 0
+    },
+    {
+      "tag": "obUR12pf",
+      "dur": 8,
+      "az": 0,
+      "el": 8.49
+    }
+  ]
+}
