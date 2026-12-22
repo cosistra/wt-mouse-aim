@@ -64,6 +64,7 @@ namespace NuclearOptionMouseAim
         // Smoothed mouse delta during 3rd-person free-look (same units/smoothing as the aim), zero otherwise.
         // CameraOrbitPatch multiplies it by MouseSensitivity so free-look feel == aim feel.
         internal static Vector2 LookDelta => _lookDelta;
+        internal static bool Captured => _captured;
 
         public static void Update()
         {

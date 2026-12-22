@@ -275,6 +275,7 @@ sweeps never clamp at the desktop edge. `lockState = None` during capture is ess
 let Unity warp the cursor too and zero our own delta. **Focused only (v1.0.7):** `SetCursorPos` moves the OS pointer whether or not the game has focus, so
 `flyHidden` (and with it both capture regimes) requires `Application.isFocused` — an alt-tabbed game
 that keeps updating must not pin the desktop pointer. The game's `CursorManager` uses the same rule.
+`CursorRefreshPatch` keeps the game from re-locking the cursor under us while RMB is held.
 
 **Writers of the aim vector** (there are only three, deliberately): the mouse nudge above; the cone
 clamp; and `SetAimForward`, which the chase calls during manual flight so that releasing the stick
@@ -2236,7 +2237,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `chase` | `ChaseController.cs` | `ChaseController` | the instructor: marker → stick. **One instance per aircraft** (`For(ac)`/`Forget`); holds the control law, the probes, and the A/B arm seam — full detail: [L1.3](#chase--instance-model-seams-and-the-ab-arm) |
 | `seam` | `ChaseController.cs` | `PilotPlayerStatePatch` | Harmony prefix/postfix on `PilotPlayerState.PlayerAxisControls` |
 | `seam_thr` | `ChaseController.cs` | `PilotThrottlePatch` | Harmony prefix on `PilotPlayerState.PlayerThrottleAxis1Controls` (**Update**, not FixedUpdate). Skips native while a card plays, so the pilot's throttle/customAxis1 axes never reach `ControlInputs` — the game's airbrake reads `throttle == 0` every rendered frame, so owning throttle on the fixed step alone left it half-open |
-| `campatch` | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch` | view follows the marker in cockpit + orbit |
+| `campatch` | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch` | view follows the marker in cockpit + orbit |
 | `telem` | `Recording.cs` | `ManeuverRecorder`, `AnomalyLog` | the instrumentation sinks: the CSV recorder and the anomaly log — full detail: [L1.5](#telem--the-csv-contract-column-by-column) |
 | `scenario` | `ScenarioPlayer.cs` | `ScenarioPlayer` | test-card playback + card recording. **One instance per aircraft since v0.86**; owns the safe-teleport primitive, card config, and the A/B arm schedule — full detail: [L1.6](#scenario--playback-placement-cards-and-arms) |
 | `drone` | `TestDrone.cs` | `TestDrone`, `Drone` | uncrewed aircraft: spawn · fly · despawn, N at once on a staggered launch and a lane ring — full detail: [L1.6](#drone--spawn-lanes-and-the-entry-gates) |
@@ -2282,6 +2283,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `HeloControlsFilter.heloFlyByWire` | read via `Traverse` (private nested) | `chase` helo probe |
 | ~~`RelaxedStabilityController`~~ | **gone in NO 0.35** — probe removed v1.0.6 | — |
 | `TiltWingController`, `SwivelDuctSystem`, `CompoundHeloController` | `GetComponentInChildren` | `chase` archetype fingerprint |
+| `CursorManager.Refresh` | **patched** (prefix): skipped while we read the mouse and no menu flag is up; NO 0.35 re-locks the cursor on every call and `CameraOrbitState.Inputs` calls it each frame RMB is held | `campatch` |
 | `CursorManager.visible` | read **and written** via reflection | `aim_rig` cache resync |
 | `Aircraft`, `GameManager`, `CameraStateManager`, `Rewired`, `DynamicMap`, `RadialMenuMain`, `NuclearOption.UI.LeaderboardMenu`, `TargetCalc`, `PlayerSettings` | public API | various |
 

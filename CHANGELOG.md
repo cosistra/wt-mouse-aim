@@ -5,6 +5,10 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.14 (unreleased) — lever: one lift vector instead of competing channels (default OFF)
 
+- **Fix: 3rd-person free-look with the right mouse button on Nuclear Option 0.35** (player report). The game now re-locks the
+  cursor on every frame RMB is held, which zeroed the mouse movement the mod's camera reads. The mod skips that refresh while
+  it is reading the mouse and no menu is open. The "Free Look" key was not affected.
+
 - **New A/B lever `Control/LiftVectorLaw`, default OFF (law unchanged).** Replaces the bank target, coordinating pull,
   below-nose suppressor and roll-to-align blend with one wanted lift vector, `L = V·w + g·up`. Roll puts body-up on `L`;
   below the nose it pushes wings-level or rolls over and pulls, whichever is faster by a live time-to-close estimate.
