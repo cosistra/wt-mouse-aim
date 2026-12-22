@@ -120,6 +120,12 @@ class Law {
     foreach(var V in new[]{190f,230f}){ var s=new Law(V,0); for(int i=0;i<180;i++) s.Step(Dir(0,0)); float el=0; int n=0; bool was=false;
       for(int i=0;i<330;i++){ if(i%66<14) el-=.6f; s.Step(Dir(-3,el)); if(i>30&&s.over!=was) n++; was=s.over; }
       Console.WriteLine($"bursts V{V}: {n} mode changes"); Check(n==0,$"bursts V{V}: {n} mode changes"); }
+    // 5h a fast flick down that stops: what the law remembers of the marker's own rate is capped at what it may use, and gone in 3.5 s (2.9 when written, 5.6 before; R132 hand-down2, L75)
+    { var s=new Law(230,0); for(int i=0;i<180;i++) s.Step(Dir(0,0)); float t0=0; for(int i=0;i<360;i++){ float k=MathF.Min(1,i/18f); s.Step(Dir(3*k,-30*k)); s._lvOver=true; if(s._lvSink<-.1f*s._omegaMaxNow) t0=i*Dt; }
+      Console.WriteLine($"flick: marker rate remembered {t0:0.0} s"); Check(t0<3.5f,$"flick: marker rate remembered {t0:0.0} s"); }
+    // 5i in a hard turn the turn's own pull fades in as the wanted lift drops through minLift: no switch that chatters (R135 obDR60lw, L75)
+    { float prev=0,top=0; bool first=true; for(float el=3;el>-8;el-=.02f){ var s=new Law(230,70){_omegaMaxNow=.46f,_lvT=-9,_tBankSlewed=70,_aimAzRateFilt=5}; var m=Dir(25,el); s.LiftVector(s.t,new Vector3(Vector3.Dot(m,s.t.right),Vector3.Dot(m,s.t.up),Vector3.Dot(m,s.t.forward)),230,70,0,0,Dt,out _,out float w); if(!first) top=MathF.Max(top,MathF.Abs(w-prev)); prev=w; first=false; }
+      Console.WriteLine($"turn pull: largest step {top:0.0000}"); Check(top<.01f,$"turn pull steps by {top:0.0000} rad/s"); }
     // 6 a slow roller still closes the diagonals
     foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
     Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }

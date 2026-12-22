@@ -1,0 +1,79 @@
+{
+  "name": "flick-down",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "Three quick flicks almost straight down (20, 12, 30 deg), each held 8 s, then back up. Built after R132: on hand-down2 the LiftVectorLaw lever sat on the target upside down for 2 s and no card saw it, because the 28 deg steps are diagonal and the replayed moves end 2 to 4 s after the flick. Score: seconds inverted after coming within 3 deg, true bank = atan2(azErr, elevErr) - phi (`bank` folds inverted onto upright), and the time from the marker going up to |phi| < 60.",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 9,
+  "armToggle": "Control/LiftVectorLaw",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0.0,
+      "el": 0.0
+    },
+    {
+      "tag": "obDR20fk",
+      "dur": 8,
+      "az": 3.0,
+      "el": -20.0
+    },
+    {
+      "tag": "obUL20fk",
+      "dur": 10,
+      "az": 0.0,
+      "el": 0.0
+    },
+    {
+      "tag": "obDL12fk",
+      "dur": 8,
+      "az": -3.0,
+      "el": -12.0
+    },
+    {
+      "tag": "obUR12fk",
+      "dur": 10,
+      "az": 0.0,
+      "el": 0.0
+    },
+    {
+      "tag": "obDR30fk",
+      "dur": 8,
+      "az": 4.0,
+      "el": -30.0
+    },
+    {
+      "tag": "obUL30fk",
+      "dur": 10,
+      "az": 0.0,
+      "el": 0.0
+    }
+  ]
+}

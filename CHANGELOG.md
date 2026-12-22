@@ -40,7 +40,8 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   **Tenth build**: it stays rolled through the short pauses of a hand dragging the marker down in bursts.
   **Eleventh build**: the turn's own pull lets go when the marker is a degree below the nose, so slow downward drifts
   no longer leave the nose sitting high. **Twelfth build**: only close to the marker, so big moves keep the pull; and the
-  bank target moves no faster than 70 % of the aircraft's own roll rate (120 deg/s at most).
+  bank target moves no faster than 70 % of the aircraft's own roll rate (120 deg/s at most). **Thirteenth build**: it
+  rolls upright sooner after a quick flick down, and the pitch stick no longer chatters in hard, fast turns.
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
 - Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
   and `ffP` carries the turn's own pitch rate. No new columns.

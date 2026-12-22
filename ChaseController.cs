@@ -2397,10 +2397,12 @@ namespace NuclearOptionMouseAim
             float el = Mathf.Asin(Mathf.Clamp(aim.y, -1f, 1f));
             if (_lvElPrev > -9f) _lvElRate += dt / (0.35f + dt) * ((el - _lvElPrev) / dt - _lvElRate);
             _lvElPrev = el;
-            // Once rolled over it is forgotten over 1.5 s: a hand moves in bursts, and in the pauses between them the aircraft started
+            // Once rolled over it is forgotten over 1 s: a hand moves in bursts, and in the pauses between them the aircraft started
             // rolling upright and had to come back (R120 fineHE2a, Fighter1). Only then: a stale rate must not start a roll-over.
-            _lvSink = _lvOver ? Mathf.Min(_lvElRate, _lvSink + dt / (1.5f + dt) * (_lvElRate - _lvSink)) : _lvElRate;
-            float sink = _lvSteep ? Mathf.Clamp(_lvSink, -0.5f * _omegaMaxNow, 0f) : 0f;
+            // Stored within the limit it is used at: a fast flick stored far more, and that held the aircraft inverted on a still
+            // target for 2 s (R132 hand-down2, L75).
+            _lvSink = Mathf.Max(-0.5f * _omegaMaxNow, _lvOver ? Mathf.Min(_lvElRate, _lvSink + dt / (1f + dt) * (_lvElRate - _lvSink)) : _lvElRate);
+            float sink = _lvSteep ? Mathf.Min(_lvSink, 0f) : 0f;
             Vector3 lift = eDir * (vMag * rate) + upP * (G + vMag * sink);          // roll-and-pull lift
             turnRate = 0f;
 
@@ -2496,7 +2498,9 @@ namespace NuclearOptionMouseAim
                 _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, shallow + turning * (direct - shallow), slew * dt);
                 rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
                 _lvSign = 0f; // the next roll-over starts the short way round, not the way the last one went
-                turnRate = (1f - turning * (1f - near)) * UprightRate(); // big errors go without: it stacked on the P pull past the alpha limit
+                // Big errors go without: it stacked on the P pull past the alpha limit. Faded in below minLift, or it switched on and off
+                // at that edge every other tick in a hard turn (R135 obDR60lw, SmallFighter1 and Multirole1, L75).
+                turnRate = (1f - turning * (1f - near) * Mathf.Clamp01((minLift - ly) / (0.6f * G))) * UprightRate();
                 return _tBankSlewed;
             }
             if (turning > 0f) _lvOver = false;
