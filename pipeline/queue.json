@@ -617,7 +617,6 @@
     },
     {
       "id": "B26",
-      "status": "proposed",
       "queue": "e9v2-pitch-ff-lo-sweep",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #83 (PitchRateFeedForward, default ON since v1.0.8 at 110c534). LAW-LEDGER L31 (track PASS, at 250 m/s = 1.25-2.5x FBW corner on every key) and L33 (steps PASS, 0.95x corner) both carry a one-speed scope line: the lever has never flown below corner (corpus: R73/R74/R76/R77/R79 only, entry >= 0.95x corner), and CAS1/COIN have never flown it on a track. Below corner the FBW alpha limiter is live (decompile :65033, num2 < 1), qSched sits at ~0.43 and the mod's AoA gates can close, so the feed-forward's rate request meets limits it never met at 250 m/s. Card e9v2-pitch-ff-lo-sweep = sweep-r25's segments verbatim (tag turn360r25 -> turn360r25pfl) on oblique-28-lo-bas's entry, roster and sizing verbatim (startSpeedCorner 0.80, 4000 m, throttle 0.25, the 9 stol keys, count 9, repeat 9), armToggle Control/PitchRateFeedForward (arm A OFF, arm B ON = shipped)",
@@ -632,7 +631,15 @@
       "costMin": 7,
       "unblocks": "keeping v1.0.8's default ON without a speed caveat; on FAIL, names the regime a gated feed-forward would need",
       "dependsOn": "none (v1.0.8 merged at 110c534)",
-      "rank": 1
+      "rank": 1,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); do-no-harm check of the v1.0.8 default, no lever",
+      "startedUtc": "2026-12-22T00:23:30.198928Z",
+      "head": "6fb5287",
+      "finishedUtc": "2026-12-22T00:27:28.3232583Z",
+      "summary": "debugtests\\archive\\R80-20261222\\autorun-summary.txt",
+      "status": "analysed",
+      "run": "R80",
+      "verdict": "FAIL (n 4 v 4, not provisional) on stability (5) only: the share of rows with the AoA up-gate below 1 rises 0.588 -> 0.832 on trainer (gate min 0.904 -> 0.886) and 0.000 -> 0.048 on COIN (min 0.990), against a +0.02 bar. Responsiveness is a GAIN on 9/9 keys: the tail body-vertical sag goes to x0.00-0.05 (e.g. FastBomber1 1.555 -> -0.011 deg, trainer 0.868 -> 0.034), tail |azErr| x0.23-0.56, product scorecard responsiveness x0.31. No wobble: 0 outP crossings on both arms, sd(elevErr) x0.14-0.85, sd(g) x0.97-1.01, speed x0.96-0.99, and the sd(azErr) rises are the slow body-lateral part the L31 NOTE excuses. Only CAS1/COIN/FastBomber1 (0.75-0.83x corner) and VTOLTrainer1/trainer (0.91-0.94x) flew below corner; Fighter1/Multirole1/SmallFighter1/EW1 trimmed to 1.01-1.09x at throttle 0.25 and are void for the question (LAW-LEDGER L36)."
     },
     {
       "id": "B28",
