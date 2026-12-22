@@ -229,6 +229,7 @@ namespace NuclearOptionMouseAim
         // same convention and units as pitchRate), and this frame's FBW rate-per-stick (rad/s at full stick,
         // the reconstructed targetPitchAngVel scale; 0 = no FBW probe -> no feed-forward).
         private float _aimUpRateFilt, _rpsRefNow;
+        private Vector3 _upSlow;         // PitchRateFeedForward v3: body up low-passed (1 s) — the axis the marker rate is projected on
         private float _aimUpRateFF;      // PitchRateFeedForward v2: second 0.3 s low-pass of _aimUpRateFilt — what the FF actually uses
         private int   _aimAzAcId = -1;
 
@@ -855,12 +856,19 @@ namespace NuclearOptionMouseAim
                     // Then a SECOND 0.3 s low-pass for the FF itself: B18 (L28) fed a 2 Hz line straight to the
                     // stick (sd(outP) x1.15-1.66) and over-pulled Darkreach at roll-in (-0.57 deg).
                     // ponytail: the 0.3 s second stage is fixed; it adds ~0.3 s of FF lag on a sweep onset.
-                    float rawUp = Vector3.Dot((aimDir - _prevAim) / dt, t.up);
+                    // v3 (R86, L42): projected on the LIVE t.up, a horizontal sweep reads ~omega*sin(bank), so the
+                    // aircraft's own 0.5-0.7 Hz bank rocking modulated the FF in phase with bank (more bank -> more
+                    // pull -> faster turn), adding gain to the bank/azimuth loop: the drift card's up-leg rocking grew
+                    // 5.3 -> 7.8 deg. Project on _upSlow (t.up low-passed, tau 1 s): rocking at 0.6 Hz passes at ~0.26,
+                    // a steady turn's bank passes whole. Only the FF reads these filters, so OFF is untouched.
+                    // ponytail: tau 1 s fixed; a roll-in's FF builds ~1 s later than v2's.
+                    _upSlow = Vector3.Normalize(_upSlow + (dt / (1f + dt)) * (t.up - _upSlow));
+                    float rawUp = Vector3.Dot((aimDir - _prevAim) / dt, _upSlow);
                     if (_rpsRefNow <= 0f || Mathf.Abs(rawUp) <= _rpsRefNow)
                         _aimUpRateFilt += (dt / (HdgRateTau + dt)) * (rawUp - _aimUpRateFilt);
                     _aimUpRateFF += (dt / (0.3f + dt)) * (_aimUpRateFilt - _aimUpRateFF);
                 }
-                else { _aimAzRateFilt = 0f; _aimUpRateFilt = 0f; _aimUpRateFF = 0f; } // first frame after engage / aircraft change: no valid previous direction
+                else { _aimAzRateFilt = 0f; _aimUpRateFilt = 0f; _aimUpRateFF = 0f; _upSlow = t.up; } // first frame after engage / aircraft change: no valid previous direction
                 _prevAim = aimDir; _prevAimValid = true;
                 const float aimStillRate = 3f; // deg/s — above frame noise (~0.8 deg/s), below a deliberate sweep
                 _settleOK = _aimRateFilt < aimStillRate;

@@ -645,6 +645,8 @@ and also asserts those three source properties, none of which fails to compile
   after `PitchGain`, and the damping acts on `pitchRate − _aimUpRateFilt`. Unclamped v1. Cards `e9-pitch-ff-sweep`, `e9-pitch-ff`.
   **v2 (after R73/R74, L28/L29):** a raw up-rate sample above `_rpsRefNow` (a marker step) is dropped (the filter holds),
   and the FF and the relative damping use `_aimUpRateFF`, a second 0.3 s low-pass of `_aimUpRateFilt`. Cards `e9v2-*`.
+  **v3 (after R86 / L42):** the marker rate is projected on `_upSlow` (body up low-passed, τ 1 s; reset to `t.up` with the
+  filters) instead of the live `t.up`, so the aircraft's own bank rocking no longer modulates the FF. Cards `e9v3-*`.
 - **(h) `Cfg.CoordPullFlownBank` (backlog #84, 2026-12-22 overnight, default OFF)** — in `ApplyEvolvedLegacy` the
   coordinating pull is sized from `pullBank = sign(tBankE)·min(|tBankE|, max(0, bank·sign(tBankE)))` (bank flown, capped at
   the target) instead of `tBankE`. Equal once the bank is reached; on a roll-in it stops the final bank's level-turn pull

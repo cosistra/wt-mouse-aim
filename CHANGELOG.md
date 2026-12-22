@@ -11,6 +11,8 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   4 of 4 replicates (R86, `LAW-LEDGER.md` L42). Its gains on a steady banked track (L31) are real; the likely cause is
   that it reads the marker's motion against the aircraft's live up-axis, so the aircraft's own rocking feeds back into
   pitch. The lever stays for a v3. The 1.0.8 law is otherwise unchanged.
+- **`PitchRateFeedForward` v3 (lever, still OFF).** Reads the marker's motion against a slowly filtered up-axis (1 s)
+  instead of the live one, so the aircraft's own rocking stops feeding back into pitch. Cards `e9v3-*`.
 
 ## 1.0.8 (unreleased) — the nose keeps up with a moving target in a turn
 
