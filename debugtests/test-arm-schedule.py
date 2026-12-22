@@ -65,7 +65,7 @@ CFG = REPO / "Cfg.cs"
 
 # `public static ConfigEntry<bool>  Foo;   // ... (A/B lever)` — the declaration marker in Cfg.cs
 # that says "this knob is meant to be swept". Nothing links it to the list below except this scan.
-CFG_LEVER = re.compile(r"^\s*public static ConfigEntry<bool>\s+(\w+)\s*;.*\(A/B lever\)", re.M)
+CFG_LEVER = re.compile(r"^\s*public static ConfigEntry<bool>\s+(\w+)\s*;.*\(A/B lever[);,]", re.M)  # "(A/B lever)", "(A/B lever; ...)", "(A/B lever, ...)"
 
 # The bools Cfg.cs marks "(A/B lever)". Every one must be read through Arm() to be sweepable;
 # a lever read as Cfg.X.Value still compiles and still flies, it is just invisible to the schedule.
@@ -81,9 +81,13 @@ LEVERS = [
     "LeadFloorContinuous",       # backlog #14 — smooth lead floor instead of the hard clamp corner
     "PitchEffRelax",             # #20's else-branch: Max(_pitchEff, thresh) is a LATCH, not a floor
     "YawTrueIntegral",           # #81 — the yaw fine integrator stops leaking inside the fine cone
+    "CoordPullFlownBank",        # #84 — coordinating pull sized off the bank flown
+    "PitchRateFeedForward",      # #83 — marker body-pitch rate fed forward (v1.0.8 only)
+    "BelowSuppressClosureGate",  # #82 — release the below-nose suppressor when its pushover stalls
+    "PitchTrueIntegral",         # YawTrueIntegral v4 on the pitch axis
 ]
 # One Arm() site per lever. MarkerRateFeedForward and AlignRateLead were deleted 2026-12-21 (hard-wired ON).
-LEVER_SITES = 6   # 8 until 2026-12: EL re-read MarkerRateFeedForward for its own omega copy; 7 until 2026-12-21
+LEVER_SITES = 10  # 6 until the 2026-12-21 overnight added four levers; 8 until 2026-12: EL re-read MarkerRateFeedForward for its own omega copy; 7 until 2026-12-21
 
 PROJ = """<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
