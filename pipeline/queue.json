@@ -810,7 +810,6 @@
     },
     {
       "id": "B34",
-      "status": "proposed",
       "queue": "e9v2-pitch-ff-dw",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #83, the v1.0.8 default's do-no-harm set: L31 (2.5 deg/s level track), L33 (6 deg steps), L35 (4.5 deg/s corner track), L36 (below-corner track), L37 (28 deg below-corner steps). None of these has an elevation RATE or a sustained-rate REVERSAL. Also L21/L22, the below-nose weakness, on the grid's most player-like stimulus (marker 3.54 deg/s, above the 3 deg/s settle gate). ob-dwell-2 has not flown since v1.0.7. R59 ob-dwell-2 (v1.0.7, = arm A's law), tail tSeg > 5, replicates 2-5: DOWN legs |elevErr| 7.7-14.0 deg on Fighter1/Multirole1/SmallFighter1/VTOLTrainer1 and EW1 obDL 8.0, at 49-67 deg bank with bSup 0.92-0.98 and mean outP -0.03..-0.10 (still a pull). UP legs 1.4-3.8 deg on most keys, EW1 obUR 6.9, Darkreach obUR 6.4. Card e9v2-pitch-ff-dw = e6-pitch-eff verbatim (ob-dwell-2 geometry, 10 keys, count 10, repeat 9) with armToggle Control/PitchRateFeedForward and tags pe -> pf",
@@ -825,7 +824,15 @@
       "costMin": 13,
       "unblocks": "the v1.0.8 default's first check on an elevation rate and a rate reversal; a v1.0.8 ob-dwell-2 baseline (arm B); whether B35's gate still binds with the FF on (arm B's iGate rows)",
       "dependsOn": "none",
-      "rank": 1
+      "rank": 1,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); no code, do-no-harm check of the v1.0.8 default",
+      "head": "14ce3f3",
+      "startedUtc": "2026-12-22T01:32:01.7717083Z",
+      "summary": "debugtests\\archive\\R86-20261222\\autorun-summary.txt",
+      "run": "R86",
+      "status": "analysed",
+      "finishedUtc": "2026-12-22T01:38:05.0471618Z",
+      "verdict": "VOID as written on control (c), exposure: B-A tail mean outP >= 0.01 on 0/10 keys on obUL and 6/10 on obUR, against >= 8/10 (control (a) PASS v R59, 35/40 and 38/40; n 4 v 4, Darkreach 2 v 4 PROVISIONAL). The lever does act, so the clause measured the wrong thing: up-leg tail |elevErr| is x0.11-0.55 on 10/10 keys (median x0.24/x0.26), and scored as if exposed the row FAILS. Down leg obDL is worse on CAS1 (x1.21), FastBomber1 (x1.29) and SmallFighter1 (+0.70 deg), and stability fails on (1) roll flips up on the up legs of 6 keys, (4) reversal overshoot on 16 cells (Darkreach obDL 0.48 -> 1.34 deg) and (6) the 0.2-0.5 Hz bank share (Fighter1 obUR 0.13 -> 0.57). That is wobble: B enlarges arm A's 0.5-0.7 Hz up-leg bank oscillation (Fighter1 obUR 5.3 -> 7.8 deg of bank); scorecard B v A x0.99 / x1.00 does not see it (LAW-LEDGER L42)."
     },
     {
       "id": "B35",
