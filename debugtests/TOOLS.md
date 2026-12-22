@@ -20,6 +20,7 @@ All tools are **stdlib-only Python**, run from the repo root, and every one has 
 | `check-mission.py` | is the test range still isolated? | [mission](#check-missionpy--validating-the-test-range) |
 | `compare-runs.py` | run-to-run spread by airframe+card+arm | [compare](#compare-runspy--comparing-runs) |
 | `product-scorecard.py` | the fixed per-batch table against the requirement: responsiveness (settle, terminal and tail error) and stability (flip rate, overshoot, wobble) as ratios to R48+R49 or to arm A. Every pipeline verdict reports it | its docstring; `pipeline/README.md` |
+| `clauses.py` | **the A/B verdict**: the standard clause set (responsiveness, do-no-harm, stability (1)–(6), (5) reported) per key per leg, one verdict line. Every pipeline analysis starts here | [clauses](#clausespy--the-standard-ab-clause-set) |
 | `check-architecture.py` | does `ARCHITECTURE.md` still match the code? | `CLAUDE.md` → Keeping the diagram current |
 | `index-decompiled.py` | reverse a `:NNNNN` citation into a type/member | [decompile index](#index-decompiledpy--the-decompile-index) |
 | **`harness/autorun.ps1`** | fly a queue with nobody at the keyboard: boot → fly → quit → index → archive; exit 0 only with captures | `ARCHITECTURE.md` L1.6, *v1.0.7 AUTORUN* |
@@ -96,6 +97,32 @@ lines. All three suppress the per-file detail past **10** files and print only t
 aggregate, with `--verbose` to force the old behaviour; at ≤10 files nothing changed. Read a big
 batch through `compare-runs.py --summary` (one line per card+segment) and open the full table only
 for what it points at.
+
+## clauses.py — the standard A/B clause set
+
+`python debugtests/clauses.py <RUN> [--ref <RUN>] [--only verdict]`. It scores one ABBA batch from
+`captures.db` with the clause set B37/B43 pre-registered, which every overnight analyst rebuilt by hand
+(scratch `b18`/`b34`/`b41s`/`osc`). Per key and per leg, replicates ≥ 2 only (X27), with damage aborts and
+CLOCK-flagged captures dropped (it imports `index-captures.py`'s own clock test). A stability cell needs
+B's median past arm A's replicate maximum plus one print quantum, on ≥ ⌈0.75 nB⌉ B replicates (B25).
+The docstring has every threshold. It prints one table per clause, then `VERDICT <run>: PASS |
+FAIL(wobble) | FAIL(harm) | HARM | NULL | NO-GAIN [PROVISIONAL]`.
+
+- **It does not decide VOID.** Controls and exposure are row-specific: `--ref` prints arm A v another
+  run's arm A, and the EXPOSURE line prints B ≤ 0.9× A per resp leg. The analyst applies the row's own
+  pre-registration. A discriminator row (B42) has no PASS/FAIL, so its generic verdict is information.
+- `--selftest` re-scores R76/R86/R88/R91 and must print PASS / FAIL(wobble) / FAIL(wobble) / HARM, the
+  verdicts in L31/L42/L44/L46. Cell counts are close to the ledger's, not equal (R86 (1) 17 v 17, (4) 15 v 16;
+  R91 (1) also scores `stickFlipRateR`, which B41 did not). Cells are evidence, the verdict is the test.
+- **The verdict can differ from a ledger line that used mean ratios.** R90 (L45) failed as written on
+  one cell, `EW1` sd(`outP`) ×1.153 of the mean, under half a print step. Under the B25 tolerance used
+  here it is PASS.
+- The 0.2–0.5 Hz bank share counts only when that band's amplitude is ≥ 0.1° (`B25_FLOOR`). Without
+  the floor, R76's steady turn failed (6) on a 0.02° band.
+- Leg roles come from tags: `obU*` = UP (responsiveness), `obD*` = DOWN (do-no-harm). On any other
+  card every leg is a responsiveness leg. A `sustained_turn` leg is scored on body-vertical error (X42),
+  and world `elevErr` is printed beside it (L35 addendum). Spectra use the measured row rate (16 Hz),
+  not the 15 Hz the scratch scripts assumed, so peak frequencies read ~7 % higher than in L42/L44.
 
 ## scorecard.py — scoring a test-card run
 
