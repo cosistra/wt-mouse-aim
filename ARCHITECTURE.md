@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.0.13 -->
+<!-- ARCH-VERSION: 1.0.14 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -660,6 +660,17 @@ and also asserts those three source properties, none of which fails to compile
 - **(j) `Cfg.PitchTurnFeedForward` (L51, B50, 2026-12-22 day, default OFF)** — the `else` of (g): with `cosB` =
   `sqrt(1 − t.right.y²)` (0 when inverted) and `cosB > 1/_fbwGLimit`, `w = 9.81·(1/cosB − cosB)/vMag`, `ffP = −w/_rpsRefNow`,
   `pRateRel = pitchRate − w`. No marker input. `ffP` column, header `pitchTurnFF=`.
+- **(k) `Cfg.LiftVectorLaw` (#82, R100, L53, 2026-12-22 day, default OFF)** — replaces the roll reference and the turn
+  terms, not the stages around them. Active only on fixed-wing with an FBW probe (`_rpsRefNow > 0`, `_omegaMaxNow` finite) and
+  not in Fly Level. `assist` is zeroed, so `coordPull = 0` and yaw is unfaded; `pullGate = 1`. `LiftVector(...)` builds
+  `L = V·w + g·up` and holds one latch, `_lvOver`. *Upright:* `tan(bank) = lx·ly / max(ly², (0.6g)²)`, with `lx` from
+  Apply's own `bankTR` and `ly = g·cos(pitch) + V·1.3·elevErr` (led 0.35 s), so the target stays finite through zero lift.
+  *Over:* body-up goes onto `L` through any bank and the P term pulls. It enters `_lvOver` when the wanted upward lift is
+  under 0.6 g and either the demand is mostly sideways or the time to close is under 0.7× the push's; it leaves when `L`
+  points up again. The times use `_rollAuth`, the measured roll rate per stick. The turn's own pitch rate
+  `g(n − 1/n)/V`, faded by `ly/g`, goes in as `ffP`. The push is capped at `LiftVectorPushG`. The roll servo uses the
+  `LiftVector` error with 2× `RollDamping`; `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Everything
+  after (AoA gates, recovery, output slew, manual override) is shared. Recorder: `bWt` = `_lvOver`, `tBankE` = its target.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
   `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target
   `1 − clamp01(_offCloseFilt·3 s / max(off, 1°))` on the low-passed (0.2 s) total-error closing rate; it rises with

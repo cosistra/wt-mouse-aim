@@ -3,6 +3,19 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.0.14 (unreleased) — lever: one lift vector instead of competing channels (default OFF)
+
+- **New A/B lever `Control/LiftVectorLaw`, default OFF (law unchanged).** Replaces the bank target, coordinating pull,
+  below-nose suppressor and roll-to-align blend with one wanted lift vector, `L = V·w + g·up`. Roll puts body-up on `L`;
+  below the nose it pushes near wings-level or rolls over and pulls, whichever is faster by a live time-to-close estimate.
+  Pitch closes the error in the plane of symmetry and is fed the flown turn's own pitch rate. Pitch P/I/damping, the AoA
+  gates, `qSched`, yaw and the output slew are unchanged. Rotorcraft, Fly Level and airframes without a fly-by-wire
+  probe keep the shipped law. Why: hand-flown R100 parked ~10° above a target below the nose with push and coordinating
+  pull equal and opposite, and B48 (`LAW-LEDGER.md` L53) showed that removing one term only moves the balance point.
+- **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
+- Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
+  and `ffP` carries the turn's own pitch rate. No new columns.
+
 ## 1.0.13 (unreleased) — lever: turn feed-forward from the bank flown (default OFF)
 
 - **New A/B lever `Control/PitchTurnFeedForward`, default OFF (law unchanged).** Adds the stick for a level turn's body

@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Flies the REAL LiftVector method (LiftVectorLaw, backlog #82), cut out of ChaseController.cs, in a small closed loop.
+
+    python debugtests/test-lift-vector.py        # needs dotnet; exit 1 on failure
+
+What it proves: the C# has the right signs, never parks with the target below the nose, and hands over cleanly between
+upright and rolled over. What it does NOT prove: anything about a real airframe. The plant is a rate-lag point mass fitted
+on Fighter1; the pitch, yaw and roll lines around the method are copies of ApplyEvolvedLegacy's, checked by eye.
+"""
+import re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parent.parent / "ChaseController.cs"
+PROJ = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
+<Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><RollForward>Major</RollForward></PropertyGroup></Project>"""
+
+SHIM = r"""
+using System;
+struct Vector3 { public float x,y,z; public Vector3(float a,float b,float c){x=a;y=b;z=c;}
+  public static Vector3 up => new Vector3(0,1,0);
+  public static Vector3 operator+(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.y+b.y,a.z+b.z);
+  public static Vector3 operator-(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);
+  public static Vector3 operator*(Vector3 a,float k)=>new Vector3(a.x*k,a.y*k,a.z*k);
+  public static Vector3 operator/(Vector3 a,float k)=>a*(1f/k);
+  public static float Dot(Vector3 a,Vector3 b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+  public static Vector3 Cross(Vector3 a,Vector3 b)=>new Vector3(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+  public float sqrMagnitude=>Dot(this,this); public float magnitude=>MathF.Sqrt(sqrMagnitude); public Vector3 normalized=>this/magnitude; }
+static class Mathf { public const float Deg2Rad=MathF.PI/180f, Rad2Deg=180f/MathF.PI;
+  public static float Abs(float a)=>MathF.Abs(a); public static float Min(float a,float b)=>MathF.Min(a,b); public static float Max(float a,float b)=>MathF.Max(a,b);
+  public static float Clamp(float x,float a,float b)=>x<a?a:x>b?b:x; public static float Clamp01(float x)=>Clamp(x,0,1);
+  public static float Atan(float a)=>MathF.Atan(a); public static float Atan2(float a,float b)=>MathF.Atan2(a,b); public static float Tan(float a)=>MathF.Tan(a);
+  public static float Acos(float a)=>MathF.Acos(a); public static float Asin(float a)=>MathF.Asin(a); public static float Sin(float a)=>MathF.Sin(a); public static float Cos(float a)=>MathF.Cos(a);
+  public static float Sign(float a)=>a>=0?1:-1;
+  public static float DeltaAngle(float a,float b){ float d=(b-a)%360f; if(d<0)d+=360f; return d>180f?d-360f:d; }
+  public static float MoveTowards(float c,float t,float d)=>Abs(t-c)<=d?t:c+Sign(t-c)*d; }
+class Transform { public Vector3 forward,up,right; public Vector3 TransformDirection(Vector3 l)=>right*l.x+up*l.y+forward*l.z; }
+class E { public float Value; public E(float v){Value=v;} }
+static class Cfg { public static E FineAngle=new E(6), MaxBankAngle=new E(72), LiftVectorPushG=new E(2); }
+class Law {
+  bool _lvOver; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
+//METHODS
+  // --- the aircraft and the copied stick lines ---
+  const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps,pe=1; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f;
+  static Vector3 Dir(float az,float el){az*=Mathf.Deg2Rad;el*=Mathf.Deg2Rad;return new Vector3(MathF.Sin(az)*MathF.Cos(el),MathF.Sin(el),MathF.Cos(az)*MathF.Cos(el));}
+  public Law(float speed,float bank){V=speed;t.forward=Dir(0,0);float b=bank*Mathf.Deg2Rad;t.right=new Vector3(MathF.Cos(b),-MathF.Sin(b),0);t.up=Vector3.Cross(t.forward,t.right);v=t.forward;_tBankSlewed=bank;}
+  public float off,bank; public bool over=>_lvOver; public float nz;
+  public void Step(Vector3 aim){
+    var l=new Vector3(Vector3.Dot(aim,t.right),Vector3.Dot(aim,t.up),Vector3.Dot(aim,t.forward)); off=Mathf.Acos(Mathf.Clamp(l.z,-1,1))*Mathf.Rad2Deg;
+    float qr=V*V*.83f/(160f*160f*1.225f),qS=Mathf.Clamp(qr,.3f,1); rps=9*G/Mathf.Max(V,120f)*qS; _omegaMaxNow=rps;
+    float az=Mathf.DeltaAngle(MathF.Atan2(t.forward.x,t.forward.z)*Mathf.Rad2Deg,MathF.Atan2(aim.x,aim.z)*Mathf.Rad2Deg);
+    float w=Mathf.Clamp(az*Mathf.Clamp01((Mathf.Abs(az)-.5f)/1.5f)*.9f*Mathf.Deg2Rad,-rps,rps);
+    LiftVector(t,l,V,Mathf.Atan(w*V/G)*Mathf.Rad2Deg,q,y,Dt,out float d,out float turn);
+    float fb=Mathf.Clamp01(1-off/6),fg=3*(1+2.5f*fb),damp=.25f+.35f*Mathf.Clamp01(1-off/25),bt=Mathf.Clamp01((off-6)/19);
+    float tP=-l.y*fg*qS+(q-turn)*damp-turn/rps; tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
+    float tR=Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.2f, tY=l.x*fg*(1-.65f*bt)-y*.25f;
+    _rollRateFilt+=Dt/(.06f+Dt)*(p-_rollRateFilt); float s=6*Dt;
+    oP=Mathf.MoveTowards(oP,Mathf.Clamp(tP,-1,1),s);_outR=Mathf.MoveTowards(_outR,Mathf.Clamp(tR,-1,1),s);oY=Mathf.MoveTowards(oY,Mathf.Clamp(tY,-1,1),s);
+    float a=MathF.Atan2(-Vector3.Dot(v,t.up),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg,b=MathF.Atan2(-Vector3.Dot(v,t.right),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg;
+    q+=Dt/tq*(-oP*rps-q); p+=Dt/tp*(Mathf.Clamp(kp*_outR,-pmax,pmax)-p); y+=Dt*(6.25f*(12*oY-b)*Mathf.Deg2Rad-3.5f*y);
+    var f=(t.forward+t.up*(q*Dt)+t.right*(y*Dt)).normalized; var u=t.up-t.forward*(q*Dt)+t.right*(p*Dt); t.forward=f;t.right=Vector3.Cross(u,f).normalized;t.up=Vector3.Cross(f,t.right);
+    float Q=.83f*V*V; nz=.125e-4f*a*Q; var acc=new Vector3(0,-G,0)+t.up*(nz*G)+t.right*(.015e-4f*b*Q*G); acc=acc-v*Vector3.Dot(acc,v); v=(v+acc*(Dt/V)).normalized;
+    bank=MathF.Atan2(-t.right.y,t.up.y)*Mathf.Rad2Deg; }
+  static int fails; static void Check(bool ok,string what){ if(!ok){fails++;Console.WriteLine("FAIL  "+what);} }
+  static (float t2,float stall,float rock,int sw,float nmin) Fly(float V,float bank,float az,float el,float dAz=0,float dEl=0,float kp=3.3f,float pmax=2.4f,float tp=.35f){
+    var s=new Law(V,bank){kp=kp,pmax=pmax,tp=tp}; for(int i=0;i<(bank==0?180:20);i++) s.Step(Dir(0,0));
+    int N=840; var o=new float[N]; float t2=99,lo=999,hi=-999,nmin=9; int sw=0; bool was=false;
+    for(int i=0;i<N;i++){ float T=MathF.Min(i*Dt,8); s.Step(Dir(az+dAz*T,el+dEl*T)); o[i]=s.off; if(s.off<2&&t2>90)t2=i*Dt; if(s.over!=was){sw++;was=s.over;} nmin=MathF.Min(nmin,s.nz);
+      if(i>N-240){lo=MathF.Min(lo,s.bank);hi=MathF.Max(hi,s.bank);} }
+    int st=0; for(int i=0;i<N-60;i++) if(o[i]>6&&o[i]-o[i+60]<2) st++; return (t2,st*Dt,hi-lo,sw,nmin); }
+  static int Main(){
+    var law=new Law(190,0); law._omegaMaxNow=.46f; Vector3 L(float az,float el)=>Dir(az,el);
+    // 1 signs: a target right of the nose rolls right, left rolls left
+    foreach(var sg in new[]{1f,-1f}){ var s=new Law(190,0){_omegaMaxNow=.46f}; float b=0,d=0; for(int i=0;i<30;i++) b=s.LiftVector(s.t,L(10*sg,0),190,40*sg,0,0,Dt,out d,out _); Check(b*sg>20&&d*sg>20,$"roll sign {sg}: bank {b} err {d}"); }
+    // 2 the turn's own pitch rate: g(n-1/n)/V at 60 deg, zero wings level, zero once the target is well below
+    { var s=new Law(200,60){_omegaMaxNow=.46f}; s.LiftVector(s.t,L(0,0),200,60,0,0,Dt,out _,out float w); Check(MathF.Abs(w-G*1.5f/200)<1e-3f,$"turn rate {w}");
+      var z=new Law(200,0){_omegaMaxNow=.46f}; z.LiftVector(z.t,L(0,0),200,0,0,0,Dt,out _,out w); Check(MathF.Abs(w)<1e-6f,$"level turn rate {w}"); }
+    // 3 bank target is continuous as the wanted lift passes through zero
+    { float prev=0; bool first=true; for(float el=1;el>-6;el-=.02f){ var s=new Law(190,0){_omegaMaxNow=.46f,_lvT=-9}; float b=0; for(int i=0;i<60;i++) b=s.LiftVector(s.t,L(0,el),190,10,0,0,Dt,out _,out _); if(!first)Check(MathF.Abs(b-prev)<2.5f,$"bank jump {prev}->{b} at el {el}"); prev=b;first=false; } }
+    // 4 closed loop: no parking anywhere below, beside or above the nose, from level and banked entries
+    float worst=0,stall=0; string at="";
+    foreach(var V in new[]{150f,190f,260f}) foreach(var e in new[]{0f,40f,-60f}) foreach(var c in new[]{(20f,-20f),(-20f,-20f),(2f,-10f),(-2f,-10f),(6f,-12f),(0f,-20f),(0f,-10f),(20f,0f),(-20f,20f),(0f,20f),(4f,-4f),(30f,-8f)}){
+      var r=Fly(V,e,c.Item1,c.Item2); if(r.t2>worst){worst=r.t2;at=$"V{V} bank{e} {c}";} stall=MathF.Max(stall,r.stall);
+      Check(r.t2<9&&r.stall<1.5f&&r.rock<15&&r.sw<=8&&r.nmin>-2.6f,$"V{V} bank{e} {c}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0} switches {r.sw} nmin {r.nmin:0.0}"); }
+    // 5 moving marker: tracks without rocking
+    foreach(var m in new[]{(2.5f,0f),(4.5f,0f),(2f,2f),(2f,-2f),(-3f,-3f)}){ var r=Fly(170,0,0,0,m.Item1,m.Item2); Check(r.stall<1.5f&&r.rock<20,$"drag {m}: stall {r.stall:0.0} rock {r.rock:0} switches {r.sw}"); }
+    // 6 a slow roller still closes the diagonals
+    foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
+    Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }
+}
+"""
+
+def method(src, sig):
+    i = src.index(sig); j = src.index("{", i) if "=>" not in src[i:src.index("\n", i) + 1] else None
+    if j is None: return src[i:src.index(";", i) + 1]
+    d = 0
+    for k in range(j, len(src)):
+        d += (src[k] == "{") - (src[k] == "}")
+        if d == 0: return src[i:k + 1]
+
+def main():
+    if shutil.which("dotnet") is None: sys.exit("SKIP is not a pass: dotnet not found")
+    src = SRC.read_text(encoding="utf-8")
+    code = "\n".join(method(src, s) for s in ("private float LiftVector(Transform t", "private static float BodyAngle(", "private float HoldWrap("))
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        (Path(d) / "lv.csproj").write_text(PROJ, encoding="utf-8")
+        (Path(d) / "Program.cs").write_text(SHIM.replace("//METHODS", code), encoding="utf-8")
+        r = subprocess.run(["dotnet", "run", "--project", d, "-v", "quiet", "--nologo"], capture_output=True, text=True)
+    print((r.stdout + r.stderr).strip()[-6000:]); print("ok  LiftVector" if r.returncode == 0 else "FAILED")
+    return r.returncode
+
+if __name__ == "__main__": sys.exit(main())

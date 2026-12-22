@@ -1,0 +1,67 @@
+{
+  "name": "e17-lift-28",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "LiftVectorLaw (v1.0.14, default OFF): arm A = shipped law, arm B = one lift vector for roll and pitch. WHY: hand-flown R100 parked ~10 deg above a target below the nose with push and coordinating pull cancelling; B48 (LAW-LEDGER L53) showed removing one term only moves the balance point. e15-coord-lift-28 verbatim except name, armToggle, tags (28cl -> 28lv) and this note: 28-deg diagonals, the gain card.",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 9,
+  "armToggle": "Control/LiftVectorLaw",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "obDR28lv",
+      "dur": 20,
+      "az": 19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obDL28lv",
+      "dur": 20,
+      "az": 0.0,
+      "el": -19.8
+    },
+    {
+      "tag": "obUL28lv",
+      "dur": 20,
+      "az": -19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obUR28lv",
+      "dur": 20,
+      "az": 0.0,
+      "el": 19.8
+    }
+  ]
+}

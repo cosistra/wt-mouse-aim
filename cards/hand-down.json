@@ -9,7 +9,7 @@
   "startSpeedCorner": 0.94,
   "startAlt": 4800,
   "repeat": 9,
-  "armToggle": "Control/BelowSuppressClosureGate",
+  "armToggle": "Control/LiftVectorLaw",
   "config": [
     {
       "key": "Scenario/ScenarioThrottle",

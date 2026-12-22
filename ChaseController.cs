@@ -224,6 +224,11 @@ namespace NuclearOptionMouseAim
         // "is the marker moving at all" gate, and an unsigned magnitude cannot feed a signed turn demand.
         // Fed forward into both omega sites — full rationale at the shared omegaDes site in Apply.
         // _aimAzAcId guards the shared _prevAim sample against an aircraft change (see the compute block).
+        // LiftVectorLaw (#82): the roll-over latch, time since it last changed (s), the held roll direction
+        // through the ±180 wrap, and the measured roll response (rad/s per unit of roll stick).
+        private bool  _lvOver;
+        private float _lvT = 9f, _lvSign, _rollAuth = 2f;
+        private float _omegaMaxNow;      // rad/s: Apply's achievable-turn cap, after the AoA-margin cut
         private float _aimAzRateFilt;
         // PitchRateFeedForward: the marker's line-of-sight rate along the body UP axis (rad/s, + = moving up,
         // same convention and units as pitchRate), and this frame's FBW rate-per-stick (rad/s at full stick,
@@ -705,6 +710,7 @@ namespace NuclearOptionMouseAim
                 _headingRateFilt = 0f; _tBankSlewed = 0f; // fresh heading-rate lead (v0.51) + bank-target slew (v0.54)
                 _eAlignSlew = 0f; // v0.61: clear cross-engagement carry (was a persistent static → stale seed on re-engage)
                 _phiRateFilt = 0f; _prevPhiValid = false; // v0.85: no bearing-rate lead across the engage gap
+                _lvOver = false; _lvT = 9f; _lvSign = 0f; _rollAuth = 2f; // fresh lift-vector mode (#82)
                 _alphaSchedFilt = 1f; // fresh AoA-utilization demand schedule (v0.59)
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
@@ -1338,6 +1344,7 @@ namespace NuclearOptionMouseAim
                 // achievability clamp on omegaDes below (whose bankTR EL also flies) sees it. fbwOk is already
                 // !_collective — rotorcraft keep omegaMax untouched. Keyed to live AoA + probed ceiling only.
                 if (fbwOk) omegaMax *= Mathf.Max(0.3f, aoaGateUp);
+                _omegaMaxNow = omegaMax;                          // LiftVectorLaw reads the same cap
 
                 // FINE-CAPTURE GAIN (moved below the AoA block in v0.59 — see the fineBlend comment above).
                 // The boost is gated by the AoA-utilization schedule: at 3.5x near boresight it railed the
@@ -1992,8 +1999,15 @@ namespace NuclearOptionMouseAim
             // indices of 3,098 archived captures do not shift. Nothing reads it as a control signal any
             // more; the anomaly path moved to `_tBankFlown` with the column rename.
 
+            // LiftVectorLaw (A/B, default off): one lift vector for roll and pitch, see LiftVector below. It needs
+            // the probed rate-per-stick scale and turn cap, so without an FBW probe the shipped law flies on.
+            bool lift = !_collective && _rpsRefNow > 1e-3f && vMag > 1f && !float.IsInfinity(_omegaMaxNow)
+                        && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive) && Arm(Cfg.LiftVectorLaw);
+            if (!lift) { _lvOver = false; _lvT = 9f; _lvSign = 0f; }
+            else assist = 0f; // no coordinating pull and no yaw fade: the lift vector owns the turn
+
             // PITCH — identical to Legacy.
-            pullGate = Mathf.Lerp(1f, Mathf.Clamp01(alignFrac), Cfg.RollPitchCoordination.Value * bigTurn);
+            pullGate = lift ? 1f : Mathf.Lerp(1f, Mathf.Clamp01(alignFrac), Cfg.RollPitchCoordination.Value * bigTurn);
 
             // CHANGE 2a — the speed-aware bank target, used unconditionally (no _yawWeak blend, unlike
             // Apply's targetBank). `bankTR` IS Apply's atan(omega*V/g) — predicted error, v0.67 settle-exit
@@ -2037,9 +2051,11 @@ namespace NuclearOptionMouseAim
             // deg/s can't flap above the airframe's own roll response, and a slower-moving target also
             // shrinks the 15-20 deg servo overshoot that sustained the slow 0.5 Hz big-turn cycle.
             // Applied BEFORE coordPull so the pull sizes off the bank actually being commanded.
-            float slewR = Cfg.BankSlewRate.Value;
+            float lvRollErr = 0f, lvTurn = 0f;
+            if (lift) tBankE = LiftVector(t, local, vMag, tBankE, pitchRate, yawRate, dt, out lvRollErr, out lvTurn);
+            float slewR = lift ? 0f : Cfg.BankSlewRate.Value; // LiftVector slews its own target
             if (slewR > 0f) tBankE = Mathf.MoveTowards(_tBankSlewed, tBankE, slewR * dt);
-            _tBankSlewed = tBankE;
+            if (!lift) _tBankSlewed = tBankE;
             _tBankFlown  = tBankE; // recorder: the target this law's roll servo really flies
 
             // COORDINATING PULL — same structure as Legacy but sizes off tBankE (so the pull matches the
@@ -2139,7 +2155,12 @@ namespace NuclearOptionMouseAim
             // Zero for a stationary marker, in Fly Level (latched aimDir), on rotorcraft and without a probe.
             // v2: steps are gated out at the raw sample and the FF rate is double-low-passed (see _aimUpRateFF).
             float ffP = 0f, pRateRel = pitchRate;
-            if (!_collective && _rpsRefNow > 1e-3f && Arm(Cfg.PitchRateFeedForward))
+            if (lift)
+            {
+                ffP = -lvTurn / _rpsRefNow;       // the pitch rate the flown turn itself needs (the B50 term)
+                pRateRel = pitchRate - lvTurn;
+            }
+            else if (!_collective && _rpsRefNow > 1e-3f && Arm(Cfg.PitchRateFeedForward))
             {
                 ffP = -_aimUpRateFF / _rpsRefNow;
                 pRateRel = pitchRate - _aimUpRateFF;
@@ -2162,6 +2183,8 @@ namespace NuclearOptionMouseAim
                 }
             }
             tgtP = Mathf.Clamp(((pErrTerm - coordPull) * qSched + _iPitch + pRateRel * pitchDamp) * Cfg.PitchGain.Value + ffP, -1f, 1f);
+            // Load factor along body-up is up·u + V·q/g, so the push limit is a pitch-rate limit, hence a stick limit.
+            if (lift) tgtP = Mathf.Min(tgtP, Mathf.Max(0f, Cfg.LiftVectorPushG.Value + t.up.y) * 9.81f / vMag / _rpsRefNow);
             _recPErrTerm = pErrTerm; _recFfP = ffP;
 
             // YAW — Legacy, plus the hover-regime authority boost (v0.43). With the wings held level by the
@@ -2301,7 +2324,123 @@ namespace NuclearOptionMouseAim
             else _rollRateFilt = rollRate;
             float rollRateF = _rollRateFilt;
 
-            tgtR = Mathf.Clamp((rollErr - rollRateF * Cfg.RollDamping.Value) * Cfg.RollGain.Value, -1f, 1f);
+            float rollD = Cfg.RollDamping.Value;
+            if (lift)
+            {
+                // Twice the shipped damping: this reference moves faster than the slewed bank target it replaces.
+                rollErr = Mathf.Clamp(lvRollErr * Mathf.Deg2Rad, -1.5f, 1.5f); rollD *= 2f;
+                _belowSup = 0f; _blendW = _lvOver ? 1f : 0f; // recorder: bWt = rolled over and pulling
+            }
+            tgtR = Mathf.Clamp((rollErr - rollRateF * rollD) * Cfg.RollGain.Value, -1f, 1f);
+        }
+
+        // LIFT-VECTOR ROLL REFERENCE (LiftVectorLaw, #82). To move the nose at rate w while flying at V the
+        // aircraft needs lift per unit mass L = V*w + g*up. Three cases, one vector:
+        //   lift needed is upward   -> bank so body-up lies along L (a coordinated turn);
+        //   it is about zero or down -> stay near wings-level and PUSH, or
+        //                            -> roll body-up onto L and PULL. The faster by time-to-close wins.
+        // The shipped channels sum a horizon-frame bank, a body-frame push and a pull sized off the bank, and they
+        // park where the three cancel (R100: 10 deg off, stick ~0). Here pitch only ever closes the error that lies in
+        // the plane of symmetry, and roll keeps bringing the error into that plane, so there is no such balance point.
+        // Returns the bank target (deg, for the recorder), the signed roll error (deg) and the turn's own pitch rate.
+        // ponytail: gains below come from an offline sim fitted on Fighter1 alone; the 10-airframe batch judges them.
+        private float LiftVector(Transform t, Vector3 local, float vMag, float bankWant, float pitchRate, float yawRate,
+                                 float dt, out float rollErrDeg, out float turnRate)
+        {
+            const float G = 9.81f, minLift = 0.6f * G; // below this upward lift, bank stops turning the aircraft
+            const float kVert = 1.3f, kErr = 1.5f;     // 1/s: wanted closure rate per unit of error
+            const float vertLead = 0.35f;              // s, lead on the vertical error (same tau as the heading-rate filter)
+            const float pushBank = 25f, slew = 120f;   // deg, deg/s
+            const float switchGain = 0.7f;             // the other mode must be 30 % faster before it takes over
+            float gv = G / vMag;
+            Vector3 f = t.forward, u = t.up, r = t.right;
+
+            // Measured roll response, sampled only while the aircraft is answering a real stick input.
+            if (Mathf.Abs(_outR) > 0.15f && _rollRateFilt * _outR > 0f)
+            {
+                float a = Mathf.Abs(_rollRateFilt / _outR);
+                _rollAuth += dt / ((a > _rollAuth ? 0.15f : 1f) + dt) * (a - _rollAuth);
+            }
+            float pMax = Mathf.Clamp(_rollAuth, 0.5f, 3f);
+            _lvT += dt;
+
+            // The error as an angle vector across the nose, in the world frame: no pole, unlike azimuth.
+            Vector3 aim = t.TransformDirection(local);
+            Vector3 across = aim - f * local.z;
+            float off = Mathf.Acos(Mathf.Clamp(local.z, -1f, 1f));                 // rad
+            Vector3 eDir = across.sqrMagnitude > 1e-10f ? across.normalized : u;
+            Vector3 upP = Vector3.up - f * f.y;                                    // gravity support, |.| = cos(pitch)
+            float cosPitch = upP.magnitude;
+            float bank = Mathf.Atan2(-r.y, u.y) * Mathf.Rad2Deg;                   // + = right wing down, full circle
+            float rate = Mathf.Min(kErr * off, _omegaMaxNow);
+            Vector3 lift = eDir * (vMag * rate) + upP * G;                         // roll-and-pull lift
+            turnRate = 0f;
+
+            if (cosPitch < 0.1f) // nose near vertical: no horizon to bank against, so just roll the error into the pull plane
+            {
+                rollErrDeg = off * Mathf.Rad2Deg > Cfg.FineAngle.Value ? HoldWrap(BodyAngle(lift, u, r)) : 0f;
+                _tBankSlewed = Mathf.Clamp(bank, -Cfg.MaxBankAngle.Value, Cfg.MaxBankAngle.Value);
+                return _tBankSlewed;
+            }
+            Vector3 upH = upP / cosPitch, rightH = Vector3.Cross(upH, f);
+            float ex = Vector3.Dot(eDir, rightH) * off, ey = Vector3.Dot(eDir, upH) * off; // rad
+            float eyRate = pitchRate * Vector3.Dot(u, upH) + yawRate * Vector3.Dot(r, upH);
+            float eyPred = ey - eyRate * vertLead;                                 // may shrink the error, never flip it
+            eyPred = ey >= 0f ? Mathf.Clamp(eyPred, 0.3f * ey, ey) : Mathf.Clamp(eyPred, ey, 0.3f * ey);
+
+            // Upright: Apply's own lateral demand (bankWant = atan(w*V/g): lead, marker rate and caps included),
+            // carried by whatever vertical lift is wanted. The max() keeps it finite and continuous through zero lift.
+            float lx = G * Mathf.Tan(Mathf.Clamp(bankWant, -85f, 85f) * Mathf.Deg2Rad);
+            float ly = G * cosPitch + vMag * kVert * eyPred;
+            float cap = ly < 0f ? pushBank : Cfg.MaxBankAngle.Value;
+            float bankUp = Mathf.Clamp(Mathf.Atan(lx * ly / Mathf.Max(ly * ly, minLift * minLift)) * Mathf.Rad2Deg, -cap, cap);
+
+            // Rolled over: the same demand, but lift may point anywhere.
+            float px = Vector3.Dot(lift, rightH), py = Vector3.Dot(lift, upH);
+            if (Mathf.Abs(lx) > Mathf.Abs(px)) { lift += rightH * (lx - px); px = lx; }
+            float bankOver = Mathf.Atan2(px, py) * Mathf.Rad2Deg;
+
+            // Time to close each way: roll there, then turn; the pull also has to roll back out.
+            float pushRate = (1f + Cfg.LiftVectorPushG.Value) * gv;
+            float tOver = Mathf.Abs(Mathf.DeltaAngle(bank, bankOver)) * Mathf.Deg2Rad / pMax + 0.35f
+                        + off / Mathf.Max(_omegaMaxNow, 0.05f) + 0.5f * Mathf.Abs(bankOver) * Mathf.Deg2Rad / pMax;
+            float tUp   = Mathf.Abs(Mathf.DeltaAngle(bank, bankUp)) * Mathf.Deg2Rad / pMax
+                        + Mathf.Max(0f, -ey) / pushRate + Mathf.Abs(ex) / (1.5f * gv);
+            bool sideways = Mathf.Abs(px) > minLift && Mathf.Abs(px) > -py; // mostly lateral: only banked lift can do it
+            if (_lvOver)
+            {
+                if (py > minLift || (_lvT > 2f / pMax && tUp < switchGain * tOver && !sideways))
+                {
+                    _lvOver = false; _lvT = 0f;
+                    _tBankSlewed = Mathf.Clamp(bank, -Cfg.MaxBankAngle.Value, Cfg.MaxBankAngle.Value);
+                }
+            }
+            else if (py < minLift && ly < minLift && _lvT > 0.3f / pMax
+                     && (sideways || (off * Mathf.Rad2Deg > Cfg.FineAngle.Value && tOver < switchGain * tUp)))
+            { _lvOver = true; _lvT = 0f; _lvSign = 0f; }
+
+            if (_lvOver) { rollErrDeg = HoldWrap(BodyAngle(lift, u, r)); return bankOver; }
+
+            _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, bankUp, slew * dt);
+            rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
+            // The pitch rate a level turn at the bank flown needs, g(n - 1/n)/V: supplied, not bought with error.
+            // Fades with the upward lift wanted, so it never holds the nose up over a target below.
+            float cosB = u.y / cosPitch;
+            if (cosB > 1f / Mathf.Max(1f, _fbwGLimit))
+                turnRate = (1f / cosB - cosB) * gv * Mathf.Clamp01(ly / G);
+            return _tBankSlewed;
+        }
+
+        // Roll angle (deg, + = right) that brings body-up onto v.
+        private static float BodyAngle(Vector3 v, Vector3 up, Vector3 right) =>
+            Mathf.Atan2(Vector3.Dot(v, right), Vector3.Dot(v, up)) * Mathf.Rad2Deg;
+
+        // Near ±180 the shorter way round flips with noise: keep rolling the way we started.
+        private float HoldWrap(float deg)
+        {
+            if (Mathf.Abs(deg) > 120f && _lvSign != 0f) return Mathf.Abs(deg) * _lvSign;
+            _lvSign = Mathf.Sign(deg);
+            return deg;
         }
 
         private static void HideNativeVirtualJoystick()

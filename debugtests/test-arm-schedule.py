@@ -85,11 +85,12 @@ LEVERS = [
     "PitchRateFeedForward",      # #83 — marker body-pitch rate fed forward (v1.0.8 only)
     "BelowSuppressClosureGate",  # #82 — release the below-nose suppressor when its pushover stalls
     "PitchTrueIntegral",         # YawTrueIntegral v4 on the pitch axis
+    "LiftVectorLaw",             # #82 — one lift vector for roll and pitch
     "PitchTurnFeedForward",      # B50 — level-turn pitch rate at the bank flown, fed forward
     "CoordPullLiftSide",         # #82/#84 — no coordinating pull while the target is below the wing plane
 ]
 # One Arm() site per lever. MarkerRateFeedForward and AlignRateLead were deleted 2026-12-21 (hard-wired ON).
-LEVER_SITES = 12  # 11 until v1.0.13; 10 until v1.0.12; 6 until the 2026-12-21 overnight added four levers; 8 until 2026-12: EL re-read MarkerRateFeedForward for its own omega copy; 7 until 2026-12-21
+LEVER_SITES = 13  # 12 in v1.0.13; 11 until then; 10 until v1.0.12; 6 until the 2026-12-21 overnight added four levers; 8 until 2026-12: EL re-read MarkerRateFeedForward for its own omega copy; 7 until 2026-12-21
 
 PROJ = """<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
