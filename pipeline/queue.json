@@ -1803,7 +1803,7 @@
       "finishedUtc": "2026-12-22T18:19:06.9021418Z",
       "summary": "debugtests\\archive\\R126-20261222\\autorun-summary.txt",
       "status": "flagged",
-      "verdict": "KILL by the letter of clause (4): on lift-fast 8 arm B floor aborts v 4 in arm A (Fighter1 2 v 0, SmallFighter1 2 v 0). lift-slow PASS (0.68x fleet, 0.54-0.87x, no abort). lift-fast steps on the four airframes that finished: 0.76x, 0.68-0.93x, no failing leg. Reading, not an excuse: arm B was within 2 deg of the -50 deg marker at 430-490 m/s while arm A was still 12-27 deg above it, so B entered the pull-out 900 m lower and steeper; both arms were upright and pulling at once. The card leaves no room (check-card had warned). The build continues only if it passes B74, the same clauses plus a pull-out clause on a card with height to spare."
+      "verdict": "KILL by the letter of clause (4): on lift-fast 8 arm B floor aborts v 4 in arm A (Fighter1 2 v 0, SmallFighter1 2 v 0). lift-slow PASS (0.68x fleet, 0.54-0.87x, no abort). lift-fast steps on the four airframes that finished: 0.76x, 0.68-0.93x, no failing leg. Reading, not an excuse: arm B was within 2 deg of the -50 deg marker at 430-490 m/s while arm A was still 12-27 deg above it, so B entered the pull-out 900 m lower and steeper; both arms were upright and pulling at once. The card leaves no room (check-card had warned). The build continues only if it passes B74, the same clauses plus a pull-out clause on a card with height to spare. CORRECTION after R128: 'both arms were upright and pulling at once' is wrong. Arm B was rolled over and began its pull about 0.9 s later, after a half roll (L69, L70)."
     },
     {
       "id": "B73",
@@ -1822,9 +1822,13 @@
       "unblocks": "the Control/LiftVectorLaw default decision",
       "rank": 3,
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "running",
       "startedUtc": "2026-12-22T18:19:21.7555696Z",
-      "head": "61926c5"
+      "head": "61926c5",
+      "status": "done",
+      "run": "R127",
+      "finishedUtc": "2026-12-22T18:54:29.3303205Z",
+      "summary": "debugtests\\archive\\R127-20261222\\autorun-summary.txt",
+      "verdict": "NO SHIP. track FAIL(wobble), corner FAIL(wobble) with responsiveness met on both; step, ob28, drift, lo28 HARM. Real harm: down-drift offset on COIN, trainer, Darkreach (cause found, eleventh build); Darkreach steps off 0.23>0.34 and 0.26>0.40 deg. The 2 Hz line and the elDn28 bank cell are artefacts; the other stability cells were not examined one by one. Default stays OFF. LAW-LEDGER L70."
     },
     {
       "timeScale": 3,
@@ -1842,6 +1846,31 @@
       "id": "B74",
       "rank": 4,
       "evidence": "R126: clause (4) failed on floor aborts",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "startedUtc": "2026-12-22T18:54:29.7412972Z",
+      "head": "4b642e1",
+      "status": "done",
+      "run": "R128",
+      "finishedUtc": "2026-12-22T18:58:54.0365629Z",
+      "summary": "debugtests\\archive\\R128-20261222\\autorun-summary.txt",
+      "verdict": "KILL (this build) by clause (3): three airframes over the line (SmallFighter1 and VTOLTrainer1 2.3 and 2.4 s rocking on obUR40be, one bank excursion of about 20 deg in the pull-out; Multirole1 2.0 slow swings on obDR60lw). (1) PASS 0.75x. (2) MISS, the 6 s dive is too short to reach 2 deg in either arm. (4) PASS, no abort. (5) MISS on Fighter1 +463, SmallFighter1 +542, Multirole1 +416, VTOLTrainer1 +410 m. LAW-LEDGER L70."
+    },
+    {
+      "id": "B75",
+      "queue": "bat-lvt-drift",
+      "timeScale": 2,
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Eleventh build: the turn pull fades within 1 deg below the nose.",
+      "question": "Does the eleventh build remove the down-drift offset on COIN, trainer and Darkreach?",
+      "needsLever": "Control/LiftVectorLaw, eleventh build, default OFF.",
+      "control": "Arm A v R127 arm A on the same card, tail |elevErr| within 0.90-1.10x or +/-0.3 deg on >= 80 pct of key-legs.",
+      "pass": "python debugtests/clauses.py <RUN> --card bat-lvt-drift, replicates >= 2. (1) HARM 0 misses on the DOWN legs (R127 had 11). (2) Per airframe the mean tail off over both DOWN legs, B <= R127 arm B on >= 8 of 10, none above 1.10x (or +0.1 deg). (3) UP legs: mean tail off B <= 1.10x R127 arm B (or +0.1 deg) on >= 9 of 10. (4) no leg where B shows more than 1 s of stall.py rocking when R127 arm B showed none. PASS = all four, then the hand cards and standard cards are re-flown. KILL (this change) = (2) failing on >= 5 airframes, or (4).",
+      "impact": "H",
+      "evidence": "LAW-LEDGER L70",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "M",
+      "costMin": 11,
+      "unblocks": "the Control/LiftVectorLaw default decision",
+      "rank": 1,
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
       "status": "approved"
     }
