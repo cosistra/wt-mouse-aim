@@ -262,3 +262,6 @@ default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-his
   clause scorer with a selftest that reproduces R76/R86/R88/R91 verdicts, the six-card battery generator, law-term CSV
   columns, --check ignoring replicate-1 stalls, atomic queue/doc writes). Also finish whatever B42/B43 left: any queue
   row `done`/`flagged` with no verdict gets an analyst first.
+- 04:28 B42/R92 analysed: INCONCLUSIVE (L47, OPEN). PitchTrueIntegral cut the up-leg lag only x0.72-0.78 with
+  the stall gate on in both arms; Fighter1 rocking grew to 8.1 deg (same as the FF), Multirole1 barely. Confounded by
+  the gate (now OFF in v1.0.10). Re-fly with the gate off after B43, with the FF-specific cut clause re-registered.
