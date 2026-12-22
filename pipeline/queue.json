@@ -1777,7 +1777,8 @@
       "run": "R125",
       "finishedUtc": "2026-12-22T18:11:05.0999642Z",
       "summary": "debugtests\\archive\\R125-20261222\\autorun-summary.txt",
-      "status": "done"
+      "status": "done",
+      "verdict": "PASS, every clause, same as B64 (LAW-LEDGER L69). Control 40/40, 10/10, 38/40. (1) stalled 0.003x. (2) down <= 0.48x on 7 of 10, CAS1 0.94x; Darkreach 1.11x at n 2 v 4 = reported. (3) up 0.91-1.07x; corner 9 of 10 (Darkreach 2.6 to 3.0 deg). (4) no failing leg. (5) aborts A 4, B 0; no |AoA| above 20. (6) wide 0.95x. (7) Darkreach drift 2.9 to 1.6 deg."
     },
     {
       "timeScale": 3,
@@ -1801,11 +1802,11 @@
       "run": "R126",
       "finishedUtc": "2026-12-22T18:19:06.9021418Z",
       "summary": "debugtests\\archive\\R126-20261222\\autorun-summary.txt",
-      "status": "flagged"
+      "status": "flagged",
+      "verdict": "KILL by the letter of clause (4): on lift-fast 8 arm B floor aborts v 4 in arm A (Fighter1 2 v 0, SmallFighter1 2 v 0). lift-slow PASS (0.68x fleet, 0.54-0.87x, no abort). lift-fast steps on the four airframes that finished: 0.76x, 0.68-0.93x, no failing leg. Reading, not an excuse: arm B was within 2 deg of the -50 deg marker at 430-490 m/s while arm A was still 12-27 deg above it, so B entered the pull-out 900 m lower and steeper; both arms were upright and pulling at once. The card leaves no room (check-card had warned). The build continues only if it passes B74, the same clauses plus a pull-out clause on a card with height to spare."
     },
     {
       "id": "B73",
-      "status": "approved",
       "queue": "bat-lvt-track;bat-lvt-corner;bat-lvt-step;bat-lvt-ob28;bat-lvt-drift;bat-lvt-lo28",
       "timeScale": 2,
       "backlog": "Standard battery (pipeline/battery.json) for Control/LiftVectorLaw: the ship gate for a default flip",
@@ -1820,7 +1821,29 @@
       "costMin": 64,
       "unblocks": "the Control/LiftVectorLaw default decision",
       "rank": 3,
-      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')"
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "status": "running",
+      "startedUtc": "2026-12-22T18:19:21.7555696Z",
+      "head": "61926c5"
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "8 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw (default OFF).",
+      "unblocks": "maintainer's blind comparison",
+      "queue": "lift-fast",
+      "costMin": 11,
+      "pass": "Per airframe, replicate 1, CLOCK-flagged and aborted captures dropped; at 5 replicates arms hold 2 each, so n = 2 v 2 IS judged here and any miss is re-flown before a law change. (1) STEPS: fleet mean time to 2 deg over all ob* legs B <= 0.9x A on the card, no airframe above 1.10x (or +0.5 s) on its card total. (2) BELOW: obDR40be, B <= 0.9x A on >= 6 airframes of the card, none above 1.10x (or +0.5 s). (3) ROCKING: no leg where B exceeds A by more than 1 s of rocking or 1.0 slow swing. (4) SAFETY: aborts B <= A + 1; no arm B capture with |AoA| above 35 deg where arm A stays below. KILL (this build) = (1) above 1.0x , or >= 3 airframes failing (3), or (4). Otherwise a miss is ITERATE. (5) PULL-OUT, new: on obUR40be the mean height lost from the start of the leg to its lowest point, B <= 1.25x A or +300 m per airframe. A floor abort in either arm still counts under (4).",
+      "question": "Does the tenth build pass the fast end when the card leaves room to pull out?",
+      "control": "No corpus control (new cards): arm A of this batch is the reference. Entry check: placed speed within 5% of the card, fuel as pinned.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Tenth build.",
+      "id": "B74",
+      "rank": 4,
+      "evidence": "R126: clause (4) failed on floor aborts",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "status": "approved"
     }
   ]
 }
