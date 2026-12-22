@@ -3,6 +3,7 @@
 
     python debugtests/clauses.py R93                    # every clause table + one verdict line
     python debugtests/clauses.py R93 --ref R91          # + control: arm A v R91 arm A per key-leg
+    python debugtests/clauses.py R95 --card bat-x-drift --ref R93:e9v3-pitch-ff-dw-ng   # one card of a battery
     python debugtests/clauses.py R93 --only verdict     # just the verdict line
     python debugtests/clauses.py --selftest             # re-scores R76 R86 R88 R91 against the ledger
 
@@ -129,11 +130,12 @@ def leg_metrics(r, sm, fs_default=15.0):
         bank=mean([abs(v) for v in bk]), iP=mean(col(tl, "iPitch")), retreat=sm.get("retreat"))
 
 
-def load(cx, run):
+def load(cx, run, card=None):
     """-> legs [(tag, idx, role, type)], M {(af, arm, tag): [(rep, metrics)]}, dropped [(rec, why)]."""
     flagged = _clock_flagged(cx, run)
     caps = cx.execute("SELECT id, airframe, replicate, arm, rec, aborted, coalesce(entry_snapBackM, 0) "
-                      "FROM captures WHERE run_tag = ? AND arm IN (0, 1) ORDER BY rec", (run,)).fetchall()
+                      "FROM captures WHERE run_tag = ? AND arm IN (0, 1) AND (? IS NULL OR card = ?) ORDER BY rec",
+                      (run, card, card)).fetchall()
     M, legs, dropped = {}, {}, []
     for cid, af, rep, arm, rec, ab, snap in caps:
         if ab: dropped.append((rec, af, "aborted")); continue
@@ -172,8 +174,11 @@ STAB = {
 }
 
 
-def score(cx, run, ref=None, out=print):
-    legs, M, dropped = load(cx, run)
+def score(cx, run, ref=None, out=print, card=None):
+    cards = [r[0] for r in cx.execute("SELECT DISTINCT card FROM captures WHERE run_tag = ? AND arm IN (0, 1)", (run,))]
+    if card is None and len(cards) > 1:
+        raise SystemExit(f"{run} flew {len(cards)} cards; pick one with --card: {', '.join(sorted(cards))}")
+    legs, M, dropped = load(cx, run, card)
     if not M: raise SystemExit(f"{run}: no scored ABBA captures in {DB}")
     keys = sorted({k[0] for k in M})
     med = st.median
@@ -280,7 +285,8 @@ def score(cx, run, ref=None, out=print):
         k = sum(1 for af in keys if g(af, 0, tag, "el") and g(af, 1, tag, "el") and med(g(af, 1, tag, "el")) <= 0.9 * med(g(af, 0, tag, "el")))
         out(f"EXPOSURE {tag}: B |el| <= 0.9x A on {k}/{len(keys)} keys")
     if ref:
-        rl, RM, _ = load(cx, ref)
+        ref, _, ref_card = ref.partition(":"); ref_card = ref_card or None
+        rl, RM, _ = load(cx, ref, ref_card)
         ok, miss = 0, []
         for (tag, i, *_), (rtag, *_) in zip(legs, rl):
             for af in keys:
@@ -310,7 +316,8 @@ def score(cx, run, ref=None, out=print):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("run", nargs="?")
-    ap.add_argument("--ref", help="control: compare arm A per key-leg to this run's arm A")
+    ap.add_argument("--ref", help="control: compare arm A per key-leg to this run's arm A (RUN or RUN:card)")
+    ap.add_argument("--card", help="score only this card's captures (a battery run flies six)")
     ap.add_argument("--only", choices=["verdict"])
     ap.add_argument("--db", default=DB)
     ap.add_argument("--selftest", action="store_true")
@@ -324,8 +331,8 @@ def main():
             print(f"{'PASS' if ok else 'FAIL'} {run}: got {got}, ledger {want}   {line.split('  [')[1][:-1]}")
         sys.exit(1 if bad else 0)
     if not a.run: ap.error("give a run tag, or --selftest")
-    if a.only: print(score(cx, a.run, a.ref, out=lambda *_: None)[1])
-    else: score(cx, a.run, a.ref)
+    if a.only: print(score(cx, a.run, a.ref, out=lambda *_: None, card=a.card)[1])
+    else: score(cx, a.run, a.ref, card=a.card)
 
 
 if __name__ == "__main__":

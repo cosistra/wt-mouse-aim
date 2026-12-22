@@ -51,6 +51,16 @@ fix the cause, then set it back to `approved`), `invalid` (the runner's prefligh
 
 `unblocks` breaks ties: a batch whose answer gates other work goes first.
 
+## The ship gate: the standard battery
+
+**A default flips only on a full battery PASS.** `python harness/battery.py <Section/Knob> <tagSuffix>`
+writes six cards (`cards/bat-<suffix>-<role>.json`) from the templates in [`battery.json`](battery.json):
+the 2.5°/s track, the 4.5°/s track at corner, 6° steps, 28° obliques at corner, the oblique drift and
+28° obliques below corner. Each card differs from its template only in name, armToggle, tags and note.
+The script also writes one `proposed` row that flies all six. Each card is scored with
+`python debugtests/clauses.py <RUN> --card <card>`. A lever that passed one or two cards is a candidate,
+not a default (the overnight run flipped one after two cards and reverted it after the third).
+
 ## The fixed product scorecard
 
 Every analysed batch reports the same table for its control against R48+R49, plus its arms against

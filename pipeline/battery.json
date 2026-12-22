@@ -1,0 +1,11 @@
+{
+  "_doc": "The standard battery: a default flips only on a full battery PASS (pipeline/README.md). harness/battery.py <Section/Knob> <tagSuffix> copies each template, changing only name, armToggle, segment tags and note. strip = the template's own tag suffix; code keeps bases that would collide apart (obDR28 is both ob28 and lo28).",
+  "templates": [
+    {"role": "track",  "card": "e9v2-pitch-ff-sweep", "strip": "pf2", "code": "",  "what": "2.5 deg/s level banked track, 40 s (L28/L31)"},
+    {"role": "corner", "card": "e9v2-pitch-ff-r45c",  "strip": "pf",  "code": "",  "what": "4.5 deg/s track at corner"},
+    {"role": "step",   "card": "e9v2-pitch-ff",       "strip": "pf2", "code": "",  "what": "6 deg oblique steps (L29)"},
+    {"role": "ob28",   "card": "oblique-28-bsg2",     "strip": "g2",  "code": "o", "what": "28 deg obliques + elevation steps at corner"},
+    {"role": "drift",  "card": "e9v2-pitch-ff-dw",    "strip": "pf",  "code": "",  "what": "oblique drift, rate reversals (L42/L44/L46/L48)"},
+    {"role": "lo28",   "card": "e9v2-pitch-ff-lo28",  "strip": "lbf", "code": "l", "what": "28 deg obliques below corner, throttle 0.25"}
+  ]
+}

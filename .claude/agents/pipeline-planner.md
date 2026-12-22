@@ -50,6 +50,10 @@ is.
    - `python debugtests/check-card.py cards/<new>.json` must print `0 FAILED`.
    - Read `cards/README.md` → the sizing sections first.
 
+   A proposal to flip a DEFAULT is always the standard battery:
+   `python harness/battery.py <Section/Knob> <tagSuffix>` writes its six cards and its row. Then fill
+   in that row's `evidence` and `rank` with qedit. Never propose a flip on fewer cards.
+
    If a proposal needs a NEW lever (law code), do not write it. Write the proposal with
    `"needsLever": "<what it would change, and why it is one-law>"`. The main session builds it
    after the maintainer approves.
