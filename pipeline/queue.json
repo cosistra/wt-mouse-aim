@@ -956,6 +956,32 @@
       "summary": "debugtests\\archive\\R90-20261222\\autorun-summary.txt",
       "status": "analysed",
       "verdict": "FAIL as written on one print-floor cell; n 4 v 4 on all 8 keys, not provisional. v3 keeps v2's banked-track lag removal exactly: tail body-vertical error 0.71-1.46 -> -0.05..+0.003 deg on 8/8 keys (median x0.00; R76 v2 -0.05..+0.00), tail azErr x0.16-0.28 (v2 x0.16-0.29), nothing reverses past -0.3 (worst Darkreach -0.05); scorecard B v A terminal x0.25, az x0.22, el x0.43, and v3 v v2 (R76 B) x0.99/x0.99. The miss is (3) sd(outP) on EW1 x1.153 (A 0.00303, B 0.00349; every B replicate above every A replicate, but the excess is under half the 0.001 outP print step, on a 2 Hz line arm A already shows; v2 had x1.08 there). Nothing a pilot would feel moves: 0 outP crossings, sd(g) x0.97-1.02, AoA gates never close, Darkreach roll-in -0.16 deg (v2 -0.40, bar 0.5) so v3 is gentler on entry, and VTOLTrainer1 sd(azErr) x1.27 is slow body-lateral wander (2 s part 0.010->0.020, fast part flat), which the v2 NOTE excuses. Control holds (arm A v R69 A x1.00-1.06, v R76 A scorecard x1.00/x1.00; settleTime95 x28 is the R69 sustained-turn trap) (LAW-LEDGER L45)."
+    },
+    {
+      "id": "B41",
+      "queue": "e12-istall-dw",
+      "timeScale": 3,
+      "backlog": "An armed lever never flown on a fixed-wing airframe: Control/IntegralStallGate (v0.83, default ON). LAW-LEDGER S3 is why it exists. LAW-CHARACTERIZATION s1 says it 'has never been A/B-ed unsaturated'. Its only arm, R44 rotor-weathervane, read null at n 2 per cell (LAW-LEDGER H7 note). Rows pre-check over every v1.0.7/v1.0.8 card: the share of rows with iGate > 0.2 while off > 8 deg is <= 0.005 on oblique-6-c and the 28 deg family, 0 on every sweep and step card, and 0.13 on ob-dwell-2/e6-pitch-eff, all of it on the DOWN legs. R59 tail: open on 65-86 pct of rows on Fighter1/Multirole1/SmallFighter1/VTOLTrainer1 (EW1 obDL 53 pct), with _iPitch at +0.03..+0.04 mean (push) and a max of 0.095 against the 0.12 cap. Card e12-istall-dw = e6-pitch-eff verbatim with armToggle Control/IntegralStallGate and tags pe -> is",
+      "question": "Where the closure-stall gate actually binds (the oblique drift's down legs, with an 8-14 deg standing below-nose error), does it buy anything? Is the down-leg error smaller with it ON, or is the branch dead weight the law can drop?",
+      "needsLever": "None (armed since v0.83; arm A = OFF gives iGate = fineBlend, bit-identical to v0.82 per the ChaseController.cs comment at the IntegralStallGate site).",
+      "control": "(a) Both arms fly the rest of the shipped v1.0.9 law: pitchFF=0 in every header (the live cfg is false again since 03:50), else VOID. (b) Arm B (= shipped v1.0.9, gate ON) v B34/R86 arm A (feed-forward off) per key per leg: tail |elevErr| within 0.90-1.10x or +/-0.3 deg on >= 32 of 40 key-legs.  (c) EXPOSURE: on arm B, the tail share of DOWN-leg rows with iGate > 0.2 and off > 8 deg is >= 0.3 on >= 3 keys, and mean _iPitch differs between arms by >= 0.01 on those keys. Otherwise VOID: the gate does not bind on the v1.0.9 law, which is itself the deletion answer, so report it as such. (d) Entry and speed drift as B34.",
+      "pass": "Pre-registered, per key, per leg, tSeg > 5, replicates 2-9 (4 v 4, X27), DOWN and UP legs scored separately. Three outcomes, decided on the exposed keys' DOWN legs. KEEP (the gate earns its place): tail |elevErr| or tail off on B <= 0.90x A on >= 3 exposed keys, not worse than 1.05x A on any key, and every stability clause holding. NULL (deletion candidate): B within 0.95-1.05x A (or +/-0.1 deg) on every key-leg, with every stability clause holding. HARM: any stability clause fails on any key-leg, or B > 1.05x A on any key. STABILITY on every key-leg (B median v arm A's replicate maximum): (1) stickFlipRateP and outP crossings past +/-0.05; (2) tail sd(elevErr) <= 1.10x A or <= A + 0.005 deg; (3) sd(outP) <= 1.10x A, and no new 0.2-3 Hz outP peak; (4) REVERSAL, legs 2-4, tSeg 0-4: overshootElDeg <= max(0.3 deg, A's replicate maximum), and peak |outP| over tSeg 0-1 within A's range + 0.05. This catches a wound _iPitch dumping at the down-to-up reversal, the X41 shape on pitch; report _iPitch at tSeg 0 of each UP leg per arm. (5) aoaPeakDeg not up > 10 pct. Tolerance (print quantum, 3 of 4 replicates) as B34. Between KEEP and NULL = INCONCLUSIVE, say so. A NULL deletes no code: it is the evidence for a separate main-session simplification row, which the maintainer approves.",
+      "impact": "L",
+      "evidence": "OPEN (never A/B'd on fixed wing; the exposure is measured in R59 rows)",
+      "reach": "5 of 10 exposed (Fighter1, Multirole1, SmallFighter1, VTOLTrainer1, EW1); the other 5 are a null control",
+      "risk": "L (arm A removes a winding path; the risk case, a dump at the reversal, is arm B, which is today's shipped law)",
+      "costMin": 13,
+      "unblocks": "either deleting a shipped branch with no fixed-wing evidence, or knowing that the only integral push on a persistent below-nose error is worth keeping",
+      "dependsOn": "B34",
+      "rank": 2,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); B35 re-registered for the v1.0.9 law (feed-forward OFF) before flight",
+      "head": "32ebceb",
+      "startedUtc": "2026-12-22T02:06:31.911668Z",
+      "finishedUtc": "2026-12-22T02:12:22.4156484Z",
+      "run": "R91",
+      "summary": "debugtests\\archive\\R91-20261222\\autorun-summary.txt",
+      "status": "analysed",
+      "verdict": "HARM as written (pre-registered three-outcome pass); n 4 v 4 on 9 keys, Darkreach 2 v 4 (unexposed, no cell), not provisional. Controls pass: pitchFF=0 and iStall following the arm on 90/90, arm B v R86 arm A 38/40 (scorecard x1.00/x1.00), exposure on 6 keys (gate open on 0.42-0.86 of a down-leg tail on B, 0.00 on A, mean _iPitch +0.001..+0.006 -> +0.013..+0.042). The gate does its job, down-leg tail |elevErr| x0.79-0.95 on all 6 exposed keys with no key worse than x1.018, but stability fails on (2) 2, (3) 7, (4) 17 and (5) 1 cells, far past the print floor: reversal overshootElDeg grows on 7 keys (CAS1 obDL 0.63 -> 2.15 deg, SmallFighter1 obUL 0.47 -> 1.08) from a push carried through the reversal (_iPitch +0.03..+0.06 at tSeg 0 of the up legs), and it is about half of the up-leg bank rocking (Fighter1 obUR 2.9 -> 5.1 deg; LAW-LEDGER L46). The Darkreach abort (rec 50) was on arm A replicate 5, in the arm segment at tSeg 0.42, before any scored leg; scorecard B v A x0.95 / x1.00."
     }
   ]
 }
