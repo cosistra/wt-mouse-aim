@@ -34,6 +34,12 @@ DEFINITIONS (every threshold is a constant below; time is weighted by real row t
       The `g` column is |acceleration|/9.81, not load factor, and is not used.
   oscillation    bank zigzag: alternating swings of >= OSC_A_DEG peak to peak, each half-period inside
       0.3-2 Hz, at least 3 in a row and lasting >= OSC_B_S. Reported as seconds and median swing.
+      Bank is UNFOLDED first: the column is asin(right.y), so a clean roll to 120 deg and back reads
+      60-90-60 and used to score as rocking.
+  FEEL table (--card runs): every leg, also those whose marker never holds still, which the still-marker
+      metrics above skip. Per leg flown: rocking seconds unfolded (and as the raw column reads), seconds
+      past 90 deg of bank, largest bank while off < OFF_DEG, rebound = largest off in the 5 s after the
+      first < DONE_DEG, off median / p90, lowest signed load factor and seconds below 0 g, height lost.
 """
 import argparse, bisect, csv, json, math, os, sqlite3, statistics as st, sys
 
@@ -50,6 +56,7 @@ OSC_HZ = (0.3, 2.0)
 G = 9.81
 
 NEED = "segTag,tSeg,t,off,phi,elevErr,azErr,bank,pitchRate,yawRate,rollRate,spd,airDensity,posX,posY,posZ".split(",")
+FEEL = "velX,velY,velZ,alt".split(",")
 PARK = "tBankE,pErrTerm,coordPull,outP,outR,outY".split(",")
 SIDED = {"bank", "tBankE", "phi", "azErr", "outR", "outY"}   # mirrored so + is toward the marker's side
 PROBES = "fbwCornerSpeed,gLimitPositive,maxPitchAngularVel,maxRollAngularVel".split(",")
@@ -107,11 +114,55 @@ def achievable(x, pr):
     return min(ph / P + arc / pull, (math.pi - ph) / P + arc / push)
 
 
-def oscillation(s):
+def unfold(s):
+    """Continuous bank (deg) from the asin(right.y) column: of b and 180-b, the one nearest what rollRate predicts."""
+    sg = 1 if sum((b["bank"] - a["bank"]) * a["rollRate"] for a, b in zip(s, s[1:]) if abs(a["bank"]) < 60) >= 0 else -1
+    out = [s[0]["bank"]]
+    for a, b in zip(s, s[1:]):
+        want = out[-1] + sg * math.degrees((a["rollRate"] + b["rollRate"]) / 2) * (b["t"] - a["t"])
+        out.append(min((q + 360 * round((want - q) / 360) for q in (b["bank"], 180 - b["bank"])), key=lambda q: abs(q - want)))
+    return out
+
+
+def load_factor(s, bank):
+    """Signed lift / weight per row: path acceleration + gravity, along the body-up the unfolded bank gives.
+    Uses the velocity frame, so it is off by cos(AoA) and a little sideslip; [] without velocity columns."""
+    if any(x.get("velX") is None for x in s): return []
+    sg = 1 if sum((b - a) * x["rollRate"] for a, b, x in zip(bank, bank[1:], s)) >= 0 else -1   # + = right wing down
+    out = []
+    for i in range(len(s)):
+        a, b = s[max(0, i - 2)], s[min(len(s) - 1, i + 2)]; dt = b["t"] - a["t"]
+        acc = [(b[k] - a[k]) / dt for k in ("velX", "velY", "velZ")]; acc[1] += G
+        v = [s[i][k] for k in ("velX", "velY", "velZ")]; V = math.hypot(*v) or 1.0; f = [k / V for k in v]
+        h = math.hypot(f[0], f[2]) or 1e-6; rh = (f[2] / h, 0.0, -f[0] / h)
+        up = (f[1] * rh[2], f[2] * rh[0] - f[0] * rh[2], -f[1] * rh[0]); q = math.radians(sg * bank[i])
+        out.append(sum(c * (math.cos(q) * u + math.sin(q) * r) for c, u, r in zip(acc, up, rh)) / G)
+    return out
+
+
+def feel(r):
+    """What a pilot would notice on ANY leg, moving marker or not."""
+    m = dict(osc=0.0, fold=0.0, over=0.0, fine=0.0, reb=math.nan, nmin=math.nan, neg=0.0, drop=0.0)
+    off, t0, hi = sorted(x["off"] for x in r), None, 0.0
+    m["off"], m["p90"] = off[len(off) // 2], off[int(0.9 * len(off))]
+    for s in stretches(r):
+        u = unfold(s); n = load_factor(s, u); dt = [b["t"] - a["t"] for a, b in zip(s, s[1:])] + [0.0]
+        m["osc"] += sum(e[0] for e in oscillation(s, u)); m["fold"] += sum(e[0] for e in oscillation(s, [x["bank"] for x in s]))
+        for x, b, d in zip(s, u, dt):
+            b = abs((b + 180) % 360 - 180)
+            m["over"] += d * (b > 90)
+            if x["off"] < OFF_DEG: m["fine"] = max(m["fine"], b)
+            if t0 is None and x["off"] < DONE_DEG: t0 = x["t"]
+            if t0 is not None and x["t"] <= t0 + 5: hi = max(hi, x["off"])
+        if n: m["nmin"] = min(n + ([m["nmin"]] if m["nmin"] == m["nmin"] else [])); m["neg"] += sum(d for d, k in zip(dt, n) if k < 0)
+        if s[0].get("alt") is not None: m["drop"] += s[0]["alt"] - s[-1]["alt"]
+    if t0 is not None: m["reb"] = hi
+    return m
+
+
+def oscillation(s, b=None):
     """[(seconds, median swing deg)] episodes of bank rocking in one stretch."""
-    b, off = [s[0]["bank"]], 0.0
-    for a, c in zip(s, s[1:]):
-        d = c["bank"] - a["bank"]; off -= 360 * round(d / 360); b.append(c["bank"] + off)
+    b = b or unfold(s)
     ext, hi, lo, d = [], 0, 0, 0                  # zigzag extrema (index), the threshold is the swing
     for i, v in enumerate(b):
         if d >= 0 and v > b[hi]: hi = i
@@ -233,28 +284,29 @@ def report_csv(paths, park):
 def load(cx, run, card):
     """clauses.load's own capture filter, with our columns and per-leg function swapped in."""
     have = {r[1] for r in cx.execute("PRAGMA table_info(rows)")}
-    cols = NEED + [k for k in PARK if k in have]
+    cols = NEED + [k for k in PARK + FEEL if k in have]
     keep = cl.COLS, cl.leg_metrics
     cl.COLS, cl.leg_metrics = cols, lambda r, sm: [dict(zip(cols, x)) for x in r]
     try: L, M, dropped = cl.load(cx, run, card)
     finally: cl.COLS, cl.leg_metrics = keep
     probes = {r[0]: dict(zip(PROBES, r[1:])) for r in cx.execute(
         f"SELECT airframe, {','.join('sc_' + k for k in PROBES)} FROM captures WHERE run_tag = ? GROUP BY airframe", (run,))}
-    out = {}
+    out, F = {}, {}
     for (af, arm, tag), reps in M.items():
         for _, r in reps:
             r = [x for x in r if all(x[k] is not None for k in NEED)]
+            if len(r) >= 10: F.setdefault((af, arm, tag), []).append(feel(r))
             m = score_leg(tag, r, probes.get(af)) if len(r) >= 10 else None
             if m: out.setdefault((af, arm, tag), []).append(m)
-    return [l[0] for l in L], out, dropped
+    return [l[0] for l in L], out, F, dropped
 
 
 def report_run(cx, run, card, park):
     cards = [r[0] for r in cx.execute("SELECT DISTINCT card FROM captures WHERE run_tag = ?", (run,))]
     if card is None and len(cards) > 1: raise SystemExit(f"{run} flew {len(cards)} cards; pick one with --card: {', '.join(map(str, cards))}")
-    tags, M, dropped = load(cx, run, card)
-    if not M: raise SystemExit(f"{run}: no scored captures")
-    keys, arms = sorted({k[0] for k in M}), sorted({k[1] for k in M})
+    tags, M, F, dropped = load(cx, run, card)
+    if not F: raise SystemExit(f"{run}: no scored captures")
+    keys, arms = sorted({k[0] for k in F}), sorted({k[1] for k in F})
     print(f"=== {run} {card or cards[0]}  arms {arms}  seconds are per leg flown, replicate 1 excluded"
           + ("\ndropped: " + ", ".join(f"rec {r} {a} {w}" for r, a, w in dropped) if dropped else ""))
     row = lambda ms: (f"{sec(ms, 'el') / len(ms):5.2f} {sec(ms, 'stall') / len(ms):5.2f} {100 * sec(ms, 'stall') / (sec(ms, 'el') or 1):4.0f}% {sec(ms, 'late') / len(ms):5.2f}"
@@ -272,6 +324,16 @@ def report_run(cx, run, card, park):
             print(f"  parked rows, {ro} (medians; bank tBankE phi azErr outR outY are + toward the marker's side; close = deg gained in the next {LOOK_S:g} s)")
             for af in keys:
                 for a in arms: print(f"    {af:14s} {'AB'[a]} {park_line([m for t in legs for m in get(af, a, t)])}")
+    cols = (("osc", "osc", 5.2), ("fold", "(col)", 5.1), ("over", ">90s", 5.1), ("fine", "fineB", 5.0), ("reb", "rebnd", 5.1), ("off", "off", 5.2),
+            ("p90", "p90", 5.1), ("nmin", "nmin", 5.1), ("neg", "<0g s", 5.1), ("drop", "drop", 5.0))
+    def cells(ms):
+        # rocking and seconds are means (an episode in one replicate must show); the rest are medians; nmin is the lowest
+        f = lambda k, v: sum(v) / len(v) if k in ("osc", "fold", "over", "neg") else min(v) if k == "nmin" else med(v)
+        return " ".join(f"{f(k, v) if (v := [m[k] for m in ms if m[k] == m[k]]) else math.nan:{w}f}" for k, _, w in cols)
+    print(f"\nFEEL {'':28s}" + "".join(f" | {'AB'[a]}: n " + " ".join(f"{h:>5s}" for _, h, _ in cols) for a in arms))
+    for af in keys:
+        for t in tags:
+            print(f"  {af:14s} {t:16s}" + "".join(f" |  {len(F.get((af, a, t), [])):2d} {cells(F.get((af, a, t), []))}" for a in arms))
 
 
 # --- selftest -------------------------------------------------------------------------------------
@@ -280,7 +342,8 @@ def synth(off, dt=0.05, bank=lambda t: 30.0, T=10.0, drift=0.0, t0=0.0, x0=0.0):
     r = []
     for i in range(int(T / dt)):
         t = i * dt; o = off(t); rate = (off(t + 1e-3) - off(t - 1e-3)) / 2e-3 - drift
-        r.append(dict(segTag="", t=t0 + t, off=o, phi=180.0, elevErr=-o, azErr=1.0, bank=bank(t), yawRate=0.0, rollRate=0.0,
+        r.append(dict(segTag="", t=t0 + t, off=o, phi=180.0, elevErr=-o, azErr=1.0, yawRate=0.0,
+                      bank=math.degrees(math.asin(math.sin(math.radians(bank(t))))), rollRate=math.radians(bank(t + 1e-3) - bank(t - 1e-3)) / 2e-3,
                       pitchRate=math.radians(rate), spd=200.0, airDensity=1.225, posX=x0 + 200 * t, posY=0.0, posZ=0.0))
     return r
 
@@ -307,6 +370,14 @@ def selftest():
     assert len(o) == 1 and near(o[0][1], 12, 0.3) and 7 < o[0][0] < 10, o
     w = synth(lambda t: 1.0, bank=lambda t: (175 + 6 * math.sin(math.pi * t) + 180) % 360 - 180)
     assert oscillation(w) == o or near(oscillation(w)[0][0], o[0][0]), "bank wrap"
+    over = lambda t: 125 * min(1.0, t / 1.5, max(0.0, (4 - t) / 1.5)) + 8 * min(1.0, max(0.0, t - 4.5))   # a clean roll to 125 deg and back
+    s = synth(lambda t: 1.0, bank=over)
+    assert oscillation(s, [x["bank"] for x in s]) and not oscillation(s), "a clean roll past 90 deg is not rocking"
+    assert near(max(unfold(s)), 125, 1), max(unfold(s))
+    f = feel([dict(x, velX=0.0, velY=0.0, velZ=200.0, alt=3000.0) for x in synth(lambda t: 1.0, bank=lambda t: 60 * min(1, t))])
+    assert near(f["nmin"], 0.5, 0.02) and f["neg"] == 0 and f["over"] == 0 and near(f["fine"], 60, 1), f   # level at 60 deg: 0.5 of weight along body-up
+    f = feel([dict(x, velX=0.0, velY=-2 * G * x["t"], velZ=200.0, alt=0.0) for x in synth(lambda t: 1.0, bank=lambda t: 1.0, T=1.0)])
+    assert near(f["nmin"], -1.0, 0.05) and f["neg"] > 0.8, f                    # falling at 2 g = -1 g of lift
     assert not oscillation(synth(lambda t: 1.0, bank=lambda t: 2 * math.sin(math.pi * t)))       # below A
     assert not oscillation(synth(lambda t: 1.0, bank=lambda t: 40 * math.sin(2 * math.pi * 0.1 * t)))  # slow S-turn
     assert not oscillation(synth(lambda t: 1.0, bank=lambda t: 60 * min(1.0, t)))                 # a roll-in
