@@ -5,6 +5,19 @@ each analysis took 5–10 min and ~100k tokens re-deriving its own scoring; two 
 because the CSV does not record the law's terms; and a lever was flipped after two cards and reverted after the
 third. Work these in order. Each item ends with **how the maintainer confirms it**.
 
+## Status (2026-12-22, implemented unattended; maintainer to confirm)
+| # | commit | confirm result |
+|---|---|---|
+| 1 | e39984d, 5ae3dda (`--card`) | `clauses.py --selftest`: R76 PASS, R86 FAIL(wobble), R88 FAIL(wobble), R91 HARM, all four matching. Also agrees with the B43 analyst on R93 (FAIL(wobble), control 40/40 v R91, (1) 22 and (2) 3 cells identical) |
+| 2 | 5ae3dda | `harness/battery.py --selftest` PASS: 6 cards, four-field rule, check-card 0 FAILED, 64 min at 2× (the sweep card has 16 lanes). Not run for real: no knob is queued for a flip |
+| 3 | 3982ba2 (v1.0.11) | Both builds clean, check-architecture ok at 78 columns. **Not flown.** Appended `pErrTerm`, `coordPull`, `ffP`, `yawAssistW`. `iPitch`, `yawWeak` and `bSup` (= `_belowSup`) were already columns, so `iPitchTerm`/`yawWeak`/`belowSup` were not duplicated: `iPitchTerm` is `iPitch` × `PitchGain`. The flight confirm below still stands. Harness DLL in `dll-history/` |
+| 4 | 3a96710 | `--check` R86 0 flags, R87 0 flags, R88 12 flags. The warm-up stalls print as clock INFO |
+| 5 | 5e1d91a | `qedit.py --selftest` PASS (2 concurrent writers × 15 patches each, all kept in the file and the index). Analyst and planner definitions now use it |
+
+Known, not from this work: `debugtests/test-arm-schedule.py` fails on HEAD as well. Its LEVERS list lacks the
+overnight levers (`PitchTrueIntegral`, `BelowSuppressClosureGate`, `PitchRateFeedForward`, `CoordPullFlownBank`) and
+still lists `IntegralStallGate`, which is no longer marked `(A/B lever)`.
+
 ## 1. Shared clause scorer — `debugtests/clauses.py`
 One stdlib module that scores a run's A/B arms (captures.db + archive CSVs) with the standard clause set the
 analysts kept rebuilding: responsiveness (time to 2°/1°, tail |elevErr|/|azErr|/body-vertical, WORLD elevErr vs

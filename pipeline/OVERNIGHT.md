@@ -267,3 +267,8 @@ default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-his
   the gate (now OFF in v1.0.10). Re-fly with the gate off after B43, with the FF-specific cut clause re-registered.
 - 04:28 B43 flown (see queue.json for run/status); NOT yet analysed — the next session analyses it first.
   Loop stopped here for the maintainer's /clear.
+- 2026-12-22 day session (unattended, maintainer away ~2 h): B43/R93 analysed by the pipeline-analyst (924230d, L48):
+  CONTROL MISSED as written (the R59 reference carried the stall gate; like-for-like v R91 arm A 40/40). Scored as if
+  the control held it FAILS, and the up-leg rocking is the feed-forward's (Fighter1 obUR 3.2 -> 7.0 deg with the gate
+  off). IMPROVEMENTS.md items 1-5 implemented and committed; the status table is at the top of that file. v1.0.11 =
+  4 recorder columns, law unchanged. Nothing approved, nothing flown, game not launched. Proposed rows still B30/B31/B35.
