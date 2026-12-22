@@ -1624,7 +1624,10 @@
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
       "head": "e553675",
       "startedUtc": "2026-12-22T16:49:10.1652329Z",
-      "status": "running"
+      "run": "R119",
+      "finishedUtc": "2026-12-22T17:00:13.6116972Z",
+      "summary": "debugtests\\archive\\R119-20261222\\autorun-summary.txt",
+      "status": "flagged"
     }
   ]
 }
