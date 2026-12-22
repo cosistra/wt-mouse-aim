@@ -207,3 +207,12 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   airframes (time to 2 deg x0.976-1.020, no stability cell past the print quantum). Darkreach down legs only (n 2 v 4):
   obDL12 x1.09 slower, overshoot +0.04 el / +0.11 az deg, one deeper overshoot, no cycle. First 12 deg baseline since
   R29 recorded. Darkreach is again the airframe where the feed-forward leaks (L33/L35/L41).
+- 03:53 B34/R86 analysed: VOID as written (its exposure clause measured outP, which a steady rate cannot show),
+  but scored as if exposed it is WOBBLE (L42): the v1.0.8 feed-forward enlarges the drift card's up-leg bank rocking
+  (Fighter1 obUR 5.3 -> 7.8 deg, 0.2-0.5 Hz bank share 0.13 -> 0.57), down legs worse on CAS1/FastBomber1/SmallFighter1,
+  4 of 4 separated. **v1.0.9 (fd80b18) puts PitchRateFeedForward back OFF** — my own flip from tonight, never released;
+  the product rule is no wobble. Harness cfg reset to false. DLL snapshotted.
+  Mechanism (code): rawUp projects the marker rate on the LIVE body-up, so a horizontal sweep reads ~omega*sin(bank)
+  and bank rocking modulates the pull in phase with bank. FF v3 written + merged (13c61ff: project on a 1 s low-passed
+  up-axis; OFF bit-identical). B37 (drift card, corrected exposure clause), B38 (track), B39 (steps) approved; flying.
+  B35 (IntegralStallGate) still worth flying per the analyst (gate open 0.53-0.89 on obDL tails); not yet approved.
