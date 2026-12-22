@@ -1123,7 +1123,8 @@
       "run": "R95",
       "summary": "debugtests\\archive\\R95-20261222\\autorun-summary.txt",
       "finishedUtc": "2026-12-22T03:47:14.6111429Z",
-      "status": "done"
+      "status": "analysed",
+      "verdict": "ERROR ALONE (tail) and COORD-DRIVEN (roll-in), as pre-registered; n 4 per lane, controls pass: instrument identity on 99.94% of rows (0 dropped), not railed, reproduction v R57 8/8, v R76 A 8/8, v R81 A 10/10 (x0.87-1.08). In the steady tail E is -0.11..-0.24, the damping D only +0.02..+0.04 nose-down (0.10-0.23 of E) and cancelled by iPitch, and the coordinating pull is 0 on 15 of 18 key-cards because yawAssistW goes to ~0 in a steady turn (the planner read the game's assist flag): ERROR ALONE on 8/8 sweep-r25 and 9/10 sweep-r45c keys (Darkreach r45c STARVED by the letter, C -0.21, lag 3.98 deg). Roll-in: Darkreach 1.45 deg and EW1 1.96 deg climb with C carrying 0.85/0.98 of the nose-up command (EW1's error term already pushing), COORD-DRIVEN 2/2; Fighter1 shows no roll limit cycle on either turn (sd outR 0.003-0.004), so L49's rocking is drift-card specific. Next: a state-derived turn feed-forward ffP = -(g sin(bank) tan(bank)/V)/rpsRef from the bank flown (no marker), damping on pitchRate minus that rate, on sweep-r25 + sweep-r45c, key cells Darkreach/Fighter1/trainer; and for #84 the coordPull body-vertical-sign fade (L52), key cells EW1/Darkreach roll-in (LAW-LEDGER L51)."
     },
     {
       "id": "B46",
@@ -1147,7 +1148,8 @@
       "run": "R96",
       "summary": "debugtests\\archive\\R96-20261222\\autorun-summary.txt",
       "finishedUtc": "2026-12-22T03:51:02.9995556Z",
-      "status": "done"
+      "status": "analysed",
+      "verdict": "THE COORDINATING PULL BRAKES THE PUSHOVER, as pre-registered; n 4 per lane, controls pass: identity on 97.4% of rows (0 dropped), time to 2 deg v R62 within 0.80-1.25x on 40/40 lane-legs and obDL28 still 2.4-3.4x slower than obUR28 on 6/6 slow lanes; the one ENTRY CONDITION NOT HELD is COIN replicate 1 (X27). On obDL28 closing rows the pull (C -0.09..-0.15) is >= 0.5x the error term's push (E +0.035..+0.098) on 5/5 slow assist lanes (|C|/E 0.93-3.98, above the CAS1/COIN/trainer median -0.35) and turns the net command into a pull with the target 10-12 deg below (Fighter1 T -0.084, SmallFighter1 -0.077); EW1 is braked the same way (game assist 0 but yawAssistW 0.29). Not starved (pEff*qSched 0.56-0.92), not damping (D +0.00..+0.013); scorecard v R62 x1.00 / x1.00, nothing railed. Next: fade coordPull by the body-vertical error sign, x clamp01(1 + asin(local.y)/~1 deg), state only, default OFF, on oblique-28 + sweep-r45c, key cells Fighter1/SmallFighter1/EW1 obDL28 with CAS1 as the fast control, pass obDL28 <= 6 s with L34's roll-crossing clause and no tail-lag growth (LAW-LEDGER L52)."
     },
     {
       "id": "B47",
