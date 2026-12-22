@@ -525,6 +525,18 @@ def check_card(card, K, AF):
         if v <= 0:
             continue
 
+        # Held dives into the card floor (R121: 80 of 85 captures aborted there). ponytail: straight-line sum at 1.7x the entry
+        # speed (R121 flew 1.4-2.0x), capped at Vmax, tracked legs skipped; a real energy model if this ever cries wolf.
+        low = h = alt
+        for s in card.get("segments", []):
+            if "trackEl" not in s:
+                h += min(1.7 * v, vm or 1e9) * float(s.get("dur", 0)) * math.sin(math.radians(float(s.get("el", 0))))
+                low = min(low, h)
+        if low < K["FloorAltM"]:
+            add(WARN, "dive-floor", "%s: held legs descend to about %.0f m from %.0f m, under the %g m floor -- every "
+                                    "replicate aborts there. Shorten the dive or raise startAlt."
+                                    % (k, low, alt, K["FloorAltM"]))
+
         # (a) the v0.92 pre-spawn envelope gate. A refused lane writes no capture at all.
         refused = False
         if vs and vm:
@@ -812,7 +824,7 @@ def selftest():
     assert K["Control/MaxBankAngle"] == 72.0, K["Control/MaxBankAngle"]
     assert K["Drone/DroneSpawnSpeed"] == 250.0
     assert K["MinThrottle"] == 0.25 and K["StallMargin"] == 1.10 and K["VMaxMargin"] == 0.95
-    assert len(AF) == 14, len(AF)
+    assert len(AF) == 16, len(AF)
     assert AF["Fighter1"]["vstall"] == 72.2 and AF["Fighter1"]["corner"] == 160.0
     assert AF["UtilityHelo1"]["corner"] is None      # em dash = never flown, not zero
     assert AF["UFO"]["event_only"]
@@ -911,6 +923,8 @@ def selftest():
     # (b) the positive control -- a DECLARED 0 is a hover and must NOT be refused any more
     assert not levels(R_ROTOR_HOVER_ASFLOWN, "entry-speed"), \
         "startSpeed: 0 is a declared hover since v1.0.0 -- refusing it refuses the fixed card"
+    dive = dict(good, startAlt=4000, segments=[{"tag": "obDR50", "dur": 20, "az": 0, "el": -50}])
+    assert levels(dive, "dive-floor") and not levels(dict(dive, segments=[dict(dive["segments"][0], dur=5)]), "dive-floor")
     for chk in ("envelope", "stall-density", "entry-hold"):
         assert not levels(R_ROTOR_HOVER_ASFLOWN, chk), \
             "%s must exempt a declared hover, as TestDrone.EntrySpeedFlyable does" % chk
