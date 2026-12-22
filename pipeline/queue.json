@@ -930,6 +930,32 @@
       "finishedUtc": "2026-12-22T02:02:20.5911316Z",
       "summary": "debugtests\\archive\\R89-20261222\\autorun-summary.txt",
       "verdict": "PASS as written: v3 is inert on 6 deg steps, the pre-registered NULL that the row's v2 NOTE counts as a PASS, at n 4 v 4 (Darkreach 3 v 3, PROVISIONAL on that lane; its damage abort, rec 60, was on arm A, 1.6 s into the arm segment, before any scored leg). Time to 1 deg on B was x0.990-1.017 of A per lane and time to 2 deg x0.982-1.018 (worst leg x1.044); exposure held on 40/40 lane-legs; the product scorecard read B v A x1.00/x1.00; the control read x1.00/x1.00 against R48+R49 and against R70 arm A; the VOID clause is not met (peak |outP| lane medians x0.947-1.016, lever live: pitchFF=1 on B). Stability holds: stickFlipRateP is 0 on both arms, aoaPeakDeg is x0.995-1.002, wobbleEpisodesOutP is NULL (unscorable), and no cell is past the B25 print-quantum tolerance; three overshootAzDeg cells sit exactly at it (COIN obDL 0.265 v 0.26, COIN obUR 0.12 v 0.11, SmallFighter1 obDR 1.155 v 1.15). Nothing wobbles, and this says nothing about the drift-card bank rocking v3 was built for (L42); LAW-LEDGER L43."
+    },
+    {
+      "id": "B40",
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); B38 verbatim except timeScale 3 -> 2 (16 lanes are certified only at <= 2x, R53; B38 was refused by preflight, never flew)",
+      "queue": "e9v3-pitch-ff-sweep",
+      "timeScale": 2,
+      "backlog": "§7 #83, v3 on the steady banked track",
+      "question": "Does v3 keep v2's banked-track lag removal (L31)?",
+      "needsLever": "Landed and merged (13c61ff): PitchRateFeedForward v3 (projection on a 1 s low-passed body-up), default OFF, OFF bit-identical.",
+      "control": "Within-lane ABBA, per key, replicate 1 excluded (X27). Arm A within 0.90-1.10x R57 sweep-r25 (and R69 arm A) per key on tail mean elevErr and azErr (ring moved: report, do not hold). VOID if the run head lacks PitchRateFeedForward, or if arm B's tail mean outP is within 5 pct of arm A on every key while the errors do not move (the lever never reached the stick). v1 reference: R73 arm B per key (tags pf vs pf2, never pooled).",
+      "pass": "Pre-registered, per key, tSeg > 5, replicates 2-5. RESPONSIVENESS (body frame, as X42: elevErr/azErr rotated into body axes by the mean bank): mean body-vertical error on arm B <= 0.5x arm A on >= 6 of 8 keys, fleet median ratio <= 0.6; tail mean azErr on arm B <= 0.75x arm A on >= 6 of 8 keys (predicted to fall with the body-vertical error); and the body-vertical error does not reverse past -0.3 deg mean (nose leading the target = over-pull) on any key. STABILITY on every key (rows; sustained_turn segments publish no flip/wobble metrics): (1) outP sign crossings past +/-0.05 per segment <= arm A's replicate maximum; (2) sd(elevErr) and sd(azErr) <= 1.10x arm A, or <= arm A + 0.005 deg where arm A sits at the 0.01 deg print quantum (L24); (3) sd(outP) and sd(g) <= 1.10x arm A (a pitch hunt is felt as g), and any sd(outP) excess must not be a new spectral peak in 0.2-3 Hz; (4) entry transient tSeg 0-5: peak body-vertical error of the opposite sign to arm A's lag <= 0.5 deg or <= arm A's; (5) share of rows with aoaGU or aoaGD >= 1 not up vs arm A. Darkreach (lowest gLimit, largest FF stick) is reported separately and must pass (1)-(5) on its own. FAIL: any of (1)-(5) on any key, or the lag cut missed. v2 NOTE (pre-flight): (2) on sd(azErr) is reported but is NOT a FAIL on its own when the excess is the body-lateral residual L28 located (a yaw-axis error this lever cannot remove) and sd(elevErr) passes; every other clause stands as written. v3 NOTE (pre-flight): the 1 s up-axis filter delays the FF ~1 s on the roll-in; the tail-window clauses decide.",
+      "impact": "H",
+      "evidence": "L31 (v2 PASS)",
+      "reach": "8 keys (the sweep card's)",
+      "risk": "L",
+      "costMin": 5,
+      "unblocks": "re-shipping with B37/B39",
+      "dependsOn": "B34",
+      "rank": 1,
+      "head": "3f9fc14",
+      "startedUtc": "2026-12-22T02:03:09.6947047Z",
+      "finishedUtc": "2026-12-22T02:06:31.4716907Z",
+      "run": "R90",
+      "summary": "debugtests\\archive\\R90-20261222\\autorun-summary.txt",
+      "status": "analysed",
+      "verdict": "FAIL as written on one print-floor cell; n 4 v 4 on all 8 keys, not provisional. v3 keeps v2's banked-track lag removal exactly: tail body-vertical error 0.71-1.46 -> -0.05..+0.003 deg on 8/8 keys (median x0.00; R76 v2 -0.05..+0.00), tail azErr x0.16-0.28 (v2 x0.16-0.29), nothing reverses past -0.3 (worst Darkreach -0.05); scorecard B v A terminal x0.25, az x0.22, el x0.43, and v3 v v2 (R76 B) x0.99/x0.99. The miss is (3) sd(outP) on EW1 x1.153 (A 0.00303, B 0.00349; every B replicate above every A replicate, but the excess is under half the 0.001 outP print step, on a 2 Hz line arm A already shows; v2 had x1.08 there). Nothing a pilot would feel moves: 0 outP crossings, sd(g) x0.97-1.02, AoA gates never close, Darkreach roll-in -0.16 deg (v2 -0.40, bar 0.5) so v3 is gentler on entry, and VTOLTrainer1 sd(azErr) x1.27 is slow body-lateral wander (2 s part 0.010->0.020, fast part flat), which the v2 NOTE excuses. Control holds (arm A v R69 A x1.00-1.06, v R76 A scorecard x1.00/x1.00; settleTime95 x28 is the R69 sustained-turn trap) (LAW-LEDGER L45)."
     }
   ]
 }
