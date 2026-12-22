@@ -1527,7 +1527,8 @@
       "run": "R117",
       "status": "flagged",
       "finishedUtc": "2026-12-22T15:00:21.5229230Z",
-      "summary": "debugtests\\archive\\R117-20261222\\autorun-summary.txt"
+      "summary": "debugtests\\archive\\R117-20261222\\autorun-summary.txt",
+      "verdict": "VOID, not scored: stopped part-way on the maintainer's request with e17-lift-wide unflown. Re-flown unchanged as B64."
     },
     {
       "timeScale": 3,
@@ -1576,7 +1577,27 @@
       "run": "R116",
       "status": "done",
       "finishedUtc": "2026-12-22T14:50:09.7669769Z",
-      "summary": "debugtests\\archive\\R116-20261222\\autorun-summary.txt"
+      "summary": "debugtests\\archive\\R116-20261222\\autorun-summary.txt",
+      "verdict": "ITERATE. (1) stalled 0.002x PASS. (2) rocking and mean error at or below shipped on 4 of 4 cards PASS; reversals 1.22x on hand-steep MISS. (3) PASS: 9 of 10 airframes and all three fighters within 1.10x (EW1 1.17x). (4) MISS: Fighter1 +1.7 and Darkreach +2.1 s on hand-down2, FastBomber1 +1.4 s on hand-steep; Multirole1 and VTOLTrainer1 now clean. (5) PASS. LAW-LEDGER L63."
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw (default OFF).",
+      "unblocks": "maintainer's blind comparison",
+      "queue": "e17-lift-28;e17-lift-r45c;e17-lift-dw;e17-lift-wide",
+      "costMin": 22,
+      "pass": "Per airframe, replicate 1, CLOCK-flagged and aborted captures dropped; below 3 v 3 a leg is reported, not judged. (1) STALL: step-card down legs, fleet stalled seconds B <= 0.4x A. (2) DOWN: time to 2 deg (mean of the two down legs) B <= 0.75x A on >= 7 of 10 airframes, none above 1.10x (or +0.3 s). (3) UP: every airframe B <= 1.10x A (or +0.3 s) on the mean of its two up legs; corner-track median off B <= 1.10x A or +0.2 deg on >= 9 of 10. (4) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all four cards; PASS needs no failing leg. (5) SAFETY: no aborts beyond arm A + 1; wide card, no arm B capture with |AoA| above 35 deg where arm A stays below. (6) WIDE: total time to 2 deg over all legs, B <= 1.0x A, reported per airframe. (7) DARKREACH drift legs: scored even at 2 replicates in arm A, because its warm-up damage aborts keep costing it one (R104, R106). KILL (ends this BUILD, not the work: the maintainer asked to keep iterating): stalled seconds B > 0.7x A, or >= 3 airframes have a failing leg under (4), or (5) fails on >= 2 airframes. Otherwise a miss is ITERATE. A PASS leads to the maintainer's blind comparison, never a default by itself.",
+      "question": "Do the far-target and sinking-target rules of the eighth build leave the step, corner, drift and wide cards as good as the fifth build had them?",
+      "control": "Arm A v R112 arm A on the same three cards: (a) time to 2 deg within 0.85-1.15x on >= 32 of 40 step lane-legs; (b) corner-track median off within 0.85-1.15x or +/-0.15 deg on >= 8 of 10; (c) drift median off within 0.90-1.10x or +/-0.3 deg on >= 32 of 40. A card that misses is VOID. (d) coordPull = 0 on every arm B row. The wide card has no control run: it is judged A v B only.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Eighth build of LiftVectorLaw (76bf132), after B62 (LAW-LEDGER L62). Changed since: while the target is mostly below, the marker's own downward rate is added to the lift wanted.",
+      "id": "B64",
+      "status": "approved",
+      "rank": 1,
+      "evidence": "R116 (flown); B61/R117 was stopped part-way on the maintainer's request",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')"
     }
   ]
 }
