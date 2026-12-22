@@ -37,6 +37,7 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   **Ninth build**, from an adversarial review: a target just past straight down no longer flips the wings from side to
   side; the next far turn starts the short way round instead of repeating the last one's direction; it stops pushing
   at a target that rolling reaches sooner; with flight assist off the turn's own pull uses the right stick scale.
+  **Tenth build**: it stays rolled through the short pauses of a hand dragging the marker down in bursts.
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
 - Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
   and `ffP` carries the turn's own pitch rate. No new columns.

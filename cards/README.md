@@ -565,6 +565,7 @@ attitude is not: check bank at each `ob*` start before calling a leg a banked en
 | `new-lift` + `new-lift-wide` + `new-hand-steep` | the `e17-lift-*` and `hand-steep` legs verbatim on `UCAV1` and `CargoJet1` (NO 0.35), on their own cards so the ten-airframe controls stay | departures, rocking and time to 2° per airframe, shipped v lever |
 | `lift-slow` + `lift-fast` | the same steps at 0.78x corner on part throttle and at 1.4x corner on 30% fuel, plus a target 50° almost straight below | time to 2°, rocking and |AoA| per airframe, shipped v lever; no airframe worse at an end of the envelope the other lift cards never enter |
 | `heavy-reset` | the reset teleport on the three heaviest airframes, at full throttle | aborts with `airframe damage` (want 0); not a law test |
+| `cargo-shipped` + `cargo-lift` | `CargoJet1` on the `new-lift` legs with `LiftVectorLaw` pinned off and on: one flight per fresh spawn, because every reset breaks a part off it | the two cards against each other; time to 2°, rocking, aborts |
 
 ## What the measurements say about the "confused small movements" report
 
