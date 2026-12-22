@@ -848,7 +848,6 @@
     },
     {
       "id": "B36",
-      "status": "proposed",
       "queue": "e9v2-pitch-ff-12c",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #83, the v1.0.8 default's do-no-harm set on steps: L33 (6 deg at 0.95x corner, PASS at 6 v 6) and L37 (28 deg below corner, two overshoot cells). The 12 deg corner card has not flown since R29 (mod 0.93.0), so no capture describes the shipped law's 12 deg response. Card e9v2-pitch-ff-12c = oblique-12-c verbatim (10 keys, 0.95x FBW corner, 4000 m, throttle 0.70) with armToggle Control/PitchRateFeedForward, tags obXX12 -> obXX12pf, and repeat 8 -> 9 (8 is not 4k+1)",
@@ -863,7 +862,15 @@
       "costMin": 6,
       "unblocks": "a v1.0.8 12 deg baseline (none since 0.93.0); closes the step-size gap in the default's do-no-harm set",
       "dependsOn": "none",
-      "rank": 2
+      "rank": 2,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); no code, do-no-harm check of the v1.0.8 default",
+      "head": "26c1e6a",
+      "startedUtc": "2026-12-22T01:38:05.5211482Z",
+      "summary": "debugtests\\archive\\R87-20261222\\autorun-summary.txt",
+      "run": "R87",
+      "status": "analysed",
+      "finishedUtc": "2026-12-22T01:41:18.6163290Z",
+      "verdict": "FAIL as written, PROVISIONAL (Darkreach arm A n 2; the other 9 lanes n 4 v 4, replicate 1 excluded): the shipped default is inert on 9 of 10 lanes, with exposure 40/40, time to 2 deg x0.976-1.020 and to 1 deg x0.986-1.010, no stability cell past the print quantum, and product-scorecard B v A x1.00 / x1.00. Darkreach obDL12pf fails responsiveness (time to 2 deg 3.33 v 3.05 s, x1.09) and stability (1) overshootElDeg 0.40 v A max 0.36 and (5) overshootAzDeg 1.90 v 1.79, every B replicate above both A replicates; obDR12pf az 1.46 v 1.44 misses by one quantum past the floor (3 of 4). Stability check: no flip-rate, bank-wobble, S5 or AoA change on any lane; the Darkreach effect is one deeper overshoot (about 1 deg more bank), not a cycle. The damage abort (rec 50) was on arm A; arm B is the v1.0.8 12 deg baseline, and arm A v R29 is reported only (scorecard x1.06 / x1.00), LAW-LEDGER L41."
     }
   ]
 }
