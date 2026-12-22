@@ -748,6 +748,7 @@ namespace NuclearOptionMouseAim
                 _autoScale = Mathf.Clamp(k, 1f, 8f);
             cf.SaveOnConfigSet = false;
             Application.runInBackground = true;           // an unfocused window must not pause the night
+            AudioListener.volume = 0f;                    // silent, and nothing saved: the player's sound settings are untouched
             Cfg.DroneEnabled.Value = true;
             Cfg.ScenarioBatchQueue.Value = _autoQueue;
             Cfg.Enabled.Value = true;
@@ -766,6 +767,7 @@ namespace NuclearOptionMouseAim
             // The camera itself must stay — NO 0.35's physics LOD measures distance from its transform.
             var cam = Camera.main;
             if (cam != null && cam.cullingMask != 0) cam.cullingMask = 0;
+            if (AudioListener.volume != 0f) AudioListener.volume = 0f;
             // 0 = something paused the game: leave it paused rather than silently resume it.
             if (_autoStage >= 1 && Time.timeScale != 0f && Time.timeScale != _autoScale) Time.timeScale = _autoScale;
             switch (_autoStage)

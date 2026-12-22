@@ -84,6 +84,32 @@ $maxRun = [int](python "$repo\debugtests\index-captures.py" --query "SELECT max(
 $cur = 0; if (Test-Path $runFile) { [void][int]::TryParse((Get-Content $runFile -Raw).Trim(), [ref]$cur) }
 if ($cur -lt $maxRun) { Set-Content $runFile $maxRun -NoNewline; Write-Host "[autorun] run counter $cur -> $maxRun (corpus max)" }
 
+# Leave no trace for the player: Unity saves the window size it was launched with, so every batch left the
+# next hand flight at 640x360 windowed. The player's own values are kept in a file (a killed run skips
+# `finally`), never taken from a run's leftovers; with none saved they are removed, which is the game's
+# default: native resolution, fullscreen. Sound is muted inside the game (TestDrone.AutorunInit), and
+# Windows' per-app volume is left alone because Windows would remember it.
+$prefs  = 'HKCU:\Software\Shockfront\NuclearOption'
+$scrBak = Join-Path $env:TEMP 'wtm-autorun-screen.json'
+$scrRx  = '^Screenmanager (Resolution (Width|Height|Use Native|Window Width|Window Height)|Fullscreen mode|Window Position [XY])_h\d+$'
+function Get-ScreenPrefs {
+    $h = @{}; $k = Get-Item $prefs -ErrorAction SilentlyContinue
+    if ($k) { foreach ($n in $k.GetValueNames()) { if ($n -match $scrRx) { $h[$n] = $k.GetValue($n) } } }
+    $h
+}
+function Restore-ScreenPrefs {
+    if (-not (Test-Path $prefs)) { return }
+    foreach ($n in (Get-ScreenPrefs).Keys) { Remove-ItemProperty $prefs -Name $n }
+    if (Test-Path $scrBak) {
+        $o = Get-Content $scrBak -Raw | ConvertFrom-Json
+        foreach ($q in $o.PSObject.Properties) { Set-ItemProperty $prefs -Name $q.Name -Value ([int]$q.Value) -Type DWord }
+    }
+}
+$scr = Get-ScreenPrefs
+$ours = ($scr.Keys | Where-Object { $_ -match 'Resolution Width_h' -and $scr[$_] -eq 640 }) -and ($scr.Keys | Where-Object { $_ -match 'Resolution Height_h' -and $scr[$_] -eq 360 })
+if (-not $ours) { if ($scr.Count) { $scr | ConvertTo-Json | Set-Content $scrBak } else { Remove-Item $scrBak -ErrorAction SilentlyContinue } }
+Add-Type -Namespace Wtm -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int cmd);'
+
 $status = 'no done-file'
 $launched = Get-Date
 try {
@@ -98,7 +124,13 @@ try {
             '-screen-fullscreen', '0', '-screen-width', '640', '-screen-height', '360'
     $p = Start-Process (Join-Path $game 'NuclearOption.exe') -ArgumentList $argv -WorkingDirectory $game -WindowStyle Minimized -PassThru
     Write-Host "[autorun] game pid $($p.Id), queue '$Queue', timeScale $TimeScale, cap $TimeoutMin min"
-    if (-not $p.WaitForExit(($TimeoutMin + 5) * 60000)) {
+    # Keep its window hidden (no taskbar button either). MainWindowHandle only ever names a visible one.
+    $until = (Get-Date).AddMinutes($TimeoutMin + 5)
+    while (-not $p.WaitForExit(500) -and (Get-Date) -lt $until) {
+        $p.Refresh()
+        if ($p.MainWindowHandle -ne [IntPtr]::Zero) { [void][Wtm.Win]::ShowWindow($p.MainWindowHandle, 0) }
+    }
+    if (-not $p.HasExited) {
         Stop-Process -Id $p.Id -Force
         [void]$p.WaitForExit(30000)   # Stop-Process returns before the process is gone; `finally` checks it
         $status = 'TIMEOUT: killed'
@@ -108,7 +140,7 @@ try {
 }
 finally {
     Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE -ErrorAction SilentlyContinue
-    if (-not $p -or -not (Get-Process -Id $p.Id -ErrorAction SilentlyContinue)) { Copy-Item $backup $dll -Force }
+    if (-not $p -or -not (Get-Process -Id $p.Id -ErrorAction SilentlyContinue)) { Copy-Item $backup $dll -Force; Restore-ScreenPrefs }
 }
 
 # --- collect: index + archive before the next launch overwrites LogOutput.log -----------------
