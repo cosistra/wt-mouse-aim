@@ -1627,7 +1627,8 @@
       "run": "R119",
       "finishedUtc": "2026-12-22T17:00:13.6116972Z",
       "summary": "debugtests\\archive\\R119-20261222\\autorun-summary.txt",
-      "status": "flagged"
+      "status": "flagged",
+      "verdict": "ITERATE (UCAV1 meets every clause; CargoJet1 not flyable by the harness yet). LAW-LEDGER L66. (1) UCAV1 7/7 on both cards; CargoJet1 0 completed in either arm, reset damage, nothing claimed. (2) UCAV1 down 0.47x, up 1.15x (+0.26 s, inside +0.3 s). (3) no failing leg. (4) rocking 11.4 to 2.9 s; mean error 1.04x. (5) no UCAV1 abort, |AoA| under 20. Next: heavy-reset with the AeroPart.velocityPrev fix."
     },
     {
       "timeScale": 3,
@@ -1646,7 +1647,13 @@
       "control": "Arm A v R116 arm A, all four cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "R116 (L63), review and simulator (L64)",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Ninth build. Changed since B63: sideways demand capped by the true sideways error (azimuth pole), roll direction reset on every exit from rolled-over, push / roll-over estimate corrected with a smaller margin long after the last switch, assist-off stick scale.",
-      "status": "approved"
+      "head": "5991fd1",
+      "startedUtc": "2026-12-22T17:00:43.7657117Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R120-20261222\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T17:13:37.4335499Z",
+      "run": "R120",
+      "verdict": "ITERATE, unchanged from B63. Ninth build = eighth on the replayed hand moves. (1) stalled <= 0.4x PASS. (2) rocking 1.65>0.21, 3.69>0.64, 1.00>0.23, 0.38>0 s; mean error 13.2>10.0, 16.2>8.5, 43.1>41.6, 13.1>11.7 deg; reversals within 1.1x on three cards, hand-steep 4.60>5.62 (1.22x) MISS. (3) fighters 1.03x / 1.04x / 1.01x, EW1 1.18x (9 of 10 pass) PASS. (4) MISS: hand-down2 Fighter1 2.6>4.4 s and Darkreach 0>2.0 s. (5) PASS. Rolling sooner did not touch Fighter1's rocking."
     },
     {
       "timeScale": 3,
@@ -1664,6 +1671,31 @@
       "id": "B67",
       "rank": 2,
       "evidence": "No lift batch has entered below 0.94x or above 1.0x corner speed; sim predicts gains at both ends.",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "head": "5991fd1",
+      "startedUtc": "2026-12-22T17:13:38.0044654Z",
+      "status": "flagged",
+      "summary": "debugtests\\archive\\R121-20261222\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T17:21:24.3885910Z",
+      "run": "R121",
+      "verdict": "PASS with a deviation from the pre-registered filter, stated here: the 20 s held dive on obDR50be flew every jet into the 500 m floor in BOTH arms (80 of 85 captures aborted), so floor-aborted captures are kept for the legs flown before the floor; damage aborts and CLOCK flags would still be dropped (there were none). n = 2 v 2. (1) total time to 2 deg over five legs: lift-slow 0.60x fleet, every airframe 0.43-0.86x; lift-fast 0.69x, every airframe 0.60-0.83x. (2) obDR50be <= 0.9x on 9 of 9 slow and 7 of 8 fast; Multirole1 fast 4.7>5.9 s MISS by 0.7 s, but both flights open at the floor. (3) no failing leg. (4) aborts equal in both arms, no |AoA| above 20. Cards fixed (8 s dive from 4800 m), check-card now warns; re-fly before quoting obDR50be fast."
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "CargoJet1, Darkreach, EW1; UCAV1",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw (default OFF).",
+      "unblocks": "CargoJet1 as twelfth airframe; Darkreach replicates in every lift batch",
+      "queue": "heavy-reset;new-lift",
+      "costMin": 33,
+      "pass": "(1) RESET: airframe-damage aborts on heavy-reset: CargoJet1 0 of >= 8 resets that cut 50 m/s, and <= 1 over all three airframes. A miss = the suspect is wrong, not a law result. (2) If (1) holds, new-lift is judged per airframe as in B65 clauses (2), (3) and (5): time to 2 deg B <= 1.10x A or +0.3 s on the down mean and the up mean; no leg with 1 s more rocking or 1.0 more slow swing; aborts B <= A + 1, no |AoA| above 35 deg where A stays below. KILL (this build) = (5) on either airframe.",
+      "question": "Does giving every AeroPart its new velocity stop heavy airframes breaking at the reset, and if so how does CargoJet1 fly LiftVectorLaw?",
+      "control": "heavy-reset: the reset must cut >= 50 m/s on >= 15 placements over the three airframes, or the card did not test it.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82 (ninth build) + harness reset fix (AeroPart.velocityPrev).",
+      "id": "B68",
+      "rank": 1,
+      "evidence": "R119: CargoJet1 lost a part at 6 of 6 resets; Darkreach at 93 of 759 resets that cut 50 m/s or more (L66).",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
       "status": "approved"
     }
