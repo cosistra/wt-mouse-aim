@@ -111,6 +111,10 @@
         <HintPath>$(GameManaged)\UnityEngine.PhysicsModule.dll</HintPath>
         <Private>false</Private>
       </Reference>
+      <Reference Include="UnityEngine.AudioModule">
+        <HintPath>$(GameManaged)\UnityEngine.AudioModule.dll</HintPath>
+        <Private>false</Private>
+      </Reference>
       <!-- UnityEngine.Input (legacy "Mouse X/Y" axes) for high-res raw mouse delta -->
       <Reference Include="UnityEngine.InputLegacyModule">
         <HintPath>$(GameManaged)\UnityEngine.InputLegacyModule.dll</HintPath>
