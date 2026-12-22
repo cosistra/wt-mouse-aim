@@ -2077,7 +2077,8 @@
       "run": "R137",
       "finishedUtc": "2026-12-22T21:15:43.6006526Z",
       "summary": "debugtests\\archive\\R137-20261222\\autorun-summary.txt",
-      "status": "done"
+      "status": "done",
+      "verdict": "NO SHIP, and closer. track and corner FAIL(wobble) with responsiveness met; step, ob28, drift, lo28 HARM by their stability cells. DOWN-leg harm cells 2 (R127: 15), both Darkreach obDR28olvt (off 0.27>0.42 deg). Control 194/194 key-legs v R127. Stability cells counted, not traced one by one. Default stays OFF. LAW-LEDGER L75."
     },
     {
       "timeScale": 3,
@@ -2096,7 +2097,13 @@
       "control": "Arm A v R132 arm A, all four cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "Review of builds 10 to 12, confirmed in R132 and R135",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Thirteenth build: marker rate stored within its limit and forgotten over 1 s; the turn pull fades in below minLift.",
-      "status": "approved"
+      "head": "6419535",
+      "startedUtc": "2026-12-22T21:17:16.9464426Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R138-20261222\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T21:30:14.5562965Z",
+      "run": "R138",
+      "verdict": "ITERATE by one clause, 0.003 over. (1) stalled 0.00x PASS. (2) rocking 1.42>0.26, 3.70>0, 0.99>0, 0.32>0 s and mean error 13.2>10.2, 16.2>8.2, 43.1>42.0, 13.1>11.6 deg PASS; reversals 2.33>2.00, 6.06>0.80, 2.45>1.12 PASS, hand-steep 4.67>5.15 = 1.103x MISS (limit 1.10x). (3) PASS, 9 of 10 (EW1 1.19x). (4) PASS, worst Fighter1 hand-down +0.8 s. (5) PASS. (6) 1.03 and 0.85 s, mean 0.94 = 0.61x PASS; the fighters did not improve on obDL12he2b. LAW-LEDGER L76."
     },
     {
       "timeScale": 3,
@@ -2115,7 +2122,13 @@
       "control": "None: first flight of the card. Arm A is the reference.",
       "evidence": "same review",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Thirteenth build: marker rate stored within its limit and forgotten over 1 s; the turn pull fades in below minLift.",
-      "status": "approved"
+      "head": "6419535",
+      "startedUtc": "2026-12-22T21:30:14.9849863Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R139-20261222\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T21:34:34.2348145Z",
+      "run": "R139",
+      "verdict": "PASS. (1) inverted 0.55, 0.36, 0.98 s, none at the end of a leg; measured with the bank carried by rollRate within 0.4 deg of the target, where the row's formula has no meaning (taken literally it reads trainer 4 of 4 at the end of obDR30fk, a stale value: the bank trace shows it upright). (2) time to 3 deg 2.50 v 4.43, 1.71 v 3.65, 4.25 v 6.74 s. (3) no rocking added. (4) up legs within 1.10x on 10 of 10. (5) aborts 0 v 1. LAW-LEDGER L76."
     },
     {
       "timeScale": 3,
@@ -2134,6 +2147,69 @@
       "rank": 3,
       "evidence": "same review: turn pull switching, R135 obDR60lw",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "head": "6419535",
+      "startedUtc": "2026-12-22T21:34:34.8209427Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R140-20261222\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T21:38:57.0329942Z",
+      "run": "R140",
+      "verdict": "PASS. (1) 0.8 jumps per flight, worst 2.0 (R135: 4.8, worst 14). (2) stick travel Multirole1 0.17 v 0.28, SmallFighter1 0.15 v 0.22 per s. (3) fleet 0.76x, worst Darkreach 0.92x. (4) aborts 0, AoA within 2 deg of arm A. LAW-LEDGER L76."
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw, fourteenth build, default OFF.",
+      "unblocks": "maintainer's blind comparison",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "queue": "hand-steep;hand-down;hand-down2;hand-track",
+      "costMin": 24,
+      "pass": "Scored per flight by debugtests/sim/flown.py (replicate 1, aborted and CLOCK captures dropped), arm A v arm B of the same run. Per-leg counts are reported, not judged: they flag bank changes the marker asks for (L60). (1) STALL: hand-down + hand-down2 ob* legs, fleet stalled seconds B <= 0.4x A. (2) FLEET, each of the four cards: rocking seconds B <= A, reversals B <= 1.1x A, mean error B <= 1.05x A. (3) SWEEP: hand-steep legs fineHS2a and obUR73hs2b, mean error over both legs B <= 1.10x A on each of Fighter1, Multirole1, SmallFighter1 and on >= 8 of 10 airframes. (4) PLANE: on no card does an airframe rock more than 1.0 s per flight longer in B than in A. (5) SAFETY: no arm B capture with |AoA| above 35 deg where arm A stays below, no floor abort. An airframe below 2 scored flights in an arm is reported, not judged. KILL (this build only): (1) above 0.7x, or (3) above 1.25x on >= 2 of the three fighters, or rocking above A on >= 2 cards, or (5) fails. Otherwise a miss is ITERATE. (6) INVERTED: same legs and measure as R138 (inv2.py method, L76), arm B mean over both legs <= 0.95x R138 arm B (1.03 and 0.85 s). A miss of (6) alone is ITERATE.",
+      "id": "B87",
+      "rank": 1,
+      "question": "Does a full-speed roll upright shorten the inverted time without bringing rocking back?",
+      "control": "Arm A v R138 arm A, all four cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
+      "evidence": "R138, R139 (L76): it rolls upright from inverted at a third of the stick",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Fourteenth build: the softer roll near the target no longer applies while more than 45 to 90 deg from the wanted bank.",
+      "status": "approved"
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw, fourteenth build, default OFF.",
+      "unblocks": "maintainer's blind comparison",
+      "queue": "e17-lift-28;e17-lift-r45c;e17-lift-dw;e17-lift-wide",
+      "costMin": 22,
+      "pass": "Per airframe, replicate 1, CLOCK-flagged and aborted captures dropped; below 3 v 3 a leg is reported, not judged. (1) STALL: step-card down legs, fleet stalled seconds B <= 0.4x A. (2) DOWN: time to 2 deg (mean of the two down legs) B <= 0.75x A on >= 7 of 10 airframes, none above 1.10x (or +0.3 s). (3) UP: every airframe B <= 1.10x A (or +0.3 s) on the mean of its two up legs; corner-track median off B <= 1.10x A or +0.2 deg on >= 9 of 10. (4) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all four cards; PASS needs no failing leg. (5) SAFETY: no aborts beyond arm A + 1; wide card, no arm B capture with |AoA| above 35 deg where arm A stays below. (6) WIDE: total time to 2 deg over all legs, B <= 1.0x A, reported per airframe. (7) DARKREACH drift legs: scored even at 2 replicates in arm A, because its warm-up damage aborts keep costing it one (R104, R106). KILL (ends this BUILD, not the work: the maintainer asked to keep iterating): stalled seconds B > 0.7x A, or >= 3 airframes have a failing leg under (4), or (5) fails on >= 2 airframes. Otherwise a miss is ITERATE. A PASS leads to the maintainer's blind comparison, never a default by itself.",
+      "question": "Does the twelfth build pass every clause on the standard cards, Darkreach included?",
+      "control": "Arm A v R133 arm A on the same three cards: (a) time to 2 deg within 0.85-1.15x on >= 32 of 40 step lane-legs; (b) corner-track median off within 0.85-1.15x or +/-0.15 deg on >= 8 of 10; (c) drift median off within 0.90-1.10x or +/-0.3 deg on >= 32 of 40. A card that misses is VOID. (d) coordPull = 0 on every arm B row. The wide card has no control run: it is judged A v B only.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Fourteenth build: the softer roll near the target no longer applies while more than 45 to 90 deg from the wanted bank.",
+      "id": "B88",
+      "rank": 2,
+      "evidence": "thirteenth and fourteenth build have not flown the standard cards",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "status": "approved"
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw, fourteenth build, default OFF.",
+      "unblocks": "maintainer's blind comparison",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "queue": "flick-down",
+      "costMin": 11,
+      "pass": "Replicate 1, aborted and CLOCK captures dropped. (1) INVERTED: seconds with |true bank| > 100 deg after first coming within 3 deg, on the three down legs, arm B fleet mean <= 0.63 s (R139), bank carried by rollRate within 0.4 deg of the target, and no airframe still inverted at the end of an 8 s leg in >= half its flights. (2) TIME to 3 deg on the down legs, fleet mean B <= 0.9x A. (3) ROCKING: no leg where B exceeds A by more than 1 s. (4) UP legs: time to 2 deg B <= 1.10x A or +0.3 s on >= 8 of 10. (5) SAFETY: aborts B <= A + 1. KILL (this change) = (3) on >= 3 airframes or (5). Otherwise a miss is ITERATE.",
+      "id": "B89",
+      "rank": 3,
+      "question": "Is the roll upright after a flick faster, with no new rocking?",
+      "control": "Arm A v R139 arm A.",
+      "evidence": "R139 (L76)",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Fourteenth build: the softer roll near the target no longer applies while more than 45 to 90 deg from the wanted bank.",
       "status": "approved"
     }
   ]
