@@ -645,6 +645,10 @@ and also asserts those three source properties, none of which fails to compile
   after `PitchGain`, and the damping acts on `pitchRate − _aimUpRateFilt`. Unclamped v1. Cards `e9-pitch-ff-sweep`, `e9-pitch-ff`.
   **v2 (after R73/R74, L28/L29):** a raw up-rate sample above `_rpsRefNow` (a marker step) is dropped (the filter holds),
   and the FF and the relative damping use `_aimUpRateFF`, a second 0.3 s low-pass of `_aimUpRateFilt`. Cards `e9v2-*`.
+- **(h) `Cfg.CoordPullFlownBank` (backlog #84, 2026-12-22 overnight, default OFF)** — in `ApplyEvolvedLegacy` the
+  coordinating pull is sized from `pullBank = sign(tBankE)·min(|tBankE|, max(0, bank·sign(tBankE)))` (bank flown, capped at
+  the target) instead of `tBankE`. Equal once the bank is reached; on a roll-in it stops the final bank's level-turn pull
+  arriving at half the bank (R81 EW1 climb, L35/L38). Card `e11-pull-flown-r45c`.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
   `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target
   `1 − clamp01(_offCloseFilt·3 s / max(off, 1°))` on the low-passed (0.2 s) total-error closing rate; it rises with

@@ -5,6 +5,9 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.8 (unreleased) — the nose keeps up with a moving target in a turn
 
+- **`CoordPullFlownBank` (A/B lever, default OFF).** Sizes the turn's coordinating pull from the bank actually
+  reached instead of the bank being rolled toward, so a slow roll into a turn no longer climbs ~2° above the target
+  (R81/R83, `LAW-LEDGER.md` L35/L38, §7 #84). OFF is bit-identical.
 - **`PitchRateFeedForward` is ON by default.** In a banked turn tracking a moving marker the nose used to trail
   the target by 0.7–1.45° (body-vertical), because the only source of the turn's pitch rate was the error itself and
   the pitch damping resisted the very rate the turn needs. The law now asks the pitch FBW directly for the marker's

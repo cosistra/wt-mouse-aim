@@ -2033,8 +2033,20 @@ namespace NuclearOptionMouseAim
             // COORDINATING PULL — same structure as Legacy but sizes off tBankE (so the pull matches the
             // bank actually commanded, not the passed-in targetBank from the weakness-gated pre-compute).
             float pullTaper = Mathf.Clamp01(Mathf.Abs(azErr) / Mathf.Max(0.5f, Cfg.CoordPullReleaseAngle.Value));
+            // CoordPullFlownBank (A/B, default off; backlog #84, R81/R83 L35/L38): size the coordinating pull
+            // off the bank actually FLOWN, capped at the target's, instead of the target. tBankE reaches
+            // 51-60 deg ~1 s into a roll-in while the aircraft is still at 12-30 deg (R81 EW1), so the full
+            // level-turn pull for 60 deg arrived at 30 deg: g 1.70 at 44 deg bank (level needs 1.39), the
+            // excess went vertical and the nose climbed ~2 deg above the target on every slow-rolling entry.
+            // Once the bank is reached the two are equal, so steady turns are unchanged.
+            float pullBank = tBankE;
+            if (Arm(Cfg.CoordPullFlownBank))
+            {
+                float bankNow = -Mathf.Asin(Mathf.Clamp(t.right.y, -1f, 1f)) * Mathf.Rad2Deg; // + = right wing down, as tBankE
+                pullBank = Mathf.Sign(tBankE) * Mathf.Min(Mathf.Abs(tBankE), Mathf.Max(0f, bankNow * Mathf.Sign(tBankE)));
+            }
             coordPull = Mathf.Clamp(
-                Cfg.CoordPullGain.Value * Mathf.Abs(Mathf.Sin(tBankE * Mathf.Deg2Rad))
+                Cfg.CoordPullGain.Value * Mathf.Abs(Mathf.Sin(pullBank * Mathf.Deg2Rad))
                 * pullTaper * assist,
                 0f, Cfg.CoordPullCap.Value);
             // v0.56 LOW-Q GAIN SCHEDULE — the takeoff-oscillation fix. Phase forensics on the v55
