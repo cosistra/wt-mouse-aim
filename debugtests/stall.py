@@ -115,12 +115,16 @@ def achievable(x, pr):
 
 
 def unfold(s):
-    """Continuous bank (deg) from the asin(right.y) column: of b and 180-b, the one nearest what rollRate predicts."""
-    sg = 1 if sum((b["bank"] - a["bank"]) * a["rollRate"] for a, b in zip(s, s[1:]) if abs(a["bank"]) < 60) >= 0 else -1
+    """Continuous bank (deg) from the asin(right.y) column. The column peaks at 90 - |nose pitch|, not at 90, so picking
+    b or 180-b row by row misses the crossing whenever the nose is up or down. rollRate carries the estimate over the
+    top instead; below 55 deg, where the two readings are far apart, the nearer one pulls it back (0.3 s, no drift)."""
+    sg = 1 if sum((b["bank"] - a["bank"]) * a["rollRate"] for a, b in zip(s, s[1:]) if abs(a["bank"]) < 45) >= 0 else -1
     out = [s[0]["bank"]]
     for a, b in zip(s, s[1:]):
-        want = out[-1] + sg * math.degrees((a["rollRate"] + b["rollRate"]) / 2) * (b["t"] - a["t"])
-        out.append(min((q + 360 * round((want - q) / 360) for q in (b["bank"], 180 - b["bank"])), key=lambda q: abs(q - want)))
+        dt = b["t"] - a["t"]
+        want = out[-1] + sg * math.degrees((a["rollRate"] + b["rollRate"]) / 2) * dt
+        near = min((q + 360 * round((want - q) / 360) for q in (b["bank"], 180 - b["bank"])), key=lambda q: abs(q - want))
+        out.append(want + (dt / (0.3 + dt) * (near - want) if abs(b["bank"]) < 55 else 0.0))
     return out
 
 
@@ -374,6 +378,10 @@ def selftest():
     s = synth(lambda t: 1.0, bank=over)
     assert oscillation(s, [x["bank"] for x in s]) and not oscillation(s), "a clean roll past 90 deg is not rocking"
     assert near(max(unfold(s)), 125, 1), max(unfold(s))
+    for dt in (1 / 60, 1 / 16):     # the same roll with the nose 20 deg down: the column peaks at 70
+        s = synth(lambda t: 1.0, dt, bank=over)
+        for x in s: x["bank"] = math.degrees(math.asin(math.sin(math.radians(x["bank"])) * math.cos(math.radians(20))))
+        assert max(x["bank"] for x in s) < 71 and near(max(unfold(s)), 125, 9) and not oscillation(s), (dt, max(unfold(s)), oscillation(s))
     f = feel([dict(x, velX=0.0, velY=0.0, velZ=200.0, alt=3000.0) for x in synth(lambda t: 1.0, bank=lambda t: 60 * min(1, t))])
     assert near(f["nmin"], 0.5, 0.02) and f["neg"] == 0 and f["over"] == 0 and near(f["fine"], 60, 1), f   # level at 60 deg: 0.5 of weight along body-up
     f = feel([dict(x, velX=0.0, velY=-2 * G * x["t"], velZ=200.0, alt=0.0) for x in synth(lambda t: 1.0, bank=lambda t: 1.0, T=1.0)])
