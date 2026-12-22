@@ -216,3 +216,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   and bank rocking modulates the pull in phase with bank. FF v3 written + merged (13c61ff: project on a 1 s low-passed
   up-axis; OFF bit-identical). B37 (drift card, corrected exposure clause), B38 (track), B39 (steps) approved; flying.
   B35 (IntegralStallGate) still worth flying per the analyst (gate open 0.53-0.89 on obDL tails); not yet approved.
+- 04:03 B37/R88 (v3, drift card) flew 90/90 but FLAGGED on a MID-RUN stall (rec 70-81, hitch up to 14.5 %,
+  a scored replicate — the analyst drops those recs). B39/R89 (v3, steps) clean. B38 refused by preflight (16 lanes at
+  3x; my copy error — B22 flew at 2x): re-registered as B40 at 2x, never flown under B38. B35 re-registered as B41 for
+  the v1.0.9 law (its control required pitchFF=1). B40 + B41 approved and flying; analysts on B37 and B39.
