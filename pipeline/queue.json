@@ -2172,7 +2172,13 @@
       "control": "Arm A v R138 arm A, all four cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "R138, R139 (L76): it rolls upright from inverted at a third of the stick",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Fourteenth build: the softer roll near the target no longer applies while more than 45 to 90 deg from the wanted bank.",
-      "status": "approved"
+      "head": "8ca55bb",
+      "startedUtc": "2026-12-22T21:44:53.8533387Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R141-20261222\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T21:57:49.9584671Z",
+      "run": "R141",
+      "verdict": "ITERATE. (1) stalled 0.00x PASS. (2) rocking 1.66>0.33, 3.70>0, 0.98>0.07, 0.38>0 s and mean error 13.2>10.2, 16.2>8.2, 43.1>42.0, 13.1>11.6 deg PASS; reversals 2.35>2.02, 5.95>0.82, 2.65>1.02 PASS, hand-steep 4.62>5.22 = 1.13x MISS (limit 1.10x). (3) PASS, 9 of 10 (EW1 1.19x, L76: a head start of the shipped law). (4) MISS: Fighter1 hand-down 1.8>3.3 s, one leg, three reversals every flight. (5) PASS. (6) 0.96 and 0.67 s, 0.87x PASS. LAW-LEDGER L77."
     },
     {
       "timeScale": 3,
@@ -2191,7 +2197,13 @@
       "rank": 2,
       "evidence": "thirteenth and fourteenth build have not flown the standard cards",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "head": "8ca55bb",
+      "startedUtc": "2026-12-22T21:57:50.8395274Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R142-20261223\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T22:15:44.2572088Z",
+      "run": "R142",
+      "verdict": "PASS every clause. Control 40/40, 10/10, 37/40. Stall 0.003x. Down legs <= 0.75x on 7 of 10, worst CAS1 1.07x; up <= 1.06x; corner track median off better on 9 of 10, Darkreach +0.25 deg; no failing leg for rocking or slow swings; wide 0.95x; aborts 3 v 2, all airframe damage at spawn. LAW-LEDGER L77."
     },
     {
       "timeScale": 3,
@@ -2210,6 +2222,50 @@
       "control": "Arm A v R139 arm A.",
       "evidence": "R139 (L76)",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Fourteenth build: the softer roll near the target no longer applies while more than 45 to 90 deg from the wanted bank.",
+      "head": "8ca55bb",
+      "startedUtc": "2026-12-22T22:15:44.798311Z",
+      "status": "done",
+      "summary": "debugtests\\archive\\R143-20261223\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T22:20:04.4710665Z",
+      "run": "R143",
+      "verdict": "PASS. (1) inverted 0.50, 0.37, 0.66 s, mean 0.51 (limit 0.63), none at the end of a leg. (2) time to 3 deg well under 0.9x. (3) rocking down legs fleet 0.67>0 s. (4) up legs fleet 2.95>2.95 s. (5) aborts 1 v 0. LAW-LEDGER L77."
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw, fifteenth build, default OFF.",
+      "unblocks": "maintainer's blind comparison",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "queue": "hand-steep;hand-down;hand-down2;hand-track",
+      "costMin": 24,
+      "pass": "Scored per flight by debugtests/sim/flown.py (replicate 1, aborted and CLOCK captures dropped), arm A v arm B of the same run. Per-leg counts are reported, not judged: they flag bank changes the marker asks for (L60). (1) STALL: hand-down + hand-down2 ob* legs, fleet stalled seconds B <= 0.4x A. (2) FLEET, each of the four cards: rocking seconds B <= A, reversals B <= 1.1x A, mean error B <= 1.05x A. (3) SWEEP: hand-steep legs fineHS2a and obUR73hs2b, mean error over both legs B <= 1.10x A on each of Fighter1, Multirole1, SmallFighter1 and on >= 8 of 10 airframes. (4) PLANE: on no card does an airframe rock more than 1.0 s per flight longer in B than in A. (5) SAFETY: no arm B capture with |AoA| above 35 deg where arm A stays below, no floor abort. An airframe below 2 scored flights in an arm is reported, not judged. KILL (this build only): (1) above 0.7x, or (3) above 1.25x on >= 2 of the three fighters, or rocking above A on >= 2 cards, or (5) fails. Otherwise a miss is ITERATE. (6) INVERTED: same legs and measure as R141, arm B mean over both legs <= 1.10x R141 arm B (0.96 and 0.67 s). (7) Fighter1 hand-down obDL16hd1b: bank reversals of 15 deg or more, arm B mean <= 2 (R141: 3). A miss of (6) or (7) alone is ITERATE.",
+      "id": "B90",
+      "rank": 1,
+      "question": "Does Fighter1 stop reversing its bank on the first down-left move, with the other cures kept?",
+      "control": "Arm A v R141 arm A, all four cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
+      "evidence": "R141 Fighter1 hand-down obDL16hd1b (L77)",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Fifteenth build: no roll-over starts within FineAngle of the target.",
+      "status": "approved"
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw, fifteenth build, default OFF.",
+      "unblocks": "maintainer's blind comparison",
+      "queue": "e17-lift-28;e17-lift-r45c;e17-lift-dw;e17-lift-wide",
+      "costMin": 22,
+      "pass": "Per airframe, replicate 1, CLOCK-flagged and aborted captures dropped; below 3 v 3 a leg is reported, not judged. (1) STALL: step-card down legs, fleet stalled seconds B <= 0.4x A. (2) DOWN: time to 2 deg (mean of the two down legs) B <= 0.75x A on >= 7 of 10 airframes, none above 1.10x (or +0.3 s). (3) UP: every airframe B <= 1.10x A (or +0.3 s) on the mean of its two up legs; corner-track median off B <= 1.10x A or +0.2 deg on >= 9 of 10. (4) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all four cards; PASS needs no failing leg. (5) SAFETY: no aborts beyond arm A + 1; wide card, no arm B capture with |AoA| above 35 deg where arm A stays below. (6) WIDE: total time to 2 deg over all legs, B <= 1.0x A, reported per airframe. (7) DARKREACH drift legs: scored even at 2 replicates in arm A, because its warm-up damage aborts keep costing it one (R104, R106). KILL (ends this BUILD, not the work: the maintainer asked to keep iterating): stalled seconds B > 0.7x A, or >= 3 airframes have a failing leg under (4), or (5) fails on >= 2 airframes. Otherwise a miss is ITERATE. A PASS leads to the maintainer's blind comparison, never a default by itself.",
+      "question": "Does the twelfth build pass every clause on the standard cards, Darkreach included?",
+      "control": "Arm A v R142 arm A on the same three cards: (a) time to 2 deg within 0.85-1.15x on >= 32 of 40 step lane-legs; (b) corner-track median off within 0.85-1.15x or +/-0.15 deg on >= 8 of 10; (c) drift median off within 0.90-1.10x or +/-0.3 deg on >= 32 of 40. A card that misses is VOID. (d) coordPull = 0 on every arm B row. The wide card has no control run: it is judged A v B only.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Fifteenth build: no roll-over starts within FineAngle of the target.",
+      "id": "B91",
+      "rank": 2,
+      "evidence": "the fifteenth build changes what happens within 6 deg of the target",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
       "status": "approved"
     }
   ]
