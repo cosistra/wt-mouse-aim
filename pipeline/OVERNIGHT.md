@@ -360,3 +360,7 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
   approved and wait for the game to be free: launch `pwsh -NoProfile -File harness/pipeline.ps1` once the maintainer has flown, or if the game stays unused.
   Offline lesson: the sim only reproduces the flown rocking with about 100 ms of extra stick lag (scratch `lift/rob.py`, `lift/rob2.py`); judge every
   change there first. `lift/parity.py` checks the C# against the port. Flown spec = B1 spec + `LU=2,LD=1,KS=.3,EF=.5,RS=1.4,CB=.3,TF=1`.
+- **CURRENT STATE, handoff (2026-12-22 14:47 local), supersedes the ones above.** Maintainer hand-flew the fourth build (R108); B56/R109 = ITERATE (one leg),
+  B57/R110 = KILL of that build (`LAW-LEDGER.md` L59). Fifth build (d3d8e5f) merged, its public DLL installed; B58 (`hand-steep` + the hand cards) and B59 (e17 cards) are flying.
+  Next: `stall.py <RUN> --card <card>` per card, judge by the rows' rules, ledger L60, notify the maintainer. The simulator now lives in `debugtests/sim/`; run `moves.py` before any law change.
+  Free-look fix (NO 0.35 cursor re-lock, commit 0215cf9) is separate from the law and needs one check in the game: hold RMB in 3rd person and look around.
