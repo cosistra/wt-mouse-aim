@@ -1265,7 +1265,7 @@
     },
     {
       "id": "B52",
-      "status": "approved",
+      "status": "proposed",
       "approvedBy": "Claude, renewed delegation 2026-12-22",
       "queue": "hand-down;hand-track",
       "timeScale": 3,
@@ -1280,7 +1280,8 @@
       "risk": "H (first flights of a new law)",
       "costMin": 26,
       "unblocks": "the blind hand A/B",
-      "rank": 2
+      "rank": 2,
+      "hold": "Held 2026-12-22 before flying: the code review found a dead zone in the af71aee build B51 is flying (far-side, slightly low targets). Re-approve once the fixed build is merged; pass and control rules unchanged."
     }
   ]
 }
