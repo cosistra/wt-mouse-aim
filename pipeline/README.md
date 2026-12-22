@@ -22,6 +22,10 @@ and be picked up cold.
 | **planner** | agent [`.claude/agents/pipeline-planner.md`](../.claude/agents/pipeline-planner.md) | new `proposed` rows, their cards (check-card must pass), `rank` | `approved`, law code, defaults |
 | **dispatcher** | the Claude session you leave open | launches the runner, spawns analyst and planner when there is work | the queue itself |
 
+**Agents write queue rows only through [`qedit.py`](qedit.py)** (`python pipeline/qedit.py <id> '<json>'`,
+`--new` to append). It locks, replaces the file atomically and stages that row alone, so two agents
+finishing together cannot lose each other's writes. Docs go through its `write_atomic`.
+
 A new **lever** (law code, default OFF) is written in the main session after you approve the
 proposal that asks for it, never by the planner. Every actor commits only the paths it owns, never
 `git add -A`. Branch `v0.96-harness` only.

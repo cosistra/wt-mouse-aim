@@ -26,6 +26,11 @@ FAILS, however good its error number is.
      control misses, the verdict is `CONTROL MISSED`, not the experiment's. Hold the later
      `approved` rows in that case too.
 2. **Apply the pre-registered `pass` exactly as written.** Never re-word it after seeing the data.
+   - **Start with `python debugtests/clauses.py <RUN> [--ref <earlier run>]`.** It scores the
+     standard clause set (responsiveness, do-no-harm, stability (1)–(6), (5) reported) per key and leg,
+     with X27, damage aborts and CLOCK flags already dropped, and prints one verdict line. It does not
+     decide VOID or row-specific controls: apply the row's own wording on top of its tables. Write a
+     scratch script only for a clause it does not cover, and say which clause that was.
    - Use `compare-runs.py` (see `debugtests/TOOLS.md`) for A vs B per airframe.
    - Use `product-scorecard.py` with `--arm 1 --base <RUN> --base-arm 0 --base-card <same card>`
      for arm B against arm A.
@@ -36,11 +41,16 @@ FAILS, however good its error number is.
    - one batch-index row in `debugtests/CAPTURES-DB.md`;
    - update the backlog item's status in `LAW-CHARACTERIZATION.md` §7.
    - Never mint a new findings doc.
-4. **Write back to `pipeline/queue.json`**, that row only:
+   - Write each doc whole to a temp file and `os.replace` it (`from qedit import write_atomic`,
+     with `pipeline/` on `sys.path`). Never open the real path for writing before the content is ready.
+4. **Write back to `pipeline/queue.json`**, that row only, with
+   `python pipeline/qedit.py <id> '{"verdict": "...", "status": "analysed"}'` (or `@patch.json`).
+   It locks, writes atomically and stages only that row. Never edit queue.json by hand, and never
+   `git add pipeline/queue.json` afterwards: that would stage other actors' unstaged edits.
    - `verdict`: two to four plain sentences: pass/fail/provisional, the numbers, the stability
      check;
    - `status`: `analysed`.
-5. **Commit only the paths you touched** (`git add <paths>`, never `-A`), then push to the current
+5. **Commit only the paths you touched** (`git add <docs>`, never `-A`; queue.json is already staged), then push to the current
    branch. Never touch `main`.
 6. **Return to the dispatcher** in under 15 lines:
    - the verdict;

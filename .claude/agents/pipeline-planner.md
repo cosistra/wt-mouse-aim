@@ -29,6 +29,9 @@ is.
    - an OPEN ledger question a batch can close.
    - Skip anything already proposed, approved or running.
 3. **Make each one concrete.** Fill every field, using the existing rows as the template:
+   - write each row with `python pipeline/qedit.py B<n> @row.json --new`, and re-rank existing
+     proposed rows with `python pipeline/qedit.py <id> '{"rank": <n>}'`. It locks, writes atomically and
+     stages only that row. Never edit queue.json by hand;
    - `id`: next `B<n>`;
    - `status: proposed`;
    - `queue`, `timeScale`: 3, or 2 if any card has more than 10 lanes;
@@ -50,7 +53,7 @@ is.
    If a proposal needs a NEW lever (law code), do not write it. Write the proposal with
    `"needsLever": "<what it would change, and why it is one-law>"`. The main session builds it
    after the maintainer approves.
-4. **Commit only your paths** (`git add pipeline/queue.json cards/<new>.json`, never `-A`), then push to
+4. **Commit only your paths** (`git add cards/<new>.json`, never `-A`; qedit already staged the rows), then push to
    the current branch. Never touch `main`.
 5. **Return in under 15 lines:** the proposed rows by rank, one line each (id, question, cost,
    why now).
