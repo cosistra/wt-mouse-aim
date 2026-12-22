@@ -172,3 +172,8 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   bank, climbs 1.94 deg; Darkreach 5.1 s, 1.38 deg; fast rollers ~0): the pitch pull arrives before the bank. B29
   (no code, same 4.5 deg/s turn at 250 m/s where EW1 rolls fast) approved and flying; it gates the RollEffNorm lever
   rows B30/B31, which stay proposed.
+- 03:04 B29/R83 analysed: VOID (control (a): 3 fast jets entered 266-278 m/s) but the two keys that matter
+  held entry and show the REFUTED shape (L38): EW1 rolls fast at 250 m/s (t80 1.8 s) and still climbs 1.4 deg;
+  Darkreach rolls 2x faster and climbs MORE (2.44 deg). The climb is pull-driven: the pull that closes the azimuth
+  lag built during the roll arrives before the bank can make it horizontal (EW1 2.58 g v ~2.0 steady). RollEffNorm
+  is the wrong lever: B30/B31 NOT approved (left proposed; rejecting is the maintainer's status). §7 #84 added.
