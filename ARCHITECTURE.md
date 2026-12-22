@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.0.9 -->
+<!-- ARCH-VERSION: 1.0.10 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -571,11 +571,13 @@ and also asserts those three source properties, none of which fails to compile
   P-only loop must hold to fly a sweeping marker. Was gated by `Cfg.MarkerRateFeedForward`; that A/B
   was spent (R39-D) and the knob deleted 2026-12-21, so the term is unconditional.
 
-- **Do not "restore" it from the R39 null.** (b) `Cfg.IntegralStallGate` — `_iPitch`/`_iYaw` wound
+- **Do not "restore" it from the R39 null.** (b) `Cfg.IntegralStallGate` (**default OFF since v1.0.10**: R91/`LAW-LEDGER.md`
+  L46 — on the drift card's long below-nose legs it winds a push it carries into the climb: reversal overshoot on 7 keys,
+  ~half the up-leg bank rocking) — `_iPitch`/`_iYaw` wound
   on `fineBlend`, i.e. on error **magnitude**, so the anti-residual term was identically zero at
   `off > FineAngle` (R21: ±0.001 against a 0.12 cap for a whole 30 s turn).
 
-- Two independent checkboxes, both default ON: (a) `Cfg.BelowAlignSuppress` — the v0.67
+- Two independent checkboxes, both default ON until v1.0.10 (`IntegralStallGate` is OFF since, see above): (a) `Cfg.BelowAlignSuppress` — the v0.67
   `belowSuppress` keyed on **body-frame** belowness, so the aircraft's own roll erased it (at 90° of
   bank a straight-down target reads abeam), and its `(1 − lateralHold)` factor gated it on the very
   azimuth error roll-to-align creates (51% of the suppression removed, on 88% of ticks).

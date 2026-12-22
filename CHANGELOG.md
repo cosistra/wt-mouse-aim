@@ -3,6 +3,14 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.0.10 (unreleased) — less overshoot when a long descent turns into a climb
+
+- **`IntegralStallGate` is OFF by default** (ON since v0.83). It was measured A/B on fixed-wing for the first time
+  (R91, `LAW-LEDGER.md` L46): on a long below-nose leg it cuts the standing error by 5–21 %, but it winds up a nose-down
+  push and carries it into the next climb — the overshoot at the reversal grows on 7 of 10 airframes (CAS1 0.63 → 2.15°)
+  and it accounts for about half of the bank rocking on the climbing legs (Fighter1 2.9 → 5.1°). It only acts on that
+  kind of manoeuvre. Maintainer decision, 2026-12-22.
+
 ## 1.0.9 (unreleased) — the pitch feed-forward is off again
 
 - **`PitchRateFeedForward` is back OFF by default** (it was ON in 1.0.8, never released). On the oblique drift card,
