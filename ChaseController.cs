@@ -2521,7 +2521,9 @@ namespace NuclearOptionMouseAim
                 if (u.y <= 0f) return 0f; // inverted, it would pull at the ground
                 float cosT = Mathf.Cos(Mathf.Min(Mathf.Abs(bank), Mathf.Abs(_tBankSlewed)) * Mathf.Deg2Rad);
                 cosT = Mathf.Max(cosT, 1f / Mathf.Max(1f, _fbwGLimit));
-                return (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G)
+                // Gone by 1 deg above the target: over one drifting down it held the nose a constant 0.5 to 0.8 deg high (R127
+                // COIN, trainer and Darkreach drift legs, L70).
+                return (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G) * Mathf.Clamp01(1f + ey * Mathf.Rad2Deg)
                      + 0.5f * kVert * Mathf.Min(0f, eyPred) * Mathf.Cos(bank * Mathf.Deg2Rad); // less of it for a target sinking away
             }
         }
