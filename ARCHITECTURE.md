@@ -275,6 +275,7 @@ sweeps never clamp at the desktop edge. `lockState = None` during capture is ess
 let Unity warp the cursor too and zero our own delta. **Focused only (v1.0.7):** `SetCursorPos` moves the OS pointer whether or not the game has focus, so
 `flyHidden` (and with it both capture regimes) requires `Application.isFocused` — an alt-tabbed game
 that keeps updating must not pin the desktop pointer. The game's `CursorManager` uses the same rule.
+`CursorRefreshPatch` keeps the game from re-locking the cursor under us while RMB is held.
 
 **Writers of the aim vector** (there are only three, deliberately): the mouse nudge above; the cone
 clamp; and `SetAimForward`, which the chase calls during manual flight so that releasing the stick
@@ -667,13 +668,14 @@ and also asserts those three source properties, none of which fails to compile
   Apply's own `bankTR` and `ly = g·cos(pitch) + V·1.3·elevErr` (led 0.35 s, rate capped at 0.7 `_omegaMaxNow`), so the target stays finite
   through zero lift and a push is flown wings-level. The climb part of `ly` gives way to the turn as the AoA gate
   (`_aoaRoomNow`) cuts the pull, only for a mostly sideways error (L57). *Turning through 90°* (L58): as `|lx|` grows from 0.3 g to 0.6 g and
-  `ly` is under 0.6 g, the bank becomes simply `atan2(lx, ly)` (to 135°), continuous with the upright case, instead of a mode jump. Under 8° of
+  `ly` is under 0.6 g, the bank becomes simply `atan2(lx, ly)` (to 135°), continuous with the upright case, instead of a mode jump. *Mostly below* (`_lvSteep`, L59): once `−ly`
+  exceeds `|lx|` (back under 0.4×) that blend is off and the latch below decides once, or the bank target flips ±135° each time the nose crosses the target's heading. Under 8° of
   error (fully under 3°) the vertical error moves the bank at 0.3× the rate and the roll gain drops to 0.56×, or slow rollers rock at 0.35 Hz.
   *Over:* body-up goes onto `L` through any bank and the P term pulls. It enters `_lvOver` when `ly` is under 0.6 g and either
   the demand is mostly sideways or (with `L` also under 0.6 g upward) the time to close is under 0.7× the push's; it
   leaves when `L` points up and either `ly` does too or the demand is no longer sideways, so no demand is left with
   neither mode. `_lvOn` also makes `_pitchEff` relax toward 1 while its measuring gate is closed. The times use `_rollAuth`, the measured roll rate per stick. The turn's own pitch rate
-  `g(n − 1/n)/V`, sized off the smaller of flown and wanted bank (L55), faded by `ly/g` and by `_alphaSchedFilt`, less half the wanted sink rate, goes in as `ffP`; past 0.6 g of turn demand it only acts near the target. The push is capped at `LiftVectorPushG`. The roll servo uses the
+  `g(n − 1/n)/V`, sized off the smaller of flown and wanted bank (L55), faded by `ly/g` and by `_alphaSchedFilt`, less half the wanted sink rate, goes in as `ffP`; past 0.6 g of turn demand it only acts near the target. The push is capped at `LiftVectorPushG`, and over 60–90° of error it is scaled by the cosine of the roll error (L59). The roll servo uses the
   `LiftVector` error with 3× `RollDamping` and the gain scaled by `2.5/_rollAuth` (0.4–2); `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Everything
   after (AoA gates, recovery, output slew, manual override) is shared. Recorder: `bWt` = `_lvOver`, `tBankE` = its target.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
@@ -2236,7 +2238,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `chase` | `ChaseController.cs` | `ChaseController` | the instructor: marker → stick. **One instance per aircraft** (`For(ac)`/`Forget`); holds the control law, the probes, and the A/B arm seam — full detail: [L1.3](#chase--instance-model-seams-and-the-ab-arm) |
 | `seam` | `ChaseController.cs` | `PilotPlayerStatePatch` | Harmony prefix/postfix on `PilotPlayerState.PlayerAxisControls` |
 | `seam_thr` | `ChaseController.cs` | `PilotThrottlePatch` | Harmony prefix on `PilotPlayerState.PlayerThrottleAxis1Controls` (**Update**, not FixedUpdate). Skips native while a card plays, so the pilot's throttle/customAxis1 axes never reach `ControlInputs` — the game's airbrake reads `throttle == 0` every rendered frame, so owning throttle on the fixed step alone left it half-open |
-| `campatch` | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch` | view follows the marker in cockpit + orbit |
+| `campatch` | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch` | view follows the marker in cockpit + orbit |
 | `telem` | `Recording.cs` | `ManeuverRecorder`, `AnomalyLog` | the instrumentation sinks: the CSV recorder and the anomaly log — full detail: [L1.5](#telem--the-csv-contract-column-by-column) |
 | `scenario` | `ScenarioPlayer.cs` | `ScenarioPlayer` | test-card playback + card recording. **One instance per aircraft since v0.86**; owns the safe-teleport primitive, card config, and the A/B arm schedule — full detail: [L1.6](#scenario--playback-placement-cards-and-arms) |
 | `drone` | `TestDrone.cs` | `TestDrone`, `Drone` | uncrewed aircraft: spawn · fly · despawn, N at once on a staggered launch and a lane ring — full detail: [L1.6](#drone--spawn-lanes-and-the-entry-gates) |
@@ -2282,6 +2284,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `HeloControlsFilter.heloFlyByWire` | read via `Traverse` (private nested) | `chase` helo probe |
 | ~~`RelaxedStabilityController`~~ | **gone in NO 0.35** — probe removed v1.0.6 | — |
 | `TiltWingController`, `SwivelDuctSystem`, `CompoundHeloController` | `GetComponentInChildren` | `chase` archetype fingerprint |
+| `CursorManager.Refresh` | **patched** (prefix): skipped while we read the mouse and no menu flag is up; NO 0.35 re-locks the cursor on every call and `CameraOrbitState.Inputs` calls it each frame RMB is held | `campatch` |
 | `CursorManager.visible` | read **and written** via reflection | `aim_rig` cache resync |
 | `Aircraft`, `GameManager`, `CameraStateManager`, `Rewired`, `DynamicMap`, `RadialMenuMain`, `NuclearOption.UI.LeaderboardMenu`, `TargetCalc`, `PlayerSettings` | public API | various |
 

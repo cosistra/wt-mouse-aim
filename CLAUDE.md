@@ -90,7 +90,7 @@ duplicating it here; that file is kept honest by `debugtests/check-architecture.
 | `ScenarioPlayer.cs` | `ScenarioPlayer` | test-card playback + card recording; owns the **safe-teleport primitive**, the per-card config pins and the A/B arm schedule. One instance per aircraft | [L1.6 `scenario`](ARCHITECTURE.md#scenario--playback-placement-cards-and-arms) |
 | `TestDrone.cs` | `TestDrone`, `Drone`, `TestDronePatch`, `DronePhysicsLodPatch` | the uncrewed harness: spawn · fly · despawn, N lanes at once on a ring, plus the pre-spawn entry gates | [L1.6 `drone`](ARCHITECTURE.md#drone--spawn-lanes-and-the-entry-gates) |
 | `PlayerSpawn.cs` | `PlayerSpawn` | the sandbox: one key puts the **operator** airborne to hand-fly the law with no mission built | [L1.6 `sandbox`](ARCHITECTURE.md#sandbox--hand-flying-the-law) |
-| `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch` | the view follows the marker, in cockpit and orbit | [L1.4 `campatch`](ARCHITECTURE.md#l14--campatch-camera-follow) |
+| `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch` | the view follows the marker, in cockpit and orbit | [L1.4 `campatch`](ARCHITECTURE.md#l14--campatch-camera-follow) |
 
 **Before touching aircraft placement**, read the `MoveAssembly`
 [graveyard](ARCHITECTURE.md#v0972--moveassembly-is-a-rigid-transform-and-nothing-else-the-graveyard):
@@ -170,6 +170,7 @@ row you need, not the file. The three you will want first:
 python debugtests/check-card.py cards/*.json     # BEFORE flying — the cheapest check in the repo
 python debugtests/analyze-wobble.py --digest <rec.csv>   # what happened in one capture
 python debugtests/scorecard.py <rec.csv>         # per-segment metrics
+python debugtests/sim/moves.py                   # offline: does a LiftVectorLaw change still rock on the fitted airframes?
 ```
 
 > **Read a capture with `--digest` first and only open raw rows for a segment it flags.** Feeding raw

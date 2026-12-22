@@ -97,6 +97,7 @@ namespace NuclearOptionMouseAim
             harmony.PatchAll(typeof(CockpitCameraPatch));
             harmony.PatchAll(typeof(CameraOrbitPatch));
             harmony.PatchAll(typeof(CameraSwitchStatePatch));
+            harmony.PatchAll(typeof(CursorRefreshPatch));
             // The drone seam is patched UNCONDITIONALLY, even with Drone/DroneEnabled off: the flag is
             // live-tunable from F1, so a conditional patch would need a restart to take effect. The
             // postfix costs one integer compare per aircraft per fixed step while no drone is alive.

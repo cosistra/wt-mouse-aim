@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Flies the moves that have rocked real aircraft on the ten fitted airframes. Exit 1 if the law under test rocks again.
+
+    python debugtests/sim/moves.py [LAW ...] [-j 8]     # LAW as in battery.py; default: lift. Use -j 1 while the game runs.
+    python debugtests/sim/moves.py shipped lift:steep=0,wide=0 lift
+
+  drift  a target sliding away in six directions (R104, R106, LAW-LEDGER L57/L58)
+  steep  a still target far below and a few degrees to the side (hand-flown R108, L59)
+  hand   the maintainer's own marker, from cards/hand-*.json
+Each is flown with 0 and 100 ms of extra stick lag: the fitted planes rock like the real ones only with the lag. The sim can
+REJECT a build. It cannot pass one: past stall and sideslip it was never fitted, and a drone batch or a hand flight decides.
+"""
+import argparse, json, os, sys
+from collections import deque
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import battery as B
+from plantsim import *
+import stall
+
+CARDS = os.path.join(HERE, "..", "..", "cards")
+LIMIT = {"drift": 0, "steep": 45}       # rocking legs of 360; bank reversals of 40 deg or more in 80 moves (R108 build: 116)
+
+
+def fly(law, P, V, marker, T, lag, start=(0., 0.), settle=180, until=None):
+    """(bank unwrapped, off, stick) per tick, or None when the plane departs."""
+    S = Plant(P, V, *start, 0.); L = Loop(S, law); q = deque([(0., 0., 0.)] * lag); real = S.step
+    S.step = lambda stick, dt=DT: (q.append(stick), real(q.popleft(), dt))
+    bank, off, pit, hit = [], [], [], None
+    try:
+        S._constV = True
+        for _ in range(settle): L.step(dirv(*start))
+        S._constV = False
+        for i in range(int(T * 60)):
+            a = dirv(*marker(i / 60)); L.step(a); x = math.atan2(-S.r[1], S.u[1]) * R2D
+            bank.append(bank[-1] + dang(bank[-1], x) if bank else x); off.append(angle(S.f, a)); pit.append(L.oP)
+            if off[-1] != off[-1] or abs(S.aoa) > 60: return None    # departed
+            if until and hit is None and i > 30 and off[-1] < until: hit = i
+            if hit and i > hit + 120: break
+    except ZeroDivisionError:
+        return None
+    return bank, off, pit
+
+
+def reversals(v, lim):
+    d, hi, lo, n = 0, v[0], v[0], 0
+    for x in v:
+        if d >= 0:
+            hi = max(hi, x)
+            if hi - x >= lim: n += 1; d = -1; lo = x
+        if d <= 0:
+            lo = min(lo, x)
+            if x - lo >= lim: n += 1; d = 1; hi = x
+    return max(0, n - 1)
+
+
+def card_marker(card):
+    segs, t = [], 0.
+    for s in card["segments"]: segs.append((t, s)); t += s["dur"]
+    def m(x):
+        t0, s = next((q for q in reversed(segs) if q[0] <= x), segs[0])
+        if "trackAz" not in s: return s["az"], s["el"]
+        k = min(int((x - t0) / card["step"]), len(s["trackAz"]) - 1); return s["trackAz"][k], s["trackEl"][k]
+    return m, t
+
+
+def job(a):
+    suite, spec, p, c = a; P = B.PARAMS[p]; law = B.make(spec)
+    if suite == "drift":
+        (k, el), (dx, dy), lag = c; el = el if dy < 0 else -el
+        r = fly(law, P, k * P["Vc"], lambda t: (dx * t, el + dy * t), 16, lag, (0., el))
+        if r is None: return a, None
+        rows = [dict(t=i / 60) for i in range(len(r[0]))]
+        return a, int(sum(z[0] for z in stall.oscillation(rows[::3], r[0][::3])) > 1 or reversals(r[0][240:], 15.) > 1), sum(r[1]) / len(r[1])
+    if suite == "steep":
+        (k, lag), (az, el) = c
+        r = fly(law, P, k * P["Vc"], lambda t: (az * min(1, t / .3), el * min(1, t / .3)), 16, lag, settle=120, until=3.)
+        if r is None: return a, None
+        return a, reversals(r[0], 40.), next((i / 60 for i, o in enumerate(r[1]) if i > 30 and o < 3), 16.)
+    card = json.load(open(os.path.join(CARDS, c[0] + ".json"), encoding="utf-8")); m, T = card_marker(card)
+    r = fly(law, P, card["startSpeedCorner"] * P["Vc"], m, T, c[1], settle=0)
+    return (a, None) if r is None else (a, reversals(r[0], 40.), sum(r[1]) / len(r[1]))
+
+
+CASES = {
+    "drift": [(s, d, n) for s in ((.95, 0), (1.1, 0), (1.4, 25)) for d in ((2.5, -2.5), (1.5, -2.5), (-2.5, -1.25), (4, -1), (.5, -2.5), (2.5, 2.5)) for n in (0, 6)],
+    "steep": [(s, m) for s in ((1., 6), (1.4, 0)) for m in ((7, -62), (-2, -35), (12, -40), (4, -20))],
+    "hand": [(c, n) for c in ("hand-steep", "hand-down", "hand-down2", "hand-track") for n in (0, 6)],
+}
+UNIT = {"drift": ("rocking legs", "mean deg off"), "steep": ("bank reversals", "mean s to 3 deg"), "hand": ("bank reversals", "mean deg off")}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("law", nargs="*", default=["lift"]); ap.add_argument("-j", type=int, default=8); a = ap.parse_args()
+    J = [(s, l, p, c) for l in a.law for s in CASES for p in sorted(B.PARAMS) for c in CASES[s]]
+    if a.j > 1:
+        from multiprocessing import Pool
+        with Pool(a.j) as q: R = q.map(job, J, chunksize=4)
+    else: R = [job(j) for j in J]
+    fails = 0
+    for l in a.law:
+        for s in CASES:
+            v = [r for r in R if r[0][:2] == (s, l)]; ok = [r for r in v if r[1] is not None]; n = sum(r[1] for r in ok); by = {}
+            for r in ok: by[r[0][2]] = by.get(r[0][2], 0) + r[1]
+            over = s in LIMIT and n > LIMIT[s]; fails += over and l == a.law[-1]
+            print("%-24s %-5s %s %d of %d flights, %s %.2f%s%s | %s" % (l, s, UNIT[s][0], n, len(v), UNIT[s][1], sum(r[2] for r in ok) / len(ok),
+                  "  OVER THE LIMIT %d" % LIMIT[s] if over else "", "  LOST " + ",".join("%s %s" % (r[0][2], r[0][3]) for r in v if r[1] is None) if len(ok) < len(v) else "",
+                  " ".join("%s:%d" % (p[:9], k) for p, k in by.items() if k)))
+    return int(fails > 0)
+
+
+if __name__ == "__main__": sys.exit(main())

@@ -226,7 +226,7 @@ namespace NuclearOptionMouseAim
         // _aimAzAcId guards the shared _prevAim sample against an aircraft change (see the compute block).
         // LiftVectorLaw (#82): the roll-over latch, time since it last changed (s), the held roll direction
         // through the ±180 wrap, and the measured roll response (rad/s per unit of roll stick).
-        private bool  _lvOver, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
+        private bool  _lvOver, _lvSteep, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
         private float _lvT = 9f, _lvSign, _rollAuth = 2f;
         private float _omegaMaxNow;      // rad/s: Apply's achievable-turn cap, after the AoA-margin cut
         private float _aoaRoomNow = 1f;  // that cut itself: 1 = full pull available, 0 = at the alpha ceiling
@@ -711,7 +711,7 @@ namespace NuclearOptionMouseAim
                 _headingRateFilt = 0f; _tBankSlewed = 0f; // fresh heading-rate lead (v0.51) + bank-target slew (v0.54)
                 _eAlignSlew = 0f; // v0.61: clear cross-engagement carry (was a persistent static → stale seed on re-engage)
                 _phiRateFilt = 0f; _prevPhiValid = false; // v0.85: no bearing-rate lead across the engage gap
-                _lvOver = false; _lvT = 9f; _lvSign = 0f; _rollAuth = 2f; // fresh lift-vector mode (#82)
+                _lvOver = _lvSteep = false; _lvT = 9f; _lvSign = 0f; _rollAuth = 2f; // fresh lift-vector mode (#82)
                 _alphaSchedFilt = 1f; // fresh AoA-utilization demand schedule (v0.59)
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
@@ -2006,7 +2006,7 @@ namespace NuclearOptionMouseAim
             bool lift = !_collective && _rpsRefNow > 1e-3f && vMag > 1f && !float.IsInfinity(_omegaMaxNow)
                         && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive) && Arm(Cfg.LiftVectorLaw);
             _lvOn = lift;
-            if (!lift) { _lvOver = false; _lvT = 9f; _lvSign = 0f; }
+            if (!lift) { _lvOver = _lvSteep = false; _lvT = 9f; _lvSign = 0f; }
             else assist = 0f; // no coordinating pull and no yaw fade: the lift vector owns the turn
 
             // PITCH — identical to Legacy.
@@ -2165,6 +2165,11 @@ namespace NuclearOptionMouseAim
                 lvTurn *= _alphaSchedFilt;        // near the alpha limit a full 72 deg turn cannot be flown: it pumped the stick
                 ffP = -lvTurn / _rpsRefNow;       // the pitch rate the flown turn itself needs (the B50 term)
                 pRateRel = pitchRate - lvTurn;
+                // Target far off to the side or behind: "below the nose" is only the bank of the moment, gone once the roll is done.
+                // Pushing at it meanwhile took a hand-flown turn to -14 deg AoA (R108 recording 19, L59).
+                if (pErrTerm > 0f)
+                    pErrTerm *= Mathf.Lerp(1f, Mathf.Clamp01(Mathf.Cos(lvRollErr * Mathf.Deg2Rad)),
+                        Mathf.Clamp01((Mathf.Acos(Mathf.Clamp(local.z, -1f, 1f)) * Mathf.Rad2Deg - 60f) / 30f));
             }
             else if (!_collective && _rpsRefNow > 1e-3f && Arm(Cfg.PitchRateFeedForward))
             {
@@ -2448,6 +2453,11 @@ namespace NuclearOptionMouseAim
             // That runs through 90 deg without a step and equals bankUp where ly = minLift; holding the shallow side and then
             // jumping is what wallowed in R106 (L58). With little sideways demand the push / roll-over choice above stands.
             float turning = Mathf.Clamp01((Mathf.Abs(lx) - 0.3f * G) / (minLift - 0.3f * G));
+            // Mostly below: the latched choice decides, once. A few degrees to the side already ask for a full-rate turn, so the
+            // direction of (lx, ly) flipped between +135 and -135 deg each time the nose crossed the target's heading, and the
+            // stick alternated push and pull (hand-flown R108 recordings 9 and 15, L59).
+            _lvSteep = -ly > (_lvSteep ? 0.4f : 1f) * Mathf.Abs(lx);
+            if (_lvSteep) turning = 0f;
             if (turning > 0f && ly < minLift)
             {
                 float shallow = Mathf.Atan(lx * Mathf.Max(0f, ly) / (minLift * minLift)) * Mathf.Rad2Deg;

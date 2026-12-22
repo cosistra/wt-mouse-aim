@@ -5,6 +5,10 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.0.14 (unreleased) — lever: one lift vector instead of competing channels (default OFF)
 
+- **Fix: 3rd-person free-look with the right mouse button on Nuclear Option 0.35** (player report). The game now re-locks the
+  cursor on every frame RMB is held, which zeroed the mouse movement the mod's camera reads. The mod skips that refresh while
+  it is reading the mouse and no menu is open. The "Free Look" key was not affected.
+
 - **New A/B lever `Control/LiftVectorLaw`, default OFF (law unchanged).** Replaces the bank target, coordinating pull,
   below-nose suppressor and roll-to-align blend with one wanted lift vector, `L = V·w + g·up`. Roll puts body-up on `L`;
   below the nose it pushes wings-level or rolls over and pulls, whichever is faster by a live time-to-close estimate.
@@ -23,6 +27,9 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 - Fourth pass, after B54/B55 (L58): in a real turn the bank target runs smoothly through 90° instead of being held shallow and
   then jumping (slow wallow on `Fighter1` and `COIN` behind a target drifting down and sideways); near the target bank and roll
   react more gently (`Darkreach` rocked at 0.35 Hz); the turn's pull gives way to a target sinking away.
+- Fifth pass, after the maintainer's own flight (R108, L59): with the target mostly below, the law chooses between pushing and
+  rolling over once and keeps to it, instead of swinging the bank between +135° and -135°; with the target far to the side or
+  behind it no longer pushes nose-down while it is still rolling toward it.
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
 - Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
   and `ffP` carries the turn's own pitch rate. No new columns.

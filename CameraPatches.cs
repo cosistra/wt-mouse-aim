@@ -359,6 +359,17 @@ namespace NuclearOptionMouseAim
     }
 
     // ---------------------------------------------------------------------------------------------
+    // CameraOrbitState.Inputs calls CursorManager.Refresh() every frame the right mouse button is held. Since
+    // NO 0.35 that re-locks the cursor every time (0.34 only did it when visibility changed), and a locked cursor sits at the
+    // window centre, so AimRig's Win32 delta read zero and 3rd-person RMB free-look was dead. While we read the
+    // mouse and no menu flag is up, there is nothing for the game to refresh; a menu opening still gets through.
+    [HarmonyPatch(typeof(CursorManager), "Refresh")]
+    internal static class CursorRefreshPatch
+    {
+        private static bool Prefix() => !AimRig.Captured || CursorManager.GetFlags() != CursorFlags.None;
+    }
+
+    // ---------------------------------------------------------------------------------------------
     // Diagnostic: log every native camera-state transition (Center button -> chase, death -> free,
     // look-at switches, etc.) so a "camera suddenly reframed" report can be attributed to a native
     // state switch vs our orbit math. cameraMode is updated inside EnterState, so the postfix sees

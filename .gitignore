@@ -30,6 +30,7 @@ plans/
 # check-architecture.py (release gate + Stop hook), analyze-wobble.py, scorecard.py and the rest.
 # (replay-pitcheff.py used to be named here; deleted in v0.96 — pEff is a CSV column now.)
 debugtests/*/
+!debugtests/sim/
 debugtests/*.csv
 __pycache__/
 
