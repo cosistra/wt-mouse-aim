@@ -245,3 +245,7 @@ default-OFF levers). Branch v0.96-harness, pushed. DLLs + what each is: `dll-his
   under the overnight delegation in pipeline/OVERNIGHT.md (stop at 07:00 local 2026-12-22)`.
 - Analyst prompts must carry the queue.json blob-from-HEAD rule and "never open a doc for writing before its content
   is ready" (LAW-LEDGER.md was truncated to 0 bytes once tonight).
+- 04:16 B40/R90 analysed: v3 keeps v2's banked-track lag removal (L45; tail body-vertical 0.71-1.46 -> ~0 on
+  8/8, azErr x0.16-0.28) and enters Darkreach's turn more gently (-0.16 v v2's -0.40 deg); FAIL as written on one cell
+  (EW1 sd(outP) x1.153, under half a print step, on arm A's own 2 Hz line). Not shipped: the drift card (L44) decides.
+  Waiting on B41 analysis and B42.
