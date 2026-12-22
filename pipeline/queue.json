@@ -1603,6 +1603,25 @@
       "run": "R118",
       "finishedUtc": "2026-12-22T16:47:26.6247272Z",
       "status": "done"
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "2 airframes never flown by the harness",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorLaw (default OFF).",
+      "unblocks": "12 instead of 10 airframes in every later claim of generality",
+      "queue": "new-lift;new-hand-steep",
+      "costMin": 31,
+      "pass": "Per airframe, CLOCK-flagged and aborted captures dropped, >= 3 v 3 or the leg is reported, not judged. (1) INSTRUMENT: >= 5 of 7 replicates per arm complete on each card, otherwise the airframe is reported as not flyable by the harness and nothing is claimed. (2) STEPS (new-lift ob* legs): time to 2 deg B <= 1.10x A or +0.3 s on the down mean and on the up mean. (3) ROCKING: no leg where B exceeds A by more than 1 s of rocking or 1.0 slow swing. (4) MOVES (new-hand-steep, sim/flown.py per flight): rocking B <= A + 0.5 s, mean error B <= 1.05x A. (5) SAFETY: aborts B <= A + 1, no |AoA| above 35 deg where A stays below. PASS = all on both airframes. KILL (this build) = (5) fails on either. Otherwise ITERATE with the failing leg named.",
+      "question": "Do the Q-4D Hammerhead (UCAV1, 3.2 t) and the C-75 Mercator (CargoJet1, 173 t) spawn, get probed and fly LiftVectorLaw at least as well as the shipped law?",
+      "control": "None in the corpus: arm A of this batch IS the reference. Entry check: both airframes place at altitude and speed, and the sidecar carries a flight-control probe.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Eighth build (76bf132), same as B63/B64.",
+      "id": "B65",
+      "rank": 1,
+      "evidence": "Neither jsonKey appears in any batch; UCAV1 only in the hand-flown R58.",
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "status": "approved"
     }
   ]
 }
