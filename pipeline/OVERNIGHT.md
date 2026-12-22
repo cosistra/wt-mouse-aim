@@ -148,3 +148,11 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   excludes; worst frame ~0.55 s), all captures in, 0 exceptions. The runner stopped on its two-non-ok rule. Not a
   retry: analysts check the flagged recs are unscored; runner restarted for B27, which had not flown. Darkreach R81
   rec 70 damage abort noted for the analyst.
+- 02:39 B28/R81 analysed: FAIL as written (L35) on the new default at corner, 4.5 deg/s track. Gain is large
+  (tail lag 1.08-3.90 deg -> ~0 on 9/10, Darkreach x0.47; no wobble, no added crossings, sd(outP) down). Misses:
+  (4) EW1 roll-in over-pull -0.68..-0.80 deg on 4/4 (bar 0.5; one dip at ~3.3 s, recovered by 4.9 s); (5) Darkreach
+  AoA up-gate lit 100% v 93-95% (PROVISIONAL, n 2; partly the speed drift). Darkreach roll-in itself passed.
+  DEFAULT KEPT ON: the overnight rules authorise a flip on a pass, not a revert on a do-no-harm miss; this is a
+  MAINTAINER DECISION (one sub-degree roll-in dip on EW1 v a 10/10 lag cut). Candidate lever: a roll-in ramp on the
+  feed-forward keyed to achieved v commanded bank. The ledger file was briefly truncated by a concurrent writer and
+  restored from HEAD by the analyst; checked intact (L35, L36 present).
