@@ -224,3 +224,8 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   the one-quantum floor, none past it). Step gate cleared; waiting on B37 (drift card) and B40 (track).
 - 04:12 B40/R90 (v3 track, 2x) and B41/R91 (IntegralStallGate A/B, drift card) both flew clean. Analysts on
   B37, B40, B41. Maintainer came online ~04:10 and got the summary.
+- 04:13 B37/R88 analysed: FF v3 FAIL on the drift card (L44, PROVISIONAL n): identical to v2 (x1.00/x1.00 v
+  R86 arm B); Fighter1 obUR bank rocking 5.2 -> 8.1 deg, share 0.12 -> 0.64. My live-up-axis mechanism is REFUTED (that
+  path was ~0.2 deg/s against the 2.5 deg/s fed forward). The feed-forward stays OFF in any form. Discriminator B42
+  approved and flying (no new code): the drift card with PitchTrueIntegral on the arm — if cutting the standing up-leg
+  lag by any means grows the rocking, the problem is the roll/azimuth loop near the cone, not the feed-forward.
