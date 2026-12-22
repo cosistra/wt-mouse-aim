@@ -141,3 +141,6 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   parked. MAINTAINER DECISION: are +1-2 roll-out crossings acceptable for a ~2x faster below-nose close? If yes, it is a
   re-registered row, not a reinterpretation. Next technical step: decompose the roll-out doublet from rows (outR, bWt,
   targetBank, rollRate). Also: elDn inherits the diagonals' altitude on this card (leg-order confound).
+- 02:23 Planner restocked with three do-no-harm checks of the v1.0.8 default, no code: B26 (track at 0.80x
+  corner), B28 (4.5 deg/s track at corner, 10 airframes), B27 (28 deg steps below corner; also re-checks R68).
+  All approved; runner flying B26 -> B28 -> B27.
