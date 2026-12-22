@@ -1243,6 +1243,44 @@
       "rank": 3,
       "approvedBy": "maintainer, in chat 2026-12-22 (agreed to the dispatcher list after hand-flying R100); lever merged in v1.0.13 (b46ca79)",
       "verdict": "FAIL, PROVISIONAL (Darkreach drift arm A n 2; the misses are not marginal). Controls and exposure pass on all three cards. The term does remove the steady-turn lag: body-vertical 0.71-1.90 -> 0.00-0.05 deg on 17 of 18 key-cards, Darkreach corner 3.89 -> 1.51 (x0.39), tail |azErr| x0.09-0.44. Cost: roll-in climb misses on 10/10 keys (+0.17-0.67 deg); drift down legs harmed on 7/10 keys (COIN obDL 1.3 -> 8.0 deg, CAS1 x2.2) because it pulls whenever banked, target below or not; Fighter1 obUR rocking 3.2 -> 5.8 deg misses, Multirole1 obUL 5.1 -> 4.5 passes. Stability cells 0 (r25, but peak AoA up > 10 % on EW1 and VTOLTrainer1), 2 (r45c, EW1), 122 (drift); near 80 deg bank the 1/cos(bank) term spikes to -0.9 stick on the three fast jets. No battery, default stays OFF; a reuse must gate it on the target being on the lift side, bound it at high bank and phase it in on the roll-in (LAW-LEDGER L55)."
+    },
+    {
+      "id": "B51",
+      "status": "approved",
+      "queue": "e17-lift-28;e17-lift-r45c;e17-lift-dw",
+      "timeScale": 3,
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Hand-flown R100 (Fighter1, shipped law) parked ~10 deg above a target below the nose at ~35 deg bank with push +0.22 v coordinating pull 0.20; LAW-LEDGER L53 (R98/B48) showed removing the pull alone only moves the balance point. Independent review 2026-12-22 recommended one lift-vector reference. First flight of Control/LiftVectorLaw (v1.0.14, default OFF, OFF bit-identical). Cards: e17-lift-28 = e15-coord-lift-28 geometry, e17-lift-r45c = e16-turn-ff-r45c geometry, e17-lift-dw = e16-turn-ff-dw geometry; new tags.",
+      "question": "Does one lift vector driving roll and pitch remove the stalled seconds on down targets across the 10 fixed-wing airframes, without slowing the up legs or starting a bank oscillation a pilot would feel?",
+      "needsLever": "Control/LiftVectorLaw (merged with the row; default OFF). Header liftVec=0/1 follows the arm; bWt=1 on arm B means rolled over and pulling.",
+      "control": "Arm A is the shipped law. (a) e17-lift-28 arm A v R98 arm A: time to 2 deg within 0.85-1.15x on >= 32 of 40 lane-legs. (b) e17-lift-r45c arm A v R98 e15-coord-lift-r45c arm A: tail body-vertical error within 0.85-1.15x or +/-0.15 deg on >= 8 of 10 keys. (c) e17-lift-dw arm A v R101 arm A: tail |elevErr| within 0.90-1.10x or +/-0.3 deg on >= 32 of 40 key-legs. A card that misses is VOID. (d) Header liftVec follows the arm ABBA, every other lever 0. (e) EXPOSURE: coordPull = 0 on every arm B row.",
+      "pass": "Per airframe, replicates 2-9, CLOCK-flagged and aborted captures dropped; PROVISIONAL below 3 v 3. Scored with debugtests/stall.py. Crossing counts and clauses.py cells are REPORTED, not vetoes: they rejected BelowSuppressClosureGate v3 (B24) over 1-2 extra roll crossings the maintainer did not notice when hand-flying it (R100). PASS needs all of: (1) STALL: fleet-total stalled seconds on the down legs of e17-lift-28 and e17-lift-dw, B <= 0.4x A. (2) RESPONSE: median time to 2 deg on down legs B <= 0.75x A on >= 7 of 10 airframes, and none above 1.10x. (3) DO NO HARM: up-leg time to 2 deg B <= 1.10x A (or +0.2 s) on every airframe; corner-track tail off B <= 1.10x A or +0.2 deg on >= 9 of 10. (4) FELT ROCKING: felt-oscillation seconds (stall.py's constants) not above arm A by more than 1 s per leg on any airframe. (5) SAFETY: no new damage aborts beyond arm A + 1, AoA peak not above the alpha ceiling where arm A stays below it. KILL (stop the lever, do not iterate on gains): stalled seconds B > 0.7x A, or (4) fails on >= 3 airframes. Anything between is ITERATE, with the failing airframes and the mechanism named. A PASS makes it a candidate for the maintainer's blind hand A/B, never a default by itself.",
+      "impact": "H",
+      "evidence": "R100 + L53 (measured mechanism); offline sim only for the new law",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "costMin": 34,
+      "unblocks": "the hand-flown replay cards and a blind hand A/B; retires BelowSuppressClosureGate and the CoordPull levers if it passes",
+      "rank": 1,
+      "approvedBy": "Claude, renewed delegation 2026-12-22"
+    },
+    {
+      "id": "B52",
+      "status": "approved",
+      "approvedBy": "Claude, renewed delegation 2026-12-22",
+      "queue": "hand-down;hand-track",
+      "timeScale": 3,
+      "backlog": "LAW-CHARACTERIZATION s7 #82, second half of B51: the maintainer's own R100 marker motion, rebuilt by debugtests/hand-card.py and replayed on 10 fixed-wing airframes.",
+      "question": "On the moves that felt anemic by hand, does LiftVectorLaw remove the stalled seconds, and does it follow the dragged marker at least as closely as the shipped law?",
+      "needsLever": "Control/LiftVectorLaw (v1.0.14, default OFF).",
+      "control": "(a) Arm A of hand-down stalls: fleet stalled share on its still-marker ob* legs >= 30% (stall.py); below that the replay does not reproduce the complaint and hand-down is VOID. (b) Header liftVec follows the arm ABBA, every other lever 0; coordPull = 0 on every arm B row. The replay copies the marker, not the pilot's reaction or bank at each snap, so no control is claimed against the hand recordings' numbers.",
+      "pass": "Per airframe, replicates 2-9, CLOCK-flagged and aborted captures dropped; PROVISIONAL below 3 v 3. (1) hand-down: fleet stalled seconds on the ob* legs B <= 0.4x A. (2) hand-track: median off over the moving legs B <= 1.05x A on >= 8 of 10 airframes. (3) Felt-oscillation seconds not above arm A by more than 1 s per leg on any airframe, both cards. (4) No damage aborts beyond arm A + 1. KILL: stalled seconds B > 0.7x A, or (3) fails on >= 3 airframes. Between: ITERATE. Small crossing counts are reported, not vetoes (the maintainer did not notice them in R100). A PASS leads to the maintainer's blind hand A/B, never a default by itself.",
+      "impact": "H",
+      "evidence": "R100 hand recordings",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (first flights of a new law)",
+      "costMin": 26,
+      "unblocks": "the blind hand A/B",
+      "rank": 2
     }
   ]
 }
