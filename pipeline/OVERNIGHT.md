@@ -163,3 +163,8 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   multiplies the whole tgtP, ffP included, by aoaGateUp after ApplyEvolvedLegacy). The (5) misses in B26 and B28
   measure the existing ceiling engaging more often, with AoA peak inside its 10% bar; not built. MAINTAINER: decide
   whether clause (5) should count a protection that engages as harm. Default kept ON.
+- 02:45 B27/R82 analysed: FAIL as written (L37) on two overshoot cells (CAS1 obDR +0.10 deg, Fighter1 obUL
+  inside R68's spread); otherwise inert on big below-corner steps; the R68 baseline holds. Dispatcher read of R81 rows
+  (L35 addendum): EW1's roll-in "over-pull" is mostly the body-vertical metric — both arms climb ~2 deg above target in
+  world elevation on the roll-in; arm A's azimuth lag masked it. FF adds ~0.2 deg. Default stays ON. Planner restocking
+  with the roll-in climb as priority 1.
