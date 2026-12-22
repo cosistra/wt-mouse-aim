@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.0.12 -->
+<!-- ARCH-VERSION: 1.0.13 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -657,6 +657,9 @@ and also asserts those three source properties, none of which fails to compile
   clamp01(1 + asin(local.y)°/1°)`: full pull with the target at or above the wing plane, none 1° below it. R96 (L52): on
   `obDL28` the pull outweighs the error's push on all five slow airframes; R95 (L51): it carries the roll-in climb. The
   recorded `coordPull` is the faded value. Header `pullLift=`.
+- **(j) `Cfg.PitchTurnFeedForward` (L51, B50, 2026-12-22 day, default OFF)** — the `else` of (g): with `cosB` =
+  `sqrt(1 − t.right.y²)` (0 when inverted) and `cosB > 1/_fbwGLimit`, `w = 9.81·(1/cosB − cosB)/vMag`, `ffP = −w/_rpsRefNow`,
+  `pRateRel = pitchRate − w`. No marker input. `ffP` column, header `pitchTurnFF=`.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
   `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target
   `1 − clamp01(_offCloseFilt·3 s / max(off, 1°))` on the low-passed (0.2 s) total-error closing rate; it rises with

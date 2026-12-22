@@ -3,6 +3,15 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.0.13 (unreleased) — lever: turn feed-forward from the bank flown (default OFF)
+
+- **New A/B lever `Control/PitchTurnFeedForward`, default OFF (law unchanged).** Adds the stick for a level turn's body
+  pitch rate at the bank flown, `w = g(n - 1/n)/V`, `n = 1/cos(bank)`, scaled by the probed rate-per-stick
+  (`_rpsRefNow`), and damps `pitchRate - w`. Reads no marker motion (the L48/L49 objection to PitchRateFeedForward).
+  Gated off past the probed g-limit's bank, inverted, on rotorcraft, without a probe, in Fly Level, and when
+  PitchRateFeedForward is armed. Why: R95 (`LAW-LEDGER.md` L51) showed the steady banked-track lag is held by the error
+  term alone. Header `pitchTurnFF=`; the `ffP` column records it. Row B50.
+
 ## 1.0.12 (unreleased) — lever: no coordinating pull below the wing plane (default OFF)
 
 - **New A/B lever `Control/CoordPullLiftSide`, default OFF (law unchanged).** Scales the turn's coordinating pull by

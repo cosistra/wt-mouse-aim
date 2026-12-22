@@ -2144,6 +2144,23 @@ namespace NuclearOptionMouseAim
                 ffP = -_aimUpRateFF / _rpsRefNow;
                 pRateRel = pitchRate - _aimUpRateFF;
             }
+            // PitchTurnFeedForward (A/B, default off; L51/B50): the body pitch rate of a level coordinated turn at
+            // the bank FLOWN, w = g(n - 1/n)/V with n = 1/cos(bank), asked of the FBW the same way (stick = w/_rpsRefNow,
+            // damping on pitchRate - w). Live state + probed g-limit only. Gated off past cos(bank) <= 1/gLimit
+            // (that level turn is not flyable) and inverted. ponytail: a hard gate, so a transient past ~84 deg bank
+            // drops the term in one tick; MaxBankAngle (72) keeps commanded banks well inside it.
+            else if (!_collective && _rpsRefNow > 1e-3f && vMag > 1f && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive)
+                     && Arm(Cfg.PitchTurnFeedForward))
+            {
+                float rY = Mathf.Clamp(t.right.y, -1f, 1f);
+                float cosB = t.up.y > 0f ? Mathf.Sqrt(1f - rY * rY) : 0f;
+                if (cosB > 1f / Mathf.Max(1f, _fbwGLimit))
+                {
+                    float n = 1f / cosB, w = 9.81f * (n - 1f / n) / vMag;
+                    ffP = -w / _rpsRefNow;
+                    pRateRel = pitchRate - w;
+                }
+            }
             tgtP = Mathf.Clamp(((pErrTerm - coordPull) * qSched + _iPitch + pRateRel * pitchDamp) * Cfg.PitchGain.Value + ffP, -1f, 1f);
             _recPErrTerm = pErrTerm; _recFfP = ffP;
 
