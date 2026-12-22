@@ -237,7 +237,7 @@ class LiftVectorLaw(Front):
             if s.dn: turn=0.
         if s.kF:
             s.far=deg>(45 if s.far else 100)
-            if s.far: turn=0.;s.over=True;s.T=0.
+            if s.far: turn=0.;s.over=True;s.T=0.;L=e;bo=math.atan2(dot(e,rh),dot(e,uh))*R2D
         if turn>0 and ly<ml:
             sh=math.atan(lx*max(0.,ly)/(ml*ml))*R2D;di=math.atan2(lx,max(ly,-abs(lx)))*R2D
             s.over=turn>.5;s.mode=int(s.over);s.tb=mt(s.tb,sh+turn*(di-sh),120*dt)

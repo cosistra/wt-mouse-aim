@@ -31,7 +31,7 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   rolling over once and keeps to it, instead of swinging the bank between +135° and -135°; with the target far to the side or
   behind it no longer pushes nose-down while it is still rolling toward it.
 - Sixth pass, after B58 (L60): with the target more than 100° off the nose it rolls straight to the pull plane and holds that
-  until within 45°, instead of following a slowly moving bank target that turned back when the marker passed behind.
+  until within 45°, without holding height (a weak turner would level out and lose its speed), instead of following a slowly moving bank target that turned back when the marker passed behind.
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
 - Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
   and `ffP` carries the turn's own pitch rate. No new columns.
