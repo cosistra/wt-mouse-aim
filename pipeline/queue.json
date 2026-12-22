@@ -878,6 +878,32 @@
       "status": "analysed",
       "finishedUtc": "2026-12-22T01:41:18.6163290Z",
       "verdict": "FAIL as written, PROVISIONAL (Darkreach arm A n 2; the other 9 lanes n 4 v 4, replicate 1 excluded): the shipped default is inert on 9 of 10 lanes, with exposure 40/40, time to 2 deg x0.976-1.020 and to 1 deg x0.986-1.010, no stability cell past the print quantum, and product-scorecard B v A x1.00 / x1.00. Darkreach obDL12pf fails responsiveness (time to 2 deg 3.33 v 3.05 s, x1.09) and stability (1) overshootElDeg 0.40 v A max 0.36 and (5) overshootAzDeg 1.90 v 1.79, every B replicate above both A replicates; obDR12pf az 1.46 v 1.44 misses by one quantum past the floor (3 of 4). Stability check: no flip-rate, bank-wobble, S5 or AoA change on any lane; the Darkreach effect is one deeper overshoot (about 1 deg more bank), not a cycle. The damage abort (rec 50) was on arm A; arm B is the v1.0.8 12 deg baseline, and arm A v R29 is reported only (scorecard x1.06 / x1.00), LAW-LEDGER L41."
+    },
+    {
+      "id": "B39",
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); FF v3 merged 13c61ff",
+      "queue": "e9v3-pitch-ff",
+      "timeScale": 3,
+      "backlog": "§7 #83, v3 on 6 deg steps",
+      "question": "Is v3 still inert on 6 deg steps (L33)?",
+      "needsLever": "Landed and merged (13c61ff): PitchRateFeedForward v3 (projection on a 1 s low-passed body-up), default OFF, OFF bit-identical.",
+      "control": "Flies on the 5 km ring. Arm A vs R48+R49 oblique-6-c within 0.90-1.10 per product-scorecard column (and R70 arm A). VOID on a head without the lever, or if arm B's peak |outP| over tSeg 0-0.5 is within 5 pct of arm A's on every lane (the impulse never reached the stick). v1 reference: R77 arm B per lane (tags pf vs pf2, never pooled).",
+      "pass": "Pre-registered, per lane, median over the four ob*6pf legs. Exclude replicate 1 (X27). RESPONSIVENESS: time to off < 1 deg on arm B <= 0.90x arm A on >= 6 of 10 lanes, time to off < 2 deg not slower on any lane by > 5 pct, product-scorecard responsiveness <= 0.95. STABILITY on every lane-tag: (1) overshootElDeg <= 0.1 deg, or not above arm A's replicate maximum where arm A already crosses; (2) stickFlipRateP <= arm A's replicate maximum; (3) wobbleEpisodesOutP 0; (4) aoaPeakDeg not up by > 10 pct; (5) overshootAzDeg and stickFlipRateY not above arm A's replicate maximum (the pitch impulse must not leak into the yaw/bank capture); product-scorecard stability <= 1.05. Outcomes: PASS = responsiveness and stability hold; NULL = responsiveness within +/-5 pct and stability holds (the lever is neutral on steps and can ship on B18 alone); FAIL = any stability clause on any lane. A B18 default flip needs B20 PASS or NULL. v2 NOTE (pre-flight): the expected outcome is NULL — a responsiveness ratio within 0.95-1.05 with every stability clause passing is a PASS for this row (the lever's job is the track; this row only has to show it does no harm on steps). EXPOSURE: peak |outP| over tSeg 0-0.5 on arm B must sit within arm A's replicate range +0.05 on every lane (R74 v1: 0.42-0.70 vs 0.07-0.32); if not, the gate did not catch the step and the row is a FAIL. B25 PRE-FLIGHT TOLERANCE: a stability cell counts as a miss only if arm B's median exceeds arm A's replicate maximum by MORE than one print quantum (0.01 deg for angles, 0.005/s for rates).",
+      "impact": "M",
+      "evidence": "L33 (v2 inert)",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "L",
+      "costMin": 7,
+      "unblocks": "re-shipping with B37/B38",
+      "dependsOn": "B34",
+      "rank": 3,
+      "startedUtc": "2026-12-22T01:59:16.6119111Z",
+      "head": "3f9fc14",
+      "run": "R89",
+      "status": "analysed",
+      "finishedUtc": "2026-12-22T02:02:20.5911316Z",
+      "summary": "debugtests\\archive\\R89-20261222\\autorun-summary.txt",
+      "verdict": "PASS as written: v3 is inert on 6 deg steps, the pre-registered NULL that the row's v2 NOTE counts as a PASS, at n 4 v 4 (Darkreach 3 v 3, PROVISIONAL on that lane; its damage abort, rec 60, was on arm A, 1.6 s into the arm segment, before any scored leg). Time to 1 deg on B was x0.990-1.017 of A per lane and time to 2 deg x0.982-1.018 (worst leg x1.044); exposure held on 40/40 lane-legs; the product scorecard read B v A x1.00/x1.00; the control read x1.00/x1.00 against R48+R49 and against R70 arm A; the VOID clause is not met (peak |outP| lane medians x0.947-1.016, lever live: pitchFF=1 on B). Stability holds: stickFlipRateP is 0 on both arms, aoaPeakDeg is x0.995-1.002, wobbleEpisodesOutP is NULL (unscorable), and no cell is past the B25 print-quantum tolerance; three overshootAzDeg cells sit exactly at it (COIN obDL 0.265 v 0.26, COIN obUR 0.12 v 0.11, SmallFighter1 obDR 1.155 v 1.15). Nothing wobbles, and this says nothing about the drift-card bank rocking v3 was built for (L42); LAW-LEDGER L43."
     }
   ]
 }
