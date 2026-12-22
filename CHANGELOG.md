@@ -3,6 +3,14 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.0.12 (unreleased) — lever: no coordinating pull below the wing plane (default OFF)
+
+- **New A/B lever `Control/CoordPullLiftSide`, default OFF (law unchanged).** Scales the turn's coordinating pull by
+  `clamp01(1 + asin(local.y)/1°)`: full pull with the target at or above the wing plane, none once it is 1° below.
+  Why: the v1.0.11 columns showed the pull, not a starved error term, brakes the pushover on 28° down-diagonals
+  (R96, `LAW-LEDGER.md` L52, backlog #82) and carries the slow-roller roll-in climb (R95, L51, #84). Header `pullLift=`;
+  the `coordPull` column records the faded pull on both arms.
+
 ## 1.0.11 (unreleased) — the capture records why the stick moved
 
 - **Four new CSV columns (74 → 78):** `pErrTerm`, `coordPull`, `ffP`, `yawAssistW`, the parts of the pitch command

@@ -2061,6 +2061,12 @@ namespace NuclearOptionMouseAim
                 Cfg.CoordPullGain.Value * Mathf.Abs(Mathf.Sin(pullBank * Mathf.Deg2Rad))
                 * pullTaper * assist,
                 0f, Cfg.CoordPullCap.Value);
+            // CoordPullLiftSide (A/B, default off; backlog #82/#84, R95/R96 L51/L52): no pull while the target
+            // is below the wing plane. local.y > 0 = target above the body x-z plane (the pull side). Fade is
+            // full at >= 0 deg, zero at <= -1 deg. ponytail: the 1 deg band adds ~coordPull/deg of vertical
+            // gain inside it; widen it if the clauses show a new ~1-2 Hz outP line on sustained turns.
+            if (Arm(Cfg.CoordPullLiftSide))
+                coordPull *= Mathf.Clamp01(1f + Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) * Mathf.Rad2Deg / 1f);
             // v0.56 LOW-Q GAIN SCHEDULE — the takeoff-oscillation fix. Phase forensics on the v55
             // recordings (225034: period 1.77 s at 113 m/s; the mod's P-response to elevErr is instant,
             // +0.13 s, but the ACHIEVED pitch rate lags the command by >1 s — the low-q plant supplies

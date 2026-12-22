@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.0.11 -->
+<!-- ARCH-VERSION: 1.0.12 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -653,6 +653,10 @@ and also asserts those three source properties, none of which fails to compile
   coordinating pull is sized from `pullBank = sign(tBankE)·min(|tBankE|, max(0, bank·sign(tBankE)))` (bank flown, capped at
   the target) instead of `tBankE`. Equal once the bank is reached; on a roll-in it stops the final bank's level-turn pull
   arriving at half the bank (R81 EW1 climb, L35/L38). Card `e11-pull-flown-r45c`.
+- **(i) `Cfg.CoordPullLiftSide` (backlog #82/#84, 2026-12-22 day, default OFF)** — right after (h), `coordPull *=
+  clamp01(1 + asin(local.y)°/1°)`: full pull with the target at or above the wing plane, none 1° below it. R96 (L52): on
+  `obDL28` the pull outweighs the error's push on all five slow airframes; R95 (L51): it carries the roll-in climb. The
+  recorded `coordPull` is the faded value. Header `pullLift=`.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
   `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target
   `1 − clamp01(_offCloseFilt·3 s / max(off, 1°))` on the low-passed (0.2 s) total-error closing rate; it rises with
