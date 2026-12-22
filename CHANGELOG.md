@@ -18,9 +18,11 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   inverted, and it fades near the alpha limit; the roll-response measurement is bounded and ignores manual roll. While the law flies, the measured
   pitch effectiveness relaxes toward 1 when there is no command to measure (as `PitchEffRelax`): in R103 the latch held
   it at 0.15–0.5 on `FastBomber1`, `COIN`, `CAS1` and `trainer` and cut the pull the law relies on.
-- Third pass, after B53/B52 (`LAW-LEDGER.md` L57): an error under 3-6° no longer flips between upright and rolled over (rocking on
-  `Darkreach`, `FastBomber1`, `CAS1` while the target drifts), and when the alpha limit cuts the pull a mostly sideways error
-  is turned onto before it is climbed onto (`Darkreach` fell behind in a steady turn).
+- Third pass, after B53/B52 (`LAW-LEDGER.md` L57): when the alpha limit cuts the pull, a mostly sideways error is turned onto
+  before it is climbed onto (`Darkreach` fell behind in a steady turn).
+- Fourth pass, after B54/B55 (L58): in a real turn the bank target runs smoothly through 90° instead of being held shallow and
+  then jumping (slow wallow on `Fighter1` and `COIN` behind a target drifting down and sideways); near the target bank and roll
+  react more gently (`Darkreach` rocked at 0.35 Hz); the turn's pull gives way to a target sinking away.
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
 - Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
   and `ffP` carries the turn's own pitch rate. No new columns.

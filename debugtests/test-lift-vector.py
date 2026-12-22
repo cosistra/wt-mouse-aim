@@ -40,7 +40,7 @@ class Law {
   bool _lvOver; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   // --- the aircraft and the copied stick lines ---
-  const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f;
+  const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f; public int lag; float iP; readonly System.Collections.Generic.Queue<(float,float,float)> dq=new();
   static Vector3 Dir(float az,float el){az*=Mathf.Deg2Rad;el*=Mathf.Deg2Rad;return new Vector3(MathF.Sin(az)*MathF.Cos(el),MathF.Sin(el),MathF.Cos(az)*MathF.Cos(el));}
   public Law(float speed,float bank){V=speed;t.forward=Dir(0,0);float b=bank*Mathf.Deg2Rad;t.right=new Vector3(MathF.Cos(b),-MathF.Sin(b),0);t.up=Vector3.Cross(t.forward,t.right);v=t.forward;_tBankSlewed=bank;}
   public float off,bank; public bool over=>_lvOver; public float nz;
@@ -51,12 +51,13 @@ class Law {
     float w=Mathf.Clamp(az*Mathf.Clamp01((Mathf.Abs(az)-.5f)/1.5f)*.9f*Mathf.Deg2Rad,-rps,rps);
     LiftVector(t,l,V,Mathf.Atan(w*V/G)*Mathf.Rad2Deg,q,y,Dt,out float d,out float turn);
     float fb=Mathf.Clamp01(1-off/6),fg=3*(1+2.5f*fb),damp=.25f+.35f*Mathf.Clamp01(1-off/25),bt=Mathf.Clamp01((off-6)/19);
-    float tP=-l.y*fg*qS+(q-turn)*damp-turn/rps; tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
-    float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp(2.5f/Mathf.Max(_rollAuth,.5f),.4f,2f), tY=l.x*fg*(1-.65f*bt)-y*.25f;
+    iP=Mathf.Clamp(iP+(-l.y*.8f*fb-iP*.5f)*Dt,-.12f,.12f); float tP=-l.y*fg*qS+iP+(q-turn)*damp-turn/rps; tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
+    float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp((2.5f-1.1f*(1-Mathf.Clamp01((off-3)/5)))/Mathf.Max(_rollAuth,.5f),.3f,2f), tY=l.x*fg*(1-.65f*bt)-y*.25f;
     _rollRateFilt+=Dt/(.06f+Dt)*(p-_rollRateFilt); float s=6*Dt;
     oP=Mathf.MoveTowards(oP,Mathf.Clamp(tP,-1,1),s);_outR=Mathf.MoveTowards(_outR,Mathf.Clamp(tR,-1,1),s);oY=Mathf.MoveTowards(oY,Mathf.Clamp(tY,-1,1),s);
     float a=MathF.Atan2(-Vector3.Dot(v,t.up),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg,b=MathF.Atan2(-Vector3.Dot(v,t.right),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg;
-    q+=Dt/tq*(-oP*rps-q); p+=Dt/tp*(Mathf.Clamp(kp*_outR,-pmax,pmax)-p); y+=Dt*(6.25f*(12*oY-b)*Mathf.Deg2Rad-3.5f*y);
+    dq.Enqueue((oP,_outR,oY)); var (xP,xR,xY)=dq.Count>lag?dq.Dequeue():(0f,0f,0f);
+    q+=Dt/tq*(-xP*rps-q); p+=Dt/tp*(Mathf.Clamp(kp*xR,-pmax,pmax)-p); y+=Dt*(6.25f*(12*xY-b)*Mathf.Deg2Rad-3.5f*y);
     var f=(t.forward+t.up*(q*Dt)+t.right*(y*Dt)).normalized; var u=t.up-t.forward*(q*Dt)+t.right*(p*Dt); t.forward=f;t.right=Vector3.Cross(u,f).normalized;t.up=Vector3.Cross(f,t.right);
     float Q=.83f*V*V; nz=.125e-4f*a*Q; var acc=new Vector3(0,-G,0)+t.up*(nz*G)+t.right*(.015e-4f*b*Q*G); acc=acc-v*Vector3.Dot(acc,v); v=(v+acc*(Dt/V)).normalized;
     bank=MathF.Atan2(-t.right.y,t.up.y)*Mathf.Rad2Deg; }
@@ -90,8 +91,15 @@ class Law {
       Check(t2<20&&flat<2.5f,$"wide V{V} ({az},{el}): t2 {t2:0.0} wings-level {flat:0.0} s"); }
     // 5 moving marker: tracks without rocking
     foreach(var m in new[]{(2.5f,0f),(4.5f,0f),(2f,2f),(2f,-2f),(-3f,-3f)}){ var r=Fly(170,0,0,0,m.Item1,m.Item2); Check(r.stall<1.5f&&r.rock<20,$"drag {m}: stall {r.stall:0.0} rock {r.rock:0} switches {r.sw}"); }
-    // 5b a target drifting just under the nose: no flipping between upright and rolled over (R104, L57)
-    foreach(var V in new[]{130f,170f,230f}) foreach(var m in new[]{(2.5f,-2.5f),(-2.5f,-1.25f),(1.5f,-2.5f),(4f,-1f)}){ var r=Fly(V,0,0,0,m.Item1,m.Item2,1.6f,1.4f,.6f); Check(r.sw<=4&&r.rock<30,$"slow drift V{V} {m}: switches {r.sw} rock {r.rock:0}"); }
+    // 5b a target drifting down and to the side (R106 Fighter1 and COIN, L58), also with 100 ms of extra lag: bank swings of 15 deg or more, summed over 24
+    // legs. A total, not a per-leg pass mark: this point mass is harsher than the ten fitted airframes (0 swings in 360 drift legs) in fast steep dives.
+    { int n=0; foreach(var lag in new[]{0,6}) foreach(var V in new[]{130f,170f,230f}) foreach(var m in new[]{(2.5f,-2.5f),(-2.5f,-1.25f),(1.5f,-2.5f),(4f,-1f)}){
+      var s=new Law(V,0){kp=2f,pmax=1.6f,tp=.5f,lag=lag}; for(int i=0;i<180;i++) s.Step(Dir(0,0)); float hi=-999,lo=999; int d=0,k=0;
+      for(int i=0;i<1200;i++){ s.Step(Dir(m.Item1*i*Dt,m.Item2*i*Dt)); if(i<240) continue; float b=s.bank;
+        if(d>=0){hi=MathF.Max(hi,b); if(hi-b>=15){k++;d=-1;lo=b;}} if(d<=0){lo=MathF.Min(lo,b); if(b-lo>=15){k++;d=1;hi=b;}} } n+=Math.Max(0,k-1); }
+      Check(n<=45,$"drift legs: {n} bank swings (28 when written; the R106 build 68, R104 74)"); Console.WriteLine($"drift swings {n}"); }
+    // 5d the bank target runs through the hand-over without a step while a real turn is wanted
+    { float prev=0; bool first=true; for(float el=2;el>-9;el-=.05f){ var s=new Law(190,0){_omegaMaxNow=.46f,_lvT=-9}; float b=0; for(int i=0;i<90;i++) b=s.LiftVector(s.t,L(4,el),190,40,0,0,Dt,out _,out _); if(!first)Check(MathF.Abs(b-prev)<3f,$"turn bank jump {prev} -> {b} at el {el}"); prev=b; first=false; } Check(prev>90,$"bank {prev} for a target well below and beside"); }
     // 5c short of lift, target mostly sideways and a little high: bank for the turn, not for the climb; a true up-diagonal is untouched
     { float B(float az,float el,float room){ var s=new Law(130,0){_omegaMaxNow=.1f,_aoaRoomNow=room,_lvT=-9}; float b=0; for(int i=0;i<60;i++) b=s.LiftVector(s.t,L(az,el),130,60,0,0,Dt,out _,out _); return b; }
       Check(B(9,3,.4f)>B(9,3,1)+4,$"turn before climb: {B(9,3,.4f)} v {B(9,3,1)}"); Check(MathF.Abs(B(8,8.1f,.4f)-B(8,8.1f,1))<.5f,"up-diagonal changed by the lift-shortage rule"); }

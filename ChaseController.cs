@@ -2337,7 +2337,8 @@ namespace NuclearOptionMouseAim
                 // gain rocked Fighter1 (~6 rad/s per stick) +/-45 deg in the 10-airframe sim. Three times the shipped
                 // damping: this reference moves faster than the slewed bank target it replaces.
                 rollErr = Mathf.Clamp(lvRollErr * Mathf.Deg2Rad, -1.5f, 1.5f); rollD *= 3f;
-                rollK *= Mathf.Clamp(2.5f / Mathf.Max(_rollAuth, 0.5f), 0.4f, 2f);
+                float near = 1f - Mathf.Clamp01((Mathf.Acos(Mathf.Clamp(local.z, -1f, 1f)) * Mathf.Rad2Deg - 3f) / 5f); // softer on small errors (L58)
+                rollK *= Mathf.Clamp((2.5f - 1.1f * near) / Mathf.Max(_rollAuth, 0.5f), 0.3f, 2f);
                 _belowSup = 0f; _blendW = _lvOver ? 1f : 0f; // recorder: bWt = rolled over and pulling
             }
             tgtR = Mathf.Clamp((rollErr - rollRateF * rollD) * rollK, -1f, 1f);
@@ -2396,6 +2397,10 @@ namespace NuclearOptionMouseAim
             float eyRate = pitchRate * Vector3.Dot(u, upH) + yawRate * Vector3.Dot(r, upH);
             float eyPred = ey - eyRate * vertLead;                                 // may shrink the error, never flip it
             eyPred = ey >= 0f ? Mathf.Clamp(eyPred, 0.3f * ey, ey) : Mathf.Clamp(eyPred, ey, 0.3f * ey);
+            // Near the target the bank answers the vertical error gently: at the full rate the bank target moved faster than
+            // the slow rollers can follow, and they rocked at 0.35 Hz on a drifting target (R104, R106 Darkreach, Fighter1).
+            float near = 1f - Mathf.Clamp01((off * Mathf.Rad2Deg - 3f) / 5f);
+            eyPred *= 1f - 0.7f * near;
 
             // Upright: Apply's own lateral demand (bankWant = atan(w*V/g): lead, marker rate and caps included),
             // carried by whatever vertical lift is wanted. The max() keeps it finite and continuous through zero lift.
@@ -2406,7 +2411,6 @@ namespace NuclearOptionMouseAim
             // The vertical rate is capped like the lateral one, or a big up-diagonal gets a bank far too shallow. Pushing
             // is flown wings-level: banking away from the target is right only at negative g, which slow airframes never reach.
             float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred, -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
-            float offDeg = off * Mathf.Rad2Deg;
             // Short of lift (the AoA gate is cutting the pull) and mostly sideways of the target: the climb gives way to
             // the turn, or it holds the bank shallow and the nose falls behind (R104 Darkreach, 35-45 deg flown for 60).
             // cos(2*angle off sideways) fades it to nothing on a true up-diagonal, where the climb is the job.
@@ -2414,9 +2418,6 @@ namespace NuclearOptionMouseAim
             if (climb > 0f)
                 ly -= climb * Mathf.Clamp01(2f * (1f - _aoaRoomNow)) * Mathf.Clamp01((ex * ex - ey * ey) / Mathf.Max(off * off, 1e-9f))
                     * Mathf.Clamp01(Mathf.Abs(lx) / Mathf.Max(vMag * _omegaMaxNow, 1e-3f));
-            // A small error never needs the roll-over: keep enough upward lift to stay in the upright turn, or a target
-            // drifting 1-2 deg away flips the mode and the bank target jumps 20-30 deg each time (R104, L57).
-            ly += Mathf.Max(0f, 0.65f * G - ly) * Mathf.Clamp01((6f - offDeg) / 3f);
             float cap = Cfg.MaxBankAngle.Value;
             float bankUp = Mathf.Clamp(Mathf.Atan(lx * Mathf.Max(0f, ly) / Mathf.Max(ly * ly, minLift * minLift)) * Mathf.Rad2Deg, -cap, cap);
 
@@ -2443,6 +2444,22 @@ namespace NuclearOptionMouseAim
                      && (sideways || (py < minLift && off * Mathf.Rad2Deg > Cfg.FineAngle.Value && tOver < switchGain * tUp)))
             { _lvOver = true; _lvT = 0f; _lvSign = 0f; }
 
+            // The more of a real turn is wanted (0.3 g sideways to 0.6 g), the more the bank is simply the direction of (lx, ly).
+            // That runs through 90 deg without a step and equals bankUp where ly = minLift; holding the shallow side and then
+            // jumping is what wallowed in R106 (L58). With little sideways demand the push / roll-over choice above stands.
+            float turning = Mathf.Clamp01((Mathf.Abs(lx) - 0.3f * G) / (minLift - 0.3f * G));
+            if (turning > 0f && ly < minLift)
+            {
+                float shallow = Mathf.Atan(lx * Mathf.Max(0f, ly) / (minLift * minLift)) * Mathf.Rad2Deg;
+                float direct = Mathf.Atan2(lx, Mathf.Max(ly, -Mathf.Abs(lx))) * Mathf.Rad2Deg;
+                _lvOver = turning > 0.5f;
+                _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, shallow + turning * (direct - shallow), slew * dt);
+                rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
+                turnRate = (1f - turning * (1f - near)) * UprightRate(); // big errors go without: it stacked on the P pull past the alpha limit
+                return _tBankSlewed;
+            }
+            if (turning > 0f) _lvOver = false;
+
             if (_lvOver)
             {
                 _tBankSlewed = Mathf.Clamp(bank, -Cfg.MaxBankAngle.Value, Cfg.MaxBankAngle.Value); // seeds the hand-back
@@ -2452,14 +2469,21 @@ namespace NuclearOptionMouseAim
 
             _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, bankUp, slew * dt);
             rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
+            turnRate = UprightRate();
+            return _tBankSlewed;
+
             // The pitch rate a level turn needs, g(n - 1/n)/V: supplied, not bought with error. Sized off the SMALLER of
             // the bank flown and the bank wanted: 1/cos(bank) alone spiked to -0.9 stick near 80 deg of roll-in overshoot
             // and its cut-off toggled (R102/B50, L55). Fades with the upward lift wanted, so it never holds the nose up
             // over a target below, which is what that lever did on 7 of 10 airframes.
-            float cosT = Mathf.Cos(Mathf.Min(Mathf.Abs(bank), Mathf.Abs(_tBankSlewed)) * Mathf.Deg2Rad);
-            cosT = Mathf.Max(cosT, 1f / Mathf.Max(1f, _fbwGLimit));
-            if (u.y > 0f) turnRate = (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G); // inverted, it would pull at the ground
-            return _tBankSlewed;
+            float UprightRate()
+            {
+                if (u.y <= 0f) return 0f; // inverted, it would pull at the ground
+                float cosT = Mathf.Cos(Mathf.Min(Mathf.Abs(bank), Mathf.Abs(_tBankSlewed)) * Mathf.Deg2Rad);
+                cosT = Mathf.Max(cosT, 1f / Mathf.Max(1f, _fbwGLimit));
+                return (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G)
+                     + 0.5f * kVert * Mathf.Min(0f, eyPred) * Mathf.Cos(bank * Mathf.Deg2Rad); // less of it for a target sinking away
+            }
         }
 
         // Roll angle (deg, + = right) that brings body-up onto v.
