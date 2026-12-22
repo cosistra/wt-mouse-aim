@@ -4,10 +4,10 @@
   "step": 0.02,
   "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, EW1, FastBomber1, Darkreach",
   "count": 8,
-  "note": "FAST AND LIGHT END: 1.4x corner speed, full throttle, 30% fuel, where the game's own rate limit falls with speed and roll is quickest. LiftVectorLaw off/on (default OFF). Every other lift card enters at 0.94 to 1.0x corner speed on full fuel. Three legs of e17-lift-28, one 60 deg flick, then a target 50 deg almost straight below (the push or roll-over choice, LAW-LEDGER L64) and the climb back. Drones carry the game's DefaultPlayerLoadout, so 'heavy' is what every other card already flies. Arm A is the reference; no corpus control exists. CAS1 and COIN are left out: 1.4x corner is above their Vmax floor. R121 held the dive for 20 s and every jet met the 500 m floor; since then it is 8 s from a 4800 m start.",
+  "note": "FAST AND LIGHT END: 1.4x corner speed, full throttle, 30% fuel, where the game's own rate limit falls with speed and roll is quickest. LiftVectorLaw off/on (default OFF). Every other lift card enters at 0.94 to 1.0x corner speed on full fuel. Three legs of e17-lift-28, one 60 deg flick, then a target 50 deg almost straight below (the push or roll-over choice, LAW-LEDGER L64) and the climb back. Drones carry the game's DefaultPlayerLoadout, so 'heavy' is what every other card already flies. Arm A is the reference; no corpus control exists. CAS1 and COIN are left out: 1.4x corner is above their Vmax floor. R121 held the dive for 20 s and every jet met the 500 m floor; since then it is 8 s from a 4800 m start. R126 still met the floor on the four fastest jets (the lever reaches the dive marker, the shipped law stays 15 to 27 deg above it, so arm B dived lower): since then a 40 deg dive for 6 s from 6500 m, tags *40be.",
   "startSpeed": 250,
   "startSpeedCorner": 1.4,
-  "startAlt": 4800,
+  "startAlt": 6500,
   "repeat": 5,
   "armToggle": "Control/LiftVectorLaw",
   "config": [
@@ -64,13 +64,13 @@
       "el": -1.0
     },
     {
-      "tag": "obDR50be",
-      "dur": 8,
+      "tag": "obDR40be",
+      "dur": 6,
       "az": 43.0,
-      "el": -50.0
+      "el": -40
     },
     {
-      "tag": "obUR50be",
+      "tag": "obUR40be",
       "dur": 20,
       "az": 46.0,
       "el": 0.0
