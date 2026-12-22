@@ -1196,12 +1196,13 @@
       "unblocks": "the CoordPullLiftSide battery (#82 and #84 together); if it fails on stability, a wider fade band; if NULL, O1 reopens on the error-term scaling",
       "rank": 1,
       "approvedBy": "Claude, day delegation 2026-12-22 (pipeline/OVERNIGHT.md); lever merged in v1.0.12 (4481a82)",
-      "status": "flagged",
+      "status": "analysed",
       "startedUtc": "2026-12-22T05:14:03.1740236Z",
       "head": "82f54b3",
       "finishedUtc": "2026-12-22T05:22:34.5977786Z",
       "run": "R98",
-      "summary": "debugtests\\archive\\R98-20261222\\autorun-summary.txt"
+      "summary": "debugtests\\archive\\R98-20261222\\autorun-summary.txt",
+      "verdict": "FAIL, PROVISIONAL on n (step card arm A has 3 replicates after the clock drop; the misses are not marginal). Step card (control v R96 39/40, exposure 6/6): time to 2 deg B/A is x0.77-0.99 on obDL28cl and x0.72-0.88 on obDR28cl against <= 0.70, so 0/6 slow lanes meet it on either leg; tail |elevErr| falls to x0.36-0.69 but azimuth closes 0.8-3.5 s later. Stability fails: roll stick crossings miss on VTOLTrainer1 and Multirole1 obDL and on EW1, Multirole1 and SmallFighter1 obDR, and clauses.py reads HARM (26 cells). Corner track (control v R95 10/10): VOID on exposure (d), EW1's roll-in pull is x1.03 and its climb 1.94 -> 1.91 deg, Darkreach 1.40 -> 1.37; tail lag and stability are clean. No battery, default stays OFF (LAW-LEDGER L53)."
     },
     {
       "id": "B49",
