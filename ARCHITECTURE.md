@@ -665,7 +665,9 @@ and also asserts those three source properties, none of which fails to compile
   not in Fly Level. `assist` is zeroed, so `coordPull = 0` and yaw is unfaded; `pullGate = 1`. `LiftVector(...)` builds
   `L = V·w + g·up` and holds one latch, `_lvOver`. *Upright:* `tan(bank) = lx·max(0, ly) / max(ly², (0.6g)²)`, with `lx` from
   Apply's own `bankTR` and `ly = g·cos(pitch) + V·1.3·elevErr` (led 0.35 s, rate capped at 0.7 `_omegaMaxNow`), so the target stays finite
-  through zero lift and a push is flown wings-level.
+  through zero lift and a push is flown wings-level. Two limits on `ly` (L57): the climb part gives way to the turn as the AoA gate
+  (`_aoaRoomNow`) cuts the pull, only for a mostly sideways error; and under 6° of error (fully under 3°) `ly` is held at 0.65 g or
+  more, so a small miss cannot enter `_lvOver`.
   *Over:* body-up goes onto `L` through any bank and the P term pulls. It enters `_lvOver` when `ly` is under 0.6 g and either
   the demand is mostly sideways or (with `L` also under 0.6 g upward) the time to close is under 0.7× the push's; it
   leaves when `L` points up and either `ly` does too or the demand is no longer sideways, so no demand is left with

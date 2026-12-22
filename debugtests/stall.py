@@ -53,6 +53,7 @@ PUSH_G = 1.0        # an ASSUMPTION, not a probe: how much negative load factor 
 OSC_A_DEG = 5.0     # maintainer's to set: smallest bank swing (peak to peak) that is felt
 OSC_B_S = 2.0       # maintainer's to set: shortest rocking that is felt
 OSC_HZ = (0.3, 2.0)
+SWING_DEG, SWING_SKIP_S = 15.0, 4.0   # wallow(): reversals this big at ANY period, once the leg's roll-in is over
 G = 9.81
 
 NEED = "segTag,tSeg,t,off,phi,elevErr,azErr,bank,pitchRate,yawRate,rollRate,spd,airDensity,posX,posY,posZ".split(",")
@@ -150,11 +151,12 @@ def load_factor(s, bank):
 
 def feel(r):
     """What a pilot would notice on ANY leg, moving marker or not."""
-    m = dict(osc=0.0, fold=0.0, over=0.0, fine=0.0, reb=math.nan, nmin=math.nan, neg=0.0, drop=0.0)
+    m = dict(osc=0.0, fold=0.0, wal=0, over=0.0, fine=0.0, reb=math.nan, nmin=math.nan, neg=0.0, drop=0.0)
     off, t0, hi = sorted(x["off"] for x in r), None, 0.0
     m["off"], m["p90"] = off[len(off) // 2], off[int(0.9 * len(off))]
     for s in stretches(r):
         u = unfold(s); n = load_factor(s, u); dt = [b["t"] - a["t"] for a, b in zip(s, s[1:])] + [0.0]
+        m["wal"] += wallow(s, u)
         m["osc"] += sum(e[0] for e in oscillation(s, u)); m["fold"] += sum(e[0] for e in oscillation(s, [x["bank"] for x in s]))
         for x, b, d in zip(s, u, dt):
             b = abs((b + 180) % 360 - 180)
@@ -166,6 +168,22 @@ def feel(r):
         if s[0].get("alt") is not None: m["drop"] += s[0]["alt"] - s[-1]["alt"]
     if t0 is not None: m["reb"] = hi
     return m
+
+
+def wallow(s, b):
+    """Bank swings of SWING_DEG or more after the roll-in, less the first (a roll-out is not a wallow). oscillation() drops
+    any half-cycle over 1.7 s, and R104's CAS1 and COIN drift legs swung slower than that."""
+    b = [v for x, v in zip(s, b) if x["t"] - s[0]["t"] > SWING_SKIP_S]
+    if not b: return 0
+    hi = lo = b[0]; d = n = 0
+    for v in b:
+        if d >= 0:
+            hi = max(hi, v)
+            if hi - v >= SWING_DEG: n += 1; d = -1; lo = v
+        if d <= 0:
+            lo = min(lo, v)
+            if v - lo >= SWING_DEG: n += 1; d = 1; hi = v
+    return max(0, n - 1)
 
 
 def oscillation(s, b=None):
@@ -333,10 +351,10 @@ def report_run(cx, run, card, park):
             for af in keys:
                 for a in arms: print(f"    {af:14s} {'AB'[a]} {park_line([m for t in legs for m in get(af, a, t)])}")
     cols = (("osc", "osc", 5.2), ("fold", "(col)", 5.1), ("over", ">90s", 5.1), ("fine", "fineB", 5.0), ("reb", "rebnd", 5.1), ("off", "off", 5.2),
-            ("p90", "p90", 5.1), ("nmin", "nmin", 5.1), ("neg", "<0g s", 5.1), ("drop", "drop", 5.0))
+            ("p90", "p90", 5.1), ("nmin", "nmin", 5.1), ("neg", "<0g s", 5.1), ("drop", "drop", 5.0), ("wal", "swngs", 5.1))
     def cells(ms):
         # rocking and seconds are means (an episode in one replicate must show); the rest are medians; nmin is the lowest
-        f = lambda k, v: sum(v) / len(v) if k in ("osc", "fold", "over", "neg") else min(v) if k == "nmin" else med(v)
+        f = lambda k, v: sum(v) / len(v) if k in ("osc", "fold", "wal", "over", "neg") else min(v) if k == "nmin" else med(v)
         return " ".join(f"{f(k, v) if (v := [m[k] for m in ms if m[k] == m[k]]) else math.nan:{w}f}" for k, _, w in cols)
     print(f"\nFEEL {'':28s}" + "".join(f" | {'AB'[a]}: n " + " ".join(f"{h:>5s}" for _, h, _ in cols) for a in arms))
     for af in keys:
@@ -396,6 +414,9 @@ def selftest():
     assert not oscillation(synth(lambda t: 1.0, bank=lambda t: 2 * math.sin(math.pi * t)))       # below A
     assert not oscillation(synth(lambda t: 1.0, bank=lambda t: 40 * math.sin(2 * math.pi * 0.1 * t)))  # slow S-turn
     assert not oscillation(synth(lambda t: 1.0, bank=lambda t: 60 * min(1.0, t)))                 # a roll-in
+    s = synth(lambda t: 1.0, bank=lambda t: 40 * math.sin(2 * math.pi * 0.2 * t), T=20.0); assert 4 <= wallow(s, unfold(s)) <= 7, wallow(s, unfold(s))   # the 5 s wallow it skips
+    for f in (lambda t: 60 * min(1.0, t), lambda t: 60 * min(1.0, t) if t < 7 else max(0.0, 60 - 30 * (t - 7))):
+        s = synth(lambda t: 1.0, bank=f); assert wallow(s, unfold(s)) == 0                          # rolling in, and out again
     print("stall.py selftest OK")
 
 

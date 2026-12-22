@@ -559,7 +559,7 @@ attitude is not: check bank at each `ob*` start before calling a leg a banked en
 
 | card | isolates | pass / fail |
 |---|---|---|
-| `hand-down` | 5 legs of down-diagonal snaps: `1` DL, `2` banked right then DR 45°, `3` straight below, `4` DR reversed to DL past 90° of bank, `5` straight below from a left bank. `armToggle` is a placeholder (`Control/BelowSuppressClosureGate`) until the lever under test exists: `--arm` | compare arms on the `ob*hd*` holds: error closing without a stall, and no added roll crossings |
+| `hand-down` + `hand-down2` | 5 legs of down-diagonal snaps, split in two after R105 because arm B met the 500 m floor in leg 5: `hd1` DL, `hd2` banked right then DR 45°, `hd3` straight below; `he1` (was `hd4`) DR reversed to DL past 90° of bank, `he2` (was `hd5`) straight below from a left bank. `armToggle` is a placeholder (`Control/BelowSuppressClosureGate`) until the lever under test exists: `--arm` | compare arms on the `ob*hd*` / `ob*he*` holds: error closing without a stall, and no added roll crossings |
 | `hand-track` | 6 legs of drags, up-right (`1` `3` `5`) and down-right (`2` `4` `6`) | compare arms on pointing error over `fineHT*`; the up-right legs are the do-no-harm half |
 
 ## What the measurements say about the "confused small movements" report

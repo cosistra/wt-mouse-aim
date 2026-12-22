@@ -229,6 +229,7 @@ namespace NuclearOptionMouseAim
         private bool  _lvOver, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
         private float _lvT = 9f, _lvSign, _rollAuth = 2f;
         private float _omegaMaxNow;      // rad/s: Apply's achievable-turn cap, after the AoA-margin cut
+        private float _aoaRoomNow = 1f;  // that cut itself: 1 = full pull available, 0 = at the alpha ceiling
         private float _aimAzRateFilt;
         // PitchRateFeedForward: the marker's line-of-sight rate along the body UP axis (rad/s, + = moving up,
         // same convention and units as pitchRate), and this frame's FBW rate-per-stick (rad/s at full stick,
@@ -1345,6 +1346,7 @@ namespace NuclearOptionMouseAim
                 // !_collective — rotorcraft keep omegaMax untouched. Keyed to live AoA + probed ceiling only.
                 if (fbwOk) omegaMax *= Mathf.Max(0.3f, aoaGateUp);
                 _omegaMaxNow = omegaMax;                          // LiftVectorLaw reads the same cap
+                _aoaRoomNow = fbwOk ? aoaGateUp : 1f;
 
                 // FINE-CAPTURE GAIN (moved below the AoA block in v0.59 — see the fineBlend comment above).
                 // The boost is gated by the AoA-utilization schedule: at 3.5x near boresight it railed the
@@ -2404,6 +2406,17 @@ namespace NuclearOptionMouseAim
             // The vertical rate is capped like the lateral one, or a big up-diagonal gets a bank far too shallow. Pushing
             // is flown wings-level: banking away from the target is right only at negative g, which slow airframes never reach.
             float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred, -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
+            float offDeg = off * Mathf.Rad2Deg;
+            // Short of lift (the AoA gate is cutting the pull) and mostly sideways of the target: the climb gives way to
+            // the turn, or it holds the bank shallow and the nose falls behind (R104 Darkreach, 35-45 deg flown for 60).
+            // cos(2*angle off sideways) fades it to nothing on a true up-diagonal, where the climb is the job.
+            float climb = ly - G * cosPitch;
+            if (climb > 0f)
+                ly -= climb * Mathf.Clamp01(2f * (1f - _aoaRoomNow)) * Mathf.Clamp01((ex * ex - ey * ey) / Mathf.Max(off * off, 1e-9f))
+                    * Mathf.Clamp01(Mathf.Abs(lx) / Mathf.Max(vMag * _omegaMaxNow, 1e-3f));
+            // A small error never needs the roll-over: keep enough upward lift to stay in the upright turn, or a target
+            // drifting 1-2 deg away flips the mode and the bank target jumps 20-30 deg each time (R104, L57).
+            ly += Mathf.Max(0f, 0.65f * G - ly) * Mathf.Clamp01((6f - offDeg) / 3f);
             float cap = Cfg.MaxBankAngle.Value;
             float bankUp = Mathf.Clamp(Mathf.Atan(lx * Mathf.Max(0f, ly) / Mathf.Max(ly * ly, minLift * minLift)) * Mathf.Rad2Deg, -cap, cap);
 

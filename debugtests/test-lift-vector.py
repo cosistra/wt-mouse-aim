@@ -37,7 +37,7 @@ class Transform { public Vector3 forward,up,right; public Vector3 TransformDirec
 class E { public float Value; public E(float v){Value=v;} }
 static class Cfg { public static E FineAngle=new E(6), MaxBankAngle=new E(72), LiftVectorPushG=new E(2); }
 class Law {
-  bool _lvOver; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
+  bool _lvOver; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   // --- the aircraft and the copied stick lines ---
   const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f;
@@ -90,6 +90,11 @@ class Law {
       Check(t2<20&&flat<2.5f,$"wide V{V} ({az},{el}): t2 {t2:0.0} wings-level {flat:0.0} s"); }
     // 5 moving marker: tracks without rocking
     foreach(var m in new[]{(2.5f,0f),(4.5f,0f),(2f,2f),(2f,-2f),(-3f,-3f)}){ var r=Fly(170,0,0,0,m.Item1,m.Item2); Check(r.stall<1.5f&&r.rock<20,$"drag {m}: stall {r.stall:0.0} rock {r.rock:0} switches {r.sw}"); }
+    // 5b a target drifting just under the nose: no flipping between upright and rolled over (R104, L57)
+    foreach(var V in new[]{130f,170f,230f}) foreach(var m in new[]{(2.5f,-2.5f),(-2.5f,-1.25f),(1.5f,-2.5f),(4f,-1f)}){ var r=Fly(V,0,0,0,m.Item1,m.Item2,1.6f,1.4f,.6f); Check(r.sw<=4&&r.rock<30,$"slow drift V{V} {m}: switches {r.sw} rock {r.rock:0}"); }
+    // 5c short of lift, target mostly sideways and a little high: bank for the turn, not for the climb; a true up-diagonal is untouched
+    { float B(float az,float el,float room){ var s=new Law(130,0){_omegaMaxNow=.1f,_aoaRoomNow=room,_lvT=-9}; float b=0; for(int i=0;i<60;i++) b=s.LiftVector(s.t,L(az,el),130,60,0,0,Dt,out _,out _); return b; }
+      Check(B(9,3,.4f)>B(9,3,1)+4,$"turn before climb: {B(9,3,.4f)} v {B(9,3,1)}"); Check(MathF.Abs(B(8,8.1f,.4f)-B(8,8.1f,1))<.5f,"up-diagonal changed by the lift-shortage rule"); }
     // 6 a slow roller still closes the diagonals
     foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
     Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }
