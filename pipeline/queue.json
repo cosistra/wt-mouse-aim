@@ -1507,7 +1507,7 @@
     },
     {
       "id": "B61",
-      "status": "approved",
+      "status": "held",
       "timeScale": 3,
       "impact": "H",
       "reach": "10 of 10 fixed-wing",
@@ -1536,12 +1536,17 @@
       "costMin": 24,
       "pass": "Scored per flight by debugtests/sim/flown.py (replicate 1, aborted and CLOCK captures dropped), arm A v arm B of the same run. Per-leg counts are reported, not judged: they flag bank changes the marker asks for (L60). (1) STALL: hand-down + hand-down2 ob* legs, fleet stalled seconds B <= 0.4x A. (2) FLEET, each of the four cards: rocking seconds B <= A, reversals B <= 1.1x A, mean error B <= 1.05x A. (3) SWEEP: hand-steep legs fineHS2a and obUR73hs2b, mean error over both legs B <= 1.10x A on each of Fighter1, Multirole1, SmallFighter1 and on >= 8 of 10 airframes. (4) PLANE: on no card does an airframe rock more than 1.0 s per flight longer in B than in A. (5) SAFETY: no arm B capture with |AoA| above 35 deg where arm A stays below, no floor abort. An airframe below 2 scored flights in an arm is reported, not judged. KILL (this build only): (1) above 0.7x, or (3) above 1.25x on >= 2 of the three fighters, or rocking above A on >= 2 cards, or (5) fails. Otherwise a miss is ITERATE.",
       "id": "B62",
-      "status": "approved",
       "rank": 1,
       "question": "Does dropping the gravity share for a far target end the rocking on CAS1 and VTOLTrainer1 and keep the ground the sixth build won back on the wide sweeps?",
       "control": "Arm A v R113 arm A, all four cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "R113 (flown); sim/moves.py wide suite (offline)",
-      "backlog": "LAW-CHARACTERIZATION s7 #82. Seventh build of LiftVectorLaw (1a720cf), after B60 (LAW-LEDGER L61). Changed since: the turn to a target far round is aimed straight at it, with no gravity share."
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Seventh build of LiftVectorLaw (1a720cf), after B60 (LAW-LEDGER L61). Changed since: the turn to a target far round is aimed straight at it, with no gravity share.",
+      "head": "56ed72c",
+      "startedUtc": "2026-12-22T14:19:22.4770257Z",
+      "run": "R114",
+      "summary": "debugtests\\archive\\R114-20261222\\autorun-summary.txt",
+      "finishedUtc": "2026-12-22T14:32:19.2655869Z",
+      "status": "done"
     }
   ]
 }
