@@ -2054,6 +2054,25 @@
       "finishedUtc": "2026-12-22T20:38:47.4756454Z",
       "summary": "debugtests\\archive\\R136-20261222\\autorun-summary.txt",
       "verdict": "PASS. 4 v 4, no abort. (1) down mean 7.5>5.2 s, up 7.6>6.9 s. (2) no rocking. (3) turn360 5.9>3.7 deg, drift mean 8.6>6.1 deg. (4) |AoA| <= 7 in both. LAW-LEDGER L74."
+    },
+    {
+      "id": "B83",
+      "queue": "bat-lvt-track;bat-lvt-corner;bat-lvt-step;bat-lvt-ob28;bat-lvt-drift;bat-lvt-lo28",
+      "timeScale": 2,
+      "backlog": "Standard battery (pipeline/battery.json) for Control/LiftVectorLaw: the ship gate for a default flip",
+      "question": "Does Control/LiftVectorLaw PASS the standard battery, all six cards? A PASS leads to the maintainer's blind comparison, never a default flip by itself.",
+      "needsLever": "Control/LiftVectorLaw, twelfth build, default OFF.",
+      "control": "Per card: arm A v that template's most recent arm A run on the same law, `python debugtests/clauses.py <RUN> --card <card> --ref <earlier RUN>`, tail |elevErr| within 0.90-1.10x or +/-0.3 deg on >= 80 pct of key-legs; header knob follows the arm on every capture. Reference: R127, same cards.",
+      "pass": "Per card, `python debugtests/clauses.py <RUN> --card <card>` (the standard clause set, docstring), replicates >= 2 (X27). SHIP = PASS on all six cards. Any FAIL(wobble)/FAIL(harm)/HARM on any card blocks the flip; NULL/NO-GAIN everywhere = the knob buys nothing. A card-specific excuse must be written into this field before the batch flies, never after.",
+      "impact": "H",
+      "evidence": "LAW-LEDGER L70, L73, L74",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "M",
+      "costMin": 64,
+      "unblocks": "the Control/LiftVectorLaw default decision",
+      "rank": 1,
+      "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
+      "status": "approved"
     }
   ]
 }
