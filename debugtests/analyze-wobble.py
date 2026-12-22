@@ -592,7 +592,9 @@ DIGEST_SIGS = [("off", 1.0, 1), ("azErr", 1.0, 1), ("elevErr", 1.0, 1),
                ("bank", 2.0, 1), ("targetBank", 2.0, 1), ("g", 0.15, 2),
                ("aoa", 0.5, 2), ("spd", 3.0, 0), ("yawWeak", 0.05, 2),
                ("outP", 0.05, 3), ("outR", 0.05, 3), ("outY", 0.05, 3),
-               ("settleOn", 0.5, 0)]  # v0.65 B2 gate: 0->1 when the sub-0.5deg fine-settle micro-bank engaged
+               ("settleOn", 0.5, 0),  # v0.65 B2 gate: 0->1 when the sub-0.5deg fine-settle micro-bank engaged
+               # v1.0.11: the pitch command's parts (absent in older captures -> read 0 -> never printed)
+               ("pErrTerm", 0.05, 3), ("coordPull", 0.05, 3), ("ffP", 0.02, 3), ("yawAssistW", 0.1, 2)]
 _LABEL = {"targetBank": "tgtBank"}
 
 
