@@ -1,0 +1,83 @@
+{
+  "name": "bat-lvt-ob28",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "BATTERY card 'ob28' for Control/LiftVectorLaw (tag suffix lvt), written by harness/battery.py from oblique-28-bsg2 (28 deg obliques + elevation steps at corner). Identical to the template except name, armToggle, segment tags and this note. Arm A = Control/LiftVectorLaw OFF, arm B = ON. Scored with debugtests/clauses.py <RUN> --card bat-lvt-ob28. A default flips only on PASS on all six battery cards (pipeline/README.md).",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 9,
+  "armToggle": "Control/LiftVectorLaw",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/BelowAlignSuppress",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "obDR28olvt",
+      "dur": 20,
+      "az": 19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obDL28olvt",
+      "dur": 20,
+      "az": 0.0,
+      "el": -19.8
+    },
+    {
+      "tag": "obUL28olvt",
+      "dur": 20,
+      "az": -19.8,
+      "el": 0.0
+    },
+    {
+      "tag": "obUR28olvt",
+      "dur": 20,
+      "az": 0.0,
+      "el": 19.8
+    },
+    {
+      "tag": "elDn28olvt",
+      "dur": 20,
+      "az": 0.0,
+      "el": -8.2
+    },
+    {
+      "tag": "elUp28olvt",
+      "dur": 20,
+      "az": 0.0,
+      "el": 19.8
+    }
+  ]
+}

@@ -198,8 +198,8 @@ class LiftVectorLaw(Front):
     steep=0,wide=0,far=0 is the build the maintainer flew in R108; far=0 the one of R111/R112;
     sink=0 the one of R114; cap=0,sgn0=0,bias=0.7,rel=0,quick=1 the one of R116; rel=0,quick=1 the one of R120."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1.5,quick=0):
-        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ=steep,wide,far,sink,cap,sgn0,bias,rel,quick;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1.5,quick=0,slew=120,own=0):
+        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -208,7 +208,7 @@ class LiftVectorLaw(Front):
         V=S.V;gv=G/V;ml=.6*G;f,u,r=S.f,S.u,S.r;om=s.rps*max(.3,s.gU)
         if abs(s.oR)>.15 and s.rrf*s.oR>0:
             a=abs(s.rrf/s.oR);s.ra+=dt/((.15 if a>s.ra else 1.)+dt)*(a-s.ra)
-        pm=cl(s.ra,.5,3.);s.T+=dt;lz=dot(aim,f);ac=add(aim,f,-lz);off=math.acos(cl(lz,-1,1));deg=off*R2D
+        pm=cl(s.ra,.5,3.);sl=(s.kO*pm*R2D if s.kO else s.kS2)*dt;s.T+=dt;lz=dot(aim,f);ac=add(aim,f,-lz);off=math.acos(cl(lz,-1,1));deg=off*R2D
         e=unit(ac) if dot(ac,ac)>1e-10 else u;upP=add((0.,1.,0.),f,-f[1]);cp=math.sqrt(dot(upP,upP));bank=math.atan2(-r[1],u[1])*R2D
         rate=min(1.5*off,om);el=math.asin(cl(aim[1],-1,1))
         if s.elP is not None: s.elR+=dt/(.35+dt)*((el-s.elP)/dt-s.elR)
@@ -245,14 +245,14 @@ class LiftVectorLaw(Front):
             if s.far: turn=0.;s.over=True;s.T=0.;L=e;bo=math.atan2(dot(e,rh),dot(e,uh))*R2D
         if turn>0 and ly<ml:
             sh=math.atan(lx*max(0.,ly)/(ml*ml))*R2D;di=math.atan2(lx,max(ly,-abs(lx)))*R2D
-            s.over=turn>.5;s.mode=int(s.over);s.tb=mt(s.tb,sh+turn*(di-sh),120*dt)
+            s.over=turn>.5;s.mode=int(s.over);s.tb=mt(s.tb,sh+turn*(di-sh),sl)
             if s.kG: s.sg=0.
             return s.tb,dang(bank,s.tb),(1-turn*(1-near))*own()
         if turn>0: s.over=False
         s.mode=int(s.over)
         if s.over: s.tb=cl(bank,-72,72);return bo,s.wrap(body(L)),0.
         if s.kG: s.sg=0.
-        s.tb=mt(s.tb,bu,120*dt);return s.tb,dang(bank,s.tb),own()
+        s.tb=mt(s.tb,bu,sl);return s.tb,dang(bank,s.tb),own()
     def step(s,S,aim,dt):
         s.front(S,aim,dt)
         if abs(S.fbwTgt)<=.05: s.pe+=dt/(1+dt)*(1-s.pe)   # no command = no evidence of weakness
