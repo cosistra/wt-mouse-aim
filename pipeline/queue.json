@@ -636,7 +636,7 @@
     },
     {
       "id": "B28",
-      "status": "proposed",
+      "status": "analysed",
       "queue": "e9v2-pitch-ff-r45c",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #83; L31's scope line (one track: 2.5 deg/s at 250 m/s, 8 keys) and its clause (4): Darkreach roll-in over-pull -0.32..-0.40 deg against a 0.5 bar, mechanism per L28 'the marker starts moving before the bank is established' (not verified in code), so a faster onset should enlarge it. Card e9v2-pitch-ff-r45c = sweep-r45c verbatim (4.5 deg/s, 40 s, 1.0x FBW corner, 4000 m, throttle 0.70, 10 keys, count 10) with armToggle Control/PitchRateFeedForward, tag turn360r45c -> turn360r45cpf, repeat 5 -> 9. RE-BASELINE NOTE (v1.0.8): every sustained-turn arm A flown on v1.0.7 (R57 sweep-r25, R65, R69, R73, R76 arm A) no longer describes the shipped law; R76 arm B (head e093f0e, the same law code as 110c534 except the default-OFF gate v3) IS the v1.0.8 sweep-r25 baseline, so sweep-r25 needs no re-fly. Step controls stay valid (L33: oblique-6-c x1.00/x1.00). sweep-r45c and sweep-r45 have never flown; this row's arm B becomes sweep-r45c's v1.0.8 baseline",
@@ -651,7 +651,14 @@
       "costMin": 7,
       "unblocks": "a v1.0.8 baseline for sweep-r45c, the corner rung of the sustained ladder (never flown); whether the feed-forward needs a roll-in ramp",
       "dependsOn": "none; independent of B26 (different speed band and rate)",
-      "rank": 2
+      "rank": 2,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); do-no-harm check of the v1.0.8 default, no lever",
+      "startedUtc": "2026-12-22T00:27:28.8568501Z",
+      "head": "16eb666",
+      "finishedUtc": "2026-12-22T00:31:04.2063832Z",
+      "summary": "debugtests\\archive\\R81-20261222\\autorun-summary.txt",
+      "run": "R81",
+      "verdict": "FAIL on stability (4) on EW1 and (5) on Darkreach. Responsiveness PASSES (n 4 v 4, Darkreach 4 v 2 so PROVISIONAL there): tail body-vertical lag 1.08-3.90 deg -> within +/-0.02 deg on 9 keys and Darkreach x0.47 (10/10 <= x0.5, median x0.00), tail |azErr| x0.11-0.50 (median x0.17), scorecard B v A x0.17/x0.17/x0.38. No wobble: 0 outP crossings on all 78 scored captures, sd(outP) x0.46-0.95, sd(g) <= x1.04, no added bank reversals, no new outP peak (the 2.0 Hz line is arm A's own). EW1's sd(azErr) x1.95 is the slow body-lateral residual, excused by the L31 NOTE. (4) EW1 over-pulls in the roll-in by -0.68..-0.80 deg on 4/4 replicates (bar 0.5, arm A -0.29), one dip at tSeg ~3.3 s; Darkreach passes the roll-in alone (-0.14/-0.07 deg). (5) Darkreach's AoA up-gate is lit on 100% of B rows against 93-95% of A rows (+0.058, bar 0.02). The default stays a large gain on this track but is not harm-free as pre-registered (LAW-LEDGER L35)."
     },
     {
       "id": "B27",
