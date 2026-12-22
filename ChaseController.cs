@@ -226,7 +226,7 @@ namespace NuclearOptionMouseAim
         // _aimAzAcId guards the shared _prevAim sample against an aircraft change (see the compute block).
         // LiftVectorLaw (#82): the roll-over latch, time since it last changed (s), the held roll direction
         // through the ±180 wrap, and the measured roll response (rad/s per unit of roll stick).
-        private bool  _lvOver;
+        private bool  _lvOver, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
         private float _lvT = 9f, _lvSign, _rollAuth = 2f;
         private float _omegaMaxNow;      // rad/s: Apply's achievable-turn cap, after the AoA-margin cut
         private float _aimAzRateFilt;
@@ -1214,7 +1214,7 @@ namespace NuclearOptionMouseAim
                         // of 0.749. Do not attribute the whole arm delta to steady-state de-rating.
                         // Default OFF = the latch, bit-for-bit.
                         pitchEffInst = Mathf.Abs(cmd) > 0.05f ? Mathf.Clamp01(ach / cmd)
-                                     : Arm(Cfg.PitchEffRelax) ? 1f
+                                     : _lvOn || Arm(Cfg.PitchEffRelax) ? 1f // LiftVectorLaw closes with pull, so the latch costs it (R103)
                                                               : Mathf.Max(_pitchEff, PEffRevThresh);
                     }
                     catch { /* leave hold */ }
@@ -2003,6 +2003,7 @@ namespace NuclearOptionMouseAim
             // the probed rate-per-stick scale and turn cap, so without an FBW probe the shipped law flies on.
             bool lift = !_collective && _rpsRefNow > 1e-3f && vMag > 1f && !float.IsInfinity(_omegaMaxNow)
                         && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive) && Arm(Cfg.LiftVectorLaw);
+            _lvOn = lift;
             if (!lift) { _lvOver = false; _lvT = 9f; _lvSign = 0f; }
             else assist = 0f; // no coordinating pull and no yaw fade: the lift vector owns the turn
 
@@ -2159,6 +2160,7 @@ namespace NuclearOptionMouseAim
             float ffP = 0f, pRateRel = pitchRate;
             if (lift)
             {
+                lvTurn *= _alphaSchedFilt;        // near the alpha limit a full 72 deg turn cannot be flown: it pumped the stick
                 ffP = -lvTurn / _rpsRefNow;       // the pitch rate the flown turn itself needs (the B50 term)
                 pRateRel = pitchRate - lvTurn;
             }

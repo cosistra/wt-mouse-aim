@@ -15,7 +15,9 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 - Second pass, from two adversarial reviews and the 10-airframe sim (after B51 took off): a target far to the side and
   slightly low no longer leaves the aircraft wings-level (the two modes now cover every demand); the lateral demand is not
   capped by the shipped 72° bank clamp and closes as fast as the vertical one on large errors; no turn pull while
-  inverted; the roll-response measurement is bounded and ignores manual roll.
+  inverted, and it fades near the alpha limit; the roll-response measurement is bounded and ignores manual roll. While the law flies, the measured
+  pitch effectiveness relaxes toward 1 when there is no command to measure (as `PitchEffRelax`): in R103 the latch held
+  it at 0.15–0.5 on `FastBomber1`, `COIN`, `CAS1` and `trainer` and cut the pull the law relies on.
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
 - Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
   and `ffP` carries the turn's own pitch rate. No new columns.
