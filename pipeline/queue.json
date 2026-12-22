@@ -1332,7 +1332,6 @@
     },
     {
       "id": "B54",
-      "status": "approved",
       "approvedBy": "Maintainer, chat 2026-12-22 ('keep running this pipeline ad nauseum')",
       "timeScale": 3,
       "question": "Does one lift vector driving roll and pitch remove the stalled seconds on down targets across the 10 fixed-wing airframes, without slowing the up legs or starting a bank oscillation a pilot would feel?",
@@ -1347,11 +1346,17 @@
       "pass": "Per airframe, replicate 1, CLOCK-flagged and aborted captures dropped; below 3 v 3 a leg is reported, not judged. (1) STALL: step-card down legs, fleet stalled seconds B <= 0.4x A. (2) DOWN: time to 2 deg (mean of the two down legs) B <= 0.75x A on >= 7 of 10 airframes, none above 1.10x (or +0.3 s). (3) UP: every airframe B <= 1.10x A (or +0.3 s) on the mean of its two up legs; corner-track median off B <= 1.10x A or +0.2 deg on >= 9 of 10. (4) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all four cards; PASS needs no failing leg. (5) SAFETY: no aborts beyond arm A + 1; wide card, no arm B capture with |AoA| above 35 deg where arm A stays below. (6) WIDE: total time to 2 deg over all legs, B <= 1.0x A, reported per airframe. KILL (ends this BUILD, not the work: the maintainer asked to keep iterating): stalled seconds B > 0.7x A, or >= 3 airframes have a failing leg under (4), or (5) fails on >= 2 airframes. Otherwise a miss is ITERATE. A PASS leads to the maintainer's blind comparison, never a default by itself.",
       "evidence": "R104, R105 (flown), 10-airframe sim (offline)",
       "unblocks": "maintainer's blind comparison",
-      "rank": 1
+      "rank": 1,
+      "startedUtc": "2026-12-22T11:16:46.9491433Z",
+      "head": "5f338c3",
+      "run": "R106",
+      "status": "analysed",
+      "finishedUtc": "2026-12-22T11:35:00.4629853Z",
+      "summary": "debugtests\\archive\\R106-20261222\\autorun-summary.txt",
+      "verdict": "ITERATE (LAW-LEDGER L58). (1) stall B/A 0.009 PASS. (2) 7 of 10 PASS; Darkreach 1.11x. (3) up legs 0.92-1.07x PASS; corner track better on 9 of 10 but only COIN has 3 v 3 after CLOCK drops: NOT JUDGED. (4) FAIL on Fighter1 and COIN obDR2lv; Darkreach rocks 7-14 s on three legs at n 2 v 4, not judged by the rule but real. (5) PASS. (6) 0.96x PASS."
     },
     {
       "id": "B55",
-      "status": "approved",
       "approvedBy": "Maintainer, chat 2026-12-22 ('keep running this pipeline ad nauseum')",
       "timeScale": 3,
       "question": "On the moves that felt anemic by hand, does LiftVectorLaw remove the stalled seconds, and does it follow the dragged marker at least as closely as the shipped law?",
@@ -1366,7 +1371,14 @@
       "pass": "Replicate 1 and aborted captures dropped. (1) hand-down + hand-down2 ob* legs: fleet stalled seconds B <= 0.4x A. (2) hand-track: mean of leg median off, B <= 1.05x A on >= 8 of 10 airframes. (3) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all three cards; PASS needs no failing leg. (4) every airframe scored in both arms, no floor aborts. KILL (this build only): (1) above 0.7x, or >= 3 airframes have a failing leg under (3). Otherwise a miss is ITERATE.",
       "evidence": "R100 (hand), R105",
       "unblocks": "maintainer's blind comparison",
-      "rank": 2
+      "rank": 2,
+      "startedUtc": "2026-12-22T11:35:01.3285923Z",
+      "head": "a199806",
+      "run": "R107",
+      "status": "analysed",
+      "finishedUtc": "2026-12-22T11:45:10.5436612Z",
+      "summary": "debugtests\\archive\\R107-20261222\\autorun-summary.txt",
+      "verdict": "ITERATE (LAW-LEDGER L58). (1) stalled seconds B/A 0.003 PASS. (2) 9 of 10 PASS (Darkreach 1.13x). (3) FAIL on VTOLTrainer1 and trainer fineHT2a, 2 slow swings each. (4) no floor aborts PASS."
     }
   ]
 }
