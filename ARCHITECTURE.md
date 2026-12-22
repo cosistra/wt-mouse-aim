@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.0.10 -->
+<!-- ARCH-VERSION: 1.0.11 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -754,6 +754,13 @@ is the whole reason a constant column earns three bytes a row.
 `TestDrone.MeasureSeparation` every fixed tick; −1 = no other drone, or the public build, which compiles the
 read out). `nearM` is how a near pass or a mid-air shows in the data now that the ring is packed by judgement;
 `dmgFrac` already catches a hit.
+
+**v1.0.11: 78 columns** (74 → 78), the pitch command's parts (`pipeline/IMPROVEMENTS.md` #3): `pErrTerm`
+(the error P term after the `pEff` scaling), `coordPull`, `ffP` (`PitchRateFeedForward`'s stick, 0 when
+off) and `yawAssistW` (the yaw-assist weight `assist`, which is NOT the `assist` column: that is the game's
+flight-assist flag). With `qSched`, `iPitch` and `PitchGain`, the damping term of
+`tgtP = ((pErrTerm − coordPull)·qSched + iPitch + damping)·PitchGain + ffP` is the remainder. `ApplyEvolvedLegacy`
+copies its two locals into the recorder-only fields `_recPErrTerm`/`_recFfP`, which the law never reads.
 
 ```mermaid
 flowchart LR

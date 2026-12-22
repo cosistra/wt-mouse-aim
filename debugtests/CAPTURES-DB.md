@@ -419,6 +419,11 @@ SELECT c.n_cols >= 64 modern, count(*) segs, count(s.blendRailPct) scored,
 --  1       5176  5176    5.57
 ```
 
+**v1.0.11 adds four law-term columns (78):** `pErrTerm`, `coordPull`, `ffP`, `yawAssistW`. They are NULL on
+every older capture, so filter `n_cols >= 78`. **Trap, unchanged:** the `assist` column is the GAME's
+flight-assist flag. The yaw-assist weight that scales `coordPull` is `yawAssistW` (before v1.0.11, read
+`yawWeak`; see R84).
+
 `n_cols >= 64` is the practical "modern capture" filter. One caveat: `frameMs` exists from v0.86 but
 **means the fixed step, not the frame, until v0.92.1** — captures from R22–R27 read a constant
 16.70 ms. Filter `mod_version >= '0.92.1'` for anything about frame hitches.

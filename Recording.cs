@@ -278,7 +278,15 @@ namespace NuclearOptionMouseAim
             // _iYaw (ChaseController). L19 could not tell whether Darkreach's hunt ran capped; this
             // makes that one query. nearM = metres to the nearest other harness drone (TestDrone.
             // MeasureSeparation), -1 = none or the public build. Filter near passes on it.
-            "yawCapped,nearM";
+            "yawCapped,nearM," +
+            // v1.0.11 LAW TERMS (pipeline/IMPROVEMENTS.md #3). Two overnight mechanisms were wrong for ~5 batches
+            // because the pitch command's parts were not in the CSV. tgtP = ((pErrTerm - coordPull) * qSched +
+            // iPitch + damping) * PitchGain + ffP, so with qSched/iPitch already logged the damping term is the
+            // remainder. pErrTerm = the error P term AFTER the pEff scaling; coordPull = the turn's coordinating
+            // pull; ffP = PitchRateFeedForward's stick (0 when the lever is off); yawAssistW = the yaw-assist
+            // weight `assist` (_yawWeak x (1 - bigTurn) x strength). NOT the `assist` column, which is the GAME's
+            // flight-assist flag. iPitch, yawWeak and bSup (= _belowSup) were already columns, so they are not repeated.
+            "pErrTerm,coordPull,ffP,yawAssistW";
 
         // Segment tag stamped into every row (empty by default). The M1 ScenarioPlayer sets this per test
         // card segment ("az30", "reversal", "arm", …) so the offline scorer can slice one capture into
@@ -547,6 +555,7 @@ namespace NuclearOptionMouseAim
             float aimRate, float iGate, float leadDeg,
             float bSup, float bWt, float phiLead,
             bool fbwOk, bool canOk, bool heloOk, bool yawCapped,
+            float pErrTerm, float coordPull, float ffP, float yawAssistW,
             Aircraft ac)
         {
             if (_w == null) return;
@@ -623,7 +632,8 @@ namespace NuclearOptionMouseAim
                     $"{iGate:0.000},{leadDeg:0.00},{bSup:0.000},{bWt:0.000},{phiLead:0.00}," +
                     $"{WTMouseAimPlugin.FrameDt * 1000f:0.0},{dmg:0.000},{origDist:0.0}," +
                     $"{datum.x:0.0},{datum.y:0.0},{datum.z:0.0}," +
-                    $"{(fbwOk ? 1 : 0)},{(canOk ? 1 : 0)},{(heloOk ? 1 : 0)},{(yawCapped ? 1 : 0)},{nearM:0}");
+                    $"{(fbwOk ? 1 : 0)},{(canOk ? 1 : 0)},{(heloOk ? 1 : 0)},{(yawCapped ? 1 : 0)},{nearM:0}," +
+                    $"{pErrTerm:0.0000},{coordPull:0.0000},{ffP:0.0000},{yawAssistW:0.000}");
                 _samples++;
                 if (++_sinceFlush >= FlushRows) { _sinceFlush = 0; _w.Flush(); }
             }

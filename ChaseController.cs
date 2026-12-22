@@ -231,6 +231,9 @@ namespace NuclearOptionMouseAim
         private float _aimUpRateFilt, _rpsRefNow;
         private Vector3 _upSlow;         // PitchRateFeedForward v3: body up low-passed (1 s) — the axis the marker rate is projected on
         private float _aimUpRateFF;      // PitchRateFeedForward v2: second 0.3 s low-pass of _aimUpRateFilt — what the FF actually uses
+        // v1.0.11 RECORDER-ONLY copies of two ApplyEvolvedLegacy locals (CSV columns pErrTerm / ffP). Written every tick
+        // the law runs, read only by rec.Sample in the same tick, never by the law: no reset needed, no state carried.
+        private float _recPErrTerm, _recFfP;
         private int   _aimAzAcId = -1;
 
         // Hover / "flown-like-a-helicopter" regime state (v0.43). _collective latches the airframe class
@@ -1902,6 +1905,7 @@ namespace NuclearOptionMouseAim
                         // narrower `fbwOk` local a few lines up. canOk is a constant 0 since v1.0.6 (the
                         // game removed the canard remap).
                         fbwResolved, false, _heloOk, yawCapped,
+                        _recPErrTerm, coordPull, _recFfP, assist,
                         aircraft); // M0: the recorder reads alt/airDensity/pos/vel off it (fail-soft)
                 }
 
@@ -2135,6 +2139,7 @@ namespace NuclearOptionMouseAim
                 pRateRel = pitchRate - _aimUpRateFF;
             }
             tgtP = Mathf.Clamp(((pErrTerm - coordPull) * qSched + _iPitch + pRateRel * pitchDamp) * Cfg.PitchGain.Value + ffP, -1f, 1f);
+            _recPErrTerm = pErrTerm; _recFfP = ffP;
 
             // YAW — Legacy, plus the hover-regime authority boost (v0.43). With the wings held level by the
             // bank suppression above, local.x is ~the horizontal pointing error, so the existing yaw term

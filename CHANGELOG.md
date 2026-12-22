@@ -3,6 +3,14 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.0.11 (unreleased) — the capture records why the stick moved
+
+- **Four new CSV columns (74 → 78):** `pErrTerm`, `coordPull`, `ffP`, `yawAssistW`, the parts of the pitch command
+  (`pipeline/IMPROVEMENTS.md` #3). Recorder only: the law is unchanged, and the public build writes the same columns.
+- Tooling, no DLL change: `debugtests/clauses.py` (the standard A/B verdict), `harness/battery.py` (the six-card
+  ship gate), `pipeline/qedit.py` (atomic queue writes), and `index-captures.py --check` no longer flags clock stalls
+  on A/B warm-up replicates.
+
 ## 1.0.10 (unreleased) — less overshoot when a long descent turns into a climb
 
 - **`IntegralStallGate` is OFF by default** (ON since v0.83). It was measured A/B on fixed-wing for the first time
