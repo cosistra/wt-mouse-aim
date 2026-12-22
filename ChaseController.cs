@@ -2466,8 +2466,10 @@ namespace NuclearOptionMouseAim
             // `sideways` needs no py test: with a target far to the side and slightly low, py stays above minLift while ly
             // does not, and requiring both left the aircraft wings-level with no turn at all. The margin only has to stop
             // chatter, so long after the last switch it is small: at 30 % it pushed for 5 s at targets a roll reaches in 4.
-            else if (ly < minLift && _lvT > 0.3f / pMax
-                     && (sideways || (py < minLift && off * Mathf.Rad2Deg > Cfg.FineAngle.Value && tOver < (_lvT > 2f / pMax ? 0.85f : switchGain) * tUp)))
+            // Never within FineAngle: there the lift wanted is about zero, its direction swings, and Fighter1 rolled over, back and
+            // over again 3 deg from a still target (R141 hand-down, L77).
+            else if (ly < minLift && _lvT > 0.3f / pMax && off * Mathf.Rad2Deg > Cfg.FineAngle.Value
+                     && (sideways || (py < minLift && tOver < (_lvT > 2f / pMax ? 0.85f : switchGain) * tUp)))
             { _lvOver = true; _lvT = 0f; _lvSign = 0f; }
 
             // The more of a real turn is wanted (0.3 g sideways to 0.6 g), the more the bank is simply the direction of (lx, ly).
