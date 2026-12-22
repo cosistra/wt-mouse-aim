@@ -222,3 +222,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   the v1.0.9 law (its control required pitchFF=1). B40 + B41 approved and flying; analysts on B37 and B39.
 - 04:08 B39/R89 analysed: v3 PASS on 6 deg steps (L43) — inert, like v2 (three az-overshoot cells exactly at
   the one-quantum floor, none past it). Step gate cleared; waiting on B37 (drift card) and B40 (track).
+- 04:12 B40/R90 (v3 track, 2x) and B41/R91 (IntegralStallGate A/B, drift card) both flew clean. Analysts on
+  B37, B40, B41. Maintainer came online ~04:10 and got the summary.
