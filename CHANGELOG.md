@@ -27,6 +27,9 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 - Fourth pass, after B54/B55 (L58): in a real turn the bank target runs smoothly through 90° instead of being held shallow and
   then jumping (slow wallow on `Fighter1` and `COIN` behind a target drifting down and sideways); near the target bank and roll
   react more gently (`Darkreach` rocked at 0.35 Hz); the turn's pull gives way to a target sinking away.
+- Fifth pass, after the maintainer's own flight (R108, L59): with the target mostly below, the law chooses between pushing and
+  rolling over once and keeps to it, instead of swinging the bank between +135° and -135°; with the target far to the side or
+  behind it no longer pushes nose-down while it is still rolling toward it.
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
 - Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
   and `ffP` carries the turn's own pitch rate. No new columns.

@@ -170,6 +170,7 @@ row you need, not the file. The three you will want first:
 python debugtests/check-card.py cards/*.json     # BEFORE flying — the cheapest check in the repo
 python debugtests/analyze-wobble.py --digest <rec.csv>   # what happened in one capture
 python debugtests/scorecard.py <rec.csv>         # per-segment metrics
+python debugtests/sim/moves.py                   # offline: does a LiftVectorLaw change still rock on the fitted airframes?
 ```
 
 > **Read a capture with `--digest` first and only open raw rows for a segment it flags.** Feeding raw

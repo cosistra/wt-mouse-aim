@@ -37,7 +37,7 @@ class Transform { public Vector3 forward,up,right; public Vector3 TransformDirec
 class E { public float Value; public E(float v){Value=v;} }
 static class Cfg { public static E FineAngle=new E(6), MaxBankAngle=new E(72), LiftVectorPushG=new E(2); }
 class Law {
-  bool _lvOver; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
+  bool _lvOver,_lvSteep; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   // --- the aircraft and the copied stick lines ---
   const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f; public int lag; float iP; readonly System.Collections.Generic.Queue<(float,float,float)> dq=new();
@@ -98,11 +98,16 @@ class Law {
       for(int i=0;i<1200;i++){ s.Step(Dir(m.Item1*i*Dt,m.Item2*i*Dt)); if(i<240) continue; float b=s.bank;
         if(d>=0){hi=MathF.Max(hi,b); if(hi-b>=15){k++;d=-1;lo=b;}} if(d<=0){lo=MathF.Min(lo,b); if(b-lo>=15){k++;d=1;hi=b;}} } n+=Math.Max(0,k-1); }
       Check(n<=45,$"drift legs: {n} bank swings (28 when written; the R106 build 68, R104 74)"); Console.WriteLine($"drift swings {n}"); }
-    // 5d the bank target runs through the hand-over without a step while a real turn is wanted
-    { float prev=0; bool first=true; for(float el=2;el>-9;el-=.05f){ var s=new Law(190,0){_omegaMaxNow=.46f,_lvT=-9}; float b=0; for(int i=0;i<90;i++) b=s.LiftVector(s.t,L(4,el),190,40,0,0,Dt,out _,out _); if(!first)Check(MathF.Abs(b-prev)<3f,$"turn bank jump {prev} -> {b} at el {el}"); prev=b; first=false; } Check(prev>90,$"bank {prev} for a target well below and beside"); }
+    // 5d the bank target runs through the hand-over without a step while a real turn is wanted, up to where the target is mostly below and the latch picks one way (5e)
+    { float prev=0; bool first=true; for(float el=2;el>-6.5f;el-=.05f){ var s=new Law(190,0){_omegaMaxNow=.46f,_lvT=-9}; float b=0; for(int i=0;i<90;i++) b=s.LiftVector(s.t,L(4,el),190,40,0,0,Dt,out _,out _); if(!first)Check(MathF.Abs(b-prev)<3f,$"turn bank jump {prev} -> {b} at el {el}"); prev=b; first=false; } Check(prev>90,$"bank {prev} for a target well below and beside"); }
     // 5c short of lift, target mostly sideways and a little high: bank for the turn, not for the climb; a true up-diagonal is untouched
     { float B(float az,float el,float room){ var s=new Law(130,0){_omegaMaxNow=.1f,_aoaRoomNow=room,_lvT=-9}; float b=0; for(int i=0;i<60;i++) b=s.LiftVector(s.t,L(az,el),130,60,0,0,Dt,out _,out _); return b; }
       Check(B(9,3,.4f)>B(9,3,1)+4,$"turn before climb: {B(9,3,.4f)} v {B(9,3,1)}"); Check(MathF.Abs(B(8,8.1f,.4f)-B(8,8.1f,1))<.5f,"up-diagonal changed by the lift-shortage rule"); }
+    // 5e a still target far below and a few degrees to the side (hand-flown R108 recording 9, L59): one roll over, one back, no rocking
+    foreach(var lag in new[]{0,6}) foreach(var c in new[]{(7f,-62f),(-7f,-45f),(3f,-35f)}){ var s=new Law(230,0){kp=2f,pmax=1.6f,tp=.5f,lag=lag}; for(int i=0;i<180;i++) s.Step(Dir(0,0));
+      float hi=0,lo=0,cum=0,pb=s.bank,t3=99; int d=0,k=0; for(int i=0;i<900;i++){ s.Step(Dir(c.Item1*MathF.Min(1,i/18f),c.Item2*MathF.Min(1,i/18f))); cum+=Mathf.DeltaAngle(pb,s.bank); pb=s.bank; if(i>30&&s.off<3&&t3>90)t3=i*Dt;
+        if(d>=0){hi=MathF.Max(hi,cum); if(hi-cum>=40){k++;d=-1;lo=cum;}} if(d<=0){lo=MathF.Min(lo,cum); if(cum-lo>=40){k++;d=1;hi=cum;}} }
+      Check(k<=3&&t3<10,$"steep {c} lag {lag}: {k} bank swings, {t3:0.0} s to 3 deg"); Console.WriteLine($"steep {c} lag {lag}: {k} swings {t3:0.0} s"); }
     // 6 a slow roller still closes the diagonals
     foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
     Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }

@@ -668,13 +668,14 @@ and also asserts those three source properties, none of which fails to compile
   Apply's own `bankTR` and `ly = g·cos(pitch) + V·1.3·elevErr` (led 0.35 s, rate capped at 0.7 `_omegaMaxNow`), so the target stays finite
   through zero lift and a push is flown wings-level. The climb part of `ly` gives way to the turn as the AoA gate
   (`_aoaRoomNow`) cuts the pull, only for a mostly sideways error (L57). *Turning through 90°* (L58): as `|lx|` grows from 0.3 g to 0.6 g and
-  `ly` is under 0.6 g, the bank becomes simply `atan2(lx, ly)` (to 135°), continuous with the upright case, instead of a mode jump. Under 8° of
+  `ly` is under 0.6 g, the bank becomes simply `atan2(lx, ly)` (to 135°), continuous with the upright case, instead of a mode jump. *Mostly below* (`_lvSteep`, L59): once `−ly`
+  exceeds `|lx|` (back under 0.4×) that blend is off and the latch below decides once, or the bank target flips ±135° each time the nose crosses the target's heading. Under 8° of
   error (fully under 3°) the vertical error moves the bank at 0.3× the rate and the roll gain drops to 0.56×, or slow rollers rock at 0.35 Hz.
   *Over:* body-up goes onto `L` through any bank and the P term pulls. It enters `_lvOver` when `ly` is under 0.6 g and either
   the demand is mostly sideways or (with `L` also under 0.6 g upward) the time to close is under 0.7× the push's; it
   leaves when `L` points up and either `ly` does too or the demand is no longer sideways, so no demand is left with
   neither mode. `_lvOn` also makes `_pitchEff` relax toward 1 while its measuring gate is closed. The times use `_rollAuth`, the measured roll rate per stick. The turn's own pitch rate
-  `g(n − 1/n)/V`, sized off the smaller of flown and wanted bank (L55), faded by `ly/g` and by `_alphaSchedFilt`, less half the wanted sink rate, goes in as `ffP`; past 0.6 g of turn demand it only acts near the target. The push is capped at `LiftVectorPushG`. The roll servo uses the
+  `g(n − 1/n)/V`, sized off the smaller of flown and wanted bank (L55), faded by `ly/g` and by `_alphaSchedFilt`, less half the wanted sink rate, goes in as `ffP`; past 0.6 g of turn demand it only acts near the target. The push is capped at `LiftVectorPushG`, and over 60–90° of error it is scaled by the cosine of the roll error (L59). The roll servo uses the
   `LiftVector` error with 3× `RollDamping` and the gain scaled by `2.5/_rollAuth` (0.4–2); `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Everything
   after (AoA gates, recovery, output slew, manual override) is shared. Recorder: `bWt` = `_lvOver`, `tBankE` = its target.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
