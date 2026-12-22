@@ -220,3 +220,5 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
   a scored replicate — the analyst drops those recs). B39/R89 (v3, steps) clean. B38 refused by preflight (16 lanes at
   3x; my copy error — B22 flew at 2x): re-registered as B40 at 2x, never flown under B38. B35 re-registered as B41 for
   the v1.0.9 law (its control required pitchFF=1). B40 + B41 approved and flying; analysts on B37 and B39.
+- 04:08 B39/R89 analysed: v3 PASS on 6 deg steps (L43) — inert, like v2 (three az-overshoot cells exactly at
+  the one-quantum floor, none past it). Step gate cleared; waiting on B37 (drift card) and B40 (track).
