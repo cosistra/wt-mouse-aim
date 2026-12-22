@@ -755,6 +755,32 @@
       "unblocks": "with B31, a RollEffNorm default; closes the L35 roll-in question and W2's 'build the roll twin of _pitchEff'",
       "dependsOn": "the lever (main session, after approval); B29's verdict (withdraw if B29 REFUTES); best after B31",
       "rank": 3
+    },
+    {
+      "id": "B33",
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); lever merged c1aaa0d",
+      "queue": "e11-pull-flown-steps",
+      "question": "Is CoordPullFlownBank do-no-harm on 6 deg oblique steps (which roll and pull too)?",
+      "control": "Arm A must reproduce R79 arm B (PitchRateFeedForward ON, oblique-6 geometry) on time to 2 deg within 0.90-1.10 per lane-leg. Else VOID.",
+      "pass": "Score replicates 2+ (X27), 4 v 4 per lane. RESPONSIVENESS: time to < 2 deg and < 1 deg per lane-leg <= 1.05x arm A (a gain is welcome, not required). STABILITY per lane-leg: overshootElDeg, overshootAzDeg, stickFlipRateP, stickFlipRateY, retreatDeg and aoaPeakDeg — arm B's median may not exceed arm A's replicate max by more than one print quantum (0.01 deg for angles, 0.005/s for rates). PASS = every lane-leg clean on every clause.",
+      "evidence": "as B32",
+      "risk": "L",
+      "costMin": 7,
+      "unblocks": "a default flip together with B32",
+      "rank": 2,
+      "timeScale": 3,
+      "impact": "M",
+      "reach": "10 of 10 fixed-wing",
+      "dependsOn": "B29",
+      "needsLever": "Landed and merged (c1aaa0d): Control/CoordPullFlownBank, default OFF, OFF bit-identical.",
+      "backlog": "LAW-CHARACTERIZATION §7 #84 (roll-in climb), mechanism from R81 rows (LAW-LEDGER L35 addendum, L38)",
+      "startedUtc": "2026-12-22T01:10:42.6928602Z",
+      "head": "a86cbe6",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R85-20261222\\autorun-summary.txt",
+      "run": "R85",
+      "finishedUtc": "2026-12-22T01:13:54.5873988Z",
+      "verdict": "FAIL (control PASS: arm A v R79 B time to 2 deg x0.96-1.05 on 40/40 lane-legs). CoordPullFlownBank is not do-no-harm on 6 deg steps. It moves time from the up legs to the down legs on all 10 lanes: time to 2 deg is x1.08-1.23 on the up legs (37 of 80 responsiveness cells over x1.05) and x0.79-0.96 on the down legs, with every replicate separated. Stability misses on 12 of 240 cells by 4-29 quanta over arm A's max, so this is not the print floor: overshootAzDeg on the down legs (Fighter1 obDL 0.93 v 0.89, SmallFighter1 1.07 v 1.02), retreatDeg on the up legs (SmallFighter1 obUR 0.285 v 0); stick flips and AoA peak are clean. n 4 v 4; Darkreach 2 v 4 is PROVISIONAL (damage abort rec 50, arm A, inside the arm segment); the CLOCK flags are on replicate 1 only; scorecard B v A x1.01 / x1.00 (LAW-LEDGER L39)."
     }
   ]
 }
