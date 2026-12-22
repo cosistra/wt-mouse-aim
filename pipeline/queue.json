@@ -1999,7 +1999,7 @@
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
       "startedUtc": "2026-12-22T20:21:16.4353629Z",
       "head": "6fb8471",
-      "finishedUtc": "2026-12-22T20:29:23.2662840Z",
+      "finishedUtc": "2026-12-22T20:29:23.266284Z",
       "summary": "debugtests\\archive\\R134-20261222\\autorun-summary.txt",
       "run": "R134",
       "status": "done",
@@ -2022,7 +2022,13 @@
       "rank": 1,
       "evidence": "LAW-LEDGER L70, L73",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "head": "e9ca6ab",
+      "startedUtc": "2026-12-22T20:30:57.5130511Z",
+      "run": "R135",
+      "status": "done",
+      "finishedUtc": "2026-12-22T20:35:21.1924449Z",
+      "summary": "debugtests\\archive\\R135-20261222\\autorun-summary.txt",
+      "verdict": "ITERATE. (1) PASS 0.75x, 0.68-0.92x. (2) MISS, the 6 s dive is too short to reach 2 deg in either arm. (3) MISS on 2 airframes: SmallFighter1 2.3 s and VTOLTrainer1 2.4 s on obUR40be, same as the tenth build. (4) PASS, no abort. (5) MISS on Fighter1 +457, SmallFighter1 +545, Multirole1 +651, VTOLTrainer1 +417 m. LAW-LEDGER L74."
     },
     {
       "timeScale": 3,
@@ -2041,7 +2047,13 @@
       "rank": 2,
       "evidence": "LAW-LEDGER L68, L73",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "head": "e9ca6ab",
+      "startedUtc": "2026-12-22T20:35:21.8988454Z",
+      "run": "R136",
+      "status": "done",
+      "finishedUtc": "2026-12-22T20:38:47.4756454Z",
+      "summary": "debugtests\\archive\\R136-20261222\\autorun-summary.txt",
+      "verdict": "PASS. 4 v 4, no abort. (1) down mean 7.5>5.2 s, up 7.6>6.9 s. (2) no rocking. (3) turn360 5.9>3.7 deg, drift mean 8.6>6.1 deg. (4) |AoA| <= 7 in both. LAW-LEDGER L74."
     }
   ]
 }
