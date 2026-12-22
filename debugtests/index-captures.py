@@ -722,15 +722,16 @@ def _clock_flags(cx, run):
         return []
     want_col = "sc_timeScale" if "sc_timeScale" in cols_of(cx, "captures") else "1.0"
     out = []
-    for cid, af, card, rec, want in cx.execute(
-            f"SELECT id, airframe, card, rec, coalesce({want_col}, 1.0) FROM captures "
+    ab = "arm_knob IS NOT NULL AND arm IS NULL" if {"arm", "arm_knob"} <= set(cols_of(cx, "captures")) else "0"
+    for cid, af, card, rec, want, warm in cx.execute(
+            f"SELECT id, airframe, card, rec, coalesce({want_col}, 1.0), {ab} FROM captures "
             "WHERE coalesce(run_tag,'') = ? ORDER BY rec", (run,)).fetchall():
         rows = cx.execute("SELECT t, tWall, frameMs FROM rows WHERE capture_id = ? AND tWall IS NOT NULL "
                           "AND frameMs IS NOT NULL ORDER BY t", (cid,)).fetchall()
         v = clock_verdict(rows, want or 1.0)
         if v and v[3]:
             out.append((af, card, rec, f"{v[0]:.3f}", f"{want or 1.0:g}", f"{100 * v[1]:.1f}", f"{v[4]:.1f}",
-                        f"{v[2]:.0f}"))
+                        f"{v[2]:.0f}", bool(warm)))
     return out
 
 
@@ -807,14 +808,23 @@ def check_run(cx, run, detail=True):
         print("  PARSE WARNINGS (scorecard's stderr, per capture):")
         table(["file", "warning"], warns, count=False)
 
-    clock = _clock_flags(cx, run)
+    allclock = _clock_flags(cx, run)
+    # A/B warm-up replicates (arm NULL on an A/B card: ABBA's replicate 1, never scored, LAW-LEDGER X27)
+    # are INFO, not flags. Since ~02:20 on 2026-12-22 the session's first capture carries one ~540 ms
+    # start-up frame, which made the runner's two-non-ok stop fire on every clean batch (IMPROVEMENTS #4).
+    hdr = ["airframe", "card", "rec", "speed", "want", "hitch%", "median ms", "worst ms"]
+    clock = [r[:-1] for r in allclock if not r[-1]]
+    warm = [r[:-1] for r in allclock if r[-1]]
+    if warm and (detail or clock):
+        print("  clock INFO (A/B warm-up replicates, never scored -- not a flag):")
+        table(hdr, warm, count=False)
     if clock:
         print("  CLOCK (game time did not run at the requested speed, or the frames stalled -- "
               "physics stepping is suspect for these captures):")
-        table(["airframe", "card", "rec", "speed", "want", "hitch%", "median ms", "worst ms"], clock, count=False)
+        table(hdr, clock, count=False)
         flagged += len(clock)   # a clock failure fails the batch, not just prints
     elif detail and _has_rows(cx):
-        print("  clock: every capture ran at the requested speed, no stalled stretches")
+        print("  clock: every " + ("scored " if warm else "") + "capture ran at the requested speed, no stalled stretches")
 
     unk = cx.execute("SELECT s.tag, count(*) FROM segments s JOIN captures c ON c.id = s.capture_id "
                      "WHERE coalesce(c.run_tag,'') = ? AND s.unknown_tag = 1 GROUP BY 1",

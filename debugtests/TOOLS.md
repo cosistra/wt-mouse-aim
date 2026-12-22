@@ -253,6 +253,10 @@ CSVs are the source of truth.
   more than 1% of the ratio. Each CLOCK row counts as a flag, and `--check` **exits 1** on any flag,
   which makes autorun exit 1. Certified speeds: 2× (R50) and 3× (R52). 4× fails with 10 lanes
   (R53: frame bursts, then slow frames), though its numbers match.
+  **2026-12-22: an A/B warm-up replicate (arm NULL on a card with an `arm_knob`, ABBA's replicate 1,
+  never scored, X27) is printed as clock INFO and is not a flag.** Since ~02:20 that night, every
+  session's first capture carried one ~540 ms start-up frame, so the runner's two-non-ok stop fired on
+  clean batches. R86/R87 now check 0 flags; R88 (a mid-run stall on rec 70–81) still flags 12.
 - `--diff RUNA RUNB [--metric M] [--tag T]` — per (airframe, card, tag): `mean ± stdev%` in both
   batches and the B/A ratio, railed and `arm` segments excluded, grouped the way `compare-runs.py`
   groups and never pooled across airframes.
