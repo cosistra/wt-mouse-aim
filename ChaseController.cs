@@ -2344,6 +2344,7 @@ namespace NuclearOptionMouseAim
                 // damping: this reference moves faster than the slewed bank target it replaces.
                 rollErr = Mathf.Clamp(lvRollErr * Mathf.Deg2Rad, -1.5f, 1.5f); rollD *= 3f;
                 float near = 1f - Mathf.Clamp01((Mathf.Acos(Mathf.Clamp(local.z, -1f, 1f)) * Mathf.Rad2Deg - 3f) / 5f); // softer on small errors (L58)
+                near *= 1f - Mathf.Clamp01((Mathf.Abs(lvRollErr) - 45f) / 45f); // not while still rolling upright from inverted: that took 2 s at a third of the stick (R139, L76)
                 rollK *= Mathf.Clamp((2.5f - 1.1f * near) / Mathf.Max(_rollAuth, 0.5f), 0.3f, 2f);
                 _belowSup = 0f; _blendW = _lvOver ? 1f : 0f; // recorder: bWt = rolled over and pulling
             }
