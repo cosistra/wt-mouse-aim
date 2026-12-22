@@ -211,6 +211,9 @@ those citations (`H7`, `§5a`, `1d`, `F2`) were document-local and are gone; the
 | **R129** · pipeline B75: 2° drifts, eleventh build | v1.0.14 | `bat-lvt-drift`, 1 aborted (damage). Give `clauses.py --ref` the card (`R127:bat-lvt-drift`), or it compares against another card of the battery | Conclusions: `LAW-LEDGER.md` L71 |
 | **R130** · pipeline B76: replayed marker motion, eleventh build | v1.0.14 | the four `hand-*` cards, 360 captures, 4 aborted (damage) | Conclusions: `LAW-LEDGER.md` L72 |
 | **R131** · pipeline B77: standard cards, eleventh build | v1.0.14 | `e17-lift-28` + `-r45c` + `-dw` + `-wide`, 340 captures, 4 aborted (damage) | L72 |
+| **R132** · pipeline B78: replayed marker motion, twelfth build | v1.0.14 | the four `hand-*` cards, 360 captures, 2 aborted (damage) | Conclusions: `LAW-LEDGER.md` L73 |
+| **R133** · pipeline B79: standard cards, twelfth build | v1.0.14 | `e17-lift-28` + `-r45c` + `-dw` + `-wide`, 340 captures, 3 aborted (damage) | L73 |
+| **R134** · pipeline B80: 2° drifts, twelfth build | v1.0.14 | `bat-lvt-drift`, 90 captures, 1 aborted (damage) | L73 |
 | **R106** · pipeline B54: `LiftVectorLaw` off/on, third build, first wide-step card | v1.0.14 | `e17-lift-28` + `e17-lift-r45c` + `e17-lift-dw` + `e17-lift-wide`, 10 airframes at 3×, 340/340 captures, 3 aborted; CLOCK took most of `e17-lift-r45c`'s last replicates | Conclusions: `LAW-LEDGER.md` L58 |
 | **R107** · pipeline B55: `LiftVectorLaw` off/on on the replayed R100 marker motion, card split in two | v1.0.14 | `hand-down` + `hand-down2` + `hand-track`, 10 airframes at 3×, 270/270 captures, 3 aborted, 2 CLOCK | Conclusions: `LAW-LEDGER.md` L58 |
 | **R104** · pipeline B53: `LiftVectorLaw` off/on, second flight | v1.0.14 | `e17-lift-28` + `e17-lift-r45c` + `e17-lift-dw`, 10 airframes at 3×, build f701076, 270/270 captures, 3 aborted, 0 CLOCK | Conclusions: `LAW-LEDGER.md` L57. Score with `stall.py` at 6f9bed5 or later |
