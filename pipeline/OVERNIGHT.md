@@ -185,3 +185,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - 03:14 B32/R84 and B33/R85 flew 90/90 each, FLAGGED on the usual session-start CLOCK stalls (rec 1-7,
   replicate 1, X27-excluded); Darkreach damage abort in each (rec 70 / rec 50). Runner stopped on its two-non-ok rule.
   Analysts on both.
+- 03:19 B33/R85 analysed: CoordPullFlownBank FAIL on steps (L39), complete separation: up legs slower x1.08-1.23
+  on all 10 lanes, down legs faster x0.79-0.96 with more azimuth overshoot (+0.03-0.12 deg). The target-bank pull on
+  roll-in is a nose-up push the up steps use. Not shippable as written whatever B32 shows. Candidate v2: size off the
+  bank flown only while world elevErr says the nose is at/above the target. Waiting on B32.
