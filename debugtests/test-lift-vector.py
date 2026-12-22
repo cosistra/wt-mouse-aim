@@ -37,7 +37,7 @@ class Transform { public Vector3 forward,up,right; public Vector3 TransformDirec
 class E { public float Value; public E(float v){Value=v;} }
 static class Cfg { public static E FineAngle=new E(6), MaxBankAngle=new E(72), LiftVectorPushG=new E(2); }
 class Law {
-  bool _lvOver,_lvSteep,_lvFar; float _lvT=9f,_lvSign,_rollAuth=2f,_lvElPrev=-9f,_lvElRate,_lvSink,_aimAzRateFilt,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
+  bool _lvOver,_lvSteep,_lvFar; float _lvT=9f,_lvSign,_rollAuth=2f,_lvElPrev=-9f,_lvElRate,_lvSink,_lvLead,_aimAzRateFilt,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   // --- the aircraft and the copied stick lines ---
   const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f; public int lag; float iP; readonly System.Collections.Generic.Queue<(float,float,float)> dq=new();
@@ -48,8 +48,8 @@ class Law {
     var l=new Vector3(Vector3.Dot(aim,t.right),Vector3.Dot(aim,t.up),Vector3.Dot(aim,t.forward)); off=Mathf.Acos(Mathf.Clamp(l.z,-1,1))*Mathf.Rad2Deg;
     float qr=V*V*.83f/(160f*160f*1.225f),qS=Mathf.Clamp(qr,.3f,1); rps=9*G/Mathf.Max(V,120f)*qS; _omegaMaxNow=rps;
     float az=Mathf.DeltaAngle(MathF.Atan2(t.forward.x,t.forward.z)*Mathf.Rad2Deg,MathF.Atan2(aim.x,aim.z)*Mathf.Rad2Deg);
-    float w=Mathf.Clamp(az*Mathf.Clamp01((Mathf.Abs(az)-.5f)/1.5f)*.9f*Mathf.Deg2Rad,-rps,rps);
-    LiftVector(t,l,V,Mathf.Atan(w*V/G)*Mathf.Rad2Deg,q,y,Dt,out float d,out float turn);
+    float w=Mathf.Clamp(az*Mathf.Clamp01((Mathf.Abs(az)-.5f)/1.5f)*.9f*Mathf.Deg2Rad+_aimAzRateFilt*Mathf.Deg2Rad,-rps,rps);
+    LiftVector(t,l,V,Mathf.Atan(w*V/G)*Mathf.Rad2Deg,q,y,Dt,out float d,out float turn); turn+=_lvLead;
     float fb=Mathf.Clamp01(1-off/6),fg=3*(1+2.5f*fb),damp=.25f+.35f*Mathf.Clamp01(1-off/25),bt=Mathf.Clamp01((off-6)/19);
     iP=Mathf.Clamp(iP+(-l.y*.8f*fb-iP*.5f)*Dt,-.12f,.12f); float tP=-l.y*fg*qS+iP+(q-turn)*damp-turn/rps; tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
     float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp((2.5f-1.1f*(1-Mathf.Clamp01((off-3)/5)))/Mathf.Max(_rollAuth,.5f),.3f,2f), tY=l.x*fg*(1-.65f*bt)-y*.25f;
@@ -130,6 +130,10 @@ class Law {
     { int n=0; for(int V=150;V<=250;V+=20) for(int b=-80;b<=80;b+=20) for(int k=0;k<12;k++){ float a=k*30*Mathf.Deg2Rad; var s=new Law(V,b){_omegaMaxNow=.4f,_lvT=9}; var m=Dir(4*MathF.Sin(a),4*MathF.Cos(a));
         s.LiftVector(s.t,new Vector3(Vector3.Dot(m,s.t.right),Vector3.Dot(m,s.t.up),Vector3.Dot(m,s.t.forward)),V,0,0,0,Dt,out _,out _); if(s._lvOver&&s._lvT<1) n++; }
       Console.WriteLine($"near roll-overs {n}"); Check(n==0,$"near roll-overs {n}"); }
+    // 5k a marker climbing or sinking at 2.5 deg/s to the side is followed, not trailed (R146 drift legs, L79), and without rocking
+    foreach(var (dy,lim) in new[]{(2.5f,1f),(-2.5f,5f)}){ var s=new Law(200,0); for(int i=0;i<180;i++) s.Step(Dir(0,-10*MathF.Sign(dy))); s._aimAzRateFilt=2.5f; float e=0,lo=999,hi=-999; int n=0;
+      for(int i=0;i<720;i++){ s.Step(Dir(2.5f*i*Dt,-10*MathF.Sign(dy)+dy*i*Dt)); if(i>360){ e+=s.off; n++; lo=MathF.Min(lo,s.bank); hi=MathF.Max(hi,s.bank); } }
+      Console.WriteLine($"follow {dy}: trails by {e/n:0.00} deg (el {MathF.Asin(Dir(0,-10*MathF.Sign(dy)+dy*12f).y)*Mathf.Rad2Deg-MathF.Asin(s.t.forward.y)*Mathf.Rad2Deg:0.00}), bank range {hi-lo:0}"); Check(e/n<lim&&hi-lo<25,$"follow {dy}: trails by {e/n:0.00} deg, bank range {hi-lo:0}"); }
     // 6 a slow roller still closes the diagonals
     foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
     Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }
