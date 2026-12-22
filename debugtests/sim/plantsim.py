@@ -195,10 +195,11 @@ class ShippedLaw(Front):
 
 class LiftVectorLaw(Front):
     """Port of ChaseController.LiftVector + its stick lines (Control/LiftVectorLaw, #82). Change the C# and this together.
-    steep=0,wide=0,far=0 is the build the maintainer flew in R108; far=0 the one of R111/R112."""
+    steep=0,wide=0,far=0 is the build the maintainer flew in R108; far=0 the one of R111/R112;
+    sink=0 the one of R114."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1):
-        super().__init__();s.kS,s.kW,s.kF=steep,wide,far;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1):
+        super().__init__();s.kS,s.kW,s.kF,s.kD=steep,wide,far,sink;s.elP=None;s.elR=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -209,14 +210,16 @@ class LiftVectorLaw(Front):
             a=abs(s.rrf/s.oR);s.ra+=dt/((.15 if a>s.ra else 1.)+dt)*(a-s.ra)
         pm=cl(s.ra,.5,3.);s.T+=dt;lz=dot(aim,f);ac=add(aim,f,-lz);off=math.acos(cl(lz,-1,1));deg=off*R2D
         e=unit(ac) if dot(ac,ac)>1e-10 else u;upP=add((0.,1.,0.),f,-f[1]);cp=math.sqrt(dot(upP,upP));bank=math.atan2(-r[1],u[1])*R2D
-        rate=min(1.5*off,om);L=add(tuple(V*rate*x for x in e),upP,G);body=lambda v:math.atan2(dot(v,r),dot(v,u))*R2D
+        rate=min(1.5*off,om);el=math.asin(cl(aim[1],-1,1))
+        if s.elP is not None: s.elR+=dt/(.35+dt)*((el-s.elP)/dt-s.elR)
+        s.elP=el;fy=cl(s.elR,-.5*om,0.) if s.kD and s.dn else 0.;L=add(tuple(V*rate*x for x in e),upP,G+V*fy);body=lambda v:math.atan2(dot(v,r),dot(v,u))*R2D
         if cp<.1:
             s.tb=cl(bank,-72,72);return s.tb,(s.wrap(body(L)) if deg>6 else 0.),0.
         uh=tuple(x/cp for x in upP);rh=cross(uh,f);ex,ey=dot(e,rh)*off,dot(e,uh)*off;near=1-c01((deg-3)/5)
         ep=ey-(S.pitchRate*dot(u,uh)+S.yawRate*dot(r,uh))*.35;ep=cl(ep,.3*ey,ey) if ey>=0 else cl(ep,ey,.3*ey);ep*=1-.7*near
         lx=G*math.tan(cl(want,-85,85)*D2R);wx=cl(1.5*ex,-om,om)*V*c01((deg-2)/4)
         if abs(wx)>abs(lx): lx=wx
-        ly=G*cp+V*cl(1.3*ep,-.7*om,.7*om);climb=ly-G*cp
+        ly=G*cp+V*cl(1.3*ep+fy,-.7*om,.7*om);climb=ly-G*cp
         if climb>0: ly-=climb*c01(2*(1-s.gU))*c01((ex*ex-ey*ey)/max(off*off,1e-9))*c01(abs(lx)/max(V*om,1e-3))
         bu=cl(math.atan(lx*max(0.,ly)/max(ly*ly,ml*ml))*R2D,-72,72)
         px,py=dot(L,rh),dot(L,uh)

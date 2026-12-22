@@ -228,6 +228,7 @@ namespace NuclearOptionMouseAim
         // through the ±180 wrap, and the measured roll response (rad/s per unit of roll stick).
         private bool  _lvOver, _lvSteep, _lvFar, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
         private float _lvT = 9f, _lvSign, _rollAuth = 2f;
+        private float _lvElPrev = -9f, _lvElRate; // marker elevation (rad; -9 = none yet) and its filtered rate
         private float _omegaMaxNow;      // rad/s: Apply's achievable-turn cap, after the AoA-margin cut
         private float _aoaRoomNow = 1f;  // that cut itself: 1 = full pull available, 0 = at the alpha ceiling
         private float _aimAzRateFilt;
@@ -711,7 +712,7 @@ namespace NuclearOptionMouseAim
                 _headingRateFilt = 0f; _tBankSlewed = 0f; // fresh heading-rate lead (v0.51) + bank-target slew (v0.54)
                 _eAlignSlew = 0f; // v0.61: clear cross-engagement carry (was a persistent static → stale seed on re-engage)
                 _phiRateFilt = 0f; _prevPhiValid = false; // v0.85: no bearing-rate lead across the engage gap
-                _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvSign = 0f; _rollAuth = 2f; // fresh lift-vector mode (#82)
+                _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = 0f; _lvSign = 0f; _rollAuth = 2f; // fresh lift-vector mode (#82)
                 _alphaSchedFilt = 1f; // fresh AoA-utilization demand schedule (v0.59)
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
@@ -2006,7 +2007,7 @@ namespace NuclearOptionMouseAim
             bool lift = !_collective && _rpsRefNow > 1e-3f && vMag > 1f && !float.IsInfinity(_omegaMaxNow)
                         && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive) && Arm(Cfg.LiftVectorLaw);
             _lvOn = lift;
-            if (!lift) { _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvSign = 0f; }
+            if (!lift) { _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = 0f; _lvSign = 0f; }
             else assist = 0f; // no coordinating pull and no yaw fade: the lift vector owns the turn
 
             // PITCH — identical to Legacy.
@@ -2388,7 +2389,14 @@ namespace NuclearOptionMouseAim
             float cosPitch = upP.magnitude;
             float bank = Mathf.Atan2(-r.y, u.y) * Mathf.Rad2Deg;                   // + = right wing down, full circle
             float rate = Mathf.Min(kErr * off, _omegaMaxNow);
-            Vector3 lift = eDir * (vMag * rate) + upP * G;                         // roll-and-pull lift
+            // A target mostly below and still sinking: its own rate is part of the turn wanted. Without it the law rolled
+            // upright each time it caught up and had to roll over again (R113 fineHE2a, Fighter1 and Multirole1, L61). Not on
+            // shallower drifts, where it brought back slow rocking (sim).
+            float el = Mathf.Asin(Mathf.Clamp(aim.y, -1f, 1f));
+            if (_lvElPrev > -9f) _lvElRate += dt / (0.35f + dt) * ((el - _lvElPrev) / dt - _lvElRate);
+            _lvElPrev = el;
+            float sink = _lvSteep ? Mathf.Clamp(_lvElRate, -0.5f * _omegaMaxNow, 0f) : 0f;
+            Vector3 lift = eDir * (vMag * rate) + upP * (G + vMag * sink);          // roll-and-pull lift
             turnRate = 0f;
 
             if (cosPitch < 0.1f) // nose near vertical: no horizon to bank against, so just roll the error into the pull plane
@@ -2415,7 +2423,7 @@ namespace NuclearOptionMouseAim
             if (Mathf.Abs(wantX) > Mathf.Abs(lx)) lx = wantX;
             // The vertical rate is capped like the lateral one, or a big up-diagonal gets a bank far too shallow. Pushing
             // is flown wings-level: banking away from the target is right only at negative g, which slow airframes never reach.
-            float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred, -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
+            float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred + sink, -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
             // Short of lift (the AoA gate is cutting the pull) and mostly sideways of the target: the climb gives way to
             // the turn, or it holds the bank shallow and the nose falls behind (R104 Darkreach, 35-45 deg flown for 60).
             // cos(2*angle off sideways) fades it to nothing on a true up-diagonal, where the climb is the job.

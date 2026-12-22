@@ -669,7 +669,7 @@ and also asserts those three source properties, none of which fails to compile
   through zero lift and a push is flown wings-level. The climb part of `ly` gives way to the turn as the AoA gate
   (`_aoaRoomNow`) cuts the pull, only for a mostly sideways error (L57). *Turning through 90°* (L58): as `|lx|` grows from 0.3 g to 0.6 g and
   `ly` is under 0.6 g, the bank becomes simply `atan2(lx, ly)` (to 135°), continuous with the upright case, instead of a mode jump. *Mostly below* (`_lvSteep`, L59): once `−ly`
-  exceeds `|lx|` (back under 0.4×) that blend is off and the latch below decides once, or the bank target flips ±135° each time the nose crosses the target's heading. *Far* (`_lvFar`, L60): past 100° off, until back under 45°, it is always *Over*, aimed straight at the target with no gravity share. Under 8° of
+  exceeds `|lx|` (back under 0.4×) that blend is off and the latch below decides once, or the bank target flips ±135° each time the nose crosses the target's heading; the marker's own downward rate (`_lvElRate`, 0.35 s filter) is then added to the lift wanted. *Far* (`_lvFar`, L60): past 100° off, until back under 45°, it is always *Over*, aimed straight at the target with no gravity share. Under 8° of
   error (fully under 3°) the vertical error moves the bank at 0.3× the rate and the roll gain drops to 0.56×, or slow rollers rock at 0.35 Hz.
   *Over:* body-up goes onto `L` through any bank and the P term pulls. It enters `_lvOver` when `ly` is under 0.6 g and either
   the demand is mostly sideways or (with `L` also under 0.6 g upward) the time to close is under 0.7× the push's; it
@@ -1082,7 +1082,9 @@ preflights the queued cards and the range, deploys the harness DLL (and puts the
 then boots `NuclearOption.exe -autoHost -mission WTM-Range -state SinglePlayer -socket Offline
 -closeafter <cap>` with `WTM_AUTORUN=<queue>` in its environment. `TestDrone.AutorunInit` (from `Awake`)
 sets the queue, `DroneEnabled`, `Enabled`/`WriteControl` **in memory**, with `SaveOnConfigSet` off so the
-operator's cfg is never written, and forces `Application.runInBackground`. `AutorunTick` (from `Update`,
+operator's cfg is never written, forces `Application.runInBackground` and mutes `AudioListener` (never saved). The script keeps the
+window hidden and puts the player's `Screenmanager` registry values back (removes them when none were saved: native fullscreen),
+because Unity saves the 640×360 window it was launched with. `AutorunTick` (from `Update`,
 unscaled clock) waits for a server-side `Spawner`, **refuses and quits unless the state is SinglePlayer
 and the loaded key is `WTM-Range`** (the silent Free Flight fallback), settles 15 s, calls
 `RequestLaunch` once, and finishes on the `BatchCount > 0 → 0` edge plus 5 s with the sky empty. It
