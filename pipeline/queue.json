@@ -1300,9 +1300,10 @@
       "startedUtc": "2026-12-22T10:50:24.7436835Z",
       "head": "2d30549",
       "summary": "debugtests\\archive\\R105-20261222\\autorun-summary.txt",
-      "status": "done",
+      "status": "analysed",
       "run": "R105",
-      "finishedUtc": "2026-12-22T11:00:21.0701872Z"
+      "finishedUtc": "2026-12-22T11:00:21.0701872Z",
+      "verdict": "ITERATE (LAW-LEDGER L57). (a) arm A stalls 50 %: valid. (1) stalled seconds B/A 0.00 on the airframes scored, but Fighter1, Multirole1 and SmallFighter1 arm B all met the 500 m floor and are missing: PARTIAL. (2) hand-track 9 of 10 <= 1.05x: PASS. (3) one failing leg (CAS1 fineHT1a +2.4 s): FAIL. (4) aborts are the card's height budget, not damage."
     },
     {
       "id": "B53",
@@ -1324,9 +1325,10 @@
       "startedUtc": "2026-12-22T10:36:33.724778Z",
       "head": "121b95c",
       "summary": "debugtests\\archive\\R104-20261222\\autorun-summary.txt",
-      "status": "done",
+      "status": "analysed",
       "run": "R104",
-      "finishedUtc": "2026-12-22T10:50:24.1584593Z"
+      "finishedUtc": "2026-12-22T10:50:24.1584593Z",
+      "verdict": "KILL by clause (4) (LAW-LEDGER L57): Darkreach, FastBomber1 and CAS1 each have a drift-card leg rocking > 1 s longer than arm A. Controls 40/40, 10/10, 37/40. (1) stall B/A 0.007 PASS. (2) 7 of 10 <= 0.75x but CAS1 and Darkreach 1.14x: FAIL. (3) up legs 0.92-1.09x, corner track 9 of 10: PASS. (5) PASS. CAS1 decides the count (1.56 s, 2 of 4 replicates). No further work on this law until the maintainer decides."
     }
   ]
 }

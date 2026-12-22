@@ -340,3 +340,5 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
   - Offline sim (scratch, not in the repo): `%TEMP%/claude/s/892541389838/scratchpad/{plant,lift}`; `lift/lv.py` is the port, the
     flown build = `RN=2.5,RD=.3,CV=.7,PB=0,PT=1,IZ=1,UC=1,XE=1.5,XO=2,PR=1,FS=1`; `lift/grid2.py` = 581 cases, `lift/w2.py` = wide steps.
     Use it to reject, never to pass.
+- **B53/R104 = KILL, B52/R105 = ITERATE (`LAW-LEDGER.md` L57).** `LiftVectorLaw` is stopped until the maintainer decides. Nothing is
+  approved or flying. `cards/e17-lift-wide.json` is ready and unflown; `hand-down` needs more height for arm B.
