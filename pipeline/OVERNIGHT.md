@@ -325,45 +325,12 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
 - B50 lever merged (v1.0.13, b46ca79, default OFF) and approved; B30/B31/B35 rejected (maintainer agreed). Watch in B50:
   the term pulls whenever banked, so it can deepen the down-diagonal stall. Its drift-card down-leg HARM clause covers it.
 - An independent review of the whole approach is running (read-only).
-- **CURRENT STATE, handoff (2026-12-22 12:36 local).** The maintainer: "have at it and go undisturbed by my inputs until
-  you find a good solid state"; merging into the local branch `v0.96-harness` confirmed, no push. Goal: `Control/LiftVectorLaw`
-  (#82, default OFF), one lift vector for roll and pitch.
-  - B51/R103 (first flight, build af71aee): removes the down-diagonal stall, FAILS on up legs and rocking (`LAW-LEDGER.md` L56).
-  - Build f701076 carries the fixes. B53 (same three cards) then B52 (the maintainer's replayed hand moves) are approved and
-    launched with `pwsh -NoProfile -File harness/pipeline.ps1`. Rules are on the rows; do not edit them after flight.
-  - Score with `python debugtests/stall.py <RUN> --card <card>`: stall/T2 table, then the FEEL table (all legs, rocking on
-    unfolded bank). While a batch flies: one light process only, no builds, no `captures.db` scans (R103's 30 CLOCK flags
-    fell while parallel sims were running).
-  - After a PASS: fly a wide-step card (60-150 deg azimuth, slightly low; no card covers it, and the sim found a dead zone and a
-    loss of control there, both fixed), then the maintainer's blind comparison: eight 60 s trials, order shuffled and sealed,
-    each rated for response, "fighting itself", wobble and unwanted roll before unsealing.
-  - Offline sim (scratch, not in the repo): `%TEMP%/claude/s/892541389838/scratchpad/{plant,lift}`; `lift/lv.py` is the port, the
-    flown build = `RN=2.5,RD=.3,CV=.7,PB=0,PT=1,IZ=1,UC=1,XE=1.5,XO=2,PR=1,FS=1`; `lift/grid2.py` = 581 cases, `lift/w2.py` = wide steps.
-    Use it to reject, never to pass.
-- **B53/R104 = KILL, B52/R105 = ITERATE (`LAW-LEDGER.md` L57).** `LiftVectorLaw` is stopped until the maintainer decides. Nothing is
-  approved or flying. `cards/e17-lift-wide.json` is ready and unflown; `hand-down` needs more height for arm B.
-- **Maintainer, 2026-12-22 after L57: "I want you to keep running this pipeline ad nauseum"; offers to hand-fly an
-  intermediate step; asked for a notification when done.** So a KILL ends that BUILD, not the work: fix, new row, fly again.
-  Row rules stay pre-registered and unedited after flight; default OFF, no push and no release are unchanged.
-- Causes behind L57, reproduced offline (scratch `lift/dw.py`, `lift/tt.py`): (1) the `sideways` entry to rolled-over mode has
-  no minimum error, so a 1-2 deg miss flips it; (2) `Darkreach` in the 4.5 deg/s turn is alpha-limited and spends its lift climbing
-  back to the marker, so it banks 35-45 deg where the shipped law banks 60.
-- **CURRENT STATE, handoff (2026-12-22 13:26 local), supersedes the ones above.** B54 (drone cards + `e17-lift-wide`) then B55
-  (`hand-down;hand-down2;hand-track`) are flying on the third `LiftVectorLaw` build (merged at bca8f37). The runner is a background task of
-  the session that launched it. The maintainer waits for a PushNotification saying the game is free, then hand-flies `LiftVectorLaw` off/on
-  in F1 (public build with the lever is installed; the runner puts it back after the batch).
-  Next: `stall.py <RUN> --card <card>` per card; judge by the rows' own rules (`osc` and the new `swngs` column); record in `LAW-LEDGER.md`,
-  the batch index and the queue; fix and fly again. Open: `Darkreach` turn lag only partly fixed in the sim (9.7 to 8.0 deg, shipped 6.9).
-  If the session was cleared, resume with: "read the last entry of pipeline/OVERNIGHT.md and carry on with the pipeline".
-- **CURRENT STATE, handoff (2026-12-22 13:56 local), supersedes the ones above.** B54/R106 and B55/R107 = ITERATE (`LAW-LEDGER.md` L58).
-  Fourth build (d6eb41c) merged; its public DLL is installed so the maintainer can hand-fly `LiftVectorLaw` first. B56 + B57 (same cards) are
-  approved and wait for the game to be free: launch `pwsh -NoProfile -File harness/pipeline.ps1` once the maintainer has flown, or if the game stays unused.
-  Offline lesson: the sim only reproduces the flown rocking with about 100 ms of extra stick lag (scratch `lift/rob.py`, `lift/rob2.py`); judge every
-  change there first. `lift/parity.py` checks the C# against the port. Flown spec = B1 spec + `LU=2,LD=1,KS=.3,EF=.5,RS=1.4,CB=.3,TF=1`.
-- **CURRENT STATE, handoff (2026-12-22 14:47 local), supersedes the ones above.** Maintainer hand-flew the fourth build (R108); B56/R109 = ITERATE (one leg),
-  B57/R110 = KILL of that build (`LAW-LEDGER.md` L59). Fifth build (d3d8e5f) merged, its public DLL installed; B58 (`hand-steep` + the hand cards) and B59 (e17 cards) are flying.
-  Next: `stall.py <RUN> --card <card>` per card, judge by the rows' rules, ledger L60, notify the maintainer. The simulator now lives in `debugtests/sim/`; run `moves.py` before any law change.
-  Free-look fix (NO 0.35 cursor re-lock, commit 0215cf9) is separate from the law and needs one check in the game: hold RMB in 3rd person and look around.
-- **CURRENT STATE, handoff (2026-12-22 15:23 local), supersedes the ones above.** B58/R111 = KILL of the fifth build by its per-leg rule, B59/R112 = ITERATE (`LAW-LEDGER.md` L60). Nothing is approved or flying.
-  The fifth build's public DLL (d3d8e5f) is installed and waits for the maintainer's hand flight. Open fault: wild wide sweeps with the marker passing behind the aircraft, on the fighters; no offline candidate beat the build.
-  Next law change needs R111 `hand-steep` rows (or a new recording), not the simulator. A new row may judge replayed moves by per-flight totals (rocking seconds, reversals of 15 deg, mean error), registered before it flies.
+- **CURRENT STATE, handoff (2026-12-22 evening).** The maintainer is out and asked for autonomous work on `Control/LiftVectorLaw`
+  (#82, default OFF), agents allowed, new airframes included. Nothing is pushed.
+  - Tenth build is on `v0.96-harness`. Evidence: `LAW-LEDGER.md` L64 to L68. B69/R123 (replayed hand moves) misses one clause
+    (reversals on `hand-steep`, 1.21x); B70/R124 (`CargoJet1`) PASS; the eighth build passed the standard cards (B64/R118).
+  - Flying: B71 (standard cards again) then B72 (slow end, fast end). Next: B73, the ship-gate battery (`bat-lvt-*`, 64 min).
+    A battery PASS leads to the maintainer's blind comparison, never to a default flip by itself.
+  - In reserve, simulator only: `lift:own=.5` in `sim/plantsim.py`, bank target slewed at half the measured roll rate instead of
+    120 deg/s. Halves simulated rocking on `hand-steep`, costs about 1 % in time to target.
+  - Law edits go in the worktree `.claude/worktrees/lift-vector`, never in the main checkout while the runner is active.
