@@ -2366,7 +2366,6 @@ namespace NuclearOptionMouseAim
             const float G = 9.81f, minLift = 0.6f * G; // below this upward lift, bank stops turning the aircraft
             const float kVert = 1.3f, kErr = 1.5f;     // 1/s: wanted closure rate per unit of error
             const float vertLead = 0.35f;              // s, lead on the vertical error (same tau as the heading-rate filter)
-            const float slew = 120f;                   // deg/s
             const float switchGain = 0.7f;             // rolling over must be 30 % faster before it takes over
             float gv = G / vMag;
             Vector3 f = t.forward, u = t.up, r = t.right;
@@ -2378,6 +2377,9 @@ namespace NuclearOptionMouseAim
                 _rollAuth += dt / ((a > _rollAuth ? 0.15f : 1f) + dt) * (a - _rollAuth);
             }
             float pMax = Mathf.Clamp(_rollAuth, 0.5f, 3f);
+            // Bank target speed, deg/s: 70 % of the roll rate this airframe reaches. At a fixed 120 a slow roller chased a target
+            // it could not follow, stick rail to rail (R130 hand-down2 Darkreach, L72).
+            float slew = Mathf.Min(120f, 0.7f * pMax * Mathf.Rad2Deg);
             _lvT += dt;
 
             // The error as an angle vector across the nose, in the world frame: no pole, unlike azimuth.
@@ -2521,9 +2523,10 @@ namespace NuclearOptionMouseAim
                 if (u.y <= 0f) return 0f; // inverted, it would pull at the ground
                 float cosT = Mathf.Cos(Mathf.Min(Mathf.Abs(bank), Mathf.Abs(_tBankSlewed)) * Mathf.Deg2Rad);
                 cosT = Mathf.Max(cosT, 1f / Mathf.Max(1f, _fbwGLimit));
-                // Gone by 1 deg above the target: over one drifting down it held the nose a constant 0.5 to 0.8 deg high (R127
-                // COIN, trainer and Darkreach drift legs, L70).
-                return (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G) * Mathf.Clamp01(1f + ey * Mathf.Rad2Deg)
+                // Near the target, gone by 1 deg above it: over one drifting down it held the nose a constant 0.5 to 0.8 deg high
+                // (R127 COIN, trainer and Darkreach drift legs, L70). Only near: without it on a big step the slow turners took
+                // longer (R131 COIN 3.4 to 3.9 s).
+                return (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G) * (1f - near * Mathf.Clamp01(-ey * Mathf.Rad2Deg))
                      + 0.5f * kVert * Mathf.Min(0f, eyPred) * Mathf.Cos(bank * Mathf.Deg2Rad); // less of it for a target sinking away
             }
         }
