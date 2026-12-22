@@ -1246,7 +1246,7 @@
     },
     {
       "id": "B51",
-      "status": "approved",
+      "status": "analysed",
       "queue": "e17-lift-28;e17-lift-r45c;e17-lift-dw",
       "timeScale": 3,
       "backlog": "LAW-CHARACTERIZATION s7 #82. Hand-flown R100 (Fighter1, shipped law) parked ~10 deg above a target below the nose at ~35 deg bank with push +0.22 v coordinating pull 0.20; LAW-LEDGER L53 (R98/B48) showed removing the pull alone only moves the balance point. Independent review 2026-12-22 recommended one lift-vector reference. First flight of Control/LiftVectorLaw (v1.0.14, default OFF, OFF bit-identical). Cards: e17-lift-28 = e15-coord-lift-28 geometry, e17-lift-r45c = e16-turn-ff-r45c geometry, e17-lift-dw = e16-turn-ff-dw geometry; new tags.",
@@ -1261,11 +1261,12 @@
       "costMin": 34,
       "unblocks": "the hand-flown replay cards and a blind hand A/B; retires BelowSuppressClosureGate and the CoordPull levers if it passes",
       "rank": 1,
-      "approvedBy": "Claude, renewed delegation 2026-12-22"
+      "approvedBy": "Claude, renewed delegation 2026-12-22",
+      "verdict": "FAIL, kill clause ambiguous (LAW-LEDGER L56). Controls and exposure pass. (1) stall B/A 0.05: PASS. (2) down legs <= 0.75x on 7 of 10, but CAS1 1.22x and COIN 1.33x: FAIL. (3) up legs 1.05-1.36x: FAIL; corner track passes on 9 of 10 (Darkreach worse). (4) rocking: up legs of Fighter1, Multirole1 and VTOLTrainer1 +1.0 to +3.0 s: FAIL. KILL is met if (4) is counted per leg, not if averaged per airframe; the row does not say which. No further flight of this lever without the maintainer's decision. Unflown fixes for the known causes are on branch lift-vector (ce429da)."
     },
     {
       "id": "B52",
-      "status": "approved",
+      "status": "proposed",
       "approvedBy": "Claude, renewed delegation 2026-12-22",
       "queue": "hand-down;hand-track",
       "timeScale": 3,
@@ -1280,7 +1281,8 @@
       "risk": "H (first flights of a new law)",
       "costMin": 26,
       "unblocks": "the blind hand A/B",
-      "rank": 2
+      "rank": 2,
+      "hold": "Held 2026-12-22 before flying: the code review found a dead zone in the af71aee build B51 is flying (far-side, slightly low targets). Re-approve once the fixed build is merged; pass and control rules unchanged."
     }
   ]
 }
