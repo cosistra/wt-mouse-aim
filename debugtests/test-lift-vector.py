@@ -37,7 +37,7 @@ class Transform { public Vector3 forward,up,right; public Vector3 TransformDirec
 class E { public float Value; public E(float v){Value=v;} }
 static class Cfg { public static E FineAngle=new E(6), MaxBankAngle=new E(72), LiftVectorPushG=new E(2); }
 class Law {
-  bool _lvOver,_lvSteep; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
+  bool _lvOver,_lvSteep,_lvFar; float _lvT=9f,_lvSign,_rollAuth=2f,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   // --- the aircraft and the copied stick lines ---
   const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f; public int lag; float iP; readonly System.Collections.Generic.Queue<(float,float,float)> dq=new();
@@ -108,6 +108,10 @@ class Law {
       float hi=0,lo=0,cum=0,pb=s.bank,t3=99; int d=0,k=0; for(int i=0;i<900;i++){ s.Step(Dir(c.Item1*MathF.Min(1,i/18f),c.Item2*MathF.Min(1,i/18f))); cum+=Mathf.DeltaAngle(pb,s.bank); pb=s.bank; if(i>30&&s.off<3&&t3>90)t3=i*Dt;
         if(d>=0){hi=MathF.Max(hi,cum); if(hi-cum>=40){k++;d=-1;lo=cum;}} if(d<=0){lo=MathF.Min(lo,cum); if(cum-lo>=40){k++;d=1;hi=cum;}} }
       Check(k<=3&&t3<10,$"steep {c} lag {lag}: {k} bank swings, {t3:0.0} s to 3 deg"); Console.WriteLine($"steep {c} lag {lag}: {k} swings {t3:0.0} s"); }
+    // 5f a target swept behind and round the other side: keep rolling the way it started, no swing back (R111 hand-steep, L60)
+    { var s=new Law(230,0); for(int i=0;i<180;i++) s.Step(Dir(0,0)); float cum=0,pb=s.bank,ext=0,back=0; for(int i=0;i<150;i++){ float T=i*Dt; s.Step(Dir(-125-MathF.Min(90,45*T),-45+MathF.Min(25,12*T)));
+        cum+=Mathf.DeltaAngle(pb,s.bank); pb=s.bank; ext=MathF.Min(ext,cum); back=MathF.Max(back,cum-ext); if(i==60)Check(cum<-70,$"astern: rolled only {cum:0} deg in 1 s"); }
+      Check(back<30,$"astern: rolled back {back:0} deg"); Console.WriteLine($"astern: rolled {ext:0}, back {back:0}"); }
     // 6 a slow roller still closes the diagonals
     foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
     Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }

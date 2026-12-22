@@ -195,10 +195,10 @@ class ShippedLaw(Front):
 
 class LiftVectorLaw(Front):
     """Port of ChaseController.LiftVector + its stick lines (Control/LiftVectorLaw, #82). Change the C# and this together.
-    steep=0,wide=0 is the build the maintainer flew in R108."""
+    steep=0,wide=0,far=0 is the build the maintainer flew in R108; far=0 the one of R111/R112."""
     name='lift'
-    def __init__(s,steep=1,wide=1):
-        super().__init__();s.kS,s.kW=steep,wide;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1):
+        super().__init__();s.kS,s.kW,s.kF=steep,wide,far;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -235,6 +235,9 @@ class LiftVectorLaw(Front):
         if s.kS:
             s.dn=-ly>(.4 if s.dn else 1.)*abs(lx)
             if s.dn: turn=0.
+        if s.kF:
+            s.far=deg>(45 if s.far else 100)
+            if s.far: turn=0.;s.over=True;s.T=0.
         if turn>0 and ly<ml:
             sh=math.atan(lx*max(0.,ly)/(ml*ml))*R2D;di=math.atan2(lx,max(ly,-abs(lx)))*R2D
             s.over=turn>.5;s.mode=int(s.over);s.tb=mt(s.tb,sh+turn*(di-sh),120*dt)

@@ -226,7 +226,7 @@ namespace NuclearOptionMouseAim
         // _aimAzAcId guards the shared _prevAim sample against an aircraft change (see the compute block).
         // LiftVectorLaw (#82): the roll-over latch, time since it last changed (s), the held roll direction
         // through the ±180 wrap, and the measured roll response (rad/s per unit of roll stick).
-        private bool  _lvOver, _lvSteep, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
+        private bool  _lvOver, _lvSteep, _lvFar, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
         private float _lvT = 9f, _lvSign, _rollAuth = 2f;
         private float _omegaMaxNow;      // rad/s: Apply's achievable-turn cap, after the AoA-margin cut
         private float _aoaRoomNow = 1f;  // that cut itself: 1 = full pull available, 0 = at the alpha ceiling
@@ -711,7 +711,7 @@ namespace NuclearOptionMouseAim
                 _headingRateFilt = 0f; _tBankSlewed = 0f; // fresh heading-rate lead (v0.51) + bank-target slew (v0.54)
                 _eAlignSlew = 0f; // v0.61: clear cross-engagement carry (was a persistent static → stale seed on re-engage)
                 _phiRateFilt = 0f; _prevPhiValid = false; // v0.85: no bearing-rate lead across the engage gap
-                _lvOver = _lvSteep = false; _lvT = 9f; _lvSign = 0f; _rollAuth = 2f; // fresh lift-vector mode (#82)
+                _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvSign = 0f; _rollAuth = 2f; // fresh lift-vector mode (#82)
                 _alphaSchedFilt = 1f; // fresh AoA-utilization demand schedule (v0.59)
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
@@ -2006,7 +2006,7 @@ namespace NuclearOptionMouseAim
             bool lift = !_collective && _rpsRefNow > 1e-3f && vMag > 1f && !float.IsInfinity(_omegaMaxNow)
                         && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive) && Arm(Cfg.LiftVectorLaw);
             _lvOn = lift;
-            if (!lift) { _lvOver = _lvSteep = false; _lvT = 9f; _lvSign = 0f; }
+            if (!lift) { _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvSign = 0f; }
             else assist = 0f; // no coordinating pull and no yaw fade: the lift vector owns the turn
 
             // PITCH — identical to Legacy.
@@ -2458,6 +2458,11 @@ namespace NuclearOptionMouseAim
             // stick alternated push and pull (hand-flown R108 recordings 9 and 15, L59).
             _lvSteep = -ly > (_lvSteep ? 0.4f : 1f) * Mathf.Abs(lx);
             if (_lvSteep) turning = 0f;
+            // Far to the side or behind: roll the short way to the pull plane and pull, and hold that until the target is ahead.
+            // The slewed bank target rolled at half stick and swung back the other way when the marker passed astern, 3 s
+            // behind the shipped law (R111 hand-steep Fighter1, L60).
+            _lvFar = off * Mathf.Rad2Deg > (_lvFar ? 45f : 100f);
+            if (_lvFar) { turning = 0f; _lvOver = true; _lvT = 0f; }
             if (turning > 0f && ly < minLift)
             {
                 float shallow = Mathf.Atan(lx * Mathf.Max(0f, ly) / (minLift * minLift)) * Mathf.Rad2Deg;
