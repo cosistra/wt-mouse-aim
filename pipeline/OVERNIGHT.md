@@ -364,3 +364,6 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
   B57/R110 = KILL of that build (`LAW-LEDGER.md` L59). Fifth build (d3d8e5f) merged, its public DLL installed; B58 (`hand-steep` + the hand cards) and B59 (e17 cards) are flying.
   Next: `stall.py <RUN> --card <card>` per card, judge by the rows' rules, ledger L60, notify the maintainer. The simulator now lives in `debugtests/sim/`; run `moves.py` before any law change.
   Free-look fix (NO 0.35 cursor re-lock, commit 0215cf9) is separate from the law and needs one check in the game: hold RMB in 3rd person and look around.
+- **CURRENT STATE, handoff (2026-12-22 15:23 local), supersedes the ones above.** B58/R111 = KILL of the fifth build by its per-leg rule, B59/R112 = ITERATE (`LAW-LEDGER.md` L60). Nothing is approved or flying.
+  The fifth build's public DLL (d3d8e5f) is installed and waits for the maintainer's hand flight. Open fault: wild wide sweeps with the marker passing behind the aircraft, on the fighters; no offline candidate beat the build.
+  Next law change needs R111 `hand-steep` rows (or a new recording), not the simulator. A new row may judge replayed moves by per-flight totals (rocking seconds, reversals of 15 deg, mean error), registered before it flies.

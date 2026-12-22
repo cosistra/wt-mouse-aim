@@ -1432,7 +1432,6 @@
     },
     {
       "id": "B58",
-      "status": "approved",
       "timeScale": 3,
       "impact": "H",
       "reach": "10 of 10 fixed-wing",
@@ -1447,11 +1446,17 @@
       "control": "Arm A v R110 arm A on hand-down, hand-down2, hand-track: fleet stalled seconds within 0.8-1.2x, or those cards are VOID. hand-steep has no control run: A v B only. coordPull = 0 on arm B rows.",
       "evidence": "R108, R109, R110 (flown); sim/moves.py (offline)",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Fifth build of LiftVectorLaw (d3d8e5f), after B56/B57 (LAW-LEDGER L59). Changed since: a target mostly below gets one latched decision (push or roll over); far to the side, no push until the roll is nearly done.",
-      "pass": "Replicate 1 and aborted captures dropped. (1) hand-down + hand-down2 ob* legs: fleet stalled seconds B <= 0.4x A. (2) hand-track: mean of leg median off, B <= 1.05x A on >= 8 of 10 airframes. (3) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all four cards; PASS needs no failing leg. (4) every airframe scored in both arms, no floor aborts. (5) DARKREACH drift legs: scored even at 2 replicates in arm A, because its warm-up damage aborts keep costing it one (R104, R106). (6) STEEP: hand-steep first leg (tags *hs1*), arm B: time to 5 deg <= 1.0x A on >= 8 of 10 airframes. (7) SAFETY: no arm B capture with |AoA| above 35 deg where arm A stays below, and no arm B departure. KILL also if (7) fails on any airframe. KILL (this build only): (1) above 0.7x, or >= 3 airframes have a failing leg under (3). Otherwise a miss is ITERATE."
+      "pass": "Replicate 1 and aborted captures dropped. (1) hand-down + hand-down2 ob* legs: fleet stalled seconds B <= 0.4x A. (2) hand-track: mean of leg median off, B <= 1.05x A on >= 8 of 10 airframes. (3) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all four cards; PASS needs no failing leg. (4) every airframe scored in both arms, no floor aborts. (5) DARKREACH drift legs: scored even at 2 replicates in arm A, because its warm-up damage aborts keep costing it one (R104, R106). (6) STEEP: hand-steep first leg (tags *hs1*), arm B: time to 5 deg <= 1.0x A on >= 8 of 10 airframes. (7) SAFETY: no arm B capture with |AoA| above 35 deg where arm A stays below, and no arm B departure. KILL also if (7) fails on any airframe. KILL (this build only): (1) above 0.7x, or >= 3 airframes have a failing leg under (3). Otherwise a miss is ITERATE.",
+      "startedUtc": "2026-12-22T12:47:42.5825447Z",
+      "head": "53dce62",
+      "status": "done",
+      "finishedUtc": "2026-12-22T13:00:39.0109099Z",
+      "run": "R111",
+      "summary": "debugtests\\archive\\R111-20261222\\autorun-summary.txt",
+      "verdict": "KILL (this build, by clause 3): 7 airframes have a failing leg (FastBomber1, Fighter1, Multirole1, SmallFighter1, Darkreach, VTOLTrainer1, trainer). (1) stalled 0.002x PASS. (2) 9 of 10 PASS (Darkreach 1.15x). (4) PASS. (5) no Darkreach drift leg on these cards. (6) NOT JUDGED: neither law gets within 5 deg before the leg ends, a flaw of the clause. (7) PASS, no |AoA| above 25 deg. Per flight the build rocks 3-4x less than shipped on every hand card; the fault left is hand-steep on the three fighters. LAW-LEDGER L60."
     },
     {
       "id": "B59",
-      "status": "approved",
       "timeScale": 3,
       "impact": "H",
       "reach": "10 of 10 fixed-wing",
@@ -1466,7 +1471,14 @@
       "control": "Arm A v R109 arm A on the same three cards: (a) time to 2 deg within 0.85-1.15x on >= 32 of 40 step lane-legs; (b) corner-track median off within 0.85-1.15x or +/-0.15 deg on >= 8 of 10; (c) drift median off within 0.90-1.10x or +/-0.3 deg on >= 32 of 40. A card that misses is VOID. (d) coordPull = 0 on every arm B row. The wide card has no control run: it is judged A v B only.",
       "evidence": "R109 (flown); sim/moves.py (offline)",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Fifth build of LiftVectorLaw (d3d8e5f), after B56/B57 (LAW-LEDGER L59). Changed since: a target mostly below gets one latched decision (push or roll over); far to the side, no push until the roll is nearly done.",
-      "pass": "Per airframe, replicate 1, CLOCK-flagged and aborted captures dropped; below 3 v 3 a leg is reported, not judged. (1) STALL: step-card down legs, fleet stalled seconds B <= 0.4x A. (2) DOWN: time to 2 deg (mean of the two down legs) B <= 0.75x A on >= 7 of 10 airframes, none above 1.10x (or +0.3 s). (3) UP: every airframe B <= 1.10x A (or +0.3 s) on the mean of its two up legs; corner-track median off B <= 1.10x A or +0.2 deg on >= 9 of 10. (4) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all four cards; PASS needs no failing leg. (5) SAFETY: no aborts beyond arm A + 1; wide card, no arm B capture with |AoA| above 35 deg where arm A stays below. (6) WIDE: total time to 2 deg over all legs, B <= 1.0x A, reported per airframe. (7) DARKREACH drift legs: scored even at 2 replicates in arm A, because its warm-up damage aborts keep costing it one (R104, R106). KILL (ends this BUILD, not the work: the maintainer asked to keep iterating): stalled seconds B > 0.7x A, or >= 3 airframes have a failing leg under (4), or (5) fails on >= 2 airframes. Otherwise a miss is ITERATE. A PASS leads to the maintainer's blind comparison, never a default by itself."
+      "pass": "Per airframe, replicate 1, CLOCK-flagged and aborted captures dropped; below 3 v 3 a leg is reported, not judged. (1) STALL: step-card down legs, fleet stalled seconds B <= 0.4x A. (2) DOWN: time to 2 deg (mean of the two down legs) B <= 0.75x A on >= 7 of 10 airframes, none above 1.10x (or +0.3 s). (3) UP: every airframe B <= 1.10x A (or +0.3 s) on the mean of its two up legs; corner-track median off B <= 1.10x A or +0.2 deg on >= 9 of 10. (4) FELT ROCKING, no averaging: a leg fails when arm B's mean exceeds arm A's by more than 1 s of rocking (`osc`) OR by more than 1.0 slow swing (`swngs`), FEEL table, stall.py at bca8f37 or later, >= 3 replicates in both arms; all four cards; PASS needs no failing leg. (5) SAFETY: no aborts beyond arm A + 1; wide card, no arm B capture with |AoA| above 35 deg where arm A stays below. (6) WIDE: total time to 2 deg over all legs, B <= 1.0x A, reported per airframe. (7) DARKREACH drift legs: scored even at 2 replicates in arm A, because its warm-up damage aborts keep costing it one (R104, R106). KILL (ends this BUILD, not the work: the maintainer asked to keep iterating): stalled seconds B > 0.7x A, or >= 3 airframes have a failing leg under (4), or (5) fails on >= 2 airframes. Otherwise a miss is ITERATE. A PASS leads to the maintainer's blind comparison, never a default by itself.",
+      "startedUtc": "2026-12-22T13:00:40.044515Z",
+      "head": "53dce62",
+      "status": "flagged",
+      "finishedUtc": "2026-12-22T13:18:51.8801657Z",
+      "run": "R112",
+      "summary": "debugtests\\archive\\R112-20261222\\autorun-summary.txt",
+      "verdict": "ITERATE. Every judged clause met: stalled 0.002x; down <= 0.48x on 7/10; up <= 1.08x; corner 10/10; wide 0.96x; drift legs clean; safety met. Not called a PASS: EW1 obDL150lw shows 2 slow swings again at n 2/2 (it failed at n 3/3 in R109) and Darkreach down is 1.12x at n 2, both below the row's n. LAW-LEDGER L60."
     }
   ]
 }
