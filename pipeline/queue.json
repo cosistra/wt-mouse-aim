@@ -694,7 +694,6 @@
     },
     {
       "id": "B29",
-      "status": "proposed",
       "queue": "e9v2-pitch-ff-r45",
       "timeScale": 2,
       "backlog": "Dispatcher priority 1 (2026-12-22): the ~2 deg world-elevation climb during the roll-in to a sustained turn (LAW-LEDGER L35 dispatcher addendum: arm A of R81, EW1 -1.90..-1.96, Darkreach -1.21..-1.60). LAW-WEAKNESS-MAP W2 (roll path scheduled against nothing measured; OPEN), LAW-LEDGER O11. R81 rows (sweep-r45c composite, 4.5 deg/s at 1.0x corner, replicates 2-9), per key-arm medians: time to 80 pct of steady bank (t80), measured |rollRate|/|outR| before t80 at |outR| > 0.15 (rollEff), roll-in min world elevErr (tSeg 0-8), and min outP while |bank| < 0.6x steady. Arm A (FF off): EW1 t80 3.00 s, rollEff 0.82 rad/s/stick, elevErr min -1.94, pull -0.31; Darkreach 5.08 s, 0.42, -1.38, -0.12; FastBomber1 2.34 s, 1.40, -0.42, -0.21; the seven others t80 1.36-1.93 s, rollEff 1.88-2.63, elevErr min -0.39..+0.17 (only VTOLTrainer1 below -0.06), pull -0.03..-0.09. EW1 capture 6894 in detail: outR peaks 0.58 at bank 6 deg and decays to 0.31 while bank is 31 deg against tBankE 60, rollRate never exceeds 0.38 rad/s; off passes 1.5 deg at tSeg 1.5 (HOLD -> FINE) and outP goes -0.10 -> -0.33 at bank 22-36 deg, so the pull arrives before the bank and the nose climbs to -1.96 deg by tSeg 3.3. Same keys at 250 m/s and 2.5 deg/s (R76 arm A): rollEff rises with q (EW1 2.35, Darkreach 1.71, fast rollers 3.1-4.5), EW1 t80 1.52 s and no climb (0.00); Darkreach still -0.81 with pull -0.34 at partial bank. Arm B (FF on, the v1.0.8 law) reads -0.23..-0.55 on every fast roller, but that is a STANDING world-elevation offset from tSeg ~2 on (Fighter1 elevErr -0.35 with azErr +0.2 at 57 deg bank, body-vertical ~0: the L31/L35 body-lateral residual projected into elevation), not a roll-in transient. So the ~2 deg roll-in climb is real, confined to slow-rolling airframes at the q where they roll slowly, and the rows point at roll authority (W2: the roll loop has no plant-authority normalisation; the pitch loop has _pitchEff). This row tests that reading by changing q at the same turn rate, with no code. Card e9v2-pitch-ff-r45 = sweep-r45 verbatim (never flown: 4.5 deg/s, 40 s, 250 m/s flat, 4000 m, throttle 0.70, 8 keys x2, count 16, repeat 5) with armToggle Control/PitchRateFeedForward and tag turn360r45 -> turn360r45pf. No s7 #n yet",
@@ -709,7 +708,15 @@
       "costMin": 5,
       "unblocks": "decides whether B30/B31 (RollEffNorm) are the right lever or the next lever should gate the pull instead; also gives sweep-r45 its first v1.0.8 baseline",
       "dependsOn": "none",
-      "rank": 1
+      "rank": 1,
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md); no code, gates B30/B31",
+      "startedUtc": "2026-12-22T00:54:36.9101642Z",
+      "head": "f934587",
+      "summary": "debugtests\\archive\\R83-20261222\\autorun-summary.txt",
+      "status": "analysed",
+      "run": "R83",
+      "finishedUtc": "2026-12-22T00:58:26.5070571Z",
+      "verdict": "VOID as pre-registered (CONTROL MISSED on (a)): only 5 of 8 keys held the 238-263 m/s entry, because Fighter1, Multirole1 and SmallFighter1 gain 14-24 m/s in the arm segment at throttle 0.70 and enter at 266-278 m/s; (b) and (c) pass 8/8, n 4 v 4 (two near-identical lanes per key, so ~2 independent). Informational, on the two keys the question is about, which held entry: EW1 arm A rolls in 1.82-1.87 s (rollEff 2.42) and still climbs 1.37-1.39 deg, the pre-registered REFUTED shape; Darkreach's t80 halves (5.08 -> 2.46 s) while its climb grows (1.38 -> 2.44 deg), fast rollers climb 0.33-0.98 deg, and Spearman(t80, climb) is 0.54/0.52 against (|pull|, climb) 0.75, so the climb is pull-driven and RollEffNorm (B30/B31) is the wrong lever for it. Body-vertical hides the climb on arm A (roll-in min -0.01..+0.31 deg) and reads -0.73 (EW1) / -0.91..-1.20 deg (Darkreach) on arm B, where the feed-forward adds ~0.9 deg of world climb on Darkreach only. Stability, reported only: 0 outP crossings and 0 bank reversals on both arms, sd(outP) B/A x0.24-1.07, sd(g) x0.81-1.06, tail body-vertical 1.50-1.94 -> -0.07..0.00 deg, scorecard B v A x0.14/x0.13/x0.38, wobble x1.00 (LAW-LEDGER L38, s7 #84)."
     },
     {
       "id": "B31",
