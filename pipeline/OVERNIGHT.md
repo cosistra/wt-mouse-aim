@@ -131,3 +131,7 @@ a summary at the bottom of this file: what flew, verdicts, defaults changed, DLL
 - DLLs for a binary search: dll-history/INDEX.md.
 - 02:11 Resumed after the usage reset. B25/R79 flew clean (130/130). Analysts on B24 (gate v3) and B25
   (pitch FF v2 steps, 6 v 6). Loop resumed; stop at 07:00.
+- 02:16 B25/R79 analysed: PASS on every clause (L33) — PitchRateFeedForward v2 inert on steps at 6 v 6; B23's
+  misses were noise. With B22's track PASS that meets the flip rule: **v1.0.8 (110c534) ships PitchRateFeedForward ON**
+  (CHANGELOG, ARCH, version synced; both builds + checks green; pushed; DLL dll-history/v1.0.8-110c534-harness.dll).
+  Live harness cfg line set to true (it was created false last night). Planner restocking (below-corner check first).
