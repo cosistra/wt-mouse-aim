@@ -302,3 +302,9 @@ maintainer; B35 is moot (its question was answered by B41/L46 and the gate is OF
 - **v1.0.12 (4481a82): lever CoordPullLiftSide, default OFF** (no pull with the target below the wing plane; #82/#84).
   Both builds + arch + test-arm-schedule/f1-menu/card-owns green; DLL snapshotted. Planner writing its row + cards.
 - 06:1x-07:10 paused: account usage limit hit mid-planner; resumed 07:10.
+- 07:20 maintainer back; **day delegation ends**. State at hand-back: B48 (CoordPullLiftSide, oblique-28 + corner track)
+  flying, B49 (same lever, drift card) approved behind it; the runner quits the game and exits when the queue is
+  empty. Neither is analysed: the next session spawns analysts on both first. B50 (PitchTurnFeedForward) is proposed,
+  NOT approved; its lever + three cards are drafted, not applied, in `plans/b50-pitch-turn-ff-patch.py` (git-ignored;
+  run from the repo root with the runner idle, then build both, check-architecture, test-arm-schedule, check-card,
+  scorecard --selftest). B30/B31 parked, B35 moot: maintainer's call.
