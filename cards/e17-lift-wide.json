@@ -1,0 +1,67 @@
+{
+  "name": "e17-lift-wide",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "LiftVectorLaw: arm A = shipped law, arm B = one lift vector. Wide steps (60, 90, 120, 150 deg) to a target just under the horizon. WHY: no other card steps the azimuth by more than about 40 deg. The code review of the R103 build found a wedge there (target far to the side and slightly low: wings level, no turn), and the offline sim lost control of Fighter1 near the alpha limit at 60 and 90 deg. Both were fixed in f701076; this card proves it in the game. Read: time to 2 deg, seconds wings-level while off > 20 deg, AoA peak, aborts. Entry is 0.95x corner, where the lift limit bites.",
+  "startSpeed": 250,
+  "startSpeedCorner": 0.95,
+  "startAlt": 4000,
+  "repeat": 7,
+  "armToggle": "Control/LiftVectorLaw",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0.0,
+      "el": 0.0
+    },
+    {
+      "tag": "obDR60lw",
+      "dur": 20,
+      "az": 60.0,
+      "el": -1.0
+    },
+    {
+      "tag": "obDL90lw",
+      "dur": 20,
+      "az": -30.0,
+      "el": -1.5
+    },
+    {
+      "tag": "obDR120lw",
+      "dur": 25,
+      "az": 90.0,
+      "el": -1.0
+    },
+    {
+      "tag": "obDL150lw",
+      "dur": 30,
+      "az": -60.0,
+      "el": -1.5
+    }
+  ]
+}
