@@ -549,6 +549,19 @@ the railed ones, and a railed segment is no signal. 28° projects `turnRateDeman
 `allocation_metrics` and `wobble_scan` to `oblique_step` **only**. An `elDn`-tagged card would measure
 a limit cycle with every limit-cycle metric switched off.
 
+### Replayed hand flights (2 cards, 24.9 min)
+
+The maintainer's own marker motion from R100 (Fighter1, 150 m/s), written by `debugtests/hand-card.py`.
+**Generated: change the generator's `CARDS` table and rerun it, never the JSON.** `fine*` segments are the
+marker moving, `ob*` segments the marker still afterwards, named by the error at that moment in the hand
+flight; `arm` segments between legs level the drone out and score nothing. The marker is replayed, the
+attitude is not: check bank at each `ob*` start before calling a leg a banked entry.
+
+| card | isolates | pass / fail |
+|---|---|---|
+| `hand-down` | 5 legs of down-diagonal snaps: `1` DL, `2` banked right then DR 45°, `3` straight below, `4` DR reversed to DL past 90° of bank, `5` straight below from a left bank. `armToggle` is a placeholder (`Control/BelowSuppressClosureGate`) until the lever under test exists: `--arm` | compare arms on the `ob*hd*` holds: error closing without a stall, and no added roll crossings |
+| `hand-track` | 6 legs of drags, up-right (`1` `3` `5`) and down-right (`2` `4` `6`) | compare arms on pointing error over `fineHT*`; the up-right legs are the do-no-harm half |
+
 ## What the measurements say about the "confused small movements" report
 
 The oblique family was originally justified as "isolate the roll/yaw allocation decision". Measuring

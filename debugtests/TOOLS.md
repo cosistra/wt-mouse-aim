@@ -19,6 +19,7 @@ All tools are **stdlib-only Python**, run from the repo root, and every one has 
 | `gatechatter.py` | gate rail dwell (closed investigation) | [gate chatter](#gatechatterpy--gate-chatter-closed) |
 | `check-mission.py` | is the test range still isolated? | [mission](#check-missionpy--validating-the-test-range) |
 | `compare-runs.py` | run-to-run spread by airframe+card+arm | [compare](#compare-runspy--comparing-runs) |
+| `hand-card.py` | rebuild the marker path of a hand-flown recording and write it out as the `hand-down` / `hand-track` cards (`--arm` picks the lever). Rerun it instead of editing those cards; the legs are its `CARDS` table | its docstring; `cards/README.md` → Replayed hand flights |
 | `product-scorecard.py` | the fixed per-batch table against the requirement: responsiveness (settle, terminal and tail error) and stability (flip rate, overshoot, wobble) as ratios to R48+R49 or to arm A. Every pipeline verdict reports it | its docstring; `pipeline/README.md` |
 | `clauses.py` | **the A/B verdict**: the standard clause set (responsiveness, do-no-harm, stability (1)–(6), (5) reported) per key per leg, one verdict line. Every pipeline analysis starts here | [clauses](#clausespy--the-standard-ab-clause-set) |
 | `check-architecture.py` | does `ARCHITECTURE.md` still match the code? | `CLAUDE.md` → Keeping the diagram current |
