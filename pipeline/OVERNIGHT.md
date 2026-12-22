@@ -293,3 +293,11 @@ maintainer; B35 is moot (its question was answered by B41/L46 and the gate is OF
   probe and a planner querying captures.db: **probably self-inflicted load. Rule from here: no dotnet builds, test
   suites or db scans by the dispatcher while a batch is flying.** Analyst scoring R94 with those recs dropped.
 - test-arm-schedule.py fixed (c05f7fa): its lever regex missed '(A/B lever; ...)' markers; now 10 levers / 10 sites.
+- B44/R94 analysed (L49): INCONCLUSIVE/PROVISIONAL — PitchTrueIntegral rocks Fighter1 obUR as hard as the FF
+  (2.65 -> 7.19 deg) on a far smaller lag cut; the cycle is in the roll loop (~0.53 Hz outR/azErr). Neither lever ships.
+- B45/R95 (L51): steady-turn lag is the error term alone (coordPull ~0, yawAssistW ~0 in steady turns); roll-in
+  climb is pull-driven (EW1, Darkreach). B46/R96 (L52): the coordinating pull brakes the 28 deg down-diagonal pushover
+  on all 5 slow lanes + EW1. B47/R97 (L50): AoaSchedFloorRelative NO-GAIN/PROVISIONAL; A/A null 0/108 cells.
+- Tools: --digest prints the v1.0.11 columns (e0d5aae); clauses.py --ref accepts armless runs (e2172fe).
+- **v1.0.12 (4481a82): lever CoordPullLiftSide, default OFF** (no pull with the target below the wing plane; #82/#84).
+  Both builds + arch + test-arm-schedule/f1-menu/card-owns green; DLL snapshotted. Planner writing its row + cards.
