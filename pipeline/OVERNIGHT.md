@@ -355,3 +355,8 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
   Next: `stall.py <RUN> --card <card>` per card; judge by the rows' own rules (`osc` and the new `swngs` column); record in `LAW-LEDGER.md`,
   the batch index and the queue; fix and fly again. Open: `Darkreach` turn lag only partly fixed in the sim (9.7 to 8.0 deg, shipped 6.9).
   If the session was cleared, resume with: "read the last entry of pipeline/OVERNIGHT.md and carry on with the pipeline".
+- **CURRENT STATE, handoff (2026-12-22 13:56 local), supersedes the ones above.** B54/R106 and B55/R107 = ITERATE (`LAW-LEDGER.md` L58).
+  Fourth build (d6eb41c) merged; its public DLL is installed so the maintainer can hand-fly `LiftVectorLaw` first. B56 + B57 (same cards) are
+  approved and wait for the game to be free: launch `pwsh -NoProfile -File harness/pipeline.ps1` once the maintainer has flown, or if the game stays unused.
+  Offline lesson: the sim only reproduces the flown rocking with about 100 ms of extra stick lag (scratch `lift/rob.py`, `lift/rob2.py`); judge every
+  change there first. `lift/parity.py` checks the C# against the port. Flown spec = B1 spec + `LU=2,LD=1,KS=.3,EF=.5,RS=1.4,CB=.3,TF=1`.
