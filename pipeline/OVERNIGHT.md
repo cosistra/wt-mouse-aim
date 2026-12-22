@@ -325,7 +325,7 @@ Rows approved here carry `approvedBy: "Claude, renewed delegation 2026-12-22"`.
 - B50 lever merged (v1.0.13, b46ca79, default OFF) and approved; B30/B31/B35 rejected (maintainer agreed). Watch in B50:
   the term pulls whenever banked, so it can deepen the down-diagonal stall. Its drift-card down-leg HARM clause covers it.
 - An independent review of the whole approach is running (read-only).
-- **CURRENT STATE, handoff (2026-12-22 ~13:40 local).** The maintainer: "have at it and go undisturbed by my inputs until
+- **CURRENT STATE, handoff (2026-12-22 12:36 local).** The maintainer: "have at it and go undisturbed by my inputs until
   you find a good solid state"; merging into the local branch `v0.96-harness` confirmed, no push. Goal: `Control/LiftVectorLaw`
   (#82, default OFF), one lift vector for roll and pitch.
   - B51/R103 (first flight, build af71aee): removes the down-diagonal stall, FAILS on up legs and rocking (`LAW-LEDGER.md` L56).
