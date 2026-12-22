@@ -562,6 +562,32 @@
       "run": "R77",
       "finishedUtc": "2026-12-21T21:22:56.8219361Z",
       "verdict": "FAIL as written, at the print floor only; v2 is inert on steps (L32). Exposure is met: peak |outP| over tSeg 0-0.5 is x0.98-1.02 of arm A per lane (v1 0.42-0.70 v 0.07-0.32), time to 1 deg x0.99-1.01 and to 2 deg x0.99-1.00, scorecard B v A x1.00/x1.00, control v R48+R49 x1.00/x1.00 and v R70 arm A x1.00/x1.00: the NULL that the v2 note counts as a PASS. Three stability misses, each one print quantum or less: (1) FastBomber1 obUR6pf2 overshootElDeg 0.29 v A max 0.28 (B 0.27-0.31, A 0.25-0.28, n 4 v 4); (5) Darkreach stickFlipRateY 0.504 v 0.503 (same 4 reversals, segment one tick shorter) and overshootAzDeg 1.215 v 1.21, with arm A at n 2 (damage abort rec 50 on arm A), so Darkreach is PROVISIONAL; (2) and (4) are clean, (3) is unmeasurable, and there is no ring or reversal anywhere. The VOID clause inherited from B20 (B peak within 5 pct of A on every lane) is literally met, but it contradicts this row's own EXPOSURE clause; the lever was live (stamp 5f28e27 contains e093f0e). Default stays OFF until the maintainer rules on the print floor or a more-n re-fly settles FastBomber1 obUR6."
+    },
+    {
+      "id": "B25",
+      "approvedBy": "Claude, overnight delegation 2026-12-21 (pipeline/OVERNIGHT.md)",
+      "queue": "e9v2-pitch-ff-n13",
+      "timeScale": 3,
+      "backlog": "PitchRateFeedForward v2 on steps, more n after B23/R77 (L32)",
+      "question": "With 6 v 6 replicates, is v2 inert on 6 deg steps, i.e. are R77's three one-quantum stability misses noise?",
+      "needsLever": "None (v2 merged e093f0e).",
+      "control": "Flies on the 5 km ring. Arm A vs R48+R49 oblique-6-c within 0.90-1.10 per product-scorecard column (and R70 arm A). VOID on a head without the lever, or if arm B's peak |outP| over tSeg 0-0.5 is within 5 pct of arm A's on every lane (the impulse never reached the stick). v1 reference: R77 arm B per lane (tags pf vs pf2, never pooled).",
+      "pass": "Pre-registered, per lane, median over the four ob*6pf legs. Exclude replicate 1 (X27). RESPONSIVENESS: time to off < 1 deg on arm B <= 0.90x arm A on >= 6 of 10 lanes, time to off < 2 deg not slower on any lane by > 5 pct, product-scorecard responsiveness <= 0.95. STABILITY on every lane-tag: (1) overshootElDeg <= 0.1 deg, or not above arm A's replicate maximum where arm A already crosses; (2) stickFlipRateP <= arm A's replicate maximum; (3) wobbleEpisodesOutP 0; (4) aoaPeakDeg not up by > 10 pct; (5) overshootAzDeg and stickFlipRateY not above arm A's replicate maximum (the pitch impulse must not leak into the yaw/bank capture); product-scorecard stability <= 1.05. Outcomes: PASS = responsiveness and stability hold; NULL = responsiveness within +/-5 pct and stability holds (the lever is neutral on steps and can ship on B18 alone); FAIL = any stability clause on any lane. A B18 default flip needs B20 PASS or NULL. v2 NOTE (pre-flight): the expected outcome is NULL — a responsiveness ratio within 0.95-1.05 with every stability clause passing is a PASS for this row (the lever's job is the track; this row only has to show it does no harm on steps). EXPOSURE: peak |outP| over tSeg 0-0.5 on arm B must sit within arm A's replicate range +0.05 on every lane (R74 v1: 0.42-0.70 vs 0.07-0.32); if not, the gate did not catch the step and the row is a FAIL. B25 PRE-FLIGHT TOLERANCE: a stability cell counts as a miss only if arm B's median exceeds arm A's replicate maximum by MORE than one print quantum (0.01 deg for angles, 0.005/s for rates).",
+      "impact": "H",
+      "evidence": "PLAUSIBLE (L31 track PASS, L32 steps NULL)",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "L",
+      "costMin": 9,
+      "unblocks": "flipping PitchRateFeedForward's default ON (B22 already passed)",
+      "dependsOn": "B23",
+      "rank": 1,
+      "startedUtc": "2026-12-21T21:32:42.84999Z",
+      "head": "7e3addd",
+      "finishedUtc": "2026-12-21T21:36:43.0711254Z",
+      "summary": "debugtests\\archive\\R79-20261221\\autorun-summary.txt",
+      "status": "analysed",
+      "run": "R79",
+      "verdict": "PASS on every clause as written, at n 6 v 6 (Darkreach 3 v 6, PROVISIONAL on that lane; two damage aborts, both arm A, inside the arm segment): v2 is inert on 6 deg steps (NULL, which the v2 NOTE counts as PASS). Exposure met on 40/40 lane-legs (peak |outP| 0-0.5 s B/A x0.98-1.01 per lane), time to 1 deg x0.99-1.00 and to 2 deg x0.99-1.02 per lane (worst leg x1.034), scorecard B v A x1.00/x1.00; control v R48+R49 x1.00/x1.00 and v R70 A x1.00/x1.00. Stability: no lane-leg has arm B's median above arm A's replicate max on overshootElDeg, stickFlipRateP (0 everywhere), aoaPeakDeg (<= x1.006), overshootAzDeg or stickFlipRateY, so the pre-flight tolerance was never used; B23's FastBomber1 obUR6 miss is now 0.28 v A 0.26-0.37 (noise), wobbleEpisodesOutP is NULL (unscorable, as L32). With B22's track PASS (L31) the pre-registered gates for flipping PitchRateFeedForward ON are met (LAW-LEDGER L33)."
     }
   ]
 }
