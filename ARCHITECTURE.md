@@ -1083,7 +1083,7 @@ then boots `NuclearOption.exe -autoHost -mission WTM-Range -state SinglePlayer -
 -closeafter <cap>` with `WTM_AUTORUN=<queue>` in its environment. `TestDrone.AutorunInit` (from `Awake`)
 sets the queue, `DroneEnabled`, `Enabled`/`WriteControl` **in memory**, with `SaveOnConfigSet` off so the
 operator's cfg is never written, forces `Application.runInBackground` and mutes `AudioListener` (never saved). The script keeps the
-window hidden and puts the player's `Screenmanager` registry values back (removes them when none were saved: native fullscreen),
+window minimised and puts the player's `Screenmanager` registry values back (removes them when none were saved: native fullscreen),
 because Unity saves the 640×360 window it was launched with. `AutorunTick` (from `Update`,
 unscaled clock) waits for a server-side `Spawner`, **refuses and quits unless the state is SinglePlayer
 and the loaded key is `WTM-Range`** (the silent Free Flight fallback), settles 15 s, calls
