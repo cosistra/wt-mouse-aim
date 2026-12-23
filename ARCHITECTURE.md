@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.1.0 -->
+<!-- ARCH-VERSION: 1.1.1 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -2306,7 +2306,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `GameManager.GetLocalPlayer<Player>`, `Player.HQ` | **read** (public) — the spawn is given the player's OWN faction; a null HQ refuses rather than spawning faction-less | `sandbox` |
 | `Encyclopedia.i.TryGetPrefab` | **called** (public) to resolve `SandboxAirframe`; a miss refuses with the key named | `sandbox` |
 | `Aircraft.GlobalPosition()`, `Aircraft.rb`, `Aircraft.transform` | **read** (public) — current altitude and flattened heading, so the placement keeps position and heading and moves only altitude/speed/attitude. The altitude delta is computed in the datum-relative `GlobalPosition` frame and applied to `rb.position`, which is valid because the two frames differ by a translation | `sandbox` placement, `scenario` entry force |
-| `CameraCockpitState.UpdateState` | **patched** (postfix) | `campatch` |
+| `CameraCockpitState.UpdateState` | **patched** (postfix); its `panView`/`tiltView` are kept on the view shown, so free-look starts there (`Traverse`: silently does nothing if they are gone) | `campatch` |
 | `CameraOrbitState.UpdateState` | **patched** (prefix + postfix) | `campatch` |
 | `CameraStateManager.SwitchState` | **patched** (prefix + postfix) | `campatch` |
 | `ControlsFilter.FlyByWire` | read via `AccessTools` field refs | `chase` FBW probe |
