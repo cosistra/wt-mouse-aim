@@ -120,7 +120,7 @@ author whether the mod is worth the time, which aircraft matter, and what breaks
   deleted, open an issue with the ID from `BepInEx/config/wtmouseaim-usage-id.txt` before you turn it off.
 - **Where it goes:** [PostHog](https://posthog.com/docs/privacy), in its EU region, kept for one year. It is set to discard IP
   addresses. Only the mod's author can read it.
-- **Check it yourself:** every message is written to `BepInEx/LogOutput.log` as `[usage] sent ...`, and all of the code is in
+- **Check it yourself:** every message is written to `BepInEx/LogOutput.log` as `[usage] sending ...`, followed by `delivered` or `not delivered`, and all of the code is in
   [`UsageStats.cs`](UsageStats.cs).
 
 ---

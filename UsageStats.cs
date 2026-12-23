@@ -91,7 +91,10 @@ namespace NuclearOptionMouseAim
         internal static void DrawQuestion(Texture2D px)
         {
             if (Token.Length == 0 || Cfg.UsageAsked.Value || GameManager.gameState != GameState.Menu) return;
-            var box = new Rect((Screen.width - 620f) * 0.5f, 24f, 620f, 152f);
+            float k = Mathf.Min(1.5f, Screen.width / 640f); // text and buttons too; never wider than the screen
+            var m = GUI.matrix;
+            GUI.matrix = m * Matrix4x4.Scale(new Vector3(k, k, 1f));
+            var box = new Rect((Screen.width / k - 620f) * 0.5f, 24f, 620f, 152f);
             var c = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.9f); GUI.DrawTexture(box, px);
             GUI.color = Color.white;
@@ -102,7 +105,7 @@ namespace NuclearOptionMouseAim
                 + "Change your mind any time: F1 > Mouse Aim > Share usage stats. Full list in the README.");
             if (GUI.Button(new Rect(box.xMax - 304f, box.yMax - 42f, 290f, 30f), "OK, count me")) Cfg.UsageStats.Value = true;
             if (GUI.Button(new Rect(box.x + 14f, box.yMax - 42f, 290f, 30f), "No thanks")) Cfg.UsageAsked.Value = true;
-            GUI.color = c;
+            GUI.color = c; GUI.matrix = m;
         }
 
         private static string Snapshot()
