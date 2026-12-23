@@ -66,7 +66,7 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   **Twentieth build**: on an aircraft that rolls slowly, the rudder eases off when it is not closing the error, as in the old
   law. That stops the `CargoJet1` swing: 5 to 7 deg before, under 0.15 deg now (R165).
   **Twenty-first and twenty-second build**: it eases off only near the target, within 15 and then 8 deg. Further out the rudder
-  helps, and without it `Darkreach` was slower onto targets below and rocked for 2 to 3 s on one hand card (R169, R171, R173).
+  helps, and without it `Darkreach` was slower onto targets below and rocked for 2 to 3 s on one hand card (R169, R171, R173). At 8 deg that rocking is gone and `CargoJet1` still settles (R174, R175).
 - **Near the ground it stays upright** (`Control/LiftVectorGround`, default on; flown on 11 aircraft in R167: no roll past level where it acts). Below a height worked
   out for each aircraft from its speed, g limit and measured roll rate it never rolls over: it pushes with the wings level, or banks
   and turns, one or the other. About 900 m for a fighter at 190 m/s, 1800 m for `CargoJet1`. A target behind is turned to before descending.
