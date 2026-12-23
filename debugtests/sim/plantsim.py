@@ -296,7 +296,8 @@ class LiftVectorLaw(Front):
         if m>1e-3:
             n=tuple(x/m for x in n);dn=add((0.,-1.,0.),n,n[1])
             if dot(cross(S.f,dn),n)>0 and dot(cross(dn,aim),n)>0: g=math.acos(c01(abs(n[1])))
-        s.may=g<=0 or g<steep(H-.6*V*math.sin(g)*Tt-.5*G*min(Tt,math.pi/pm)**2,s.kG_*(1. if s.may else 1.3)+.35+math.pi/pm)
+        br=abs(math.atan2(dot(aim,(S.f[2],0.,-S.f[0]))/max(.05,math.hypot(S.f[0],S.f[2])),aim[1]-S.f[1]))   # bank with the lift at the marker
+        s.may=g<=0 or g<steep(H-.6*V*math.sin(g)*Tt-.5*G*min(Tt,br/pm)**2,s.kG_*.5*(1. if s.may else 1.3)+.35+br/pm)
         if s.over and s.dg>.3: s.may=False
     def step(s,S,aim,dt):
         s.front(S,aim,dt)

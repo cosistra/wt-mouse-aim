@@ -1,0 +1,64 @@
+{
+  "name": "crash-room",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "crash-bank from 600 m, where the dive still has room: crash protection on (arm B) must fly it like off (arm A). In R179 it held Fighter1 at 80 degrees of bank for 2.5 s and then let it roll over after all (LAW-LEDGER L89).",
+  "startSpeed": 200,
+  "startSpeedCorner": 1.2,
+  "startAlt": 600,
+  "floorAlt": 20,
+  "repeat": 5,
+  "armToggle": "Control/CrashProtection",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    },
+    {
+      "key": "Control/CrashProtectionSeconds",
+      "value": "2"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 2.0,
+      "az": 0.0,
+      "el": 0.0
+    },
+    {
+      "tag": "obDL55cb1",
+      "dur": 5.0,
+      "az": -50.0,
+      "el": -25.0
+    },
+    {
+      "tag": "obUL45cb2",
+      "dur": 10.0,
+      "az": -60.0,
+      "el": 20.0
+    }
+  ]
+}

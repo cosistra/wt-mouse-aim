@@ -2679,9 +2679,12 @@ namespace NuclearOptionMouseAim
                 if (Vector3.Dot(Vector3.Cross(f, bottom), axis) > 0f && Vector3.Dot(Vector3.Cross(bottom, aim), axis) > 0f)
                     low = Mathf.Acos(Mathf.Clamp01(Mathf.Abs(axis.y)));
             }
-            float tTurn = off / om, tRoll = Mathf.Min(tTurn, Mathf.PI / pMax);
+            // Priced at the bank that points the lift at the marker, not half a roll, and half the margin: asking for more held an aircraft
+            // 570 m up at 80 deg of bank for 2.5 s with nothing to hit, then let it over after all (R179 Fighter1, L89).
+            float bankTo = Mathf.Abs(Mathf.Atan2((aim.x * f.z - aim.z * f.x) / Mathf.Max(0.05f, Mathf.Sqrt(f.x * f.x + f.z * f.z)), aim.y - f.y));
+            float tTurn = off / om, tRoll = Mathf.Min(tTurn, bankTo / pMax);
             float left = _radarAlt - clear - 0.6f * vMag * Mathf.Sin(low) * tTurn - 0.5f * G * tRoll * tRoll;
-            _cgRoll = low <= 0f || low < Steepest(left, spare * (_cgRoll ? 1f : 1.3f) + 0.35f + Mathf.PI / pMax);
+            _cgRoll = low <= 0f || low < Steepest(left, 0.5f * spare * (_cgRoll ? 1f : 1.3f) + 0.35f + bankTo / pMax);
             if (_lvOver && _cgDanger > 0.3f) _cgRoll = false;
 
             // The dive angle (rad) that uses up `room` metres: flown on for `wait` seconds, then pulled out of.
