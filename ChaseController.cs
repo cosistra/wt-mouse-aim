@@ -2798,6 +2798,7 @@ namespace NuclearOptionMouseAim
             // Assign the next sequential index and flash it on-screen so the pilot can call out "#N felt wrong".
             _anomalyIndex++;
             LastAnomalyIndex = _anomalyIndex; LastAnomalyType = type; LastAnomalyTime = now;
+            UsageStats.Problem(type);
             float spd = ac.rb != null ? ac.rb.velocity.magnitude : -1f;
             string rec = ManeuverRecorder.For(ac).CurrentFile;   // v0.86: THIS aircraft's capture
             // Inv() on each piece, and note `detail` is rendered explicitly rather than interpolated as

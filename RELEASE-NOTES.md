@@ -18,6 +18,10 @@ Helicopters and Fly Level are unchanged.
 - A tidier F1 menu, with a plain description for every setting.
 - `ShowDebugHud` (F1, Diagnostics) now shows what the flight model is doing, with rings around the nose where its behaviour changes.
 
+## New: usage stats, only if you say yes
+
+The main menu asks once whether the mod may count how it is used: minutes flown per aircraft, which flight model, changed mod settings, mod errors and versions, under a random ID. Never your name, Steam ID, servers or missions. Say no and nothing is ever sent. You can change your mind in F1, Mouse Aim, `Share usage stats`. The README lists every field, and the code is one short file, `UsageStats.cs`.
+
 ## Known issues
 
 - The big cargo jet can swing its nose slowly from side to side when flown slowly (about 110 m/s and below).

@@ -87,6 +87,7 @@ namespace NuclearOptionMouseAim
         {
             Log = Logger;
             Cfg.Bind(base.Config);
+            UsageStats.Start();
 
             _px = new Texture2D(1, 1);
             _px.SetPixel(0, 0, Color.white);
@@ -129,6 +130,7 @@ namespace NuclearOptionMouseAim
 
         private void Update()
         {
+            UsageStats.Tick();
             // Master enable/disable hotkey (v0.33). Ungated by Enabled so it can always toggle back ON.
             // Setting .Value persists to the config file and logs via the SettingChanged hook.
             if (Input.GetKeyDown(Cfg.ToggleKey.Value))
@@ -235,6 +237,8 @@ namespace NuclearOptionMouseAim
                 GUI.Label(new Rect((Screen.width - tw) * 0.5f, Screen.height * 0.12f, tw, 24f), msg);
                 GUI.color = tc;
             }
+
+            UsageStats.DrawQuestion(_px);
 
             // Persistent recording indicator — drawn BEFORE every gate (even on the clean HUD / mod-off)
             // so a running capture is always visible. Top-centre, red, with elapsed time + sample count.
