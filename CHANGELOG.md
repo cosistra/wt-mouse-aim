@@ -3,7 +3,7 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## 1.1.0 (unreleased) — new flight model
+## 1.1.0 — new flight model
 
 - **The aircraft flies to the marker in a new way, on by default** (`Control/LiftVectorLaw`, "New flight model" in F1).
   Instead of separate bank, pull and push rules that could work against each other, it works out one direction to pull in
@@ -67,8 +67,8 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   law. That stops the `CargoJet1` swing: 5 to 7 deg before, under 0.15 deg now (R165).
   **Twenty-first and twenty-second build**: it eases off only near the target, within 15 and then 8 deg. Further out the rudder
   helps, and without it `Darkreach` was slower onto targets below and rocked for 2 to 3 s on one hand card (R169, R171, R173). At 8 deg that rocking is gone and `CargoJet1` still settles (R174, R175).
-- **Crash protection** (`Control/CrashProtection`, F1 Flight, default on): when the flight path leads into the ground or a hill, it rolls
-  the wings level with that ground, so the pilot can pull straight away from it: over a slope that falls to the left it tilts left. A building, or a hill you are already steering clear of, does not hold the wings: you can turn away from it (R181). It never pulls up by itself. `Control/CrashProtectionSeconds` (default 2, 0.5 to 6) sets
+- **Crash protection** (`Control/CrashProtection`, F1 Flight, **experimental, default off**: the maintainer still felt it work against the pilot, 2026-12-23): when the flight path leads into the ground or a hill, it rolls
+  the wings level with that ground, so the pilot can pull straight away from it: over a slope that falls to the left it tilts left. A building, or a hill you are already steering clear of, does not hold the wings: you can turn away from it (R181). It never pulls up by itself. `Control/CrashProtectionSeconds` (default 0.5, 0.5 to 6) sets
   how early. Worked out for each aircraft from its speed, g limit and measured roll rate. It never starts a roll-over that has no room below, and
   rolls an aircraft left upside down upright. Ordinary low flying is untouched. Off with the gear down. It replaces the height rule of the
   seventeenth build (never released), which kept the wings level whenever it was low. Header `crash=`, `crashSec=`, and a 79th recording column `crash`.
