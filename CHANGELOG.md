@@ -67,9 +67,11 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   law. That stops the `CargoJet1` swing: 5 to 7 deg before, under 0.15 deg now (R165).
   **Twenty-first and twenty-second build**: it eases off only near the target, within 15 and then 8 deg. Further out the rudder
   helps, and without it `Darkreach` was slower onto targets below and rocked for 2 to 3 s on one hand card (R169, R171, R173). At 8 deg that rocking is gone and `CargoJet1` still settles (R174, R175).
-- **Near the ground it stays upright** (`Control/LiftVectorGround`, default on; flown on 11 aircraft in R167: no roll past level where it acts). Below a height worked
-  out for each aircraft from its speed, g limit and measured roll rate it never rolls over: it pushes with the wings level, or banks
-  and turns, one or the other. About 900 m for a fighter at 190 m/s, 1800 m for `CargoJet1`. A target behind is turned to before descending.
+- **Crash protection** (`Control/CrashProtection`, F1 Flight, default on): when the flight path or the marker leads into the ground or a hill,
+  it levels the wings and pulls up, harder the less time is left. `Control/CrashProtectionSeconds` (default 2, 0.5 to 6) sets how early.
+  Worked out for each aircraft from its speed, g limit and measured roll rate. It never starts a roll-over that has no room below. Ordinary low
+  flying is untouched. Off with the gear down. It replaces the height rule of the seventeenth build (never released), which
+  kept the wings level whenever it was low, crash or not. Header `crash=`, `crashSec=`.
 - **Left upside down, it stays upside down.** Let go of the stick past 120 deg of bank and it flies on inverted, at any height, until
   the marker is well above the nose or far to the side, or you roll it back. The `ShowDebugHud` line names both modes.
 - `ShowDebugHud` also names what `LiftVectorLaw` is doing and draws rings around the nose where its rules change.

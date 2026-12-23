@@ -483,6 +483,7 @@ def check_card(card, K, AF):
         add(FAIL, "entry-speed", "declares `startSpeed: 0` (a HOVER since v1.0.0) but has no "
                                  "hover/bob segment -- the placement writes 0 m/s to a wing. Use a "
                                  "real entry speed, or tag the segments for what this actually is.")
+    K = dict(K, FloorAltM=float(card.get("floorAlt") or K["FloorAltM"]))     # the crash-* cards test the ground itself
     if not has_alt:
         add(WARN, "entry-alt", "no startAlt DECLARED, so the field stays at Card.Unset and the entry "
                                "altitude is Drone/DroneSpawnAlt = %g m. `startAlt: 0` means SEA "

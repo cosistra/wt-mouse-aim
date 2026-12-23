@@ -568,10 +568,9 @@ attitude is not: check bank at each `ob*` start before calling a leg a banked en
 | `heavy-reset` | the reset teleport on the three heaviest airframes, at full throttle | aborts with `airframe damage` (want 0); not a law test |
 | `cargo-shipped` + `cargo-lift` | `CargoJet1` on the `new-lift` legs with `LiftVectorLaw` pinned off and on: one flight per fresh spawn, because every reset breaks a part off it | the two cards against each other; time to 2°, rocking, aborts |
 | `cargo-slow` | `CargoJet1` at 1.1x corner: four 5° steps, then a still marker for 20 s (R154, L83) | `azErr` swing over the last 10 s of each leg, want under 0.5° |
-| `low-ground` | 950 m up at 1.1x corner, `LiftVectorLaw` pinned on: two short dives, two pull-ups, one turn, `LiftVectorGround` off v on (L87) | arm B never past 90° of bank, on any airframe; time to 3° and lowest height, off v on |
-| `low-ground-fast` | the same at 1.2x corner, where the rule is active on all but COIN and trainer | the same |
-| `low-ground-heavy` | the same for Darkreach and CargoJet1, from 1400 m at 1.3x corner | the same, and no floor abort |
-| `low-ground-cargo` | `CargoJet1` of `low-ground-heavy` with the rule pinned off, fresh spawns | bank and lowest height against R167 |
+| `crash-low` | 250 m over the sea at 1.2x corner: small moves down and to the side, two big turns, `CrashProtection` off v on (L89) | arm B flies it like arm A: error within 1.1x, same bank, no floor abort |
+| `crash-dive` | targets that lead into the sea from 1200 m, `floorAlt` 30 m, `CrashProtection` off v on (L89) | arm B never reaches the floor on any airframe; arm A does |
+| `crash-cargo` | `CargoJet1` of `crash-dive`, protection on, fresh spawns | never reaches the floor |
 | `hand-roll` | 3 legs of the maintainer's changes of mind while rolled over (R154, L83) | rolls of more than 200° for a target closer the other way, want none; compare arms on error |
 
 ## What the measurements say about the "confused small movements" report
@@ -796,6 +795,7 @@ question, and the `Drone*` knobs are now purely the fallback for a card that dec
 | `count` | the number of keys in `airframe`, else `Drone/DroneCount` | drones one spawn-key press launches. `0` = unset. Clamped 1..16 |
 | `startAlt` / `startSpeed` | `Drone/DroneSpawnAlt` / `DroneSpawnSpeed` | used only when `> 0`; already the placement's target |
 | `startSpeedCorner` | `startSpeed` | **v0.93.** Entry speed as a multiple of **the lane airframe's own corner speed** — the **FBW's** since v0.96, not the encyclopedia's AI one ([`AIRFRAMES.md`](../AIRFRAMES.md) trap 6) — resolved per lane. `0` = unset. When `> 0` it **wins over `startSpeed`**, which stays as the fail-soft fallback if the envelope cannot be read. Sane range 0.5–3.0 |
+| `floorAlt` | `FloorAltM` = 500 | **v1.1.0.** Height (m MSL) below which the card aborts. Only for cards that test the ground itself (`crash-*`); needs a sea or flat range. |
 | `repeat` | `Scenario/ScenarioRepeat` | `0` = fall back. The **first selected card** decides for the whole queue |
 | `armToggle` | `Scenario/ScenarioArmToggle` | must name a **bool**; interleaved ABBA. First card decides. Since v0.94 the arm is **per aircraft** (never written to the config), so every lane sweeps its own schedule concurrently |
 | `config[]` | — | `"Section/Key"` (bare key ⇒ section `Control`); pinned at card start, **restored** at card end. **v1.0.2:** the three knobs read *before* a card starts (`Drone/DroneAltDeckM`, `Drone/DroneStaggerSec`, `Scenario/ScenarioForceEntry`) are resolved straight off this array instead, since there is no pin yet when the fleet is laid out |

@@ -120,7 +120,8 @@ namespace NuclearOptionMouseAim
         // What LiftVectorLaw is doing right now, for the debug overlay; null while the shipped law flies.
         internal string Zone => !_lvOn ? null
             : _lvPilot ? "INVERTED: you left it upside down, it stays that way for small moves"
-            : _lvLow  ? $"LOW: stays upright below {_lvNeed * 1.2f:0} m"
+            : _cgDanger > 0f ? $"GROUND AHEAD: levels and pulls up, {_cgDanger * 100f:0} %"
+            : !_cgRoll ? "UPRIGHT: no room below to roll over"
             : _lvFar  ? "FAR: rolls straight to the target and pulls"
             : _lvOver ? "ROLLED: lift points at the target, past level if needed"
             : LastPitch > 0.05f ? "UPRIGHT: pushes the nose down"
@@ -234,10 +235,14 @@ namespace NuclearOptionMouseAim
         // _aimAzAcId guards the shared _prevAim sample against an aircraft change (see the compute block).
         // LiftVectorLaw (#82): the roll-over latch, time since it last changed (s), the held roll direction
         // through the ±180 wrap, and the measured roll response (rad/s per unit of roll stick).
-        private bool  _lvLow, _lvPilot;                    // near the ground: never rolls over / the pilot let go of the stick upside down
+        private bool  _lvPilot;                            // the pilot let go of the stick upside down
         private float _rpsRatedNow;                        // rad/s the g-limit allows at this speed
         private float _radarAlt = float.PositiveInfinity;  // the game's height above ground or water, 10 Hz
-        private float _lvHeight = float.PositiveInfinity, _lvNeed, _lvSide; // m above ground, m a roll-over needs, way round of a low turn
+        // Crash protection: 0..1 how far into the player's margin, whether a roll-over has the room, the lowest marker followed
+        // (rad, -9 = no limit), nose above path (rad), way round of a level turn, and the ground ahead (m, normal) on two lines.
+        private float _cgDanger, _cgFloor = -9f, _cgTrim, _lvSide, _cgPathHit = float.PositiveInfinity, _cgAimHit = float.PositiveInfinity;
+        private bool  _cgRoll = true, _cgOn;
+        private Vector3 _cgPath, _cgPathN, _cgAimN;
         private bool  _lvOver, _lvSteep, _lvFar, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
         private float _lvT = 9f, _lvSign, _rollAuth = 2f;
         private float _lvElPrev = -9f, _lvElRate, _lvSink, _lvLead; // marker elevation (rad; -9 = none yet), its filtered rate, that rate with its downward peaks held, and the pitch rate that follows it (rad/s)
@@ -724,7 +729,7 @@ namespace NuclearOptionMouseAim
                 _headingRateFilt = 0f; _tBankSlewed = 0f; // fresh heading-rate lead (v0.51) + bank-target slew (v0.54)
                 _eAlignSlew = 0f; // v0.61: clear cross-engagement carry (was a persistent static → stale seed on re-engage)
                 _phiRateFilt = 0f; _prevPhiValid = false; // v0.85: no bearing-rate lead across the engage gap
-                _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = _lvSink = 0f; _lvSign = _lvSide = 0f; _lvLow = _lvPilot = false; _rollAuth = 2f; // fresh lift-vector mode (#82)
+                _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = _lvSink = 0f; _lvSign = _lvSide = 0f; _lvPilot = false; ResetCrashGuard(); _rollAuth = 2f; // fresh lift-vector mode (#82)
                 _alphaSchedFilt = 1f; // fresh AoA-utilization demand schedule (v0.59)
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
@@ -1733,7 +1738,7 @@ namespace NuclearOptionMouseAim
                 // below (slew, manual override, write-out, anomaly/recorder/phase) is SHARED — only the
                 // per-axis shaping differs here. pullGate/yawScale/coordPull are surfaced for the debug trace.
                 float tgtP, tgtR, tgtY, pullGate, yawScale, coordPull;
-                _radarAlt = aircraft.radarAlt;
+                SenseGround(aircraft, aimDir, vMag);
                 ApplyEvolvedLegacy(t, local, vMag, sens, fineGain, alignFrac, alignFracH, bigTurn, azErr, bankTR,
                     phi, lateral, pitchRate, yawRate, rollRate, pitchDamp, damp, assist, dt, qSched,
                     out tgtP, out tgtR, out tgtY, out pullGate, out yawScale, out coordPull);
@@ -2021,23 +2026,34 @@ namespace NuclearOptionMouseAim
             bool lift = !_collective && _rpsRefNow > 1e-3f && vMag > 1f && !float.IsInfinity(_omegaMaxNow)
                         && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive) && Arm(Cfg.LiftVectorLaw);
             _lvOn = lift;
-            if (!lift) { _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = _lvSink = 0f; _lvSign = 0f; _lvLow = _lvPilot = false; }
+            if (!lift) { _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = _lvSink = 0f; _lvSign = 0f; _lvPilot = false; ResetCrashGuard(); }
             // No coordinating pull: the lift vector owns the turn. The yaw fade stays for an aircraft measured to roll slowly: there a
             // rudder that is not closing the error only builds sideslip, which swings the nose +-6 deg for ever (CargoJet1, R162, L86).
             // Only near the target (none past 8 deg): in a larger move the rudder helps, and Darkreach missed it (R169, R173, L88).
             float yawAssist = lift ? assist * Mathf.Clamp01((1.15f - _rollAuth) / 0.575f) * Mathf.Clamp01(1f - 9.5f * bigTurn) : assist;
             if (lift) assist = 0f;
 
-            // Near the ground, a target far to the side or behind: a level turn first, then down. The target is moved to 60 deg to
-            // the side, at or above the horizon, the way round kept while it is behind (it flew into the ground pushing at one, L87).
-            _lvHeight = Arm(Cfg.LiftVectorGround) ? _radarAlt : float.PositiveInfinity;
+            // CRASH PROTECTION. The marker is taken as no lower than the steepest dive this aircraft still gets out of in time.
+            // With no room below to roll over, a target far to the side or behind gets a level turn first: it is moved to 60 deg to the
+            // side, at or above the horizon, the way round kept while it is behind (it flew into the ground pushing at one, L87).
             if (Mathf.Abs(azErr) < 120f || _lvSide == 0f) _lvSide = Mathf.Sign(azErr);
-            bool turnFirst = lift && _lvLow && Mathf.Abs(azErr) > 60f && new Vector2(t.forward.x, t.forward.z).magnitude > 0.5f;
-            if (turnFirst)
+            bool turnFirst = false;
+            if (lift)
             {
-                float az = Mathf.Atan2(t.forward.x, t.forward.z) + 60f * _lvSide * Mathf.Deg2Rad;
-                float el = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(t.TransformDirection(local).y, -1f, 1f)), 0f, 20f * Mathf.Deg2Rad);
-                local = t.InverseTransformDirection(new Vector3(Mathf.Sin(az) * Mathf.Cos(el), Mathf.Sin(el), Mathf.Cos(az) * Mathf.Cos(el)));
+                Vector3 aimW = t.TransformDirection(local);
+                CrashGuard(t, aimW, vMag, dt);
+                float az = Mathf.Atan2(aimW.x, aimW.z), el = Mathf.Asin(Mathf.Clamp(aimW.y, -1f, 1f));
+                turnFirst = !_cgRoll && Mathf.Abs(azErr) > 60f && new Vector2(t.forward.x, t.forward.z).magnitude > 0.5f;
+                if (turnFirst)
+                {
+                    az = Mathf.Atan2(t.forward.x, t.forward.z) + 60f * _lvSide * Mathf.Deg2Rad;
+                    el = Mathf.Clamp(el, 0f, 20f * Mathf.Deg2Rad);
+                }
+                if (turnFirst || el < _cgFloor)
+                {
+                    el = Mathf.Max(el, _cgFloor);
+                    local = t.InverseTransformDirection(new Vector3(Mathf.Sin(az) * Mathf.Cos(el), Mathf.Sin(el), Mathf.Cos(az) * Mathf.Cos(el)));
+                }
             }
 
             // PITCH — identical to Legacy.
@@ -2227,8 +2243,8 @@ namespace NuclearOptionMouseAim
                 }
             }
             tgtP = Mathf.Clamp(((pErrTerm - coordPull) * qSched + _iPitch + pRateRel * pitchDamp) * Cfg.PitchGain.Value + ffP, -1f, 1f);
-            // Rolling back upright near the ground: no pulling at it on the way.
-            if (lift && _lvLow && t.up.y < 0f) tgtP = Mathf.Max(tgtP, -Mathf.Clamp01(1f + 2f * t.up.y));
+            // Rolling back upright with the ground near: no pulling at it on the way.
+            if (lift && (!_cgRoll || _cgDanger > 0f) && !_lvPilot && t.up.y < 0f) tgtP = Mathf.Max(tgtP, -Mathf.Clamp01(1f + 2f * t.up.y));
             // Load factor along body-up is up·u + V·q/g, so the push limit is a pitch-rate limit, hence a stick limit.
             if (lift) tgtP = Mathf.Min(tgtP, Mathf.Max(0f, Cfg.LiftVectorPushG.Value + t.up.y) * 9.81f / vMag / _rpsRefNow);
             _recPErrTerm = pErrTerm; _recFfP = ffP;
@@ -2513,39 +2529,20 @@ namespace NuclearOptionMouseAim
                 _lvPilot = false;
             if (_lvPilot)
             {
-                _lvOver = true; _lvT = 0f; _lvLow = _lvSteep = _lvFar = false; _lvSign = 0f;
+                _lvOver = true; _lvT = 0f; _lvSteep = _lvFar = false; _lvSign = 0f;
                 _tBankSlewed = Mathf.Clamp(bank, -cap, cap);
                 float inv = 180f + Mathf.Clamp(Mathf.Atan(lx * ly / Mathf.Max(ly * ly, minLift * minLift)) * Mathf.Rad2Deg, -cap, cap);
                 rollErrDeg = Mathf.DeltaAngle(bank, inv);
                 return Mathf.DeltaAngle(0f, inv);
             }
 
-            // NEAR THE GROUND it never rolls past level: bank and turn, or wings level and push, nothing between (maintainer, 2026-12-23).
-            // The height is what this aircraft loses getting out of a 60 deg dive, or the one it is in if steeper: half a roll at the
-            // measured roll rate, then a pull-out at HALF its rated g, which is what a hard pull reaches on every airframe at low speed
-            // (R147-R162: 0.45 to 0.7, more when fast). A roll-over starts only with 20 % more, and once below it is broken off.
-            // ponytail: height is straight down (Unit.radarAlt), so a hill ahead is not seen; a ray along the path if that bites.
-            float tRoll = Mathf.PI / pMax + 0.35f, c = f.y < 0f ? Mathf.Min(0.5f, cosPitch) : 0.5f;
-            _lvNeed = (1f - c) * vMag * vMag / Mathf.Max(0.5f * vMag * _rpsRatedNow - G, 0.5f * G)
-                    + Mathf.Sqrt(1f - c * c) * vMag * tRoll + 0.5f * G * tRoll * tRoll;
-            _lvLow = _lvHeight < _lvNeed * (_lvOver ? 1f : 1.2f);
-            if (_lvLow)
-            {
-                _lvOver = _lvFar = false; _lvT = 0f; _lvSign = 0f;
-                float room = vMag * _omegaMaxNow; // no more sideways than leaves the lift to hold height
-                room = Mathf.Max(0.3f * G, Mathf.Sqrt(Mathf.Max(0f, room * room - G * G)));
-                lx = Mathf.Clamp(lx, -room, room);
-                // Mostly below: push first, to the end, then turn. Decided from where the target is, not from the lift wanted: that sat at
-                // 72 deg of bank with the target below for 3 s before it pushed (sim, Multirole1).
-                _lvSteep = ly < 0f && (_lvSteep || -ey > 1.5f * Mathf.Abs(ex));
-                float want = _lvSteep ? 0f : Mathf.Clamp(Mathf.Atan(lx / Mathf.Max(ly, minLift)) * Mathf.Rad2Deg, -80f, 80f); // 85 let a fast roller overshoot past level (sim, Multirole1)
-                _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, want, slew * dt);
-                rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
-                turnRate = UprightRate();
-                return _tBankSlewed;
-            }
-
-            if (_lvOver)
+            // CRASH PROTECTION (CrashGuard): with no room to roll over, or the ground coming up, it stays upright and turns or pushes.
+            // The bank is no steeper than holds height, and comes level as the danger grows. Everything else flies as at altitude.
+            bool upright = !_cgRoll || _cgDanger > 0f;
+            float upCap = !upright ? 180f
+                : Mathf.Min(80f, Mathf.Acos(Mathf.Clamp01(Mathf.Max(_cgDanger, G / Mathf.Max(vMag * _omegaMaxNow, G)))) * Mathf.Rad2Deg); // 85 let a fast roller overshoot past level (sim, Multirole1)
+            if (upright) { _lvOver = false; _lvT = 0f; _lvSign = 0f; }
+            else if (_lvOver)
             {
                 if (py > minLift && (ly > minLift || !sideways)) { _lvOver = false; _lvT = 0f; }
             }
@@ -2565,12 +2562,14 @@ namespace NuclearOptionMouseAim
             // Mostly below: the latched choice decides, once. A few degrees to the side already ask for a full-rate turn, so the
             // direction of (lx, ly) flipped between +135 and -135 deg each time the nose crossed the target's heading, and the
             // stick alternated push and pull (hand-flown R108 recordings 9 and 15, L59).
-            _lvSteep = -ly > (_lvSteep ? 0.4f : 1f) * Mathf.Abs(lx);
+            // Upright it is decided from where the target is: the lift wanted sat at 72 deg of bank with the target below for 3 s (sim, Multirole1).
+            _lvSteep = upright ? ly < 0f && -ey > (_lvSteep ? 1f : 1.5f) * Mathf.Abs(ex)
+                               : -ly > (_lvSteep ? 0.4f : 1f) * Mathf.Abs(lx);
             if (_lvSteep) turning = 0f;
             // Far to the side or behind: roll the short way to the pull plane and pull, and hold that until the target is ahead.
             // The slewed bank target rolled at half stick and swung back the other way when the marker passed astern, 3 s
             // behind the shipped law (R111 hand-steep Fighter1, L60).
-            _lvFar = off * Mathf.Rad2Deg > (_lvFar ? 45f : 100f);
+            _lvFar = !upright && off * Mathf.Rad2Deg > (_lvFar ? 45f : 100f);
             if (_lvFar)
             {
                 turning = 0f; _lvOver = true; _lvT = 0f;
@@ -2583,8 +2582,8 @@ namespace NuclearOptionMouseAim
             {
                 float shallow = Mathf.Atan(lx * Mathf.Max(0f, ly) / (minLift * minLift)) * Mathf.Rad2Deg;
                 float direct = Mathf.Atan2(lx, Mathf.Max(ly, -Mathf.Abs(lx))) * Mathf.Rad2Deg;
-                _lvOver = turning > 0.5f;
-                float want = shallow + turning * (direct - shallow);
+                _lvOver = turning > 0.5f && !upright;
+                float want = Mathf.Clamp(shallow + turning * (direct - shallow), -upCap, upCap);
                 // The slewed target runs through wings level, so from inverted to a target on the other side it led the roll 284 deg
                 // round for a turn of 67 (R154 t 268, L83). When the way through it is the long one, start from the bank flown.
                 // 200, not 180: the margin keeps the choice once made.
@@ -2608,7 +2607,7 @@ namespace NuclearOptionMouseAim
             }
 
             _lvSign = 0f;
-            _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, bankUp, slew * dt);
+            _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, Mathf.Clamp(bankUp, -upCap, upCap), slew * dt);
             rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
             turnRate = UprightRate();
             return _tBankSlewed;
@@ -2627,6 +2626,89 @@ namespace NuclearOptionMouseAim
                 // longer (R131 COIN 3.4 to 3.9 s).
                 return (1f / cosT - cosT) * gv * Mathf.Clamp01(ly / G) * (1f - near * Mathf.Clamp01(-ey * Mathf.Rad2Deg))
                      + 0.5f * kVert * Mathf.Min(0f, eyPred) * Mathf.Cos(bank * Mathf.Deg2Rad); // less of it for a target sinking away
+            }
+        }
+
+        // CRASH PROTECTION, part 1 (the only part that asks the game): the ground along the flight path and along the line to the
+        // marker. The game's own terrain warning looks along the path the same way (`TerrainWarningSystem.CheckTerrain`), so a hill
+        // ahead counts and flat ground beside or below the path does not. Like it, silent with the gear down: that is a landing.
+        private void SenseGround(Aircraft ac, Vector3 aimDir, float vMag)
+        {
+            _cgOn = Arm(Cfg.CrashProtection);
+            _radarAlt = _cgOn ? ac.radarAlt : float.PositiveInfinity;
+            _cgPathHit = _cgAimHit = float.PositiveInfinity;
+            if (!_cgOn || _collective || vMag < 20f) return;
+            _cgPath = ac.rb.velocity / vMag;
+            if (ac.gearDeployed) return;
+            Vector3 from = ac.transform.position;
+            _cgPathHit = GroundAlong(from, _cgPath, 15f * vMag, out _cgPathN);
+            _cgAimHit = GroundAlong(from, aimDir, 15f * vMag, out _cgAimN);
+        }
+
+        private static float GroundAlong(Vector3 from, Vector3 dir, float reach, out Vector3 normal)
+        {
+            float d = float.PositiveInfinity;
+            normal = Vector3.up;
+            if (Datum.WaterPlane().Raycast(new Ray(from, dir), out float w) && w < reach) d = w;
+            if (Physics.Raycast(from, dir, out RaycastHit hit, Mathf.Min(reach, d), PhysicsLayers.StaticsMask)) { d = hit.distance; normal = hit.normal; }
+            return d;
+        }
+
+        private void ResetCrashGuard() { _cgDanger = _cgTrim = 0f; _cgFloor = -9f; _cgRoll = true; }
+
+        // Part 2, HOW CLOSE TO CRASHING (maintainer, 2026-12-23: not "am I low" but "am I about to hit something"). From the speed, the
+        // measured roll rate and 40 % of the rated g it works out the steepest dive from which this aircraft can still roll level and
+        // pull out above the ground, with CrashProtectionSeconds to spare. The marker is not followed below that, the danger runs from
+        // 0 there to 1 with nothing to spare, and a roll-over starts only if the way round to the marker fits above the ground.
+        private void CrashGuard(Transform t, Vector3 aim, float vMag, float dt)
+        {
+            const float G = 9.81f, clear = 15f;                                  // clear: m left under the aircraft
+            if (!_cgOn) { ResetCrashGuard(); return; }
+            float spare = Cfg.CrashProtectionSeconds.Value, pMax = Mathf.Clamp(_rollAuth, 0.5f, 3f);
+            float pull = Mathf.Max(0.4f * vMag * _rpsRatedNow - G, 0.5f * G), om = Mathf.Max(_omegaMaxNow, 0.05f);
+            float bank = Mathf.Abs(Mathf.Atan2(-t.right.y, t.up.y)), tOut = 0.35f + bank / pMax;
+            float path = -Mathf.Asin(Mathf.Clamp(_cgPath.y, -1f, 1f));
+            _cgTrim += dt / (1f + dt) * (Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f)) + path - _cgTrim);
+
+            float danger = 0f, floor = -9f;
+            for (int i = 0; i < 2; i++)                                           // where it is going, and where it will be going
+            {
+                Vector3 d = i == 0 ? _cgPath : aim, n = i == 0 ? _cgPathN : _cgAimN;
+                float dist = i == 0 ? _cgPathHit : _cgAimHit;
+                if (float.IsInfinity(dist)) continue;
+                float flat = Mathf.Sqrt(d.x * d.x + d.z * d.z);
+                // The slope of the ground that way. 45 deg at most: a wall is climbed over, not flown up.
+                float slope = flat > 0.05f ? Mathf.Min(Mathf.PI / 4f, Mathf.Atan2(-(n.x * d.x + n.z * d.z), n.y * flat)) : 0f;
+                float room = dist * Mathf.Max(0f, Mathf.Sin(slope - Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)))) - clear * Mathf.Cos(slope);
+                float soft = Steepest(room, spare + tOut);
+                float push = 0f;
+                if (i == 0) push = danger = Mathf.Clamp01((path + slope - soft) / Mathf.Max(Steepest(room, tOut) - soft, 0.02f));
+                floor = Mathf.Max(floor, Mathf.Min(slope - soft, Mathf.Max(slope, 0f)) + Mathf.Clamp(_cgTrim, -0.05f, 0.15f) + 10f * Mathf.Deg2Rad * push);
+            }
+            // Comes on at once and lets go over 2 s, or it would flick on and off along the edge.
+            _cgDanger = Mathf.Max(danger, _cgDanger - 0.5f * dt);
+            _cgFloor = floor < -8f && _cgFloor < -0.5f ? -9f : Mathf.Max(floor, _cgFloor - 7.5f * Mathf.Deg2Rad * dt);
+
+            // Rolling over: the lowest the nose gets on the way round to the marker, which for one behind is far below the marker.
+            Vector3 f = t.forward, axis = Vector3.Cross(f, aim);
+            float off = Mathf.Acos(Mathf.Clamp(Vector3.Dot(f, aim), -1f, 1f)), low = Mathf.Max(0f, -Mathf.Asin(Mathf.Clamp(aim.y, -1f, 1f)));
+            if (axis.sqrMagnitude > 1e-6f)
+            {
+                axis = axis.normalized;
+                Vector3 bottom = axis * axis.y - Vector3.up;
+                if (Vector3.Dot(Vector3.Cross(f, bottom), axis) > 0f && Vector3.Dot(Vector3.Cross(bottom, aim), axis) > 0f)
+                    low = Mathf.Acos(Mathf.Clamp01(Mathf.Abs(axis.y)));
+            }
+            float tTurn = off / om, tRoll = Mathf.Min(tTurn, Mathf.PI / pMax);
+            float left = _radarAlt - clear - 0.6f * vMag * Mathf.Sin(low) * tTurn - 0.5f * G * tRoll * tRoll;
+            _cgRoll = low <= 0f || low < Steepest(left, spare * (_cgRoll ? 1f : 1.3f) + 0.35f + Mathf.PI / pMax);
+            if (_lvOver && _cgDanger > 0.3f) _cgRoll = false;
+
+            // The dive angle (rad) that uses up `room` metres: flown on for `wait` seconds, then pulled out of.
+            float Steepest(float room, float wait)
+            {
+                float a = vMag * vMag / pull, b = vMag * wait, x = (room - a) / Mathf.Sqrt(a * a + b * b);
+                return x >= 1f ? Mathf.PI / 2f : Mathf.Atan2(a, b) + Mathf.Asin(Mathf.Max(x, -1f));
             }
         }
 

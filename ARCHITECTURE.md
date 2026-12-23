@@ -683,11 +683,16 @@ and also asserts those three source properties, none of which fails to compile
   neither mode. `_lvOn` also makes `_pitchEff` relax toward 1 while its measuring gate is closed. The times use `_rollAuth`, the measured roll rate per stick; so does the speed of the bank target (70 % of it, 120°/s at most, L72), which restarts from the bank flown when its way would be more than 200° (L83). The turn's own pitch rate
   `g(n − 1/n)/V`, sized off the smaller of flown and wanted bank (L55), faded by `ly/g`, by the first degree the target is below the nose when already near it (L70), and by `_alphaSchedFilt`, less half the wanted sink rate, goes in as `ffP`; past 0.6 g of turn demand it only acts near the target (faded in over the 0.6 g below `minLift`, L75). The push is capped at `LiftVectorPushG`, and over 60–90° of error it is scaled by the cosine of the roll error (L59). The roll servo uses the
   `LiftVector` error with 3× `RollDamping` and the gain scaled by `2.5/_rollAuth` (0.4–2); `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Yaw damping is 0.8 inside `FineAngle`, back to `ChaseDamping` by the full-turn angle (`bigTurn`, L83, L84). `yawAssist` = `assist` x clamp01((1.15 - `_rollAuth`)/0.575) still fades the rudder where it is measured weak on an aircraft measured to roll slower than 1.15 rad/s per stick (`CargoJet1` swing, L86), full inside `FineAngle` and gone by 8° off (x clamp01(1 - 9.5 `bigTurn`), L88). `Zone` names the current mode for the debug overlay. `IntegralStallGate` is ignored while the lever is on.
-  *Near the ground* (`_lvLow`, `Cfg.LiftVectorGround`, default ON, L87): under `_lvNeed` metres (`Unit.radarAlt`, straight down) it never
-  rolls past level. It decides once: mostly below → wings level and push to the end, else bank (80° at most, no more sideways lift than
-  holds height). `_lvNeed` = half a roll at `_rollAuth` plus a pull-out from 60° (or the steeper dive it is in) at half the rated g
-  (`_rpsRatedNow`); a roll-over starts only 20 % above it and is broken off below it. A target more than 60° to the side or behind is
-  replaced by one 60° aside at or above the horizon: turn first, then down. *Left upside down* (`_lvPilot`): letting go of the stick past
+  *Crash protection* (`CrashGuard`, `Cfg.CrashProtection` + `CrashProtectionSeconds`, player settings, default ON and 2 s, L89): not "is it low" but "is it
+  about to hit something". `SenseGround` (in `Apply`, the only part that asks the game) finds the ground along the flight path and along the
+  line to the marker, up to 15 s ahead: `Datum.WaterPlane()` plus a `Physics.Raycast` on `PhysicsLayers.StaticsMask`, as the game's own
+  `TerrainWarningSystem.CheckTerrain` does, so hills count. Silent with the gear down. From speed, `_rollAuth` and 40 % of the rated g (`_rpsRatedNow`)
+  `CrashGuard` works out the steepest dive, measured against the slope of that ground, that still leaves room to roll level and pull out
+  15 m up with the margin to spare. Three outputs. `_cgFloor`: the marker is taken as no lower than that (10° higher at full danger).
+  `_cgDanger` 0..1: how much of the margin is gone; above 0 the law stays upright and its bank cap falls from what holds height (80° at most) to level; it
+  rises at once and lets go over 2 s. `_cgRoll`: a roll-over is allowed only if the lowest point on the way round to the marker leaves room (height straight
+  down there, `_radarAlt`); without it a target more than 60° aside is replaced by one 60° aside at or above the horizon, a level turn first. With danger 0 and room
+  below, nothing changes: a low turn banks as at altitude. *Left upside down* (`_lvPilot`): letting go of the stick past
   120° of bank keeps it inverted, at any height, pulling for targets below and pushing for small errors above, until the marker is more
   than `FineAngle` above the nose or `AlignAngle` to the side, or the pilot rolls it back. Everything
   after (AoA gates, recovery, output slew, manual override) is shared. Recorder: `bWt` = `_lvOver`, `tBankE` = its target.
@@ -2281,6 +2286,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `Encyclopedia.i.TryGetPrefab` | read — resolves the airframe prefab by json key | `drone` spawn |
 | `Pilot.SwitchState(null)` | called — belt-and-braces AI detach (spawning airborne with a null HQ already leaves the pilot stateless) | `drone` spawn |
 | `Aircraft.FilterInputs` | called **manually** — the FBW/stability filter runs only from pilot states, so a drone with no pilot state would fly completely unfiltered without this | `drone` per-tick |
+| `Datum.WaterPlane()`, `PhysicsLayers.StaticsMask`, `Unit.radarAlt`, `Aircraft.gearDeployed` | **read** (public) by `ChaseController.SenseGround`: where the ground is ahead. No ground found = no crash protection, the law flies as at altitude | `chase` |
 | `Unit.DisableUnit` + `Object.Destroy(go, 2f)` | called — the game's own removal path from `RemoveUnitOutcome.RemoveUnit`, minus the ejection branch (that fires only for an aircraft with a `Player`) | `drone` despawn |
 | `PilotPlayerState.PlayerThrottleAxis1Controls` | **patched** (prefix, skip-native, card only) | `seam_thr` |
 | `Pilot.Pilot_OnAeroInputsApplied` | **patched** (postfix) — fires for every pilot in the mission; no-ops unless the pilot's aircraft is in the drone dictionary | `drone_seam` |

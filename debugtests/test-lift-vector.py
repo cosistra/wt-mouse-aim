@@ -36,9 +36,13 @@ static class Mathf { public const float Deg2Rad=MathF.PI/180f, Rad2Deg=180f/Math
   public static float MoveTowards(float c,float t,float d)=>Abs(t-c)<=d?t:c+Sign(t-c)*d; }
 class Transform { public Vector3 forward,up,right; public Vector3 TransformDirection(Vector3 l)=>right*l.x+up*l.y+forward*l.z; }
 class E { public float Value; public E(float v){Value=v;} }
-static class Cfg { public static E FineAngle=new E(6), AlignAngle=new E(25), MaxBankAngle=new E(72), LiftVectorPushG=new E(2); }
+static class Cfg { public static E FineAngle=new E(6), AlignAngle=new E(25), MaxBankAngle=new E(72), LiftVectorPushG=new E(2), CrashProtectionSeconds=new E(2); }
 class Law {
-  bool _lvLow,_lvPilot; float _lvHeight=1e6f,_lvNeed,_rpsRatedNow=.46f;
+  bool _lvPilot,_cgOn=true,_cgRoll=true; float _radarAlt=1e6f,_rpsRatedNow=.46f,_cgDanger,_cgFloor=-9f,_cgTrim,_cgPathHit=float.PositiveInfinity,_cgAimHit=float.PositiveInfinity; Vector3 _cgPath,_cgPathN=Vector3.up,_cgAimN=Vector3.up;
+  public bool guard; public float hillAt=1e9f,hill=20f*Mathf.Deg2Rad,z; // the ground: flat, then a ramp
+  float Under=>_radarAlt-MathF.Max(0,(z-hillAt)*MathF.Tan(hill));
+  float Ray(Vector3 d,out Vector3 n){ n=Vector3.up; float r=d.y<-1e-4f?-_radarAlt/d.y:float.PositiveInfinity; var m=new Vector3(0,MathF.Cos(hill),-MathF.Sin(hill)); float k=Vector3.Dot(d,m);
+    if(k<-1e-4f){ float x=MathF.Max(0,(_radarAlt*m.y+(z-hillAt)*m.z)/-k); if(x<r){r=x;n=m;} } return r<15*V?r:float.PositiveInfinity; }
   bool _lvOver,_lvSteep,_lvFar; float _lvT=9f,_lvSign,_rollAuth=2f,_lvElPrev=-9f,_lvElRate,_lvSink,_lvLead,_aimAzRateFilt,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   // --- the aircraft and the copied stick lines ---
@@ -47,13 +51,15 @@ class Law {
   public Law(float speed,float bank){V=speed;t.forward=Dir(0,0);float b=bank*Mathf.Deg2Rad;t.right=new Vector3(MathF.Cos(b),-MathF.Sin(b),0);t.up=Vector3.Cross(t.forward,t.right);v=t.forward;_tBankSlewed=bank;}
   public float off,bank; public bool over=>_lvOver; public float nz;
   public void Step(Vector3 aim){
+    if(guard){ _cgPath=v; _cgPathHit=Ray(v,out _cgPathN); _cgAimHit=Ray(aim,out _cgAimN); float h=_radarAlt; _radarAlt=Under; CrashGuard(t,aim,V,Dt); _radarAlt=h;
+      if(MathF.Asin(aim.y)<_cgFloor) aim=Dir(MathF.Atan2(aim.x,aim.z)*Mathf.Rad2Deg,_cgFloor*Mathf.Rad2Deg); } z+=V*v.z*Dt;
     var l=new Vector3(Vector3.Dot(aim,t.right),Vector3.Dot(aim,t.up),Vector3.Dot(aim,t.forward)); off=Mathf.Acos(Mathf.Clamp(l.z,-1,1))*Mathf.Rad2Deg;
-    float qr=V*V*.83f/(160f*160f*1.225f),qS=Mathf.Clamp(qr,.3f,1); rps=9*G/Mathf.Max(V,120f)*qS; _omegaMaxNow=_rpsRatedNow=rps; _lvHeight+=V*v.y*Dt;
+    float qr=V*V*.83f/(160f*160f*1.225f),qS=Mathf.Clamp(qr,.3f,1); rps=9*G/Mathf.Max(V,120f)*qS; _omegaMaxNow=_rpsRatedNow=rps; _radarAlt+=V*v.y*Dt;
     float az=Mathf.DeltaAngle(MathF.Atan2(t.forward.x,t.forward.z)*Mathf.Rad2Deg,MathF.Atan2(aim.x,aim.z)*Mathf.Rad2Deg);
     float w=Mathf.Clamp(az*Mathf.Clamp01((Mathf.Abs(az)-.5f)/1.5f)*.9f*Mathf.Deg2Rad+_aimAzRateFilt*Mathf.Deg2Rad,-rps,rps);
     LiftVector(t,l,V,Mathf.Atan(w*V/G)*Mathf.Rad2Deg,q,y,Dt,out float d,out float turn); turn+=_lvLead;
     float fb=Mathf.Clamp01(1-off/6),fg=3*(1+2.5f*fb),damp=.25f+.35f*Mathf.Clamp01(1-off/25),bt=Mathf.Clamp01((off-6)/19);
-    iP=Mathf.Clamp(iP+(-l.y*.8f*fb-iP*.5f)*Dt,-.12f,.12f); float tP=-l.y*fg*qS+iP+(q-turn)*damp-turn/rps; if(_lvLow&&t.up.y<0) tP=Mathf.Max(tP,-Mathf.Clamp01(1+2*t.up.y)); tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
+    iP=Mathf.Clamp(iP+(-l.y*.8f*fb-iP*.5f)*Dt,-.12f,.12f); float tP=-l.y*fg*qS+iP+(q-turn)*damp-turn/rps; if((!_cgRoll||_cgDanger>0)&&!_lvPilot&&t.up.y<0) tP=Mathf.Max(tP,-Mathf.Clamp01(1+2*t.up.y)); tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
     float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp((2.5f-1.1f*(1-Mathf.Clamp01((off-3)/5)))/Mathf.Max(_rollAuth,.5f),.3f,2f), tY=l.x*fg*(1-.65f*bt)-y*(.8f-.55f*bt);
     _rollRateFilt+=Dt/(.06f+Dt)*(p-_rollRateFilt); float s=6*Dt;
     oP=Mathf.MoveTowards(oP,Mathf.Clamp(tP,-1,1),s);_outR=Mathf.MoveTowards(_outR,Mathf.Clamp(tR,-1,1),s);oY=Mathf.MoveTowards(oY,Mathf.Clamp(tY,-1,1),s);
@@ -139,14 +145,19 @@ class Law {
     // 5l inverted on the target and the marker is flicked to the other side: the short way round (R154 t 268, L83)
     { var s=new Law(210,177){_tBankSlewed=72,_lvT=1}; float turned=0; for(int i=0;i<240&&(i<10||s.off>4);i++){ s.Step(Dir(-28,-14)); turned+=MathF.Abs(s.p)*Dt*Mathf.Rad2Deg; }
       Console.WriteLine($"flick across while inverted: rolls {turned:0} deg"); Check(turned<170,$"flick across while inverted: rolls {turned:0} deg"); }
-    // 5m near the ground it never rolls past level, however far below or aside; 60 deg down at the last height that allows it, it still gets out (L87)
-    foreach(var c in new[]{(5f,-30f),(5f,-50f),(-20f,-20f),(50f,-10f)}){ var s=new Law(200,0){_lvHeight=600}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); float up=1;
-      for(int i=0;i<300;i++){ s.Step(Dir(c.Item1,c.Item2)); up=MathF.Min(up,s.t.up.y); } Check(up>0&&s._lvLow,$"low {c}: up.y {up:0.00}"); }
-    { var s=new Law(200,0){kp=2f,pmax=2f}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._lvHeight=s._lvNeed*1.2f+5; float mn=9999; bool over=false; int k=0;
-      for(int i=0;i<900;i++){ s.Step(Dir(5,k>0&&i>k+30?3:-55)); over|=s.t.up.y<0; if(s._lvLow&&k==0)k=i; mn=MathF.Min(mn,s._lvHeight); }
-      Console.WriteLine($"broken-off roll-over: rolled {over}, lowest {mn:0} m"); Check(over&&k>0&&mn>0,$"broken-off roll-over: rolled {over}, lowest {mn:0} m"); }
+    // 5m crash protection (L89): it keeps off flat ground and off a hill ahead, pulls out of a dive however steep, and with it off these do hit
+    { int with=0,without=0; string hit=""; foreach(var on in new[]{true,false}) foreach(var h in new[]{150f,300f,600f,1200f}) foreach(var hill in new[]{1e9f,2500f}) foreach(var c in new[]{(0f,0f),(5f,-30f),(5f,-55f),(-20f,-20f),(50f,-10f)}){
+        var s=new Law(200,0){guard=on,hillAt=hill}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._radarAlt=h; s.z=0; float mn=9999; for(int i=0;i<900;i++){ s.Step(Dir(c.Item1,c.Item2)); mn=MathF.Min(mn,s.Under); }
+        if(mn<=0){ if(on){with++;hit+=$" {h} m, hill {hill<1e8f}, {c}: {mn:0};";} else without++; } }
+      Console.WriteLine($"into the ground: {with} of 40 with protection, {without} without;{hit}"); Check(with==0&&without>20,$"into the ground: {with} with protection, {without} without;{hit}"); }
+    // 5o ordinary low flying is untouched: a target a little down and to the side, 150 m up, banks the same as at altitude (the maintainer, R176)
+    foreach(var c in new[]{(-20f,-3f),(20f,-2f),(-8f,-2f),(40f,3f)}){ float B(bool on){ var s=new Law(200,0){guard=on}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._radarAlt=150; float b=0; for(int i=0;i<90;i++){ s.Step(Dir(c.Item1,c.Item2)); b=MathF.Max(b,MathF.Abs(s.bank)); } return b; }
+      Console.WriteLine($"low and ordinary {c}: bank {B(true):0} v {B(false):0}"); Check(MathF.Abs(B(true)-B(false))<3,$"low and ordinary {c}: bank {B(true):0} v {B(false):0} at altitude"); }
+    // 5p more margin lets go of the dive higher up
+    { float L2(float sec){ Cfg.CrashProtectionSeconds.Value=sec; var s=new Law(200,0){guard=true}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._radarAlt=1200; float at=0; for(int i=0;i<900&&at==0;i++){ s.Step(Dir(0,-30)); if(s._cgDanger>0) at=s._radarAlt; } Cfg.CrashProtectionSeconds.Value=2; return at; }
+      Console.WriteLine($"steps in at {L2(1):0}, {L2(2):0}, {L2(4):0} m for a margin of 1, 2, 4 s"); Check(L2(1)<L2(2)&&L2(2)<L2(4),"the margin setting does not move where it steps in"); }
     // 5n let go upside down: it stays that way on a target ahead, below or a little aside, also low; it rolls upright for one well above, or if the law did it
-    foreach(var (az,el,hold) in new[]{(0f,0f,true),(5f,-15f,true),(6f,0f,true),(0f,12f,false),(35f,0f,false)}) foreach(var h in new[]{400f,1e6f}){ var s=new Law(200,170){_lvHeight=h}; s._engR=1; s.Step(Dir(0,0)); s._engR=0;
+    foreach(var (az,el,hold) in new[]{(0f,0f,true),(5f,-15f,true),(6f,0f,true),(0f,12f,false),(35f,0f,false)}) foreach(var h in new[]{400f,1e6f}){ var s=new Law(200,170){_radarAlt=h}; s._engR=1; s.Step(Dir(0,0)); s._engR=0;
       for(int i=0;i<60;i++) s.Step(Dir(0,0)); Check(s._lvPilot&&s.t.up.y<-.9f,"left inverted, rolled out"); for(int i=0;i<300;i++) s.Step(Dir(az,el));
       Check(hold?s._lvPilot&&s.t.up.y<-.5f&&s.off<2:!s._lvPilot&&s.t.up.y>0,$"left inverted, target ({az},{el}) h {h}: up.y {s.t.up.y:0.00}, off {s.off:0.0}"); }
     // 6 a slow roller still closes the diagonals
@@ -166,7 +177,7 @@ def method(src, sig):
 def main():
     if shutil.which("dotnet") is None: sys.exit("SKIP is not a pass: dotnet not found")
     src = SRC.read_text(encoding="utf-8")
-    code = "\n".join(method(src, s) for s in ("private float LiftVector(Transform t", "private static float BodyAngle(", "private float HoldWrap("))
+    code = "\n".join(method(src, s) for s in ("private float LiftVector(Transform t", "private static float BodyAngle(", "private float HoldWrap(", "private void CrashGuard(", "private void ResetCrashGuard("))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         (Path(d) / "lv.csproj").write_text(PROJ, encoding="utf-8")
         (Path(d) / "Program.cs").write_text(SHIM.replace("//METHODS", code), encoding="utf-8")
