@@ -571,6 +571,7 @@ attitude is not: check bank at each `ob*` start before calling a leg a banked en
 | `low-ground` | 950 m up at 1.1x corner, `LiftVectorLaw` pinned on: two short dives, two pull-ups, one turn, `LiftVectorGround` off v on (L87) | arm B never past 90° of bank, on any airframe; time to 3° and lowest height, off v on |
 | `low-ground-fast` | the same at 1.2x corner, where the rule is active on all but COIN and trainer | the same |
 | `low-ground-heavy` | the same for Darkreach and CargoJet1, from 1400 m at 1.3x corner | the same, and no floor abort |
+| `low-ground-cargo` | `CargoJet1` of `low-ground-heavy` with the rule pinned off, fresh spawns | bank and lowest height against R167 |
 | `hand-roll` | 3 legs of the maintainer's changes of mind while rolled over (R154, L83) | rolls of more than 200° for a target closer the other way, want none; compare arms on error |
 
 ## What the measurements say about the "confused small movements" report

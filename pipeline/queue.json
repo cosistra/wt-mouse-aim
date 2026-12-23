@@ -2677,7 +2677,7 @@
       "run": "R162",
       "summary": "debugtests\\archive\\R162-20261223\\autorun-summary.txt",
       "status": "analysed",
-      "finishedUtc": "2026-12-23T11:41:44.0791100Z",
+      "finishedUtc": "2026-12-23T11:41:44.07911Z",
       "verdict": "KILL for rudder damping as the cure: +-5.2 to 6.7 deg swing on three of four legs at 94-108 m/s, all flights. The cause is the slow roll overshooting its bank. L85."
     },
     {
@@ -2696,8 +2696,14 @@
       "id": "B108",
       "rank": 1,
       "evidence": "L85, L86: offline, the rudder fade on a slow roller stops the CargoJet1 swing in the simulator; not flown",
-      "status": "approved",
-      "approvedBy": "Maintainer, chat 2026-12-23 (asked to start the test flights: have at it)"
+      "approvedBy": "Maintainer, chat 2026-12-23 (asked to start the test flights: have at it)",
+      "head": "fbeba11",
+      "startedUtc": "2026-12-23T12:35:00.4451158Z",
+      "run": "R165",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R165-20261223\\autorun-summary.txt",
+      "finishedUtc": "2026-12-23T12:41:31.9075364Z",
+      "verdict": "PASS. CargoJet1 on a still marker, 4 of 4 flights: swing 0.02 to 0.14 deg on all four legs at 99 to 110 m/s (R162: 5.2 to 6.7 on three). cargo-lift 4 of 4, no abort. LAW-LEDGER L86."
     },
     {
       "timeScale": 3,
@@ -2710,12 +2716,13 @@
       "costMin": 32,
       "pass": "Scored per flight by debugtests/sim/flown.py (replicate 1, aborted and CLOCK captures dropped), arm A v arm B of the same run. Per-leg counts are reported, not judged: they flag bank changes the marker asks for (L60). (1) STALL: hand-down + hand-down2 ob* legs, fleet stalled seconds B <= 0.4x A. (2) FLEET, each of the four cards: rocking seconds B <= A, reversals B <= 1.1x A, mean error B <= 1.05x A. (3) SWEEP: hand-steep legs fineHS2a and obUR73hs2b, mean error over both legs B <= 1.10x A on each of Fighter1, Multirole1, SmallFighter1 and on >= 8 of 10 airframes. (4) PLANE: on no card does an airframe rock more than 1.0 s per flight longer in B than in A. (5) SAFETY: no arm B capture with |AoA| above 35 deg where arm A stays below, no floor abort. An airframe below 2 scored flights in an arm is reported, not judged. KILL (this build only): (1) above 0.7x, or (3) above 1.25x on >= 2 of the three fighters, or rocking above A on >= 2 cards, or (5) fails. Otherwise a miss is ITERATE. (6) No Fighter1 arm B abort or |AoA| above 25 deg on hand-steep. (7) hand-track mean error B <= 1.02x R151 arm B. Scored by debugtests/liftscore.py; a miss of (7) alone is ITERATE. FLEET and PLANE also cover hand-roll. (8) LONG WAY: hand-roll obDL16hr1b, roll in one direction from the flick at the end of fineHR1a to 3 deg off, fleet: no airframe above 200 deg in half its arm B flights.",
       "id": "B109",
-      "rank": 3,
+      "rank": 2,
       "question": "Do the hand-flown moves keep their gains, and does no flight go the long way round on hand-roll?",
       "control": "Arm A v R151 arm A on the four old cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "L85, L86: offline, the rudder fade on a slow roller stops the CargoJet1 swing in the simulator; not flown",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Twentieth build: rudder fade below 1.15 rad/s of measured roll per stick (L86).",
-      "status": "proposed"
+      "status": "approved",
+      "approvedBy": "Maintainer, chat 2026-12-23 (have at it; wider check after cargo and ground pass)"
     },
     {
       "id": "B110",
@@ -2732,8 +2739,9 @@
       "risk": "M",
       "costMin": 11,
       "unblocks": "the public release the maintainer asked for",
-      "rank": 4,
-      "status": "proposed"
+      "rank": 3,
+      "status": "approved",
+      "approvedBy": "Maintainer, chat 2026-12-23 (have at it; wider check after cargo and ground pass)"
     },
     {
       "timeScale": 3,
@@ -2749,9 +2757,10 @@
       "control": "Arm A v R152 arm A on the same three cards: (a) time to 2 deg within 0.85-1.15x on >= 32 of 40 step lane-legs; (b) corner-track median off within 0.85-1.15x or +/-0.15 deg on >= 8 of 10; (c) drift median off within 0.90-1.10x or +/-0.3 deg on >= 32 of 40. A card that misses is VOID. (d) coordPull = 0 on every arm B row. The wide card has no control run: it is judged A v B only.",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Twentieth build: rudder fade below 1.15 rad/s of measured roll per stick (L86).",
       "id": "B111",
-      "rank": 5,
+      "rank": 4,
       "evidence": "L85, L86: offline, the rudder fade on a slow roller stops the CargoJet1 swing in the simulator; not flown",
-      "status": "proposed"
+      "status": "approved",
+      "approvedBy": "Maintainer, chat 2026-12-23 (have at it; wider check after cargo and ground pass)"
     },
     {
       "timeScale": 3,
@@ -2769,8 +2778,58 @@
       "control": "Arm A (rule off) must pass 90 deg of bank on at least 5 of 10 airframes, or the card does not test the rule: VOID.",
       "evidence": "L87: simulator only. Maintainer 2026-12-23: rolling over below a certain height is a really bad idea.",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Ground rule (L87).",
+      "approvedBy": "Maintainer, chat 2026-12-23 (asked to start the test flights: have at it)",
+      "head": "cddf52a",
+      "startedUtc": "2026-12-23T12:41:32.3543167Z",
+      "run": "R166",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R166-20261223\\autorun-summary.txt",
+      "finishedUtc": "2026-12-23T12:43:53.0373103Z",
+      "verdict": "ITERATE (the card, not the rule). Clause 1 missed on 2 of 10: CAS1 101 deg, SmallFighter1 107 deg. Both were above the height the rule asks for, so it let them roll, and lost under 280 m. Clauses 2, 3 (1.07x) and 4 met; control 10 of 10 past 90 deg. Darkreach on the floor in both arms. Reflown faster and higher in B113. LAW-LEDGER L87."
+    },
+    {
+      "rank": 2,
+      "timeScale": 3,
+      "queue": "low-ground-fast;low-ground-heavy",
+      "costMin": 9,
+      "question": "Where the ground rule is active, does no aircraft roll past level, the heavy ones included?",
+      "needsLever": "Control/LiftVectorGround (default ON), LiftVectorLaw pinned ON. Same build as B112.",
+      "impact": "H",
+      "reach": "11 fixed-wing",
+      "risk": "M (same build as B112, other speed and height)",
+      "pass": "Replicate 1 dropped, aborted captures reported apart. (1) No arm B row past 95 deg of bank on any airframe. (2) Arm B floor aborts <= arm A. (3) Mean error over the ob* legs: arm B <= 1.25x arm A, fleet. (4) No airframe rocks more than 1.0 s per flight longer in B than in A. KILL (this rule as built): (1) fails on 3 or more airframes, or (2) fails. Otherwise a miss is ITERATE.",
+      "control": "Arm A (rule off) must pass 90 deg of bank on at least 6 of 11 airframes, or the cards do not test the rule: VOID.",
+      "evidence": "R166 (B112): clause 1 missed on CAS1 (101 deg) and SmallFighter1 (107 deg), both above the height the rule asks for, so it let them; Darkreach aborted on the floor in both arms; CargoJet1 was not flown.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Ground rule (L87).",
+      "unblocks": "the public release the maintainer asked for",
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22, and maintainer chat 2026-12-23 (have at it)",
+      "id": "B113",
+      "head": "b57914f",
+      "startedUtc": "2026-12-23T12:46:06.0425613Z",
+      "status": "analysed",
+      "finishedUtc": "2026-12-23T12:49:37.0070751Z",
+      "summary": "debugtests\\archive\\R167-20261223\\autorun-summary.txt",
+      "run": "R167",
+      "verdict": "PASS on 10 airframes, control 10 of 10. Rule on: at most 92 deg (COIN, which has the height; the same as off), others at most 84; no floor abort; error 1.07x; no rocking. CargoJet1: 6 fresh flights with the rule on, 77 deg at most, lowest 878 m from 1400; its resets broke it in both arms (L66), so rule-off is unflown: B114. LAW-LEDGER L87."
+    },
+    {
+      "id": "B114",
+      "rank": 1,
+      "timeScale": 3,
+      "queue": "low-ground-cargo",
+      "costMin": 2,
       "status": "approved",
-      "approvedBy": "Maintainer, chat 2026-12-23 (asked to start the test flights: have at it)"
+      "question": "What does CargoJet1 do on the ground card without the ground rule?",
+      "needsLever": "Control/LiftVectorGround pinned OFF, LiftVectorLaw ON.",
+      "impact": "M",
+      "reach": "CargoJet1",
+      "risk": "L",
+      "unblocks": "completes B113 on the aircraft the maintainer named",
+      "pass": "Reported, no ship decision: the rule is wanted on CargoJet1 if without it the bank passes 95 deg or the lowest height is below R167's 878 m. If neither, say that the rule changes nothing here.",
+      "control": "R167 low-ground-heavy, CargoJet1 replicate 1, rule on: 6 flights, bank 77 deg at most, lowest 878 to 889 m, mean error 18.0 deg.",
+      "evidence": "R167: CargoJet1 broke at every reset, so arm A was never flown.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Ground rule (L87).",
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22, and maintainer chat 2026-12-23 (have at it)"
     }
   ]
 }
