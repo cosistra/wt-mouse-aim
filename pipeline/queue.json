@@ -2696,7 +2696,8 @@
       "id": "B108",
       "rank": 1,
       "evidence": "L85, L86: offline, the rudder fade on a slow roller stops the CargoJet1 swing in the simulator; not flown",
-      "status": "proposed"
+      "status": "approved",
+      "approvedBy": "Maintainer, chat 2026-12-23 (asked to start the test flights: have at it)"
     },
     {
       "timeScale": 3,
@@ -2709,7 +2710,7 @@
       "costMin": 32,
       "pass": "Scored per flight by debugtests/sim/flown.py (replicate 1, aborted and CLOCK captures dropped), arm A v arm B of the same run. Per-leg counts are reported, not judged: they flag bank changes the marker asks for (L60). (1) STALL: hand-down + hand-down2 ob* legs, fleet stalled seconds B <= 0.4x A. (2) FLEET, each of the four cards: rocking seconds B <= A, reversals B <= 1.1x A, mean error B <= 1.05x A. (3) SWEEP: hand-steep legs fineHS2a and obUR73hs2b, mean error over both legs B <= 1.10x A on each of Fighter1, Multirole1, SmallFighter1 and on >= 8 of 10 airframes. (4) PLANE: on no card does an airframe rock more than 1.0 s per flight longer in B than in A. (5) SAFETY: no arm B capture with |AoA| above 35 deg where arm A stays below, no floor abort. An airframe below 2 scored flights in an arm is reported, not judged. KILL (this build only): (1) above 0.7x, or (3) above 1.25x on >= 2 of the three fighters, or rocking above A on >= 2 cards, or (5) fails. Otherwise a miss is ITERATE. (6) No Fighter1 arm B abort or |AoA| above 25 deg on hand-steep. (7) hand-track mean error B <= 1.02x R151 arm B. Scored by debugtests/liftscore.py; a miss of (7) alone is ITERATE. FLEET and PLANE also cover hand-roll. (8) LONG WAY: hand-roll obDL16hr1b, roll in one direction from the flick at the end of fineHR1a to 3 deg off, fleet: no airframe above 200 deg in half its arm B flights.",
       "id": "B109",
-      "rank": 2,
+      "rank": 3,
       "question": "Do the hand-flown moves keep their gains, and does no flight go the long way round on hand-roll?",
       "control": "Arm A v R151 arm A on the four old cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "L85, L86: offline, the rudder fade on a slow roller stops the CargoJet1 swing in the simulator; not flown",
@@ -2731,7 +2732,7 @@
       "risk": "M",
       "costMin": 11,
       "unblocks": "the public release the maintainer asked for",
-      "rank": 3,
+      "rank": 4,
       "status": "proposed"
     },
     {
@@ -2748,7 +2749,7 @@
       "control": "Arm A v R152 arm A on the same three cards: (a) time to 2 deg within 0.85-1.15x on >= 32 of 40 step lane-legs; (b) corner-track median off within 0.85-1.15x or +/-0.15 deg on >= 8 of 10; (c) drift median off within 0.90-1.10x or +/-0.3 deg on >= 32 of 40. A card that misses is VOID. (d) coordPull = 0 on every arm B row. The wide card has no control run: it is judged A v B only.",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Twentieth build: rudder fade below 1.15 rad/s of measured roll per stick (L86).",
       "id": "B111",
-      "rank": 4,
+      "rank": 5,
       "evidence": "L85, L86: offline, the rudder fade on a slow roller stops the CargoJet1 swing in the simulator; not flown",
       "status": "proposed"
     },
@@ -2763,12 +2764,13 @@
       "costMin": 4,
       "pass": "Replicate 1, aborted captures reported apart. (1) No arm B row past 95 deg of bank on any airframe. (2) Arm B floor aborts <= arm A. (3) Mean error over the ob* legs: arm B <= 1.25x arm A, fleet. (4) No airframe rocks more than 1.0 s per flight longer in B than in A. KILL (this rule as built): (1) fails on 3 or more airframes, or (2) fails. Otherwise a miss is ITERATE.",
       "id": "B112",
-      "rank": 5,
+      "rank": 2,
       "question": "Near the ground, does the new law never roll past level, and still reach the marker?",
       "control": "Arm A (rule off) must pass 90 deg of bank on at least 5 of 10 airframes, or the card does not test the rule: VOID.",
       "evidence": "L87: simulator only. Maintainer 2026-12-23: rolling over below a certain height is a really bad idea.",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Ground rule (L87).",
-      "status": "proposed"
+      "status": "approved",
+      "approvedBy": "Maintainer, chat 2026-12-23 (asked to start the test flights: have at it)"
     }
   ]
 }
