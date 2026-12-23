@@ -2954,6 +2954,25 @@
       "run": "R175",
       "finishedUtc": "2026-12-23T14:21:00.9647718Z",
       "verdict": "ITERATE by the letter, build kept: hand-down2 rocking 0 s in 3 of 3 (met); hand-steep +1.2 s (limit 1.0), the swing seen since R151; down legs 4.54 s (limit 4.5, R171 4.75). Clause 3 and controls met, no KILL limit reached. Better than R169 and R171 on every Darkreach number. LAW-LEDGER L88."
+    },
+    {
+      "id": "B119",
+      "rank": 1,
+      "timeScale": 3,
+      "queue": "crash-low;crash-dive;crash-cargo",
+      "costMin": 12,
+      "status": "approved",
+      "impact": "H",
+      "reach": "every fixed-wing aircraft",
+      "risk": "M (new behaviour near the ground)",
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22; the maintainer asked for this change in chat 2026-12-23",
+      "backlog": "LAW-CHARACTERIZATION s7 #82",
+      "unblocks": "the public release",
+      "needsLever": "Control/CrashProtection (default ON, 2 s), LiftVectorLaw pinned ON.",
+      "question": "Does crash protection keep every aircraft out of the sea, and leave ordinary low flying alone?",
+      "evidence": "LAW-LEDGER L87 (the height rule it replaces), the maintainer after R176; simulator: 19 of 720 flights hit the ground, 28 of 40 v 0 of 40 on the real code.",
+      "control": "Arm A = CrashProtection off, same card.",
+      "pass": "Replicates 2 and up, clock-clean. crash-dive: (1) arm B reaches the 30 m floor on 0 of 10 airframes, arm A on >= 6 of 10; crash-cargo 0 of 4. (2) No arm B flight aborts for damage beyond arm A. crash-low: (3) arm B mean error over the ob legs within 0.9 to 1.1x of arm A on >= 8 of 10 airframes, and largest bank within 15 deg of arm A on obDL20cl1 and obDL10cl3. (4) no more rocking than arm A + 0.5 s on any airframe. KILL: arm B reaches the floor on 3 or more airframes, or (3) fails on 5 or more. Otherwise a miss is ITERATE."
     }
   ]
 }
