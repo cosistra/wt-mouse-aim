@@ -1,0 +1,77 @@
+{
+  "name": "low-ground-fast",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1",
+  "count": 9,
+  "note": "low-ground at 1.2x corner. At 1.1x (R166) the rule rightly let CAS1 and SmallFighter1 roll over: they had the height it asks for, so the card did not test them. The height grows with speed squared, and at 1.2x it is above 950 m on all but COIN and trainer, which are slow enough to have the room. CAS1 cannot enter faster (0.95x Vmax). Arm A = LiftVectorGround off, arm B = on, LiftVectorLaw pinned ON. Arm B must never pass 95 deg of bank.",
+  "startSpeed": 250,
+  "startSpeedCorner": 1.2,
+  "startAlt": 950,
+  "repeat": 5,
+  "armToggle": "Control/LiftVectorGround",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 4,
+      "az": 0.0,
+      "el": 2.0
+    },
+    {
+      "tag": "obDR24lg1",
+      "dur": 4.5,
+      "az": 18.0,
+      "el": -16.0
+    },
+    {
+      "tag": "obUL27lg2",
+      "dur": 9,
+      "az": 0.0,
+      "el": 8.0
+    },
+    {
+      "tag": "obDL28lg3",
+      "dur": 4,
+      "az": -3.0,
+      "el": -20.0
+    },
+    {
+      "tag": "obUR29lg4",
+      "dur": 9,
+      "az": 0.0,
+      "el": 8.0
+    },
+    {
+      "tag": "obDL51lg5",
+      "dur": 9,
+      "az": -50.0,
+      "el": -3.0
+    }
+  ]
+}
