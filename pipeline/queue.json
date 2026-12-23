@@ -2597,7 +2597,12 @@
       "control": "Arm A v R151 arm A on the four old cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "R155-R158 (L84): damping 1.2 cost slow and heavy aircraft time",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Nineteenth build: rudder damping 0.8 near the target (L84).",
-      "status": "approved"
+      "startedUtc": "2026-12-23T10:52:23.0428656Z",
+      "head": "fc6212e",
+      "run": "R159",
+      "summary": "debugtests\\archive\\R159-20261223\\autorun-summary.txt",
+      "status": "flagged",
+      "finishedUtc": "2026-12-23T11:08:24.5436754Z"
     },
     {
       "id": "B105",
@@ -2616,7 +2621,12 @@
       "unblocks": "the public release the maintainer asked for",
       "rank": 2,
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "startedUtc": "2026-12-23T11:08:25.2223417Z",
+      "head": "fc6212e",
+      "run": "R160",
+      "summary": "debugtests\\archive\\R160-20261223\\autorun-summary.txt",
+      "status": "done",
+      "finishedUtc": "2026-12-23T11:16:57.2818094Z"
     },
     {
       "timeScale": 3,
@@ -2635,7 +2645,12 @@
       "rank": 3,
       "evidence": "R155-R158 (L84): damping 1.2 cost slow and heavy aircraft time",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "startedUtc": "2026-12-23T11:16:58.4258814Z",
+      "head": "fc6212e",
+      "run": "R161",
+      "summary": "debugtests\\archive\\R161-20261223\\autorun-summary.txt",
+      "status": "flagged",
+      "finishedUtc": "2026-12-23T11:35:14.4840718Z"
     },
     {
       "timeScale": 1,
@@ -2654,7 +2669,12 @@
       "rank": 4,
       "evidence": "R155-R158 (L84): damping 1.2 cost slow and heavy aircraft time",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "startedUtc": "2026-12-23T11:35:15.0674733Z",
+      "head": "fc6212e",
+      "run": "R162",
+      "summary": "debugtests\\archive\\R162-20261223\\autorun-summary.txt",
+      "status": "done",
+      "finishedUtc": "2026-12-23T11:41:44.0791100Z"
     }
   ]
 }
