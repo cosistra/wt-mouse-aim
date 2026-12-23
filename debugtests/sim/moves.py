@@ -105,7 +105,7 @@ CASES = {
     "steep": [(s, m) for s in ((1., 6), (1.4, 0)) for m in ((7, -62), (-2, -35), (12, -40), (4, -20))],
     "wide": [("e17-lift-wide", n) for n in (0, 3)],
     "dive": [(1.4, n) for n in (0, 3)],
-    "hand": [(c, n) for c in ("hand-steep", "hand-down", "hand-down2", "hand-track") for n in (0, 6)],
+    "hand": [(c, n) for c in ("hand-steep", "hand-down", "hand-down2", "hand-track", "hand-roll") for n in (0, 6)],
 }
 UNIT = {"drift": ("rocking legs", "mean deg off"), "steep": ("bank reversals", "mean s to 3 deg"), "wide": ("late legs", "mean s to 2 deg"), "dive": ("late legs", "mean s to 3 deg"), "hand": ("bank reversals", "mean deg off")}
 

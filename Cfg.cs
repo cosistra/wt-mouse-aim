@@ -362,7 +362,7 @@ namespace NuclearOptionMouseAim
                 new AcceptableValueRange<float>(0.25f, 1.0f), Ui(HudCat, 4, adv: true)));
 
             ShowDebugHud     = cf.Bind("HUD", "ShowDebugHud", false, new ConfigDescription(
-                "Shows the live command and status readouts in the top left.",
+                "Shows the live command and status readouts in the top left, and rings around the nose where the steering changes how it flies.",
                 null, Ui(DiagCat, 1, adv: true)));
             AnomalyLogging   = cf.Bind("HUD", "AnomalyLogging", true, new ConfigDescription(
                 "Writes one [anomaly] line to LogOutput.log when the mod misbehaves. Please leave it on and attach that log to bug reports.",

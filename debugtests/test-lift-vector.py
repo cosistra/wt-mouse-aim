@@ -52,7 +52,7 @@ class Law {
     LiftVector(t,l,V,Mathf.Atan(w*V/G)*Mathf.Rad2Deg,q,y,Dt,out float d,out float turn); turn+=_lvLead;
     float fb=Mathf.Clamp01(1-off/6),fg=3*(1+2.5f*fb),damp=.25f+.35f*Mathf.Clamp01(1-off/25),bt=Mathf.Clamp01((off-6)/19);
     iP=Mathf.Clamp(iP+(-l.y*.8f*fb-iP*.5f)*Dt,-.12f,.12f); float tP=-l.y*fg*qS+iP+(q-turn)*damp-turn/rps; tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
-    float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp((2.5f-1.1f*(1-Mathf.Clamp01((off-3)/5)))/Mathf.Max(_rollAuth,.5f),.3f,2f), tY=l.x*fg*(1-.65f*bt)-y*.25f;
+    float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp((2.5f-1.1f*(1-Mathf.Clamp01((off-3)/5)))/Mathf.Max(_rollAuth,.5f),.3f,2f), tY=l.x*fg*(1-.65f*bt)-y*(1.2f-.95f*bt);
     _rollRateFilt+=Dt/(.06f+Dt)*(p-_rollRateFilt); float s=6*Dt;
     oP=Mathf.MoveTowards(oP,Mathf.Clamp(tP,-1,1),s);_outR=Mathf.MoveTowards(_outR,Mathf.Clamp(tR,-1,1),s);oY=Mathf.MoveTowards(oY,Mathf.Clamp(tY,-1,1),s);
     float a=MathF.Atan2(-Vector3.Dot(v,t.up),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg,b=MathF.Atan2(-Vector3.Dot(v,t.right),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg;
@@ -134,6 +134,9 @@ class Law {
     foreach(var (dy,lim) in new[]{(2.5f,1f),(-2.5f,5f)}){ var s=new Law(200,0); for(int i=0;i<180;i++) s.Step(Dir(0,-10*MathF.Sign(dy))); s._aimAzRateFilt=2.5f; float e=0,lo=999,hi=-999; int n=0;
       for(int i=0;i<720;i++){ s.Step(Dir(2.5f*i*Dt,-10*MathF.Sign(dy)+dy*i*Dt)); if(i>360){ e+=s.off; n++; lo=MathF.Min(lo,s.bank); hi=MathF.Max(hi,s.bank); } }
       Console.WriteLine($"follow {dy}: trails by {e/n:0.00} deg (el {MathF.Asin(Dir(0,-10*MathF.Sign(dy)+dy*12f).y)*Mathf.Rad2Deg-MathF.Asin(s.t.forward.y)*Mathf.Rad2Deg:0.00}), bank range {hi-lo:0}"); Check(e/n<lim&&hi-lo<25,$"follow {dy}: trails by {e/n:0.00} deg, bank range {hi-lo:0}"); }
+    // 5l inverted on the target and the marker is flicked to the other side: the short way round (R154 t 268, L83)
+    { var s=new Law(210,177){_tBankSlewed=72,_lvT=1}; float turned=0; for(int i=0;i<240&&(i<10||s.off>4);i++){ s.Step(Dir(-28,-14)); turned+=MathF.Abs(s.p)*Dt*Mathf.Rad2Deg; }
+      Console.WriteLine($"flick across while inverted: rolls {turned:0} deg"); Check(turned<170,$"flick across while inverted: rolls {turned:0} deg"); }
     // 6 a slow roller still closes the diagonals
     foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
     Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }

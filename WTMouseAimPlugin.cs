@@ -323,14 +323,25 @@ namespace NuclearOptionMouseAim
             // Hidden when the cone is wide (unlimited aim) — the ring would be behind you and useless.
             Color ring = new Color(1f, 1f, 1f, 0.35f);
             float half = Cfg.MaxAimAngle.Value;
-            if (half <= 89f)
+            void Ring(float deg, Color c, string label)
             {
                 for (int a = 0; a < 36; a++)
                 {
-                    Vector3 dir = Quaternion.AngleAxis(a * 10f, t.forward) * (Quaternion.AngleAxis(half, t.right) * t.forward);
-                    if (WorldToGui(cam, t.position + dir * dist, out var p))
-                        Dot(p, 2f, ring);
+                    Vector3 dir = Quaternion.AngleAxis(a * 10f, t.forward) * (Quaternion.AngleAxis(deg, t.right) * t.forward);
+                    if (!WorldToGui(cam, t.position + dir * dist, out var p)) continue;
+                    Dot(p, 2f, c);
+                    if (a == 9 && label != null) GUI.Label(new Rect(p.x + 6f, p.y - 10f, 220f, 20f), label);
                 }
+            }
+            if (half <= 89f) Ring(half, ring, null);
+            // The law's zones around the nose (debug overlay): the marker's ring tells how hard and by which rules it is flown.
+            string zone = Cfg.ShowDebugHud.Value ? chase?.Zone : null;
+            if (zone != null)
+            {
+                Ring(3f,  new Color(0.4f, 1f, 0.5f, 0.6f),  "3 settled");
+                Ring(Cfg.FineAngle.Value, new Color(0.6f, 0.9f, 1f, 0.6f), $"{Cfg.FineAngle.Value:0} fine: no new roll-over inside");
+                Ring(Cfg.AlignAngle.Value, new Color(1f, 0.8f, 0.3f, 0.6f), $"{Cfg.AlignAngle.Value:0} full turn outside");
+                Ring(45f, new Color(1f, 0.45f, 0.3f, 0.6f), "45 FAR ends here (starts at 100)");
             }
 
             // Boresight cross (where the nose actually points). In cockpit we hide it once the nose is on
@@ -385,7 +396,7 @@ namespace NuclearOptionMouseAim
                 if (chase != null && chase.IsFlying && !string.IsNullOrEmpty(chase.LastPhase))
                 {
                     GUI.color = Color.white;
-                    GUI.Label(new Rect(12f, 84f, 560f, 22f), $"PHASE: {chase.LastPhase}");
+                    GUI.Label(new Rect(12f, 84f, 560f, 22f), $"PHASE: {chase.LastPhase}" + (zone != null ? $"   ZONE: {zone}" : ""));
                 }
             }
             GUI.color = prev;

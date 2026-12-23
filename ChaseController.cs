@@ -117,6 +117,12 @@ namespace NuclearOptionMouseAim
         // plan is legible on the HUD ("PHASE: ALIGN"), and emits ONE [maneuver] summary line per completed
         // turn — the "how did the planned path actually work out" record. Phase is surfaced always; the
         // maneuver tracker only runs while AnomalyLogging is on (it reuses the overshoot flag).
+        // What LiftVectorLaw is doing right now, for the debug overlay; null while the shipped law flies.
+        internal string Zone => !_lvOn ? null
+            : _lvFar  ? "FAR: rolls straight to the target and pulls"
+            : _lvOver ? "ROLLED: lift points at the target, past level if needed"
+            : LastPitch > 0.05f ? "UPRIGHT: pushes the nose down"
+            : "UPRIGHT: banks and pulls";
         public  string LastPhase = "";                   // surfaced to OnGUI + the [anomaly] line
         private bool   _manvActive;                      // a maneuver (off rose above AlignAngle) is in progress
         private float  _manvStartT, _manvStartOff, _manvPeakOff; // start time / start & peak off
@@ -2211,7 +2217,10 @@ namespace NuclearOptionMouseAim
             float yErrTerm = (_collective && _heloOk)
                 ? Mathf.Clamp(kHelo * Mathf.Asin(Mathf.Clamp(local.x, -1f, 1f)) / wMaxY, -1f, 1f)
                 : local.x * sens * fineGain * yawScale * yawWeakFade;
-            tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * damp) * Cfg.YawGain.Value, -1f, 1f);
+            // Near the target the rudder needs far more damping than ChaseDamping: the fine gain peaks there and the control path is
+            // 100 ms late. CargoJet1 swung +-5 deg every 3.1 s on a still marker (R154), and Fighter1 settled in 3.7 s for 2.1 (sim, L83).
+            float yawDamp = lift ? Mathf.Lerp(1.2f, damp, bigTurn) : damp;
+            tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * yawDamp) * Cfg.YawGain.Value, -1f, 1f);
 
             // ROLL — same eFine/eAlign structure as Legacy, with two changes:
             //   2a: use tBankE (universal speed-aware bank) instead of passed-in targetBank for eFine.
@@ -2505,7 +2514,13 @@ namespace NuclearOptionMouseAim
                 float shallow = Mathf.Atan(lx * Mathf.Max(0f, ly) / (minLift * minLift)) * Mathf.Rad2Deg;
                 float direct = Mathf.Atan2(lx, Mathf.Max(ly, -Mathf.Abs(lx))) * Mathf.Rad2Deg;
                 _lvOver = turning > 0.5f;
-                _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, shallow + turning * (direct - shallow), slew * dt);
+                float want = shallow + turning * (direct - shallow);
+                // The slewed target runs through wings level, so from inverted to a target on the other side it led the roll 284 deg
+                // round for a turn of 67 (R154 t 268, L83). When the way through it is the long one, start from the bank flown.
+                // 200, not 180: the margin keeps the choice once made.
+                if (Mathf.Abs(Mathf.DeltaAngle(bank, _tBankSlewed) + want - _tBankSlewed) > 200f)
+                    _tBankSlewed = want - Mathf.DeltaAngle(bank, want);
+                _tBankSlewed = Mathf.MoveTowards(_tBankSlewed, want, slew * dt);
                 rollErrDeg = Mathf.DeltaAngle(bank, _tBankSlewed);
                 _lvSign = 0f; // the next roll-over starts the short way round, not the way the last one went
                 // Big errors go without: it stacked on the P pull past the alpha limit. Faded in below minLift, or it switched on and off
