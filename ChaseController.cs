@@ -2435,14 +2435,15 @@ namespace NuclearOptionMouseAim
             // more than the true sideways error and the marker's own rate justify.
             float lxMax = vMag * (kErr * Mathf.Abs(ex) + Mathf.Abs(_aimAzRateFilt) * Mathf.Deg2Rad * cosPitch) + 0.1f * G;
             lx = Mathf.Clamp(lx, -lxMax, lxMax);
-            // Follow the marker's own vertical rate, or the nose trails a climbing one by rate/gain, 2 to 4 deg (R146 drift legs,
-            // L79): 80 % of it as pitch rate, and a climb into the bank as well. Not a sink: it takes the lift wanted to
-            // nothing, where its direction swings and the fighters rocked (sim, a marker sinking nearly straight down).
-            float follow = near * Mathf.Clamp(_lvElRate, -0.5f * _omegaMaxNow, 0.5f * _omegaMaxNow);
+            // Follow a climbing marker, or the nose trails it by rate/gain, 2 to 4 deg (R146 drift legs, L79): 80 % of its vertical
+            // rate as pitch rate, all of it into the bank. A sinking one is not followed: into the bank it takes the lift wanted to
+            // nothing, where its direction swings (sim, light fighters rocked), and as pitch rate it is a push, which when banked
+            // is sideways too: FastBomber1 fell 3 deg behind the turn (R147 obDL2lvt, L80).
+            float follow = near * Mathf.Clamp(_lvElRate, 0f, 0.5f * _omegaMaxNow);
             _lvLead = 0.8f * follow * Mathf.Max(0f, u.y);
             // The vertical rate is capped like the lateral one, or a big up-diagonal gets a bank far too shallow. Pushing
             // is flown wings-level: banking away from the target is right only at negative g, which slow airframes never reach.
-            float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred + sink + Mathf.Max(0f, follow), -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
+            float ly = G * cosPitch + vMag * Mathf.Clamp(kVert * eyPred + sink + follow, -0.7f * _omegaMaxNow, 0.7f * _omegaMaxNow);
             // Short of lift (the AoA gate is cutting the pull) and mostly sideways of the target: the climb gives way to
             // the turn, or it holds the bank shallow and the nose falls behind (R104 Darkreach, 35-45 deg flown for 60).
             // cos(2*angle off sideways) fades it to nothing on a true up-diagonal, where the climb is the job.

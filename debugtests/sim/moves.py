@@ -68,6 +68,11 @@ def card_marker(card):
 
 def job(a):
     suite, spec, p, c = a; P = B.PARAMS[p]; law = B.make(spec)
+    if suite == "spread":
+        card = json.load(open(os.path.join(CARDS, c[0] + ".json"), encoding="utf-8")); m, T = card_marker(card)
+        r = fly(law, P, card["startSpeedCorner"] * P["Vc"] * c[1], m, T, 6, settle=0)
+        if r is None: return a, None
+        return a, sum(z[0] for z in stall.oscillation([dict(t=i / 60) for i in range(len(r[0]))][::3], r[0][::3])), sum(r[1]) / len(r[1])
     if suite == "drift":
         (k, el), (dx, dy), lag = c; el = el if dy < 0 else -el
         r = fly(law, P, k * P["Vc"], lambda t: (dx * t, el + dy * t), 16, lag, (0., el))
@@ -107,7 +112,18 @@ UNIT = {"drift": ("rocking legs", "mean deg off"), "steep": ("bank reversals", "
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("law", nargs="*", default=["lift"]); ap.add_argument("-j", type=int, default=8); a = ap.parse_args()
+    ap.add_argument("law", nargs="*", default=["lift"]); ap.add_argument("-j", type=int, default=8); 
+    ap.add_argument("--spread", type=int, metavar="N", help="instead: N flights of one hand card from start speeds +/-5 %, lost flights and rocking per law. One lost flight says nothing: a build is worse only if its rate is")
+    ap.add_argument("--card", default="hand-steep"); ap.add_argument("--planes", default="Fighter1"); a = ap.parse_args()
+    if a.spread:
+        from multiprocessing import Pool
+        J = [("spread", l, p, (a.card, .95 + .1 * k / max(1, a.spread - 1))) for l in a.law for p in a.planes.split(",") for k in range(a.spread)]
+        with Pool(a.j) as q: R = q.map(job, J, chunksize=4)
+        for l in a.law:
+            for p in a.planes.split(","):
+                v = [r for r in R if r[0][1:3] == (l, p)]; ok = [r for r in v if r[1] is not None]; k = max(1, len(ok))
+                print("%-24s %s %-12s lost %d of %d, rocking %.1f s, mean deg off %.1f" % (l, a.card, p, len(v) - len(ok), len(v), sum(r[1] for r in ok) / k, sum(r[2] for r in ok) / k))
+        return 0
     J = [(s, l, p, c) for l in a.law for s in CASES for p in sorted(B.PARAMS) for c in CASES[s]]
     if a.j > 1:
         from multiprocessing import Pool

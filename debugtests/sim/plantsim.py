@@ -199,10 +199,11 @@ class LiftVectorLaw(Front):
     sink=0 the one of R114; cap=0,sgn0=0,bias=0.7,rel=0,quick=1 the one of R116; rel=0,quick=1 the one of R120;
     own=0,tap=0 the one of R123 to R128; own=0,tap=1 the one of R129 to R131;
     rel=1.5,soft=0,lim=0 the one of R132 to R137, and all of the older ones; rg=0 the one of R138 to R140, and all of the older ones; sf=0 the one of R141 to R143, and all of the older ones;
-    vf=0,vl=0 the one of R144 to R146, and all of the older ones."""
+    vf=0,vl=0 the one of R144 to R146, and all of the older ones;
+    vs=1 the one of R147 to R149."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1):
-        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1,vs=0):
+        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY,s.kH=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl,vs;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -263,7 +264,7 @@ class LiftVectorLaw(Front):
         s.ast=0.;az=s.az;tB=cl(s.bTR,-72,72)
         if s.aimRate<3 and abs(az)<.5 and abs(tB)<1e-3: tB=cl(8*az,-4,4)*s.nh
         tB,d,w=s.lift(S,aim,s.bTR if abs(s.bTR)>72 else tB,dt);om=s.rps*max(.3,s.gU)
-        w+=s.kV*(1-c01((s.off-3)/5))*cl(s.elR,-.5*om,.5*om)*S.u[1]*(S.u[1]>0);w*=s.asch
+        ld=s.kV*(1-c01((s.off-3)/5))*cl(s.elR,-.5*om,.5*om)*max(0.,S.u[1]);w+=ld if s.kH else max(0.,ld);w*=s.asch
         pe=-s.ly*3*s.fg*(max(.3,s.pe) if s.pe>.15 else s.pe)
         if s.kW and pe>0: pe*=lerp(1.,c01(math.cos(d*D2R)),c01((s.off-60)/30))
         tP=pe*s.qS+s.iP+(S.pitchRate-w)*s.pdamp-w/s.rps
