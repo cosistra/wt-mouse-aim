@@ -1,0 +1,68 @@
+{
+  "name": "crash-hold",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "A marker held 25 degrees down into the sea for 25 s from 700 m, then to the side and down, crash protection pinned on at the default margin. The 5 m floor is the sea in all but name: crash-dive stopped at 30 m while Darkreach was still levelling out (R177, LAW-LEDGER L89).",
+  "startSpeed": 200,
+  "startSpeedCorner": 1.2,
+  "startAlt": 700,
+  "floorAlt": 5,
+  "repeat": 3,
+  "armToggle": "none",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    },
+    {
+      "key": "Control/CrashProtectionSeconds",
+      "value": "2"
+    },
+    {
+      "key": "Control/CrashProtection",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 3,
+      "az": 0.0,
+      "el": 0.0
+    },
+    {
+      "tag": "obDR25ch1",
+      "dur": 25,
+      "az": 5.0,
+      "el": -25.0
+    },
+    {
+      "tag": "obDR40ch2",
+      "dur": 12,
+      "az": 45.0,
+      "el": -10.0
+    }
+  ]
+}
