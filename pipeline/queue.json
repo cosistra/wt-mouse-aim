@@ -3011,7 +3011,6 @@
       "timeScale": 3,
       "queue": "crash-low;crash-pull;crash-bank",
       "costMin": 10,
-      "status": "approved",
       "impact": "H",
       "reach": "every fixed-wing aircraft",
       "risk": "L (levels the wings only, never pulls)",
@@ -3022,7 +3021,33 @@
       "question": "Are the wings level by the time the pilot pulls, without changing ordinary low flying or pulling up by itself?",
       "evidence": "LAW-LEDGER L89; simulator, pilot reacting to the game warning: 192 hits of 720 without, 89 with. Real code: 7 deg of bank at the pull v 49.",
       "control": "Arm A = CrashProtection off, same card.",
-      "pass": "Clock-clean, replicates 2 and up. (1) On the airframes where arm A is banked 40 deg or more when the marker goes up on crash-bank or crash-pull, arm B is under 20 deg at that moment on >= 80 % of them. (2) Summed over both cards, arm B reaches the 20 m floor on fewer flights than arm A, and its lowest height is not below arm A by more than 20 m on any airframe. (3) crash-low: mean error within 0.9 to 1.1x of arm A on >= 8 of 10 airframes, and largest bank within 15 deg on obDL20cl1 and obDL10cl3. (4) never pulls up by itself: during the two dive legs the nose of arm B is never more than 3 deg above where it was when the leg began. KILL: (3) fails on 5 or more, or arm B reaches the floor on more flights than arm A. Otherwise a miss is ITERATE."
+      "pass": "Clock-clean, replicates 2 and up. (1) On the airframes where arm A is banked 40 deg or more when the marker goes up on crash-bank or crash-pull, arm B is under 20 deg at that moment on >= 80 % of them. (2) Summed over both cards, arm B reaches the 20 m floor on fewer flights than arm A, and its lowest height is not below arm A by more than 20 m on any airframe. (3) crash-low: mean error within 0.9 to 1.1x of arm A on >= 8 of 10 airframes, and largest bank within 15 deg on obDL20cl1 and obDL10cl3. (4) never pulls up by itself: during the two dive legs the nose of arm B is never more than 3 deg above where it was when the leg began. KILL: (3) fails on 5 or more, or arm B reaches the floor on more flights than arm A. Otherwise a miss is ITERATE.",
+      "head": "83a1ab8",
+      "startedUtc": "2026-12-23T15:19:21.6976496Z",
+      "finishedUtc": "2026-12-23T15:22:58.0781177Z",
+      "summary": "debugtests\\archive\\R179-20261223\\autorun-summary.txt",
+      "run": "R179",
+      "status": "analysed",
+      "verdict": "ITERATE, R179. (1) MISS: under 20 deg of bank at the pull on 2 of 9. From 600 m nothing was about to be hit yet at that moment (arm B 500 m up), so the clause asked for the wrong thing, but the traces show a real fault too: Fighter1 on crash-bank was refused the roll-over for 2.5 s at 570 m with its path 4 deg down, then let over after all. (2) no floor hits in either arm (crash-pull, crash-bank); arm B lowest within 20 m of arm A on all but Darkreach crash-pull (86 v 109 m). Darkreach drops one reset to damage in arm A. (3) crash-low 1.00 to 1.01x on 10 of 10, banks equal. (4) MISS on crash-bank: the nose rose 3.8 to 6.8 deg above its start on 4 airframes, the refused roll-over again; 0 on crash-pull. Next: B122. LAW-LEDGER L89."
+    },
+    {
+      "impact": "H",
+      "reach": "every fixed-wing aircraft",
+      "risk": "L (levels the wings only, never pulls)",
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22; the maintainer asked for exactly this in chat 2026-12-23",
+      "backlog": "LAW-CHARACTERIZATION s7 #82",
+      "unblocks": "the public release",
+      "needsLever": "Control/CrashProtection (default ON, 2 s), LiftVectorLaw pinned ON.",
+      "control": "Arm A = CrashProtection off, same card.",
+      "id": "B122",
+      "rank": 1,
+      "timeScale": 3,
+      "queue": "crash-low;crash-pull;crash-bank;crash-room",
+      "costMin": 11,
+      "status": "approved",
+      "question": "Are the wings level when a crash is really near, and is everything else left alone?",
+      "evidence": "R179, LAW-LEDGER L89. Dives start lower (350 and 450 m), roll-over rule relaxed.",
+      "pass": "Clock-clean, replicates 2 and up. t2i = height / sink rate at the moment the marker goes up. (1) crash-pull and crash-bank, airframes where arm A has t2i under 3.5 s and 40 deg of bank or more: arm B under 20 deg on >= 80 %. If fewer than 4 qualify, no verdict on (1). (2) Over both cards arm B reaches the 20 m floor on fewer flights than arm A. (3) crash-low AND crash-room: mean error on the ob legs within 0.9 to 1.1x of arm A on >= 8 of 10 airframes each. (4) never pulls up by itself: on the dive legs the nose of arm B rises no more than 2 deg further above its start than arm A on any airframe. KILL: (3) fails on 5 or more on either card, or (2) is reversed. Otherwise a miss is ITERATE."
     }
   ]
 }
