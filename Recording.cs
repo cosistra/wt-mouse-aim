@@ -286,7 +286,9 @@ namespace NuclearOptionMouseAim
             // pull; ffP = PitchRateFeedForward's stick (0 when the lever is off); yawAssistW = the yaw-assist
             // weight `assist` (_yawWeak x (1 - bigTurn) x strength). NOT the `assist` column, which is the GAME's
             // flight-assist flag. iPitch, yawWeak and bSup (= _belowSup) were already columns, so they are not repeated.
-            "pErrTerm,coordPull,ffP,yawAssistW";
+            "pErrTerm,coordPull,ffP,yawAssistW," +
+            // v1.1.0 crash protection: 0..1 how close to crashing, -1 when only a roll-over is refused.
+            "crash";
 
         // Segment tag stamped into every row (empty by default). The M1 ScenarioPlayer sets this per test
         // card segment ("az30", "reversal", "arm", …) so the offline scorer can slice one capture into
@@ -555,7 +557,7 @@ namespace NuclearOptionMouseAim
             float aimRate, float iGate, float leadDeg,
             float bSup, float bWt, float phiLead,
             bool fbwOk, bool canOk, bool heloOk, bool yawCapped,
-            float pErrTerm, float coordPull, float ffP, float yawAssistW,
+            float pErrTerm, float coordPull, float ffP, float yawAssistW, float crash,
             Aircraft ac)
         {
             if (_w == null) return;
@@ -633,7 +635,7 @@ namespace NuclearOptionMouseAim
                     $"{WTMouseAimPlugin.FrameDt * 1000f:0.0},{dmg:0.000},{origDist:0.0}," +
                     $"{datum.x:0.0},{datum.y:0.0},{datum.z:0.0}," +
                     $"{(fbwOk ? 1 : 0)},{(canOk ? 1 : 0)},{(heloOk ? 1 : 0)},{(yawCapped ? 1 : 0)},{nearM:0}," +
-                    $"{pErrTerm:0.0000},{coordPull:0.0000},{ffP:0.0000},{yawAssistW:0.000}");
+                    $"{pErrTerm:0.0000},{coordPull:0.0000},{ffP:0.0000},{yawAssistW:0.000},{crash:0.00}");
                 _samples++;
                 if (++_sinceFlush >= FlushRows) { _sinceFlush = 0; _w.Flush(); }
             }

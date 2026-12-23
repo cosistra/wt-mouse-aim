@@ -240,9 +240,9 @@ namespace NuclearOptionMouseAim
         private float _radarAlt = float.PositiveInfinity;  // the game's height above ground or water, 10 Hz
         // Crash protection: 0..1 how far into the player's margin, whether a roll-over has the room, way round of a level turn, and
         // the ground ahead on the flight path (m, normal).
-        private float _cgDanger, _cgLevel, _lvSide, _cgPathHit = float.PositiveInfinity;
+        private float _cgDanger, _cgLevel, _lvSide, _cgPathHit = float.PositiveInfinity, _cgAimHit = float.PositiveInfinity;
         private bool  _cgRoll = true, _cgOn;
-        private Vector3 _cgPath, _cgPathN;
+        private Vector3 _cgPath, _cgPathN, _cgAimN;
         private bool  _lvOver, _lvSteep, _lvFar, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
         private float _lvT = 9f, _lvSign, _rollAuth = 2f;
         private float _lvElPrev = -9f, _lvElRate, _lvSink, _lvLead; // marker elevation (rad; -9 = none yet), its filtered rate, that rate with its downward peaks held, and the pitch rate that follows it (rad/s)
@@ -1738,7 +1738,7 @@ namespace NuclearOptionMouseAim
                 // below (slew, manual override, write-out, anomaly/recorder/phase) is SHARED — only the
                 // per-axis shaping differs here. pullGate/yawScale/coordPull are surfaced for the debug trace.
                 float tgtP, tgtR, tgtY, pullGate, yawScale, coordPull;
-                SenseGround(aircraft, vMag);
+                SenseGround(aircraft, aimDir, vMag);
                 ApplyEvolvedLegacy(t, local, vMag, sens, fineGain, alignFrac, alignFracH, bigTurn, azErr, bankTR,
                     phi, lateral, pitchRate, yawRate, rollRate, pitchDamp, damp, assist, dt, qSched,
                     out tgtP, out tgtR, out tgtY, out pullGate, out yawScale, out coordPull);
@@ -1934,7 +1934,7 @@ namespace NuclearOptionMouseAim
                         // narrower `fbwOk` local a few lines up. canOk is a constant 0 since v1.0.6 (the
                         // game removed the canard remap).
                         fbwResolved, false, _heloOk, yawCapped,
-                        _recPErrTerm, coordPull, _recFfP, assist,
+                        _recPErrTerm, coordPull, _recFfP, assist, _cgDanger > 0f || _cgRoll ? _cgDanger : -1f,
                         aircraft); // M0: the recorder reads alt/airDensity/pos/vel off it (fail-soft)
                 }
 
@@ -2630,18 +2630,25 @@ namespace NuclearOptionMouseAim
         // CRASH PROTECTION, part 1 (the only part that asks the game): the ground along the flight path. The game's own terrain warning
         // looks the same way (`TerrainWarningSystem.CheckTerrain`), so a hill ahead counts and flat ground beside or below the path
         // does not. Like it, silent with the gear down: that is a landing.
-        private void SenseGround(Aircraft ac, float vMag)
+        private void SenseGround(Aircraft ac, Vector3 aim, float vMag)
         {
             _cgOn = Arm(Cfg.CrashProtection);
             _radarAlt = _cgOn ? ac.radarAlt : float.PositiveInfinity;
-            _cgPathHit = float.PositiveInfinity;
+            _cgPathHit = _cgAimHit = float.PositiveInfinity;
             if (!_cgOn || _collective || vMag < 20f || ac.gearDeployed) return;
             _cgPath = ac.rb.velocity / vMag;
-            Vector3 from = ac.transform.position;
-            float reach = 15f * vMag;
-            _cgPathN = Vector3.up;
-            if (Datum.WaterPlane().Raycast(new Ray(from, _cgPath), out float w) && w < reach) _cgPathHit = reach = w;
-            if (Physics.Raycast(from, _cgPath, out RaycastHit hit, reach, PhysicsLayers.StaticsMask)) { _cgPathHit = hit.distance; _cgPathN = hit.normal; }
+            _cgPathHit = GroundAlong(ac.transform.position, _cgPath, 15f * vMag, out _cgPathN);
+            _cgAimHit = GroundAlong(ac.transform.position, aim, 15f * vMag, out _cgAimN);
+        }
+
+        // Metres to the sea or anything that stands still along `dir`, infinite when nothing is within reach.
+        private static float GroundAlong(Vector3 from, Vector3 dir, float reach, out Vector3 normal)
+        {
+            float dist = float.PositiveInfinity;
+            normal = Vector3.up;
+            if (Datum.WaterPlane().Raycast(new Ray(from, dir), out float w) && w < reach) dist = reach = w;
+            if (Physics.Raycast(from, dir, out RaycastHit hit, reach, PhysicsLayers.StaticsMask)) { dist = hit.distance; normal = hit.normal; }
+            return dist;
         }
 
         private void ResetCrashGuard() { _cgDanger = _cgLevel = 0f; _cgRoll = true; }
@@ -2656,23 +2663,12 @@ namespace NuclearOptionMouseAim
             if (!_cgOn) { ResetCrashGuard(); return; }
             float spare = Cfg.CrashProtectionSeconds.Value, pMax = Mathf.Clamp(_rollAuth, 0.5f, 3f);
             float pull = Mathf.Max(0.4f * vMag * _rpsRatedNow - G, 0.5f * G), om = Mathf.Max(_omegaMaxNow, 0.05f);
-            float danger = 0f, level = 0f;
-            if (!float.IsInfinity(_cgPathHit))
-            {
-                Vector3 d = _cgPath, n = _cgPathN;
-                float flat = Mathf.Sqrt(d.x * d.x + d.z * d.z), path = -Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f));
-                // Level with the ground, not with the horizon: over a slope that falls away to the left the left wing goes down, and the
-                // pull leads straight away from it (maintainer, 2026-12-23). 45 deg at most, and never more than holds height.
-                if (flat > 0.05f) level = Mathf.Atan2((n.x * d.z - n.z * d.x) / flat, Mathf.Max(n.y, 0.05f));
-                float most = Mathf.Min(Mathf.PI / 4f, Mathf.Acos(Mathf.Clamp01(G / Mathf.Max(vMag * om, G))));
-                level = Mathf.Clamp(level, -most, most);
-                float tOut = 0.35f + Mathf.Abs(Mathf.Atan2(-t.right.y, t.up.y) - _cgLevel) / pMax;
-                // The slope of the ground that way. 45 deg at most: a wall is climbed over, not flown up.
-                float slope = flat > 0.05f ? Mathf.Min(Mathf.PI / 4f, Mathf.Atan2(-(n.x * d.x + n.z * d.z), n.y * flat)) : 0f;
-                float room = _cgPathHit * Mathf.Max(0f, Mathf.Sin(slope + path)) - clear * Mathf.Cos(slope);
-                float soft = Steepest(room, spare + tOut), hard = Steepest(room, 0.5f * spare + tOut);
-                danger = Mathf.Clamp01((path + slope - soft) / Mathf.Max(hard - soft, 0.02f));
-            }
+            float level = 0f, danger = Danger(_cgPath, _cgPathHit, _cgPathN, ref level), skip = 0f;
+            // Something the pilot is already steering clear of must not hold the wings level, or the only way past a tower is over it
+            // (maintainer, hand-flown R181 t 269: marker 31 deg to the side, bank held at 0 for 4 s). So beyond what the ground
+            // straight below accounts for, it counts only as far as the way to the marker ends in the ground too.
+            if (danger > 0f)
+                danger = Mathf.Min(danger, Mathf.Max(Danger(_cgPath, float.MaxValue, default, ref skip), Danger(aim, _cgAimHit, _cgAimN, ref skip)));
             // Comes on at once and lets go over 2 s, or it would flick on and off along the edge.
             _cgDanger = Mathf.Max(danger, _cgDanger - 0.5f * dt);
             _cgLevel += dt / (0.3f + dt) * (level - _cgLevel); // one ray: rough ground makes its normal jump
@@ -2694,6 +2690,31 @@ namespace NuclearOptionMouseAim
             float left = _radarAlt - clear - 0.6f * vMag * Mathf.Sin(low) * tTurn - 0.5f * G * tRoll * tRoll;
             _cgRoll = low <= 0f || low < Steepest(left, 0.5f * spare * (_cgRoll ? 1f : 1.3f) + 0.35f + bankTo / pMax);
             if (_lvOver && _cgDanger > 0.3f) _cgRoll = false;
+
+            // 0..1 for flying on along `d` into ground `dist` metres away with normal `n`. Steeper than 45 deg is a wall: levelling the wings
+            // does not help there, so what counts is the ground at its foot, taken as flat and as far down as below the aircraft.
+            float Danger(Vector3 d, float dist, Vector3 n, ref float tilt)
+            {
+                if (float.IsInfinity(dist)) return 0f;
+                if (n.y < 0.7f)
+                {
+                    if (d.y > -1e-3f) return 0f;
+                    n = Vector3.up; dist = _radarAlt / -d.y;
+                }
+                float flat = Mathf.Sqrt(d.x * d.x + d.z * d.z), path = -Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)), slope = 0f;
+                // Level with the ground, not with the horizon: over a slope that falls away to the left the left wing goes down, and the
+                // pull leads straight away from it (maintainer, 2026-12-23). Never more than holds height.
+                if (flat > 0.05f)
+                {
+                    float most = Mathf.Acos(Mathf.Clamp01(G / Mathf.Max(vMag * om, G)));
+                    tilt = Mathf.Clamp(Mathf.Atan2((n.x * d.z - n.z * d.x) / flat, n.y), -most, most);
+                    slope = Mathf.Atan2(-(n.x * d.x + n.z * d.z), n.y * flat);
+                }
+                float tOut = 0.35f + Mathf.Abs(Mathf.Atan2(-t.right.y, t.up.y) - _cgLevel) / pMax;
+                float room = dist * Mathf.Max(0f, Mathf.Sin(slope + path)) - clear * Mathf.Cos(slope);
+                float soft = Steepest(room, spare + tOut), hard = Steepest(room, 0.5f * spare + tOut);
+                return Mathf.Clamp01((path + slope - soft) / Mathf.Max(hard - soft, 0.02f));
+            }
 
             // The dive angle (rad) that uses up `room` metres: flown on for `wait` seconds, then pulled out of.
             float Steepest(float room, float wait)

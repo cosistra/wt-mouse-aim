@@ -477,6 +477,8 @@ SELECT c.n_cols >= 64 modern, count(*) segs, count(s.blendRailPct) scored,
 --  1       5176  5176    5.57
 ```
 
+**v1.1.0 adds `crash` (79):** crash protection, 0 to 1 how close to crashing, -1 when only a roll-over is refused; R181 and older do not have it.
+
 **v1.0.11 adds four law-term columns (78):** `pErrTerm`, `coordPull`, `ffP`, `yawAssistW`. They are NULL on
 every older capture, so filter `n_cols >= 78`. **Trap, unchanged:** the `assist` column is the GAME's
 flight-assist flag. The yaw-assist weight that scales `coordPull` is `yawAssistW` (before v1.0.11, read

@@ -215,8 +215,8 @@ class LiftVectorLaw(Front):
     vs=1 the one of R147 to R149; rt=0,yn=.25 the one of R150 to R154; yn=1.2 the one of R155 to R158; yf=0 the one of R159 to R162; lo=0,yo=0 the twentieth build (no ground rule, no pilot-inverted hold); yo=0 the one of R165 to R171; yo=9.5 the one of R172, R173.
     .pilot = True: the pilot let go of the stick upside down (C# _lvPilot)."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1,vs=0,rt=1,yn=.8,yf=1,ys=1.15,yo=2,gs=2,gc=15.,ga=.4,gd=.5,gt=1):
-        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY,s.kH,s.kJ,s.kU,s.kE,s.kM=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl,vs,rt,yn,yf,ys;s.kNear=yo;s.kG_=gs;s.kC0=gc;s.kGa=ga;s.kGd=gd;s.kGt=gt;s.lv=0.;s.dg=0.;s.may=True;s.pilot=False;s.side=0.;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1,vs=0,rt=1,yn=.8,yf=1,ys=1.15,yo=2,gs=2,gc=15.,ga=.4,gd=.5,gt=1,go=1):
+        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY,s.kH,s.kJ,s.kU,s.kE,s.kM=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl,vs,rt,yn,yf,ys;s.kNear=yo;s.kG_=gs;s.kC0=gc;s.kGa=ga;s.kGd=gd;s.kGt=gt;s.kGo=go;s.lv=0.;s.dg=0.;s.may=True;s.pilot=False;s.side=0.;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -288,11 +288,19 @@ class LiftVectorLaw(Front):
         V=S.V;pm=cl(s.ra,.5,3.);a=max(s.kGa*V*s.rps-G,.5*G);om=max(s.rps*max(.3,s.gU),.05);bank=abs(math.atan2(-S.r[1],S.u[1]))
         def steep(H,T):   # V^2/a (1-cos g) + V T sin g = H
             A=V*V/a;B=V*T;x=(H-A)/math.hypot(A,B);return math.pi/2 if x>=1 else math.atan2(A,B)+math.asin(max(x,-1.))
-        T=.35+(abs(math.atan2(-S.r[1],S.u[1])-s.lv) if s.kGt else bank)/pm;lv=0.;path=math.asin(cl(-S._v[1],-1,1));d=0.;v=S._v;hit=S.ray(v,s.kC0)
-        if hit and hit[0]<=15*V:
-            R,n=hit;nh=math.hypot(v[0],v[2]);up=min(math.pi/4,math.atan2(-(n[0]*v[0]+n[2]*v[2]),n[1]*nh)) if nh>.05 else 0.   # the slope it climbs that way
-            most=min(math.pi/4,math.acos(c01(G/max(V*om,G))));lv=cl(math.atan2((n[0]*v[2]-n[2]*v[0])/max(nh,.05),max(n[1],.05)),-most,most) if s.kGt else 0.   # level with the ground
-            H=R*max(0.,math.sin(path+up));soft=steep(H,s.kG_+T);hard=steep(H,.5*s.kG_+T);d=c01((path+up-soft)/max(hard-soft,.02))
+        T=.35+(abs(math.atan2(-S.r[1],S.u[1])-s.lv) if s.kGt else bank)/pm;v=S._v
+        def dang(d,hit,flat=0):   # 0..1 for flying on along d; steeper than 45 deg is a wall, what counts there is the flat ground at its foot
+            if hit is None or hit[0]>15*V: return 0.,0.
+            R,n=hit
+            if flat or n[1]<.7 and s.kGo:
+                if d[1]>-1e-3: return 0.,0.
+                n=(0.,1.,0.);R=(S.under-s.kC0)/-d[1]
+            path=math.asin(cl(-d[1],-1,1));nh=math.hypot(d[0],d[2]);up=min(math.pi/2 if s.kGo else math.pi/4,math.atan2(-(n[0]*d[0]+n[2]*d[2]),n[1]*nh)) if nh>.05 else 0.
+            most=min(math.pi/4,math.acos(c01(G/max(V*om,G))));l=cl(math.atan2((n[0]*d[2]-n[2]*d[0])/max(nh,.05),max(n[1],.05)),-most,most) if s.kGt else 0.   # level with the ground
+            H=R*max(0.,math.sin(path+up));soft=steep(H,s.kG_+T);hard=steep(H,.5*s.kG_+T);return c01((path+up-soft)/max(hard-soft,.02)),l
+        hit=S.ray(v,s.kC0);d,lv=dang(v,hit)
+        # beyond what the ground straight below accounts for, it counts only as far as the way to the marker ends in the ground too
+        if d>0 and s.kGo: d=min(d,max(dang(v,hit,1)[0],dang(aim,S.ray(aim,s.kC0))[0]))
         s.dg=max(d,s.dg-dt*s.kGd);H=S.under-s.kC0;s.lv+=dt/(.3+dt)*(lv-s.lv)   # let go gently
         # the lowest the nose gets on the way round to the marker, which for one behind is much lower than the marker
         g=max(0.,-math.asin(cl(aim[1],-1,1)));Tt=s.off*D2R/om;n=cross(S.f,aim);m=math.sqrt(dot(n,n))

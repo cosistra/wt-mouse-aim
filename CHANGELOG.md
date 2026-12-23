@@ -68,10 +68,10 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   **Twenty-first and twenty-second build**: it eases off only near the target, within 15 and then 8 deg. Further out the rudder
   helps, and without it `Darkreach` was slower onto targets below and rocked for 2 to 3 s on one hand card (R169, R171, R173). At 8 deg that rocking is gone and `CargoJet1` still settles (R174, R175).
 - **Crash protection** (`Control/CrashProtection`, F1 Flight, default on): when the flight path leads into the ground or a hill, it rolls
-  the wings level with that ground, so the pilot can pull straight away from it: over a slope that falls to the left it tilts left (45 deg at most). It never pulls up by itself. `Control/CrashProtectionSeconds` (default 2, 0.5 to 6) sets
+  the wings level with that ground, so the pilot can pull straight away from it: over a slope that falls to the left it tilts left. A building, or a hill you are already steering clear of, does not hold the wings: you can turn away from it (R181). It never pulls up by itself. `Control/CrashProtectionSeconds` (default 2, 0.5 to 6) sets
   how early. Worked out for each aircraft from its speed, g limit and measured roll rate. It never starts a roll-over that has no room below, and
   rolls an aircraft left upside down upright. Ordinary low flying is untouched. Off with the gear down. It replaces the height rule of the
-  seventeenth build (never released), which kept the wings level whenever it was low. Header `crash=`, `crashSec=`.
+  seventeenth build (never released), which kept the wings level whenever it was low. Header `crash=`, `crashSec=`, and a 79th recording column `crash`.
 - **Left upside down, it stays upside down.** Let go of the stick past 120 deg of bank and it flies on inverted, at any height, until
   the marker is well above the nose or far to the side, or you roll it back. The `ShowDebugHud` line names both modes.
 - `ShowDebugHud` also names what `LiftVectorLaw` is doing and draws rings around the nose where its rules change.
