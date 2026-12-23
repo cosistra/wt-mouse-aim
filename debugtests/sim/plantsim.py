@@ -200,11 +200,11 @@ class LiftVectorLaw(Front):
     own=0,tap=0 the one of R123 to R128; own=0,tap=1 the one of R129 to R131;
     rel=1.5,soft=0,lim=0 the one of R132 to R137, and all of the older ones; rg=0 the one of R138 to R140, and all of the older ones; sf=0 the one of R141 to R143, and all of the older ones;
     vf=0,vl=0 the one of R144 to R146, and all of the older ones;
-    vs=1 the one of R147 to R149; rt=0,yn=.25 the one of R150 to R154; yn=1.2 the one of R155 to R158; yf=0 the one of R159 to R162; lo=0 the twentieth build (no ground rule, no pilot-inverted hold).
+    vs=1 the one of R147 to R149; rt=0,yn=.25 the one of R150 to R154; yn=1.2 the one of R155 to R158; yf=0 the one of R159 to R162; lo=0,yo=0 the twentieth build (no ground rule, no pilot-inverted hold); yo=0 the one of R165 to R171.
     .pilot = True: the pilot let go of the stick upside down (C# _lvPilot)."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1,vs=0,rt=1,yn=.8,yf=1,ys=1.15,lo=1):
-        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY,s.kH,s.kJ,s.kU,s.kE,s.kM,s.kLo=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl,vs,rt,yn,yf,ys,lo;s.pilot=False;s.low=False;s.side=0.;s.need=0.;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1,vs=0,rt=1,yn=.8,yf=1,ys=1.15,lo=1,yo=9.5):
+        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY,s.kH,s.kJ,s.kU,s.kE,s.kM,s.kLo=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl,vs,rt,yn,yf,ys,lo;s.kNear=yo;s.pilot=False;s.low=False;s.side=0.;s.need=0.;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -275,7 +275,7 @@ class LiftVectorLaw(Front):
     def step(s,S,aim,dt):
         s.front(S,aim,dt)
         if abs(S.fbwTgt)<=.05: s.pe+=dt/(1+dt)*(1-s.pe)   # no command = no evidence of weakness
-        ya=1-s.kE*s.ast*c01((s.kM-s.ra)/(.5*s.kM));s.ast=0.;az=s.az;tB=cl(s.bTR,-72,72)
+        ya=1-s.kE*s.ast*c01((s.kM-s.ra)/(.5*s.kM))*(1-c01((s.off-6)/s.kNear) if s.kNear else 1);s.ast=0.;az=s.az;tB=cl(s.bTR,-72,72)
         if s.aimRate<3 and abs(az)<.5 and abs(tB)<1e-3: tB=cl(8*az,-4,4)*s.nh
         want=s.bTR if abs(s.bTR)>72 else tB
         # near the ground a target far to the side or behind: a level turn first, then down
