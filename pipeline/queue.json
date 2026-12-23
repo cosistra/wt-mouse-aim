@@ -2913,7 +2913,6 @@
       "unblocks": "the public release the maintainer asked for",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Twenty-second build: rudder fade of a slow roller only within 8 deg of the target (L88).",
       "approvedBy": "Standing approval for lift-vector batches 2026-12-22, and maintainer chat 2026-12-23 (have at it)",
-      "status": "approved",
       "id": "B117",
       "rank": 1,
       "timeScale": 1,
@@ -2922,7 +2921,14 @@
       "question": "Is the CargoJet1 swing still gone with the fade ending 8 deg off?",
       "evidence": "L86, L88; simulator: unchanged.",
       "pass": "cargo-slow, last 10 s of each obXX5cs leg, median over flights of (max - min)/2 of azErr: PASS <= 0.5 deg on all four legs. KILL (this change): above 2 deg on any leg. cargo-lift: no abort beyond its last flight.",
-      "control": "No arm: R165 (twentieth build, same cards): 0.02 to 0.14 deg on all four legs, 4 of 4 flights."
+      "control": "No arm: R165 (twentieth build, same cards): 0.02 to 0.14 deg on all four legs, 4 of 4 flights.",
+      "startedUtc": "2026-12-23T14:00:55.3371151Z",
+      "head": "4fe693b",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R174-20261223\\autorun-summary.txt",
+      "run": "R174",
+      "finishedUtc": "2026-12-23T14:07:28.0538951Z",
+      "verdict": "PASS. Median swing on the four legs 0.24, 0.04, 0.02, 0.02 deg. On the first step two of four flights settled about 3 s later than in R172 (worst 0.74 deg in the last 10 s), all to 0.01 deg by 15 s. cargo-lift 4 of 4, no abort. LAW-LEDGER L88."
     },
     {
       "impact": "H",
@@ -2932,7 +2938,6 @@
       "unblocks": "the public release the maintainer asked for",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Twenty-second build: rudder fade of a slow roller only within 8 deg of the target (L88).",
       "approvedBy": "Standing approval for lift-vector batches 2026-12-22, and maintainer chat 2026-12-23 (have at it)",
-      "status": "approved",
       "id": "B118",
       "rank": 2,
       "timeScale": 3,
@@ -2941,7 +2946,14 @@
       "question": "Does Darkreach get back what the CargoJet1 cure cost it, with no other airframe changed?",
       "evidence": "L88: R169, R171, R173.",
       "pass": "liftscore.py. (1) Darkreach, arm B: rocking on hand-down2 <= 0.5 s per flight, on hand-steep <= 1.0 s longer than arm A. (2) Darkreach, e17-lift-28 down legs, mean time to 2 deg <= 4.5 s (R161 4.4, R171 4.7). (3) Every other fixed-wing airframe within 0.3 s of R171 arm B on those legs, and no clause of liftscore that R169 or R171 passed is missed. KILL (this change): (3) fails, or Darkreach rocks more than in R169. Otherwise a miss is ITERATE. This is the last try at this fade before the maintainer is asked which side to favour.",
-      "control": "Arm A v R171 arm A, e17-lift-28 time to 2 deg within 0.85-1.15x on >= 32 of 40 lane-legs; hand cards arm A v R169 arm A: fleet mean error within 0.9-1.1x."
+      "control": "Arm A v R171 arm A, e17-lift-28 time to 2 deg within 0.85-1.15x on >= 32 of 40 lane-legs; hand cards arm A v R169 arm A: fleet mean error within 0.9-1.1x.",
+      "startedUtc": "2026-12-23T14:07:29.2316549Z",
+      "head": "4fe693b",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R175-20261223\\autorun-summary.txt",
+      "run": "R175",
+      "finishedUtc": "2026-12-23T14:21:00.9647718Z",
+      "verdict": "ITERATE by the letter, build kept: hand-down2 rocking 0 s in 3 of 3 (met); hand-steep +1.2 s (limit 1.0), the swing seen since R151; down legs 4.54 s (limit 4.5, R171 4.75). Clause 3 and controls met, no KILL limit reached. Better than R169 and R171 on every Darkreach number. LAW-LEDGER L88."
     }
   ]
 }
