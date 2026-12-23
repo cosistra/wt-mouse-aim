@@ -8,22 +8,19 @@ namespace NuclearOptionMouseAim
     // tiltView (aircraft-local degrees) into cam.transform.localRotation, locking forward when not
     // free-looking. We POSTFIX it and, while actively aiming (not free-looking), override the view
     // rotation to smoothly look toward the marker — so the camera leads where you're commanding the
-    // nose. We leave FOV, shake, free-look, and TrackIR to the native code.
+    // nose. While free-looking the mouse turns the view here too (Look). We leave FOV, shake and TrackIR to native.
     [HarmonyPatch(typeof(CameraCockpitState), "UpdateState")]
     internal static class CockpitCameraPatch
     {
         private static float _pan, _tilt;
         private static bool  _overriding;
 
+        internal static bool OwnsView => Cfg.CameraFollow.Value && !PlayerSettings.useTrackIR; // don't fight head-tracking
+
         private static void Postfix(CameraCockpitState __instance, CameraStateManager cam)
         {
-            if (!Cfg.Enabled.Value || !Cfg.CameraFollow.Value || cam == null || cam.transform == null)
+            if (!Cfg.Enabled.Value || !OwnsView || cam == null || cam.transform == null)
             { _overriding = false; return; }
-            if (PlayerSettings.useTrackIR)
-            { _overriding = false; return; } // don't fight head-tracking
-
-            if (AimRig.AimFrozen())
-            { _overriding = false; return; } // frozen (Free Look / RMB): let native free-look look around
 
             // NOTE: we deliberately KEEP steering the view toward the (now frozen) marker while a
             // menu/map/pause is up. The aim direction doesn't change there, but the camera should stay
@@ -49,15 +46,42 @@ namespace NuclearOptionMouseAim
                 _overriding = true;
             }
 
-            float k = Mathf.Clamp01(2f * Time.unscaledDeltaTime / Mathf.Max(Cfg.CameraFollowSmoothing.Value, 0.01f));
-            _pan  = Mathf.Lerp(_pan,  panTarget,  k);
-            _tilt = Mathf.Lerp(_tilt, tiltTarget, k);
+            var native = Traverse.Create(__instance);
+            if (AimRig.AimFrozen()) Look(native);
+            else
+            {
+                float k = Mathf.Clamp01(2f * Time.unscaledDeltaTime / Mathf.Max(Cfg.CameraFollowSmoothing.Value, 0.01f));
+                _pan  = Mathf.Lerp(_pan,  panTarget,  k);
+                _tilt = Mathf.Lerp(_tilt, tiltTarget, k);
+            }
             cam.transform.localRotation = Quaternion.Euler(_tilt, _pan, 0f);
             // Native keeps adding the mouse to its own view angles while we steer, so holding RMB jumped to wherever they had
             // drifted (issue #6; found by oguzdeler, PR #10). Free-look now starts from the view on screen.
-            var native = Traverse.Create(__instance);
             native.Field("panView").SetValue(_pan);
             native.Field("tiltView").SetValue(_tilt);
+        }
+
+        // Free-look (Free Look / RMB): the mouse turns the view as fast as it moves the marker. Native scales it by the game's own view
+        // sensitivity, so the two felt different (maintainer, 2026-12-23). What does not come from the mouse is still native's: a stick or
+        // hat on the look axes, the Center key and the target padlock. It has just moved panView/tiltView on from what we wrote last frame.
+        private static void Look(Traverse native)
+        {
+            var pi = GameManager.playerInput;
+            // With the game's virtual joystick on, native zeroes its angles unless its own Free Look is held: nothing to take over then.
+            if (pi != null && (!PlayerSettings.virtualJoystickEnabled || pi.GetButton("Free Look")))
+            {
+                float pan = native.Field("panView").GetValue<float>(), tilt = native.Field("tiltView").GetValue<float>();
+                if (pi.GetButtonDown("Center") || native.Field("padLock").GetValue<bool>()) { _pan = pan; _tilt = tilt; }
+                else
+                {
+                    // Relative = the mouse, which we read ourselves. The clamps are native's own.
+                    if (pi.GetAxisCoordinateMode("Pan View")  == Rewired.AxisCoordinateMode.Absolute) _pan  += pan  - Mathf.Clamp(_pan,  -165f, 165f);
+                    if (pi.GetAxisCoordinateMode("Tilt View") == Rewired.AxisCoordinateMode.Absolute) _tilt += tilt - Mathf.Clamp(_tilt, -65f, 65f);
+                }
+            }
+            Vector2 d = AimRig.LookDelta * Cfg.MouseSensitivity.Value;
+            _pan  = Mathf.Clamp(_pan + d.x, -175f, 175f);
+            _tilt = Mathf.Clamp(_tilt - d.y * (Cfg.InvertPitch.Value ? -1f : 1f), -85f, 85f);
         }
 
         private static float Norm(float deg) => (deg > 180f) ? deg - 360f : deg;

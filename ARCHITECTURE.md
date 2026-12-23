@@ -268,7 +268,7 @@ flowchart TB
     rot --> clamp["cone clamp — ONLY if off > MaxAimAngle<br/>(guarded: RotateTowards snaps to the nose<br/>when near-parallel — that was the 'glued to centre' bug)"]
     clamp --> out(["<b>AimForward</b><br/>consumed by chase, campatch, HUD"])
 
-    r2 --> look["orbit free-look: expose LookDelta<br/>so free-look feel == aim feel"]
+    r2 --> look["free-look (orbit, and cockpit while<br/>the mod owns the view): expose LookDelta<br/>so free-look feel == aim feel"]
 
     classDef mod fill:#1e3a8a,stroke:#60a5fa,color:#eff6ff
     class ctx,regime,r1,r2,r3,read,smooth,frame,fa,fb,rot,clamp,out,rel,look mod
@@ -726,9 +726,10 @@ and also asserts those three source properties, none of which fails to compile
 ```mermaid
 flowchart TB
     subgraph CK["CockpitCameraPatch — postfix on CameraCockpitState.UpdateState"]
-        k1{"stand down?<br/>TrackIR · free-look · no context"}
+        k1{"stand down?<br/>TrackIR · CameraFollow off · no context"}
         k1 -->|yes| k2["leave native alone"]
         k1 -->|no| k3["marker → pan/tilt targets<br/>seed from live angles on rising edge<br/>smooth → set localRotation"]
+        k1 -->|"no, free-look held"| k4["Look: AimRig.LookDelta × MouseSensitivity,<br/>as fast as the marker (v1.1.1)<br/>stick/hat, Center, padlock stay native's"]
     end
 
     subgraph OR["CameraOrbitPatch — prefix + postfix on CameraOrbitState.UpdateState"]
@@ -743,7 +744,7 @@ flowchart TB
     end
 
     classDef mod fill:#1e3a8a,stroke:#60a5fa,color:#eff6ff
-    class k1,k2,k3,o1,o2,o3,s1 mod
+    class k1,k2,k3,k4,o1,o2,o3,s1 mod
 ```
 
 **The v0.22 lesson encoded here:** steering the orbit camera purely through native `panView`/`tiltView`
@@ -2306,7 +2307,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `GameManager.GetLocalPlayer<Player>`, `Player.HQ` | **read** (public) — the spawn is given the player's OWN faction; a null HQ refuses rather than spawning faction-less | `sandbox` |
 | `Encyclopedia.i.TryGetPrefab` | **called** (public) to resolve `SandboxAirframe`; a miss refuses with the key named | `sandbox` |
 | `Aircraft.GlobalPosition()`, `Aircraft.rb`, `Aircraft.transform` | **read** (public) — current altitude and flattened heading, so the placement keeps position and heading and moves only altitude/speed/attitude. The altitude delta is computed in the datum-relative `GlobalPosition` frame and applied to `rb.position`, which is valid because the two frames differ by a translation | `sandbox` placement, `scenario` entry force |
-| `CameraCockpitState.UpdateState` | **patched** (postfix); its `panView`/`tiltView` are kept on the view shown, so free-look starts there (`Traverse`: silently does nothing if they are gone) | `campatch` |
+| `CameraCockpitState.UpdateState` | **patched** (postfix); its `panView`/`tiltView` are kept on the view shown, so free-look starts there; `padLock` is read (`Traverse`: silently does nothing if they are gone) | `campatch` |
 | `CameraOrbitState.UpdateState` | **patched** (prefix + postfix) | `campatch` |
 | `CameraStateManager.SwitchState` | **patched** (prefix + postfix) | `campatch` |
 | `ControlsFilter.FlyByWire` | read via `AccessTools` field refs | `chase` FBW probe |

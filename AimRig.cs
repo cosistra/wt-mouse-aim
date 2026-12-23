@@ -61,8 +61,8 @@ namespace NuclearOptionMouseAim
         // free-look Update() is frozen (not aimCapture), so this is the only writer of _aimForward that
         // frame and the cone clamp is a no-op when the marker sits on the nose. Ignores a zero vector.
         public static void SetAimForward(Vector3 dir) { if (dir.sqrMagnitude > 1e-6f) _aimForward = dir.normalized; }
-        // Smoothed mouse delta during 3rd-person free-look (same units/smoothing as the aim), zero otherwise.
-        // CameraOrbitPatch multiplies it by MouseSensitivity so free-look feel == aim feel.
+        // Smoothed mouse delta during free-look (same units/smoothing as the aim), zero otherwise.
+        // Both camera patches multiply it by MouseSensitivity so free-look feel == aim feel.
         internal static Vector2 LookDelta => _lookDelta;
         internal static bool Captured => _captured;
 
@@ -114,10 +114,10 @@ namespace NuclearOptionMouseAim
 #else
             bool aimCapture = flyHidden && !frozen && (inCockpit || inOrbit);
 #endif
-            // Orbit free-look: WE drive the camera with the mouse (so it gets the same sensitivity as
-            // aiming), so capture the cursor exactly like aiming (None+hidden + Win32 recenter) instead of
-            // handing the look to native. Cockpit free-look stays native (Locked+hidden, below).
-            bool lookCapture = flyHidden && frozen && inOrbit;
+            // Free-look: WE drive the camera with the mouse (so it gets the same sensitivity as aiming), so
+            // capture the cursor exactly like aiming (None+hidden + Win32 recenter) instead of handing the look
+            // to native. In the cockpit only while CockpitCameraPatch owns the view; otherwise native (Locked+hidden).
+            bool lookCapture = flyHidden && frozen && (inOrbit || (inCockpit && CockpitCameraPatch.OwnsView));
             ApplyCursorRegime(flyHidden, aimCapture || lookCapture);
 
             Transform t = ac.transform;
@@ -146,7 +146,7 @@ namespace NuclearOptionMouseAim
                 _smoothedDelta = Vector2.zero; // drop stale delta so it doesn't lurch on resume
             }
 
-            // Expose the look delta for orbit free-look (CameraOrbitPatch). Same smoothed delta the aim
+            // Expose the look delta for free-look (both camera patches). Same smoothed delta the aim
             // uses, so applying MouseSensitivity camera-side makes free-look and aiming feel identical.
             _lookDelta = lookCapture ? _smoothedDelta : Vector2.zero;
 
