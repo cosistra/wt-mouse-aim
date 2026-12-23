@@ -3,7 +3,7 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## 1.1.1 (unreleased)
+## 1.1.1
 
 - **Fix: in cockpit view, holding the right mouse button no longer makes the camera jump** (issue #6). The game kept adding mouse
   movement to its own view angles while the mod steered the view; they are now kept on the view shown. Found by oguzdeler (PR #10).
