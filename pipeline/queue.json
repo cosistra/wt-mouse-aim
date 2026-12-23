@@ -2601,8 +2601,9 @@
       "head": "fc6212e",
       "run": "R159",
       "summary": "debugtests\\archive\\R159-20261223\\autorun-summary.txt",
-      "status": "flagged",
-      "finishedUtc": "2026-12-23T11:08:24.5436754Z"
+      "status": "analysed",
+      "finishedUtc": "2026-12-23T11:08:24.5436754Z",
+      "verdict": "PASS on every fleet clause; one miss, (4) EW1 rocks 2.3 s on hand-roll, shipped none. L85."
     },
     {
       "id": "B105",
@@ -2625,8 +2626,9 @@
       "head": "fc6212e",
       "run": "R160",
       "summary": "debugtests\\archive\\R160-20261223\\autorun-summary.txt",
-      "status": "done",
-      "finishedUtc": "2026-12-23T11:16:57.2818094Z"
+      "status": "analysed",
+      "finishedUtc": "2026-12-23T11:16:57.2818094Z",
+      "verdict": "PASS: total error 1.04x of the seventeenth build (limit 1.05x), no rocking added. L85."
     },
     {
       "timeScale": 3,
@@ -2649,8 +2651,9 @@
       "head": "fc6212e",
       "run": "R161",
       "summary": "debugtests\\archive\\R161-20261223\\autorun-summary.txt",
-      "status": "flagged",
-      "finishedUtc": "2026-12-23T11:35:14.4840718Z"
+      "status": "analysed",
+      "finishedUtc": "2026-12-23T11:35:14.4840718Z",
+      "verdict": "PASS, every clause, (8) included. L85."
     },
     {
       "timeScale": 1,
@@ -2673,8 +2676,9 @@
       "head": "fc6212e",
       "run": "R162",
       "summary": "debugtests\\archive\\R162-20261223\\autorun-summary.txt",
-      "status": "done",
-      "finishedUtc": "2026-12-23T11:41:44.0791100Z"
+      "status": "analysed",
+      "finishedUtc": "2026-12-23T11:41:44.0791100Z",
+      "verdict": "KILL for rudder damping as the cure: +-5.2 to 6.7 deg swing on three of four legs at 94-108 m/s, all flights. The cause is the slow roll overshooting its bank. L85."
     }
   ]
 }
