@@ -2721,8 +2721,14 @@
       "control": "Arm A v R151 arm A on the four old cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "L85, L86: offline, the rudder fade on a slow roller stops the CargoJet1 swing in the simulator; not flown",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Twentieth build: rudder fade below 1.15 rad/s of measured roll per stick (L86).",
-      "status": "approved",
-      "approvedBy": "Maintainer, chat 2026-12-23 (have at it; wider check after cargo and ground pass)"
+      "approvedBy": "Maintainer, chat 2026-12-23 (have at it; wider check after cargo and ground pass)",
+      "head": "23445df",
+      "startedUtc": "2026-12-23T12:51:52.4552102Z",
+      "finishedUtc": "2026-12-23T13:07:47.8491479Z",
+      "run": "R169",
+      "summary": "debugtests\\archive\\R169-20261223\\autorun-summary.txt",
+      "status": "analysed",
+      "verdict": "ITERATE: clause 4 missed on Darkreach only, rocking +1.9 s on hand-down2 (new) and +1.6 s on hand-steep (the swing was there in R151 to R159). All else met; controls met; no KILL limit reached. Cause: the rudder fade of the CargoJet1 cure, half on for Darkreach. LAW-LEDGER L88."
     },
     {
       "id": "B110",
@@ -2740,8 +2746,14 @@
       "costMin": 11,
       "unblocks": "the public release the maintainer asked for",
       "rank": 3,
-      "status": "approved",
-      "approvedBy": "Maintainer, chat 2026-12-23 (have at it; wider check after cargo and ground pass)"
+      "approvedBy": "Maintainer, chat 2026-12-23 (have at it; wider check after cargo and ground pass)",
+      "head": "23445df",
+      "startedUtc": "2026-12-23T13:07:48.4702128Z",
+      "finishedUtc": "2026-12-23T13:16:05.6036047Z",
+      "run": "R170",
+      "summary": "debugtests\\archive\\R170-20261223\\autorun-summary.txt",
+      "status": "analysed",
+      "verdict": "PASS on up and down legs (1.04x and 1.04x of R150), no rocking added, control 40/40. Clause 3 as before: harm cells on the down legs of trainer, COIN, Darkreach. LAW-LEDGER L88."
     },
     {
       "timeScale": 3,
@@ -2759,8 +2771,14 @@
       "id": "B111",
       "rank": 4,
       "evidence": "L85, L86: offline, the rudder fade on a slow roller stops the CargoJet1 swing in the simulator; not flown",
-      "status": "approved",
-      "approvedBy": "Maintainer, chat 2026-12-23 (have at it; wider check after cargo and ground pass)"
+      "approvedBy": "Maintainer, chat 2026-12-23 (have at it; wider check after cargo and ground pass)",
+      "head": "23445df",
+      "startedUtc": "2026-12-23T13:16:06.7934268Z",
+      "finishedUtc": "2026-12-23T13:34:14.6068814Z",
+      "run": "R171",
+      "summary": "debugtests\\archive\\R171-20261223\\autorun-summary.txt",
+      "status": "analysed",
+      "verdict": "ITERATE: clause 2, Darkreach 1.17x (limit 1.10x), 4.7 s where R161 had 4.4. No rocking over the limit on 130 legs, control 40/40. LAW-LEDGER L88."
     },
     {
       "timeScale": 3,
@@ -2818,7 +2836,6 @@
       "timeScale": 3,
       "queue": "low-ground-cargo",
       "costMin": 2,
-      "status": "approved",
       "question": "What does CargoJet1 do on the ground card without the ground rule?",
       "needsLever": "Control/LiftVectorGround pinned OFF, LiftVectorLaw ON.",
       "impact": "M",
@@ -2829,7 +2846,52 @@
       "control": "R167 low-ground-heavy, CargoJet1 replicate 1, rule on: 6 flights, bank 77 deg at most, lowest 878 to 889 m, mean error 18.0 deg.",
       "evidence": "R167: CargoJet1 broke at every reset, so arm A was never flown.",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Ground rule (L87).",
-      "approvedBy": "Standing approval for lift-vector batches 2026-12-22, and maintainer chat 2026-12-23 (have at it)"
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22, and maintainer chat 2026-12-23 (have at it)",
+      "head": "0186652",
+      "startedUtc": "2026-12-23T12:50:33.0598899Z",
+      "finishedUtc": "2026-12-23T12:51:51.3503366Z",
+      "run": "R168",
+      "summary": "debugtests\\archive\\R168-20261223\\autorun-summary.txt",
+      "status": "analysed",
+      "verdict": "The rule is wanted on CargoJet1: without it 129 to 131 deg of bank and 674 m lowest, 4 of 4; with it (R167) 77 deg and 878 m. Error 18.8 v 18.0 deg. LAW-LEDGER L88."
+    },
+    {
+      "impact": "H",
+      "reach": "slow rollers: CargoJet1, Darkreach",
+      "risk": "L (acts only where the fade does, more than 6 deg off)",
+      "needsLever": "Control/LiftVectorLaw, twenty-first build.",
+      "unblocks": "the public release the maintainer asked for",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Twenty-first build: rudder fade of a slow roller only within 15 deg of the target (L88).",
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22, and maintainer chat 2026-12-23 (have at it)",
+      "status": "approved",
+      "id": "B115",
+      "rank": 1,
+      "timeScale": 1,
+      "queue": "cargo-slow;cargo-lift",
+      "costMin": 5,
+      "question": "Is the CargoJet1 swing still gone with the fade ending 15 deg off?",
+      "evidence": "L86, L88; simulator: unchanged.",
+      "pass": "cargo-slow, last 10 s of each obXX5cs leg, median over flights of (max - min)/2 of azErr: PASS <= 0.5 deg on all four legs. KILL (this change): above 2 deg on any leg. cargo-lift: no abort beyond its last flight.",
+      "control": "No arm: R165 (twentieth build, same cards): 0.02 to 0.14 deg on all four legs, 4 of 4 flights."
+    },
+    {
+      "impact": "H",
+      "reach": "slow rollers: CargoJet1, Darkreach",
+      "risk": "L (acts only where the fade does, more than 6 deg off)",
+      "needsLever": "Control/LiftVectorLaw, twenty-first build.",
+      "unblocks": "the public release the maintainer asked for",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Twenty-first build: rudder fade of a slow roller only within 15 deg of the target (L88).",
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22, and maintainer chat 2026-12-23 (have at it)",
+      "status": "approved",
+      "id": "B116",
+      "rank": 2,
+      "timeScale": 3,
+      "queue": "hand-down2;hand-steep;hand-roll;e17-lift-28",
+      "costMin": 24,
+      "question": "Does Darkreach get back what the CargoJet1 cure cost it, with no other airframe changed?",
+      "evidence": "L88: R169, R171.",
+      "pass": "liftscore.py. (1) Darkreach, arm B: rocking on hand-down2 <= 0.5 s per flight, on hand-steep <= 1.0 s longer than arm A. (2) Darkreach, e17-lift-28 down legs, mean time to 2 deg <= 4.5 s (R161 4.4, R171 4.7). (3) Every other fixed-wing airframe within 0.3 s of R171 arm B on those legs, and no clause of liftscore that R169 or R171 passed is missed. KILL (this change): (3) fails, or Darkreach rocks more than in R169. Otherwise a miss is ITERATE.",
+      "control": "Arm A v R171 arm A, e17-lift-28 time to 2 deg within 0.85-1.15x on >= 32 of 40 lane-legs; hand cards arm A v R169 arm A: fleet mean error within 0.9-1.1x."
     }
   ]
 }
