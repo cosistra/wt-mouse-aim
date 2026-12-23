@@ -160,6 +160,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<int>     DroneCount;       // how many one key press launches
         public static ConfigEntry<float>   DroneStaggerSec;  // gap between consecutive launches
 
+        public static ConfigEntry<KeyCode> BlindKey;         // blind comparison: start a pair, then swap its two sides
         public static ConfigEntry<KeyCode> SandboxKey;       // put ME airborne (place current aircraft, or spawn one)
         public static ConfigEntry<string>  SandboxAirframe;  // jsonKey to spawn when not already in an aircraft
         public static ConfigEntry<float>   SandboxAlt;       // altitude for the above
@@ -584,6 +585,8 @@ namespace NuclearOptionMouseAim
             // operator's "put me in the air" and the batch launcher fire on the same press, and the
             // alt/speed knobs are separate for the same reason — reusing DroneSpawnAlt would make
             // setting up a hand-flight silently re-band the next batch.
+            BlindKey            = cf.Bind("Sandbox", "BlindKey", KeyCode.Home,
+                "Blind comparison of LiftVectorLaw with the shipped law, hand-flown. The first press starts a pair, each further press swaps between its two sides in flight. Once both are flown: PageUp = 1 better, PageDown = 2 better, End = same. Which was which shows after 10 pairs.");
             SandboxKey          = cf.Bind("Sandbox", "SandboxKey", KeyCode.F4,
                 "Key that puts YOU airborne, for hand-flying the control law without setting up a mission. IN AN AIRCRAFT ALREADY: it is placed at SandboxAlt/SandboxSpeed, wings level, on its current heading and over its current position — nothing is spawned and nothing is lost. NOT IN ONE (spectating, ejected, on the ramp): an aircraft of type SandboxAirframe is spawned around you, airborne and already at speed, and the game puts you in it. Requires an ACTIVE SERVER, exactly like the drone harness — single player is a host, so single player and hosting both work; as a multiplayer client it refuses with a log line. Unlike the drone keys this is read whether or not DroneEnabled is on, because it is not part of the harness. Default F4.");
             SandboxAirframe     = cf.Bind("Sandbox", "SandboxAirframe", "Multirole1", new ConfigDescription(

@@ -46,6 +46,7 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   **Fifteenth build**: it no longer starts a roll-over for a target less than 6 deg away.
   **Sixteenth build**: it follows a climbing marker instead of trailing it by 2 to 4 deg (up legs 2.3 to 0.3 deg in flight).
   **Seventeenth build**: a sinking one is no longer followed, that push cost `FastBomber1` and `Darkreach`.
+- Harness build only: a blind comparison of `LiftVectorLaw` with the shipped law (Home starts and swaps, PageUp / PageDown / End vote).
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.
 - Header `liftVec=`, `liftPushG=`. While armed, `bWt` = 1 means rolled over and pulling, `coordPull` and `bSup` read 0,
   and `ffP` carries the turn's own pitch rate. No new columns.

@@ -90,6 +90,7 @@ duplicating it here; that file is kept honest by `debugtests/check-architecture.
 | `ScenarioPlayer.cs` | `ScenarioPlayer` | test-card playback + card recording; owns the **safe-teleport primitive**, the per-card config pins and the A/B arm schedule. One instance per aircraft | [L1.6 `scenario`](ARCHITECTURE.md#scenario--playback-placement-cards-and-arms) |
 | `TestDrone.cs` | `TestDrone`, `Drone`, `TestDronePatch`, `DronePhysicsLodPatch` | the uncrewed harness: spawn · fly · despawn, N lanes at once on a ring, plus the pre-spawn entry gates | [L1.6 `drone`](ARCHITECTURE.md#drone--spawn-lanes-and-the-entry-gates) |
 | `PlayerSpawn.cs` | `PlayerSpawn` | the sandbox: one key puts the **operator** airborne to hand-fly the law with no mission built | [L1.6 `sandbox`](ARCHITECTURE.md#sandbox--hand-flying-the-law) |
+| `BlindTest.cs` | `BlindTest`, `BlindPairs` | the hand-flown blind comparison of `LiftVectorLaw` with the shipped law (harness build only) | [L1.6 `blind`](ARCHITECTURE.md#blind--which-law-does-the-pilot-prefer) |
 | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch` | the view follows the marker, in cockpit and orbit | [L1.4 `campatch`](ARCHITECTURE.md#l14--campatch-camera-follow) |
 
 **Before touching aircraft placement**, read the `MoveAssembly`
@@ -131,12 +132,12 @@ dotnet build NuclearOption-MouseAim.csproj -c Release          # PUBLIC build; e
 dotnet build NuclearOption-MouseAim.csproj -c Release -p:Harness=true   # OUR build: + drone harness / cards / sandbox
 cp bin/Release/NuclearOption-MouseAim.dll "<game>/BepInEx/plugins/WTMouseAim/"   # game must be closed to overwrite
 ```
-**Two builds, one tree (v1.0.6).** The default build compiles `TestDrone.cs`, `ScenarioPlayer.cs` and
-`PlayerSpawn.cs` OUT (csproj `Compile Remove`; every call site elsewhere is under `#if HARNESS`), so the
+**Two builds, one tree (v1.0.6).** The default build compiles `TestDrone.cs`, `ScenarioPlayer.cs`,
+`PlayerSpawn.cs` and `BlindTest.cs` OUT (csproj `Compile Remove`; every call site elsewhere is under `#if HARNESS`), so the
 public DLL has no harness type, hotkey or F1 entry — players cannot reach spawn/teleport in any form
 (NOMNOM §4). **Any harness work — flying cards, drone batches — needs `-p:Harness=true`**; a public DLL
 silently has no F2/F6/F4 keys. `release.ps1` builds the default and refuses a DLL naming any harness
-type. When adding a harness call site outside those three files, wrap it in `#if HARNESS` and build
+type. When adding a harness call site outside those four files, wrap it in `#if HARNESS` and build
 BOTH configurations before handing back.
 > **Local automation:** this repo's maintainer has git-ignored Claude Code hooks under `.claude/hooks/`
 > that auto-build (compile check, no deploy since v1.0.7 — autorun owns the installed DLL) on any `*.cs` edit. A fresh checkout has **no** hooks — run the two commands
