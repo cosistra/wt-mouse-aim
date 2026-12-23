@@ -1,16 +1,16 @@
 {
-  "name": "crash-cargo",
+  "name": "crash-pull",
   "cls": "Plane",
   "step": 0.02,
-  "airframe": "CargoJet1",
-  "count": 4,
-  "note": "crash-dive for CargoJet1, protection pinned on: it loses a part at every mid-air reset (L66), so one flight per fresh spawn and no arms.",
-  "startSpeed": 130,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "A dive straight ahead from 600 m over the sea that the law would roll over for, then the marker goes up. Crash protection off (arm A) v on (arm B) (LAW-LEDGER L89).",
+  "startSpeed": 200,
   "startSpeedCorner": 1.2,
-  "startAlt": 1200,
-  "floorAlt": 30,
-  "repeat": 1,
-  "armToggle": "none",
+  "startAlt": 600,
+  "floorAlt": 20,
+  "repeat": 5,
+  "armToggle": "Control/CrashProtection",
   "config": [
     {
       "key": "Scenario/ScenarioThrottle",
@@ -39,42 +39,26 @@
     {
       "key": "Control/CrashProtectionSeconds",
       "value": "2"
-    },
-    {
-      "key": "Control/CrashProtection",
-      "value": "true"
     }
   ],
   "segments": [
     {
       "tag": "arm",
-      "dur": 3,
+      "dur": 2.0,
       "az": 0.0,
       "el": 0.0
     },
     {
-      "tag": "obDR30cd1",
-      "dur": 12,
+      "tag": "obDR40cp1",
+      "dur": 3.5,
       "az": 5.0,
-      "el": -30.0
+      "el": -40.0
     },
     {
-      "tag": "obUL40cd2",
-      "dur": 8,
+      "tag": "obUL60cp2",
+      "dur": 10.0,
       "az": 0.0,
-      "el": 10.0
-    },
-    {
-      "tag": "obDR150cd3",
-      "dur": 14,
-      "az": 150.0,
-      "el": -5.0
-    },
-    {
-      "tag": "obDR45cd4",
-      "dur": 10,
-      "az": 155.0,
-      "el": -50.0
+      "el": 20.0
     }
   ]
 }

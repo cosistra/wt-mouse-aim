@@ -213,8 +213,8 @@ class LiftVectorLaw(Front):
     vs=1 the one of R147 to R149; rt=0,yn=.25 the one of R150 to R154; yn=1.2 the one of R155 to R158; yf=0 the one of R159 to R162; lo=0,yo=0 the twentieth build (no ground rule, no pilot-inverted hold); yo=0 the one of R165 to R171; yo=9.5 the one of R172, R173.
     .pilot = True: the pilot let go of the stick upside down (C# _lvPilot)."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1,vs=0,rt=1,yn=.8,yf=1,ys=1.15,yo=2,gs=2,gr=10,gc=15.,ga=.4,gd=.5):
-        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY,s.kH,s.kJ,s.kU,s.kE,s.kM=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl,vs,rt,yn,yf,ys;s.kNear=yo;s.kG_=gs;s.kGr=gr;s.kC0=gc;s.kGa=ga;s.kGd=gd;s.tr=0.;s.fl=-99.;s.dg=0.;s.may=True;s.pilot=False;s.side=0.;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1,vs=0,rt=1,yn=.8,yf=1,ys=1.15,yo=2,gs=2,gc=15.,ga=.4,gd=.5):
+        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY,s.kH,s.kJ,s.kU,s.kE,s.kM=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl,vs,rt,yn,yf,ys;s.kNear=yo;s.kG_=gs;s.kC0=gc;s.kGa=ga;s.kGd=gd;s.dg=0.;s.may=True;s.pilot=False;s.side=0.;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d
@@ -249,7 +249,7 @@ class LiftVectorLaw(Front):
             if u[1]<=0: return 0.
             c=max(math.cos(min(abs(bank),abs(s.tb))*D2R),1/max(1.,S.gLimit))
             return (1/c-c)*gv*c01(ly/G)*(1-(near if s.kT>1 else s.kT)*c01(-ey*R2D))+.65*min(0.,ep)*math.cos(bank*D2R)
-        if s.pilot and (ey*R2D>6 or (deg>25 and ey>-abs(ex))): s.pilot=False
+        if s.pilot and (s.dg>0 or ey*R2D>6 or (deg>25 and ey>-abs(ex))): s.pilot=False
         if s.pilot:
             s.over=True;s.T=0.;s.dn=s.far=False;s.sg=0.;s.mode=3;s.tb=cl(bank,-72,72)
             wa=180+cl(math.atan(lx*ly/max(ly*ly,ml*ml))*R2D,-72,72);return dang(0,wa),dang(bank,wa),0.
@@ -282,20 +282,15 @@ class LiftVectorLaw(Front):
         if s.kG: s.sg=0.
         s.tb=mt(s.tb,bu,sl);return s.tb,dang(bank,s.tb),own()
     def ground(s,S,aim,dt):
-        """The steepest dive that leaves gs seconds to roll upright and pull out before the ground. The marker is never followed below it."""
+        """dg: 0 with gs seconds to spare to roll upright and pull out before the ground, 1 with half of that. Levels the wings, never pulls up."""
         V=S.V;pm=cl(s.ra,.5,3.);a=max(s.kGa*V*s.rps-G,.5*G);om=max(s.rps*max(.3,s.gU),.05);bank=abs(math.atan2(-S.r[1],S.u[1]))
         def steep(H,T):   # V^2/a (1-cos g) + V T sin g = H
             A=V*V/a;B=V*T;x=(H-A)/math.hypot(A,B);return math.pi/2 if x>=1 else math.atan2(A,B)+math.asin(max(x,-1.))
-        T=.35+bank/pm;path=math.asin(cl(-S._v[1],-1,1));s.tr+=dt/(1.+dt)*(math.asin(cl(S.f[1],-1,1))+path-s.tr)   # tr: nose above path
-        fl=-99.;d=0.
-        for v in (S._v,aim):                       # where it is going and where it will be going
-            hit=S.ray(v,s.kC0)
-            if not hit or hit[0]>15*V: continue
+        T=.35+bank/pm;path=math.asin(cl(-S._v[1],-1,1));d=0.;v=S._v;hit=S.ray(v,s.kC0)
+        if hit and hit[0]<=15*V:
             R,n=hit;nh=math.hypot(v[0],v[2]);up=min(math.pi/4,math.atan2(-(n[0]*v[0]+n[2]*v[2]),n[1]*nh)) if nh>.05 else 0.   # the slope it climbs that way
-            H=R*max(0.,math.sin(math.asin(cl(-v[1],-1,1))+up));soft=steep(H,s.kG_+T);hard=steep(H,T)
-            if v is S._v: d=c01((path+up-soft)/max(hard-soft,.02))
-            fl=max(fl,(min(up-soft,max(up,0.))+cl(s.tr,-.05,.15))*R2D+s.kGr*(d if v is S._v else 0.))
-        s.dg=max(d,s.dg-dt*s.kGd);s.fl=max(fl,s.fl-15*dt*s.kGd) if fl>-90 or s.fl>-30 else fl;H=S.under-s.kC0   # let go gently
+            H=R*max(0.,math.sin(path+up));soft=steep(H,s.kG_+T);hard=steep(H,.5*s.kG_+T);d=c01((path+up-soft)/max(hard-soft,.02))
+        s.dg=max(d,s.dg-dt*s.kGd);H=S.under-s.kC0   # let go gently
         # the lowest the nose gets on the way round to the marker, which for one behind is much lower than the marker
         g=max(0.,-math.asin(cl(aim[1],-1,1)));Tt=s.off*D2R/om;n=cross(S.f,aim);m=math.sqrt(dot(n,n))
         if m>1e-3:
@@ -312,10 +307,8 @@ class LiftVectorLaw(Front):
         # near the ground a target far to the side or behind: a level turn first, then down
         if abs(az)<120 or s.side==0: s.side=sgn(az)
         if s.kG_: s.ground(S,aim,dt)
-        if s.kG_ and asind(aim[1])<s.fl:   # the marker is taken as no lower than that
-            aim=dirv(math.atan2(aim[0],aim[2])*R2D,s.fl);s.lx,s.ly=dot(aim,S.r),dot(aim,S.u);s.off=angle(S.f,aim)
         if not s.may and abs(az)>60 and s.nh>.5:
-            aim=dirv(math.atan2(S.f[0],S.f[2])*R2D+60*s.side,max(cl(asind(aim[1]),0,20),s.fl));want=abs(want)*s.side
+            aim=dirv(math.atan2(S.f[0],S.f[2])*R2D+60*s.side,cl(asind(aim[1]),min(0.,asind(S.f[1])),20));want=abs(want)*s.side
             s.lx,s.ly=dot(aim,S.r),dot(aim,S.u);s.off=angle(S.f,aim)
         tB,d,w=s.lift(S,aim,want,dt);om=s.rps*max(.3,s.gU)
         ld=s.kV*(1-c01((s.off-3)/5))*cl(s.elR,-.5*om,.5*om)*max(0.,S.u[1]);w+=ld if s.kH else max(0.,ld);w*=s.asch

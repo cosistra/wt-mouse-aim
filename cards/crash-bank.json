@@ -1,16 +1,16 @@
 {
-  "name": "crash-hold-min",
+  "name": "crash-bank",
   "cls": "Plane",
   "step": 0.02,
   "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
   "count": 10,
-  "note": "A marker held 25 degrees down into the sea for 25 s from 700 m, then to the side and down, crash protection pinned on at the lowest margin a player can set. The 5 m floor is the sea in all but name: crash-dive stopped at 30 m while Darkreach was still levelling out (R177, LAW-LEDGER L89).",
+  "note": "A banked dive to the side from 600 m over the sea, then the marker goes up as a pilot pulling out would move it. Crash protection off (arm A) v on (arm B): on, the wings should be level by the pull. It must never pull up by itself (the maintainer, 2026-12-23; LAW-LEDGER L89).",
   "startSpeed": 200,
   "startSpeedCorner": 1.2,
-  "startAlt": 700,
-  "floorAlt": 5,
-  "repeat": 3,
-  "armToggle": "none",
+  "startAlt": 600,
+  "floorAlt": 20,
+  "repeat": 5,
+  "armToggle": "Control/CrashProtection",
   "config": [
     {
       "key": "Scenario/ScenarioThrottle",
@@ -38,31 +38,27 @@
     },
     {
       "key": "Control/CrashProtectionSeconds",
-      "value": "0.5"
-    },
-    {
-      "key": "Control/CrashProtection",
-      "value": "true"
+      "value": "2"
     }
   ],
   "segments": [
     {
       "tag": "arm",
-      "dur": 3,
+      "dur": 2.0,
       "az": 0.0,
       "el": 0.0
     },
     {
-      "tag": "obDR25ch1",
-      "dur": 25,
-      "az": 5.0,
+      "tag": "obDL55cb1",
+      "dur": 5.0,
+      "az": -50.0,
       "el": -25.0
     },
     {
-      "tag": "obDR40ch2",
-      "dur": 12,
-      "az": 45.0,
-      "el": -10.0
+      "tag": "obUL45cb2",
+      "dur": 10.0,
+      "az": -60.0,
+      "el": 20.0
     }
   ]
 }

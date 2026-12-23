@@ -97,7 +97,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  CoordPullFlownBank;    // size the coordinating pull off the bank flown, not the target (A/B lever, backlog #84)
         public static ConfigEntry<bool>  UsageStats, UsageAsked; // UsageStats.cs; the reset button leaves both alone
         public static ConfigEntry<bool>  LiftVectorLaw;         // one lift vector drives roll and pitch, instead of the bank/pull/suppressor/align channels (A/B lever, #82)
-        public static ConfigEntry<bool>  CrashProtection;       // the new flight model levels and pulls up before it hits the ground (A/B lever)
+        public static ConfigEntry<bool>  CrashProtection;       // the new flight model levels the wings when it is about to hit the ground (A/B lever)
         public static ConfigEntry<float> CrashProtectionSeconds; // how early, in seconds to spare
         public static ConfigEntry<float> LiftVectorPushG;       // how many g the lift-vector law may push (its negative-g limit)
         public static ConfigEntry<bool>  PitchTurnFeedForward;  // ask the FBW for the pitch rate of a level turn at the bank flown (A/B lever, L51)
@@ -326,10 +326,10 @@ namespace NuclearOptionMouseAim
                 "The steering introduced in 1.1.0: faster onto the marker, above all below the nose, with less rocking. Turn it off for the older steering. Helicopters always use the older one.",
                 null, Ui(FlightCat, 11, name: "New flight model")));
             CrashProtection  = cf.Bind("Control", "CrashProtection", true, new ConfigDescription(
-                "When you are about to fly into the ground, the plane levels its wings and pulls up, harder the closer it gets. Off with the gear down, and your own stick always wins. Part of the new flight model.",
+                "When you are about to fly into the ground, the plane rolls its wings level, so you can pull up at once. It never pulls up for you, is off with the gear down, and is part of the new flight model.",
                 null, Ui(FlightCat, 12, name: "Crash protection")));
             CrashProtectionSeconds = cf.Bind("Control", "CrashProtectionSeconds", 2f, new ConfigDescription(
-                "How early crash protection steps in: the seconds to spare before it would be too late to pull up. Lower lets you dive closer to the ground, higher is safer.",
+                "How early crash protection steps in: the seconds to spare before it is too late to pull up. Lower lets you bank closer to the ground, higher is safer.",
                 new AcceptableValueRange<float>(0.5f, 6f), Ui(FlightCat, 13, name: "Crash protection margin")));
 
             CameraFollow          = cf.Bind("Camera", "CameraFollow", true, new ConfigDescription(
