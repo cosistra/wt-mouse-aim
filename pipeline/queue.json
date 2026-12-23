@@ -2751,6 +2751,24 @@
       "rank": 4,
       "evidence": "L85, L86: offline, the rudder fade on a slow roller stops the CargoJet1 swing in the simulator; not flown",
       "status": "proposed"
+    },
+    {
+      "timeScale": 3,
+      "impact": "H",
+      "reach": "10 of 10 fixed-wing",
+      "risk": "H (replaces the roll reference; mode switching and slow rollers are the expected failures)",
+      "needsLever": "Control/LiftVectorGround (default ON), LiftVectorLaw pinned ON.",
+      "unblocks": "the public release the maintainer asked for",
+      "queue": "low-ground",
+      "costMin": 4,
+      "pass": "Replicate 1, aborted captures reported apart. (1) No arm B row past 95 deg of bank on any airframe. (2) Arm B floor aborts <= arm A. (3) Mean error over the ob* legs: arm B <= 1.25x arm A, fleet. (4) No airframe rocks more than 1.0 s per flight longer in B than in A. KILL (this rule as built): (1) fails on 3 or more airframes, or (2) fails. Otherwise a miss is ITERATE.",
+      "id": "B112",
+      "rank": 5,
+      "question": "Near the ground, does the new law never roll past level, and still reach the marker?",
+      "control": "Arm A (rule off) must pass 90 deg of bank on at least 5 of 10 airframes, or the card does not test the rule: VOID.",
+      "evidence": "L87: simulator only. Maintainer 2026-12-23: rolling over below a certain height is a really bad idea.",
+      "backlog": "LAW-CHARACTERIZATION s7 #82. Ground rule (L87).",
+      "status": "proposed"
     }
   ]
 }
