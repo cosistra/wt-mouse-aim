@@ -230,9 +230,10 @@ The manual `dotnet build` + `cp` loop above is for **testing**. To **release** a
 [`release.ps1`](release.ps1). `PluginVersion` in `WTMouseAimPlugin.cs` is the **single source of
 truth**: bump it, then run
 ```
-./release.ps1 -Notes "short summary"      # add -Deploy to also copy into the local BepInEx folder
+./release.ps1 -Notes (Get-Content -Raw RELEASE-NOTES.md)   # -Deploy also copies into the local BepInEx folder
 ```
-It commits pending changes, builds Release, tags `vX.Y.Z`, pushes branch + tag, creates the GitHub
+`RELEASE-NOTES.md` holds the notes of the next release, for players: plain words, ASCII, no double quotes (Windows PowerShell
+breaks them on the way to `gh`). Rewrite it per release. The script commits pending changes, builds Release, tags `vX.Y.Z`, pushes branch + tag, creates the GitHub
 Release with the DLL asset (`gh` CLI), then refreshes the NOMNOM manifest (`*.nomnom.json`)
 version/downloadUrl/hash and commits that bump as a follow-up. After the first release is listed,
 NOMNOM's hourly job auto-picks up later ones.
@@ -325,6 +326,9 @@ fix the prose too.** A green checker on a wrong diagram is the failure mode to a
   loaded jet mushing near its alpha limit above corner speed, a low-limit STOL trainer, and a
   hovering helo. `GENERALITY-REVIEW.md` is the standing audit of the law against this rule —
   update it when a finding is fixed or a new one is discovered.
+- **NEW LAW BY DEFAULT, OLD LAW AS BACKUP (maintainer, 2026-12-23).** A new flight law ships ON, and the one it replaces stays
+  in the mod behind a plain player switch in F1's Flight category (today `Control/LiftVectorLaw`, shown as "New flight model").
+  Never delete the previous law in the release that replaces it.
 - **THE TEST CARD OWNS EVERY RUN PARAMETER; F1 OWNS THE OPERATOR (v1.0.3).** A card whose meaning
   depends on unstated F1 state is not a repeatable experiment — `hs-hold` needed `DroneAltDeckM =
   3000` against a live 0, and R41's whole rotorcraft verdict died on a stale `HeliForwardSpeed`.
