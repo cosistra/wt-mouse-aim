@@ -101,7 +101,7 @@ flight model.
 
 ## What the mod counts
 
-**Nothing, unless you say yes.** The main menu asks once, with an "OK, count me" and a "No thanks" button. The numbers tell the
+**Nothing, unless you say yes.** The main menu asks once, with a "No thanks" and an "OK, count me" button. The numbers tell the
 author whether the mod is worth the time, which aircraft matter, and what breaks. If you say yes, this is all of it:
 
 | field | what it is | example |

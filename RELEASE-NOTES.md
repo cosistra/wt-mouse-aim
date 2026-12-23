@@ -26,7 +26,6 @@ The main menu asks once whether the mod may count how it is used: minutes flown 
 
 ## Known issues
 
-- The big cargo jet can swing its nose slowly from side to side when flown slowly (about 110 m/s and below).
 - A few aircraft can rock for a second or two after several quick changes of direction.
 - Helicopters can swing slowly from side to side in a very slow hover.
 
