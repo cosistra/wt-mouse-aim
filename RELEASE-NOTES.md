@@ -20,7 +20,8 @@ Helicopters and Fly Level are unchanged.
 
 ## Known issues
 
-- The A-19 can rock for a second or two after several quick changes of direction.
+- The big cargo jet can swing its nose slowly from side to side when flown slowly (about 110 m/s and below).
+- A few aircraft can rock for a second or two after several quick changes of direction.
 - Helicopters can swing slowly from side to side in a very slow hover.
 
 Something feels wrong? Open an issue on GitHub with the aircraft, what you were doing, and your `BepInEx/LogOutput.log`.
