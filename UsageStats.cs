@@ -22,7 +22,7 @@ namespace NuclearOptionMouseAim
 #if HARNESS
             "";
 #else
-            "";
+            "phc_mHv2Z8ucpcZUaFT5qaXfSkMFzp2j9xSueQxMDGaULadK";
 #endif
         private const float SaveEverySec = 60f;
 
