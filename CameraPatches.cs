@@ -15,7 +15,7 @@ namespace NuclearOptionMouseAim
         private static float _pan, _tilt;
         private static bool  _overriding;
 
-        private static void Postfix(CameraStateManager cam)
+        private static void Postfix(CameraCockpitState __instance, CameraStateManager cam)
         {
             if (!Cfg.Enabled.Value || !Cfg.CameraFollow.Value || cam == null || cam.transform == null)
             { _overriding = false; return; }
@@ -53,6 +53,11 @@ namespace NuclearOptionMouseAim
             _pan  = Mathf.Lerp(_pan,  panTarget,  k);
             _tilt = Mathf.Lerp(_tilt, tiltTarget, k);
             cam.transform.localRotation = Quaternion.Euler(_tilt, _pan, 0f);
+            // Native keeps adding the mouse to its own view angles while we steer, so holding RMB jumped to wherever they had
+            // drifted (issue #6; found by oguzdeler, PR #10). Free-look now starts from the view on screen.
+            var native = Traverse.Create(__instance);
+            native.Field("panView").SetValue(_pan);
+            native.Field("tiltView").SetValue(_tilt);
         }
 
         private static float Norm(float deg) => (deg > 180f) ? deg - 360f : deg;

@@ -2787,8 +2787,9 @@ namespace NuclearOptionMouseAim
 
             // OVERSHOOT — the nose closed toward the marker then the error grew back. Track the closest
             // approach; if off rebounds past it by AnomalyOvershootDeg after getting reasonably close
-            // (<15deg), the nose crossed/passed the target. A large fresh command resets the baseline.
-            if (off < _offMin) _offMin = off;
+            // (<15deg), the nose crossed/passed the target. A large fresh command resets the baseline, and so does
+            // a moving marker: all 10 overshoots logged in the hand-flown R181 were the pilot moving it away.
+            if (off < _offMin || !_settleOK) _offMin = off;
             if (_offMin < 5f && off > _offMin + Cfg.AnomalyOvershootDeg.Value)
             {
                 Anomaly("overshoot", $"min={_offMin:0.0} rebound={(off - _offMin):0.0}deg", ref _anOvershootT, now, ac, off, bank);
