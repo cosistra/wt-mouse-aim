@@ -1649,9 +1649,9 @@ namespace NuclearOptionMouseAim
                     // regime a low-limit STOL trainer lives in. The existing !yawCapped guard on _iYaw
                     // makes this redundant for yaw and load-bearing for pitch, which in a banked turn is
                     // the axis actually flying the turn. IntegralStallGate off => iGate == fineBlend,
-                    // i.e. bit-identical to v0.82.
+                    // i.e. bit-identical to v0.82. LiftVectorLaw was never flown with it, and a cfg from 1.0.6 or older still holds true.
                     iGate = Mathf.Max(fineBlend,
-                        Arm(Cfg.IntegralStallGate) && !yawCapped ? _stallFilt : 0f);
+                        Arm(Cfg.IntegralStallGate) && !Arm(Cfg.LiftVectorLaw) && !yawCapped ? _stallFilt : 0f);
                     if (_engP > 0f) _iPitch = 0f; // you own pitch — don't wind against your stick
                     else if (aoaGateUp >= 1f && aoaGateDn >= 1f) // v0.55 anti-windup: FREEZE while the AoA
                     // ceiling is biting — winding in nose-up bias the ceiling won't let fly would just
@@ -2008,7 +2008,7 @@ namespace NuclearOptionMouseAim
             // indices of 3,098 archived captures do not shift. Nothing reads it as a control signal any
             // more; the anomaly path moved to `_tBankFlown` with the column rename.
 
-            // LiftVectorLaw (A/B, default off): one lift vector for roll and pitch, see LiftVector below. It needs
+            // LiftVectorLaw (default on since v1.1.0): one lift vector for roll and pitch, see LiftVector below. It needs
             // the probed rate-per-stick scale and turn cap, so without an FBW probe the shipped law flies on.
             bool lift = !_collective && _rpsRefNow > 1e-3f && vMag > 1f && !float.IsInfinity(_omegaMaxNow)
                         && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive) && Arm(Cfg.LiftVectorLaw);

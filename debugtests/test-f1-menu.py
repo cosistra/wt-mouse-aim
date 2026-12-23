@@ -36,6 +36,6 @@ for i, (field, text) in enumerate(stmts):
         raise AssertionError(f"{field}: player bind after the first Dev bind would reorder F1")
 
 assert order == ["MouseAimCat", "FlightCat", "CameraCat", "HudCat", "DiagCat"], order
-assert ui == 38 and first_dev is not None, (ui, first_dev)
+assert ui == 39 and first_dev is not None, (ui, first_dev)
 print(f"test-f1-menu: OK ({ui} player binds in {len(order)} categories, "
       f"{len(stmts) - ui - 1} internals, reset last)")

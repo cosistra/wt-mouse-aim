@@ -3,6 +3,16 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.1.0 (unreleased) — new flight model
+
+- **The aircraft flies to the marker in a new way, on by default** (`Control/LiftVectorLaw`, "New flight model" in F1).
+  Instead of separate bank, pull and push rules that could work against each other, it works out one direction to pull in
+  and rolls to it. Targets below the nose are reached in about half the time and the old rocking there is gone. In the
+  maintainer's blind comparison it won 9 of 10 pairs, the tenth a slip of the vote key. The old law is one switch away.
+  Helicopters and Fly Level are unchanged. Everything since 1.0.6 ships with it; the sections below have the details.
+- `IntegralStallGate` is ignored while the new flight model flies: settings files from 1.0.6 still have it on, and the two
+  were never flown together.
+
 ## 1.0.14 (unreleased) — lever: one lift vector instead of competing channels (default OFF)
 
 - **Fix: 3rd-person free-look with the right mouse button on Nuclear Option 0.35** (player report). The game now re-locks the

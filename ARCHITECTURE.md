@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.0.14 -->
+<!-- ARCH-VERSION: 1.1.0 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -664,7 +664,7 @@ and also asserts those three source properties, none of which fails to compile
 - **(j) `Cfg.PitchTurnFeedForward` (L51, B50, 2026-12-22 day, default OFF)** — the `else` of (g): with `cosB` =
   `sqrt(1 − t.right.y²)` (0 when inverted) and `cosB > 1/_fbwGLimit`, `w = 9.81·(1/cosB − cosB)/vMag`, `ffP = −w/_rpsRefNow`,
   `pRateRel = pitchRate − w`. No marker input. `ffP` column, header `pitchTurnFF=`.
-- **(k) `Cfg.LiftVectorLaw` (#82, R100, L53, 2026-12-22 day, default OFF)** — replaces the roll reference and the turn
+- **(k) `Cfg.LiftVectorLaw` (#82, R100, L53, 2026-12-22 day, default ON since v1.1.0)** — replaces the roll reference and the turn
   terms, not the stages around them. Active only on fixed-wing with an FBW probe (`_rpsRefNow > 0`, `_omegaMaxNow` finite) and
   not in Fly Level. `assist` is zeroed, so `coordPull = 0` and yaw is unfaded; `pullGate = 1`. `LiftVector(...)` builds
   `L = V·w + g·up` and holds one latch, `_lvOver`. *Upright:* `tan(bank) = lx·max(0, ly) / max(ly², (0.6g)²)`, with `lx` from
@@ -679,7 +679,7 @@ and also asserts those three source properties, none of which fails to compile
   leaves when `L` points up and either `ly` does too or the demand is no longer sideways, so no demand is left with
   neither mode. `_lvOn` also makes `_pitchEff` relax toward 1 while its measuring gate is closed. The times use `_rollAuth`, the measured roll rate per stick; so does the speed of the bank target (70 % of it, 120°/s at most, L72), which restarts from the bank flown when its way would be more than 200° (L83). The turn's own pitch rate
   `g(n − 1/n)/V`, sized off the smaller of flown and wanted bank (L55), faded by `ly/g`, by the first degree the target is below the nose when already near it (L70), and by `_alphaSchedFilt`, less half the wanted sink rate, goes in as `ffP`; past 0.6 g of turn demand it only acts near the target (faded in over the 0.6 g below `minLift`, L75). The push is capped at `LiftVectorPushG`, and over 60–90° of error it is scaled by the cosine of the roll error (L59). The roll servo uses the
-  `LiftVector` error with 3× `RollDamping` and the gain scaled by `2.5/_rollAuth` (0.4–2); `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Yaw damping is 0.8 inside `FineAngle`, back to `ChaseDamping` by the full-turn angle (`bigTurn`, L83, L84). `Zone` names the current mode for the debug overlay. Everything
+  `LiftVector` error with 3× `RollDamping` and the gain scaled by `2.5/_rollAuth` (0.4–2); `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Yaw damping is 0.8 inside `FineAngle`, back to `ChaseDamping` by the full-turn angle (`bigTurn`, L83, L84). `Zone` names the current mode for the debug overlay. `IntegralStallGate` is ignored while the lever is on. Everything
   after (AoA gates, recovery, output slew, manual override) is shared. Recorder: `bWt` = `_lvOver`, `tBankE` = its target.
 - **(f) `Cfg.BelowSuppressClosureGate` (backlog #82, 2026-12-21 overnight, default OFF)** — scales `belowSuppress` in
   `ApplyEvolvedLegacy` by `1 − _bsRelease`. `_bsRelease` is computed in `Apply` beside `closeFrac`: target
