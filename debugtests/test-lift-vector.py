@@ -38,7 +38,7 @@ class Transform { public Vector3 forward,up,right; public Vector3 TransformDirec
 class E { public float Value; public E(float v){Value=v;} }
 static class Cfg { public static E FineAngle=new E(6), AlignAngle=new E(25), MaxBankAngle=new E(72), LiftVectorPushG=new E(2), CrashProtectionSeconds=new E(2); }
 class Law {
-  bool _lvPilot,_cgOn=true,_cgRoll=true; float _radarAlt=1e6f,_rpsRatedNow=.46f,_cgDanger,_cgFloor=-9f,_cgTrim,_cgPathHit=float.PositiveInfinity,_cgAimHit=float.PositiveInfinity; Vector3 _cgPath,_cgPathN=Vector3.up,_cgAimN=Vector3.up;
+  bool _lvPilot,_cgOn=true,_cgRoll=true; float _radarAlt=1e6f,_rpsRatedNow=.46f,_cgDanger,_cgPathHit=float.PositiveInfinity; Vector3 _cgPath,_cgPathN=Vector3.up;
   public bool guard; public float hillAt=1e9f,hill=20f*Mathf.Deg2Rad,z; // the ground: flat, then a ramp
   float Under=>_radarAlt-MathF.Max(0,(z-hillAt)*MathF.Tan(hill));
   float Ray(Vector3 d,out Vector3 n){ n=Vector3.up; float r=d.y<-1e-4f?-_radarAlt/d.y:float.PositiveInfinity; var m=new Vector3(0,MathF.Cos(hill),-MathF.Sin(hill)); float k=Vector3.Dot(d,m);
@@ -51,8 +51,7 @@ class Law {
   public Law(float speed,float bank){V=speed;t.forward=Dir(0,0);float b=bank*Mathf.Deg2Rad;t.right=new Vector3(MathF.Cos(b),-MathF.Sin(b),0);t.up=Vector3.Cross(t.forward,t.right);v=t.forward;_tBankSlewed=bank;}
   public float off,bank; public bool over=>_lvOver; public float nz;
   public void Step(Vector3 aim){
-    if(guard){ _cgPath=v; _cgPathHit=Ray(v,out _cgPathN); _cgAimHit=Ray(aim,out _cgAimN); float h=_radarAlt; _radarAlt=Under; CrashGuard(t,aim,V,Dt); _radarAlt=h;
-      if(MathF.Asin(aim.y)<_cgFloor) aim=Dir(MathF.Atan2(aim.x,aim.z)*Mathf.Rad2Deg,_cgFloor*Mathf.Rad2Deg); } z+=V*v.z*Dt;
+    if(guard){ _cgPath=v; _cgPathHit=Ray(v,out _cgPathN); float h=_radarAlt; _radarAlt=Under; CrashGuard(t,aim,V,Dt); _radarAlt=h; } z+=V*v.z*Dt;
     var l=new Vector3(Vector3.Dot(aim,t.right),Vector3.Dot(aim,t.up),Vector3.Dot(aim,t.forward)); off=Mathf.Acos(Mathf.Clamp(l.z,-1,1))*Mathf.Rad2Deg;
     float qr=V*V*.83f/(160f*160f*1.225f),qS=Mathf.Clamp(qr,.3f,1); rps=9*G/Mathf.Max(V,120f)*qS; _omegaMaxNow=_rpsRatedNow=rps; _radarAlt+=V*v.y*Dt;
     float az=Mathf.DeltaAngle(MathF.Atan2(t.forward.x,t.forward.z)*Mathf.Rad2Deg,MathF.Atan2(aim.x,aim.z)*Mathf.Rad2Deg);
@@ -145,15 +144,20 @@ class Law {
     // 5l inverted on the target and the marker is flicked to the other side: the short way round (R154 t 268, L83)
     { var s=new Law(210,177){_tBankSlewed=72,_lvT=1}; float turned=0; for(int i=0;i<240&&(i<10||s.off>4);i++){ s.Step(Dir(-28,-14)); turned+=MathF.Abs(s.p)*Dt*Mathf.Rad2Deg; }
       Console.WriteLine($"flick across while inverted: rolls {turned:0} deg"); Check(turned<170,$"flick across while inverted: rolls {turned:0} deg"); }
-    // 5m crash protection (L89): it keeps off flat ground and off a hill ahead, pulls out of a dive however steep, and with it off these do hit
-    { int with=0,without=0; string hit=""; foreach(var on in new[]{true,false}) foreach(var h in new[]{150f,300f,600f,1200f}) foreach(var hill in new[]{1e9f,2500f}) foreach(var c in new[]{(0f,0f),(5f,-30f),(5f,-55f),(-20f,-20f),(50f,-10f)}){
-        var s=new Law(200,0){guard=on,hillAt=hill}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._radarAlt=h; s.z=0; float mn=9999; for(int i=0;i<900;i++){ s.Step(Dir(c.Item1,c.Item2)); mn=MathF.Min(mn,s.Under); }
-        if(mn<=0){ if(on){with++;hit+=$" {h} m, hill {hill<1e8f}, {c}: {mn:0};";} else without++; } }
-      Console.WriteLine($"into the ground: {with} of 40 with protection, {without} without;{hit}"); Check(with==0&&without>20,$"into the ground: {with} with protection, {without} without;{hit}"); }
+    // 5m crash protection (L89) levels the wings before it is too late, into flat ground and into a hill, and leaves the pull to the pilot,
+    // who here moves the marker up 2.5 s before impact
+    { int[] hits=new int[2]; float[] tilt=new float[2]; int n=0; foreach(var on in new[]{false,true}) foreach(var V in new[]{170f,230f}) foreach(var h in new[]{300f,600f,1200f}) foreach(var hill in new[]{1e9f,2500f}) foreach(var c in new[]{(5f,-30f),(5f,-55f),(-30f,-20f),(60f,-15f),(120f,-20f)}){
+        var s=new Law(V,0){guard=on,hillAt=hill}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._radarAlt=h; s.z=0; float mn=9999,pullAt=-1,az=0; int k=on?1:0; n++;
+        for(int i=0;i<900;i++){ if(pullAt<0&&s.Ray(s.v,out _)<2.5f*V){ pullAt=i; az=MathF.Atan2(s.t.forward.x,s.t.forward.z)*Mathf.Rad2Deg; tilt[k]+=MathF.Abs(s.bank); } s.Step(pullAt<0?Dir(c.Item1,c.Item2):Dir(az,20)); mn=MathF.Min(mn,s.Under); }
+        if(mn<=0) hits[k]++; }
+      Console.WriteLine($"pull-up 2.5 s before impact: bank {tilt[1]/n*2:0} deg with protection, {tilt[0]/n*2:0} without; hit {hits[1]} v {hits[0]} of {n/2}"); Check(tilt[1]<.3f*tilt[0]&&hits[1]<hits[0],"crash protection does not have the wings level in time"); }
+    // 5q it never pulls up: a wings-level dive into the ground goes exactly as it does without it
+    { float Low(bool on){ var s=new Law(200,0){guard=on}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._radarAlt=700; for(int i=0;i<900&&s._radarAlt>0;i++) s.Step(Dir(0,-20)); return MathF.Asin(s.t.forward.y)*Mathf.Rad2Deg; }
+      Console.WriteLine($"dive held into the ground: nose {Low(true):0.0} with protection, {Low(false):0.0} without"); Check(MathF.Abs(Low(true)-Low(false))<.5f,"crash protection pulled up by itself"); }
     // 5o ordinary low flying is untouched: a target a little down and to the side, 150 m up, banks the same as at altitude (the maintainer, R176)
     foreach(var c in new[]{(-20f,-3f),(20f,-2f),(-8f,-2f),(40f,3f)}){ float B(bool on){ var s=new Law(200,0){guard=on}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._radarAlt=150; float b=0; for(int i=0;i<90;i++){ s.Step(Dir(c.Item1,c.Item2)); b=MathF.Max(b,MathF.Abs(s.bank)); } return b; }
       Console.WriteLine($"low and ordinary {c}: bank {B(true):0} v {B(false):0}"); Check(MathF.Abs(B(true)-B(false))<3,$"low and ordinary {c}: bank {B(true):0} v {B(false):0} at altitude"); }
-    // 5p more margin lets go of the dive higher up
+    // 5p more margin steps in higher up
     { float L2(float sec){ Cfg.CrashProtectionSeconds.Value=sec; var s=new Law(200,0){guard=true}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._radarAlt=1200; float at=0; for(int i=0;i<900&&at==0;i++){ s.Step(Dir(0,-30)); if(s._cgDanger>0) at=s._radarAlt; } Cfg.CrashProtectionSeconds.Value=2; return at; }
       Console.WriteLine($"steps in at {L2(1):0}, {L2(2):0}, {L2(4):0} m for a margin of 1, 2, 4 s"); Check(L2(1)<L2(2)&&L2(2)<L2(4),"the margin setting does not move where it steps in"); }
     // 5n let go upside down: it stays that way on a target ahead, below or a little aside, also low; it rolls upright for one well above, or if the law did it

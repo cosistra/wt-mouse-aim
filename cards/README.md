@@ -569,9 +569,7 @@ attitude is not: check bank at each `ob*` start before calling a leg a banked en
 | `cargo-shipped` + `cargo-lift` | `CargoJet1` on the `new-lift` legs with `LiftVectorLaw` pinned off and on: one flight per fresh spawn, because every reset breaks a part off it | the two cards against each other; time to 2°, rocking, aborts |
 | `cargo-slow` | `CargoJet1` at 1.1x corner: four 5° steps, then a still marker for 20 s (R154, L83) | `azErr` swing over the last 10 s of each leg, want under 0.5° |
 | `crash-low` | 250 m over the sea at 1.2x corner: small moves down and to the side, two big turns, `CrashProtection` off v on (L89) | arm B flies it like arm A: error within 1.1x, same bank, no floor abort |
-| `crash-dive` | targets that lead into the sea from 1200 m, `floorAlt` 30 m, `CrashProtection` off v on (L89) | arm B never reaches the floor on any airframe; arm A does |
-| `crash-cargo` | `CargoJet1` of `crash-dive`, protection on, fresh spawns | never reaches the floor |
-| `crash-hold` + `crash-hold-min` | a marker held into the sea for 25 s from 700 m, `floorAlt` 5 m, protection on at a margin of 2 s and 0.5 s (L89) | nobody reaches the floor at 2 s; at 0.5 s it shows whether the lowest setting is still safe |
+| `crash-bank` + `crash-pull` | a banked dive and a straight one from 600 m over the sea, then the marker pulled up; `CrashProtection` off v on (L89) | bank when the pull starts, lowest height and floor aborts (`floorAlt` 20 m), off v on |
 | `hand-roll` | 3 legs of the maintainer's changes of mind while rolled over (R154, L83) | rolls of more than 200° for a target closer the other way, want none; compare arms on error |
 
 ## What the measurements say about the "confused small movements" report

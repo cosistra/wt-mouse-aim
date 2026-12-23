@@ -7,7 +7,7 @@
   drift  a target sliding away in six directions (R104, R106, LAW-LEDGER L57/L58)
   steep  a still target far below and a few degrees to the side (hand-flown R108, L59)
   wide   60 to 150 deg to the side, from cards/e17-lift-wide.json; a leg that never gets within 2 deg is LATE (L60)
-  crash  targets that lead into flat ground or a 20 deg hill, from 150 to 1000 m: how often it hits (L89)
+  crash  targets that lead into flat ground or a 20 deg hill; the pilot pulls the marker up 0.7 s after the game's 5 s warning: how often it hits (L89)
   still  a still target 5 deg aside at slow speed, 100 and 150 ms of lag: a swing that never ends (CargoJet1 R162, L86; Darkreach's 2 are open)
   dive   nose 60 deg down, target just past straight down: azimuth reads 180 deg there (LAW-LEDGER L64)
   hand   the maintainer's own marker, from cards/hand-*.json
@@ -23,7 +23,7 @@ from plantsim import *
 import stall
 
 CARDS = os.path.join(HERE, "..", "..", "cards")
-LIMIT = {"crash": 25, "still": 2, "drift": 0, "steep": 54, "wide": 0, "dive": 0}       # rocking legs of 432; bank reversals of 40 deg or more in 96 moves (R108 build: 116 in 80)
+LIMIT = {"crash": 100, "still": 2, "drift": 0, "steep": 54, "wide": 0, "dive": 0}       # rocking legs of 432; bank reversals of 40 deg or more in 96 moves (R108 build: 116 in 80)
 
 
 def fly(law, P, V, marker, T, lag, start=(0., 0.), settle=180, until=None, hold=False, low=None):
@@ -87,10 +87,13 @@ def job(a):
         if r is None: return a, None
         w = max(max(r[1][12 * 60:21 * 60 - 1]), max(r[1][32 * 60:])); return a, int(w > 1), w
     if suite == "crash":
-        k, h, hill, m = c; S = [0, float(h), hill]; n = [0]
+        k, h, hill, m = c; S = [0, float(h), hill]; n = [0]; up = []
         def mark(t):
             s = S[0]
-            if s: n[0] += s.under <= 0
+            if s:
+                n[0] += s.under <= 0; hit = s.ray(s._v)
+                if t > .3 and not up and hit and hit[0] < 5 * s.V: up.append(t + .7); up.append(math.atan2(s.f[0], s.f[2]) * R2D)
+                if up and t > up[0]: return up[1], 15.
             return (m[0] * min(1, t / .3), m[1] * min(1, t / .3)) if t > 0 else (0., 0.)
         r = fly(law, P, k * P["Vc"], mark, 14, 3, settle=120, low=S)
         return (a, None) if r is None else (a, int(n[0] > 0), next((i / 60 for i, o in enumerate(r[1]) if i > 30 and o < 3), 14.))
