@@ -3044,10 +3044,16 @@
       "timeScale": 3,
       "queue": "crash-low;crash-pull;crash-bank;crash-room",
       "costMin": 11,
-      "status": "approved",
       "question": "Are the wings level when a crash is really near, and is everything else left alone?",
       "evidence": "R179, LAW-LEDGER L89. Dives start lower (350 and 450 m), roll-over rule relaxed.",
-      "pass": "Clock-clean, replicates 2 and up. t2i = height / sink rate at the moment the marker goes up. (1) crash-pull and crash-bank, airframes where arm A has t2i under 3.5 s and 40 deg of bank or more: arm B under 20 deg on >= 80 %. If fewer than 4 qualify, no verdict on (1). (2) Over both cards arm B reaches the 20 m floor on fewer flights than arm A. (3) crash-low AND crash-room: mean error on the ob legs within 0.9 to 1.1x of arm A on >= 8 of 10 airframes each. (4) never pulls up by itself: on the dive legs the nose of arm B rises no more than 2 deg further above its start than arm A on any airframe. KILL: (3) fails on 5 or more on either card, or (2) is reversed. Otherwise a miss is ITERATE."
+      "pass": "Clock-clean, replicates 2 and up. t2i = height / sink rate at the moment the marker goes up. (1) crash-pull and crash-bank, airframes where arm A has t2i under 3.5 s and 40 deg of bank or more: arm B under 20 deg on >= 80 %. If fewer than 4 qualify, no verdict on (1). (2) Over both cards arm B reaches the 20 m floor on fewer flights than arm A. (3) crash-low AND crash-room: mean error on the ob legs within 0.9 to 1.1x of arm A on >= 8 of 10 airframes each. (4) never pulls up by itself: on the dive legs the nose of arm B rises no more than 2 deg further above its start than arm A on any airframe. KILL: (3) fails on 5 or more on either card, or (2) is reversed. Otherwise a miss is ITERATE.",
+      "startedUtc": "2026-12-23T15:29:08.9769168Z",
+      "head": "65b37ef",
+      "finishedUtc": "2026-12-23T15:33:22.9196005Z",
+      "status": "analysed",
+      "summary": "debugtests\\archive\\R180-20261223\\autorun-summary.txt",
+      "run": "R180",
+      "verdict": "ITERATE by the letter, R180; the build is kept, no change needed. (1) MISS, 2 of 8: arm B was still turning at 26 to 74 deg on crash-bank, but 6 to 19 s from the sea, so the clause again caught flights that were not about to crash. Measured directly over R179 + R180 (post hoc): under 3 s from the sea every arm B flight is within 3 deg of level, arm A over 20 deg for 54 to 73 % of that time. (2) PASS, floor hits 14 v 2 (both Darkreach, wings level, 1.7 g is all it has). (3) PASS, crash-low 0.98 to 1.00x on 10 of 10, crash-room 9 of 10 in the band, FastBomber1 better at 0.88x. (4) MISS on crash-bank: on 4 fighters and trainers the nose comes up 2 to 4 deg more than arm A, still under the horizon, where a roll-over has no room and it turns at up to 80 deg instead; 0 on crash-pull. LAW-LEDGER L89."
     }
   ]
 }
