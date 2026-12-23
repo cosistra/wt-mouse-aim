@@ -7,6 +7,7 @@
   drift  a target sliding away in six directions (R104, R106, LAW-LEDGER L57/L58)
   steep  a still target far below and a few degrees to the side (hand-flown R108, L59)
   wide   60 to 150 deg to the side, from cards/e17-lift-wide.json; a leg that never gets within 2 deg is LATE (L60)
+  low    targets below, 400 m above the ground: it must never roll past level (L87)
   still  a still target 5 deg aside at slow speed, 100 and 150 ms of lag: a swing that never ends (CargoJet1 R162, L86; Darkreach's 2 are open)
   dive   nose 60 deg down, target just past straight down: azimuth reads 180 deg there (LAW-LEDGER L64)
   hand   the maintainer's own marker, from cards/hand-*.json
@@ -22,10 +23,10 @@ from plantsim import *
 import stall
 
 CARDS = os.path.join(HERE, "..", "..", "cards")
-LIMIT = {"still": 2, "drift": 0, "steep": 54, "wide": 0, "dive": 0}       # rocking legs of 432; bank reversals of 40 deg or more in 96 moves (R108 build: 116 in 80)
+LIMIT = {"low": 0, "still": 2, "drift": 0, "steep": 54, "wide": 0, "dive": 0}       # rocking legs of 432; bank reversals of 40 deg or more in 96 moves (R108 build: 116 in 80)
 
 
-def fly(law, P, V, marker, T, lag, start=(0., 0.), settle=180, until=None, hold=False):
+def fly(law, P, V, marker, T, lag, start=(0., 0.), settle=180, until=None, hold=False, low=None):
     """(bank unwrapped, off, stick) per tick, or None when the plane departs."""
     S = Plant(P, V, *start, 0.); L = Loop(S, law); q = deque([(0., 0., 0.)] * lag); real = S.step
     S.step = lambda stick, dt=DT: (q.append(stick), real(q.popleft(), dt))
@@ -34,6 +35,7 @@ def fly(law, P, V, marker, T, lag, start=(0., 0.), settle=180, until=None, hold=
         S._constV = True
         for _ in range(settle): L.step(dirv(*start))
         S._constV = hold
+        if low: S.h = 400.; low[0] = S
         for i in range(int(T * 60)):
             a = dirv(*marker(i / 60)); L.step(a); x = math.atan2(-S.r[1], S.u[1]) * R2D
             bank.append(bank[-1] + dang(bank[-1], x) if bank else x); off.append(angle(S.f, a)); pit.append(L.oP)
@@ -84,6 +86,14 @@ def job(a):
         r = fly(law, P, c[0] * P["Vc"], lambda t: (5., 3.) if 1 < t < 21 else (0., 2.), 41, c[1], (0., 2.), hold=True)
         if r is None: return a, None
         w = max(max(r[1][12 * 60:21 * 60 - 1]), max(r[1][32 * 60:])); return a, int(w > 1), w
+    if suite == "low":
+        (k, lag), m = c; S = [0]; n = [0]
+        def mark(t):
+            s = S[0]
+            if s: n[0] += s.u[1] < 0 and s.f[1] > -.8; s.h = max(s.h, 50.)
+            return (m[0] * min(1, t / .3), m[1] * min(1, t / .3)) if t > 0 else (0., 0.)
+        r = fly(law, P, k * P["Vc"], mark, 12, lag, settle=120, low=S)
+        return (a, None) if r is None else (a, int(n[0] > 0), next((i / 60 for i, o in enumerate(r[1]) if i > 30 and o < 3), 12.))
     if suite == "steep":
         (k, lag), (az, el) = c
         r = fly(law, P, k * P["Vc"], lambda t: (az * min(1, t / .3), el * min(1, t / .3)), 16, lag, settle=120, until=3.)
@@ -106,6 +116,7 @@ def job(a):
 
 
 CASES = {
+    "low": [(s, m) for s in ((1.1, 0), (1.4, 6)) for m in ((5, -30), (3, -45), (-20, -20), (50, -8))],   # 400 m above the ground: past level? (L87)
     "still": [(s, n) for s in (.97, 1.05, 1.12) for n in (6, 9)],   # a still marker 5 deg aside: does the nose swing for ever? (R162, L86)
     "drift": [(s, d, n) for s in ((.95, 0), (1.1, 0), (1.4, 25)) for d in ((2.5, -2.5), (1.5, -2.5), (-2.5, -1.25), (4, -1), (.5, -2.5), (2.5, 2.5)) for n in (0, 6)],
     "steep": [(s, m) for s in ((1., 6), (1.4, 0)) for m in ((7, -62), (-2, -35), (12, -40), (4, -20))],
@@ -113,7 +124,7 @@ CASES = {
     "dive": [(1.4, n) for n in (0, 3)],
     "hand": [(c, n) for c in ("hand-steep", "hand-down", "hand-down2", "hand-track", "hand-roll") for n in (0, 6)],
 }
-UNIT = {"still": ("endless swings", "worst deg off at the end"), "drift": ("rocking legs", "mean deg off"), "steep": ("bank reversals", "mean s to 3 deg"), "wide": ("late legs", "mean s to 2 deg"), "dive": ("late legs", "mean s to 3 deg"), "hand": ("bank reversals", "mean deg off")}
+UNIT = {"low": ("past level", "mean s to 3 deg"), "still": ("endless swings", "worst deg off at the end"), "drift": ("rocking legs", "mean deg off"), "steep": ("bank reversals", "mean s to 3 deg"), "wide": ("late legs", "mean s to 2 deg"), "dive": ("late legs", "mean s to 3 deg"), "hand": ("bank reversals", "mean deg off")}
 
 
 def main():

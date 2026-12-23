@@ -568,6 +568,7 @@ attitude is not: check bank at each `ob*` start before calling a leg a banked en
 | `heavy-reset` | the reset teleport on the three heaviest airframes, at full throttle | aborts with `airframe damage` (want 0); not a law test |
 | `cargo-shipped` + `cargo-lift` | `CargoJet1` on the `new-lift` legs with `LiftVectorLaw` pinned off and on: one flight per fresh spawn, because every reset breaks a part off it | the two cards against each other; time to 2°, rocking, aborts |
 | `cargo-slow` | `CargoJet1` at 1.1x corner: four 5° steps, then a still marker for 20 s (R154, L83) | `azErr` swing over the last 10 s of each leg, want under 0.5° |
+| `low-ground` | 950 m up at 1.1x corner, `LiftVectorLaw` pinned on: two short dives, two pull-ups, one turn, `LiftVectorGround` off v on (L87) | arm B never past 90° of bank, on any airframe; time to 3° and lowest height, off v on |
 | `hand-roll` | 3 legs of the maintainer's changes of mind while rolled over (R154, L83) | rolls of more than 200° for a target closer the other way, want none; compare arms on error |
 
 ## What the measurements say about the "confused small movements" report

@@ -65,6 +65,11 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   `CargoJet1` swing at 95 to 108 m/s (R162).
   **Twentieth build**: on an aircraft that rolls slowly, the rudder eases off when it is not closing the error, as in the old
   law. In the simulator that stops the `CargoJet1` swing; not flown yet.
+- **Near the ground it stays upright** (`Control/LiftVectorGround`, default on; simulator only, not flown yet). Below a height worked
+  out for each aircraft from its speed, g limit and measured roll rate it never rolls over: it pushes with the wings level, or banks
+  and turns, one or the other. About 900 m for a fighter at 190 m/s, 1800 m for `CargoJet1`. A target behind is turned to before descending.
+- **Left upside down, it stays upside down.** Let go of the stick past 120 deg of bank and it flies on inverted, at any height, until
+  the marker is well above the nose or far to the side, or you roll it back. The `ShowDebugHud` line names both modes.
 - `ShowDebugHud` also names what `LiftVectorLaw` is doing and draws rings around the nose where its rules change.
 - Harness build only: a blind comparison of `LiftVectorLaw` with the shipped law (Home starts and swaps, PageUp / PageDown / End vote).
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.

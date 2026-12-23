@@ -5,6 +5,8 @@ The mod now flies your aircraft to the marker in a new way, and it is **on by de
 - **Much quicker onto targets below you.** The old steering could work against itself there; the new one picks one direction to pull and rolls straight to it.
 - **Less rocking**, above all on down-and-sideways turns and in tight dives.
 - **Follows a climbing marker closely** instead of trailing behind it.
+- **Stays upright near the ground.** Low down it pushes or banks instead of rolling over. The height depends on the aircraft: about 900 m for a fighter, much more for the big cargo jet.
+- **You have the last word.** Roll it upside down yourself and let go, and it stays that way until you aim well above the nose or far to the side.
 - **Tuned with thousands of automated test flights** on ten fixed-wing aircraft, then flown blind against the old steering by a human, who preferred it in 9 of 10 pairs.
 
 **Prefer the old steering?** Press F1, open Flight, and turn off `New flight model`. It switches live, in the air. The old steering stays in the mod as a backup.

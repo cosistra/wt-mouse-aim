@@ -86,11 +86,12 @@ LEVERS = [
     "BelowSuppressClosureGate",  # #82 — release the below-nose suppressor when its pushover stalls
     "PitchTrueIntegral",         # YawTrueIntegral v4 on the pitch axis
     "LiftVectorLaw",             # #82 — one lift vector for roll and pitch
+    "LiftVectorGround",          # #82 — no roll-over near the ground
     "PitchTurnFeedForward",      # B50 — level-turn pitch rate at the bank flown, fed forward
     "CoordPullLiftSide",         # #82/#84 — no coordinating pull while the target is below the wing plane
 ]
 # One Arm() site per lever. MarkerRateFeedForward and AlignRateLead were deleted 2026-12-21 (hard-wired ON).
-LEVER_SITES = 14  # LiftVectorLaw is read twice: it also shuts IntegralStallGate
+LEVER_SITES = 15  # LiftVectorLaw is read twice: it also shuts IntegralStallGate
 
 PROJ = """<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>

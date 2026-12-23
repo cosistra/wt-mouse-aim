@@ -1,0 +1,77 @@
+{
+  "name": "low-ground",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "Near the ground, LiftVectorLaw pinned ON: arm A = LiftVectorGround off, arm B = on (LAW-LEDGER L87, the maintainer's ask of 2026-12-23: never roll over low down). 950 m at 1.1x corner is below the height a roll-over needs on every airframe but the slowest, and leaves 450 m above the 500 m floor. Two short dives of 16 and 20 deg, a pull-up after each, and a turn 50 deg aside and slightly low. Arm B must never pass 90 deg of bank.",
+  "startSpeed": 250,
+  "startSpeedCorner": 1.1,
+  "startAlt": 950,
+  "repeat": 5,
+  "armToggle": "Control/LiftVectorGround",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 4,
+      "az": 0.0,
+      "el": 2.0
+    },
+    {
+      "tag": "obDR24lg1",
+      "dur": 4.5,
+      "az": 18.0,
+      "el": -16.0
+    },
+    {
+      "tag": "obUL27lg2",
+      "dur": 9,
+      "az": 0.0,
+      "el": 8.0
+    },
+    {
+      "tag": "obDL28lg3",
+      "dur": 4,
+      "az": -3.0,
+      "el": -20.0
+    },
+    {
+      "tag": "obUR29lg4",
+      "dur": 9,
+      "az": 0.0,
+      "el": 8.0
+    },
+    {
+      "tag": "obDL51lg5",
+      "dur": 9,
+      "az": -50.0,
+      "el": -3.0
+    }
+  ]
+}

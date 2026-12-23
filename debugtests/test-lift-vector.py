@@ -30,13 +30,15 @@ static class Mathf { public const float Deg2Rad=MathF.PI/180f, Rad2Deg=180f/Math
   public static float Clamp(float x,float a,float b)=>x<a?a:x>b?b:x; public static float Clamp01(float x)=>Clamp(x,0,1);
   public static float Atan(float a)=>MathF.Atan(a); public static float Atan2(float a,float b)=>MathF.Atan2(a,b); public static float Tan(float a)=>MathF.Tan(a);
   public static float Acos(float a)=>MathF.Acos(a); public static float Asin(float a)=>MathF.Asin(a); public static float Sin(float a)=>MathF.Sin(a); public static float Cos(float a)=>MathF.Cos(a);
+  public const float PI=MathF.PI; public static float Sqrt(float a)=>MathF.Sqrt(a);
   public static float Sign(float a)=>a>=0?1:-1;
   public static float DeltaAngle(float a,float b){ float d=(b-a)%360f; if(d<0)d+=360f; return d>180f?d-360f:d; }
   public static float MoveTowards(float c,float t,float d)=>Abs(t-c)<=d?t:c+Sign(t-c)*d; }
 class Transform { public Vector3 forward,up,right; public Vector3 TransformDirection(Vector3 l)=>right*l.x+up*l.y+forward*l.z; }
 class E { public float Value; public E(float v){Value=v;} }
-static class Cfg { public static E FineAngle=new E(6), MaxBankAngle=new E(72), LiftVectorPushG=new E(2); }
+static class Cfg { public static E FineAngle=new E(6), AlignAngle=new E(25), MaxBankAngle=new E(72), LiftVectorPushG=new E(2); }
 class Law {
+  bool _lvLow,_lvPilot; float _lvHeight=1e6f,_lvNeed,_rpsRatedNow=.46f;
   bool _lvOver,_lvSteep,_lvFar; float _lvT=9f,_lvSign,_rollAuth=2f,_lvElPrev=-9f,_lvElRate,_lvSink,_lvLead,_aimAzRateFilt,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   // --- the aircraft and the copied stick lines ---
@@ -46,12 +48,12 @@ class Law {
   public float off,bank; public bool over=>_lvOver; public float nz;
   public void Step(Vector3 aim){
     var l=new Vector3(Vector3.Dot(aim,t.right),Vector3.Dot(aim,t.up),Vector3.Dot(aim,t.forward)); off=Mathf.Acos(Mathf.Clamp(l.z,-1,1))*Mathf.Rad2Deg;
-    float qr=V*V*.83f/(160f*160f*1.225f),qS=Mathf.Clamp(qr,.3f,1); rps=9*G/Mathf.Max(V,120f)*qS; _omegaMaxNow=rps;
+    float qr=V*V*.83f/(160f*160f*1.225f),qS=Mathf.Clamp(qr,.3f,1); rps=9*G/Mathf.Max(V,120f)*qS; _omegaMaxNow=_rpsRatedNow=rps; _lvHeight+=V*v.y*Dt;
     float az=Mathf.DeltaAngle(MathF.Atan2(t.forward.x,t.forward.z)*Mathf.Rad2Deg,MathF.Atan2(aim.x,aim.z)*Mathf.Rad2Deg);
     float w=Mathf.Clamp(az*Mathf.Clamp01((Mathf.Abs(az)-.5f)/1.5f)*.9f*Mathf.Deg2Rad+_aimAzRateFilt*Mathf.Deg2Rad,-rps,rps);
     LiftVector(t,l,V,Mathf.Atan(w*V/G)*Mathf.Rad2Deg,q,y,Dt,out float d,out float turn); turn+=_lvLead;
     float fb=Mathf.Clamp01(1-off/6),fg=3*(1+2.5f*fb),damp=.25f+.35f*Mathf.Clamp01(1-off/25),bt=Mathf.Clamp01((off-6)/19);
-    iP=Mathf.Clamp(iP+(-l.y*.8f*fb-iP*.5f)*Dt,-.12f,.12f); float tP=-l.y*fg*qS+iP+(q-turn)*damp-turn/rps; tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
+    iP=Mathf.Clamp(iP+(-l.y*.8f*fb-iP*.5f)*Dt,-.12f,.12f); float tP=-l.y*fg*qS+iP+(q-turn)*damp-turn/rps; if(_lvLow&&t.up.y<0) tP=Mathf.Max(tP,-Mathf.Clamp01(1+2*t.up.y)); tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
     float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp((2.5f-1.1f*(1-Mathf.Clamp01((off-3)/5)))/Mathf.Max(_rollAuth,.5f),.3f,2f), tY=l.x*fg*(1-.65f*bt)-y*(.8f-.55f*bt);
     _rollRateFilt+=Dt/(.06f+Dt)*(p-_rollRateFilt); float s=6*Dt;
     oP=Mathf.MoveTowards(oP,Mathf.Clamp(tP,-1,1),s);_outR=Mathf.MoveTowards(_outR,Mathf.Clamp(tR,-1,1),s);oY=Mathf.MoveTowards(oY,Mathf.Clamp(tY,-1,1),s);
@@ -137,6 +139,16 @@ class Law {
     // 5l inverted on the target and the marker is flicked to the other side: the short way round (R154 t 268, L83)
     { var s=new Law(210,177){_tBankSlewed=72,_lvT=1}; float turned=0; for(int i=0;i<240&&(i<10||s.off>4);i++){ s.Step(Dir(-28,-14)); turned+=MathF.Abs(s.p)*Dt*Mathf.Rad2Deg; }
       Console.WriteLine($"flick across while inverted: rolls {turned:0} deg"); Check(turned<170,$"flick across while inverted: rolls {turned:0} deg"); }
+    // 5m near the ground it never rolls past level, however far below or aside; 60 deg down at the last height that allows it, it still gets out (L87)
+    foreach(var c in new[]{(5f,-30f),(5f,-50f),(-20f,-20f),(50f,-10f)}){ var s=new Law(200,0){_lvHeight=600}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); float up=1;
+      for(int i=0;i<300;i++){ s.Step(Dir(c.Item1,c.Item2)); up=MathF.Min(up,s.t.up.y); } Check(up>0&&s._lvLow,$"low {c}: up.y {up:0.00}"); }
+    { var s=new Law(200,0){kp=2f,pmax=2f}; for(int i=0;i<60;i++) s.Step(Dir(0,0)); s._lvHeight=s._lvNeed*1.2f+5; float mn=9999; bool over=false; int k=0;
+      for(int i=0;i<900;i++){ s.Step(Dir(5,k>0&&i>k+30?3:-55)); over|=s.t.up.y<0; if(s._lvLow&&k==0)k=i; mn=MathF.Min(mn,s._lvHeight); }
+      Console.WriteLine($"broken-off roll-over: rolled {over}, lowest {mn:0} m"); Check(over&&k>0&&mn>0,$"broken-off roll-over: rolled {over}, lowest {mn:0} m"); }
+    // 5n let go upside down: it stays that way on a target ahead, below or a little aside, also low; it rolls upright for one well above, or if the law did it
+    foreach(var (az,el,hold) in new[]{(0f,0f,true),(5f,-15f,true),(6f,0f,true),(0f,12f,false),(35f,0f,false)}) foreach(var h in new[]{400f,1e6f}){ var s=new Law(200,170){_lvHeight=h}; s._engR=1; s.Step(Dir(0,0)); s._engR=0;
+      for(int i=0;i<60;i++) s.Step(Dir(0,0)); Check(s._lvPilot&&s.t.up.y<-.9f,"left inverted, rolled out"); for(int i=0;i<300;i++) s.Step(Dir(az,el));
+      Check(hold?s._lvPilot&&s.t.up.y<-.5f&&s.off<2:!s._lvPilot&&s.t.up.y>0,$"left inverted, target ({az},{el}) h {h}: up.y {s.t.up.y:0.00}, off {s.off:0.0}"); }
     // 6 a slow roller still closes the diagonals
     foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
     Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }
