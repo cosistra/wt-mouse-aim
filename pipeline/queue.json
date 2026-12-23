@@ -2961,7 +2961,6 @@
       "timeScale": 3,
       "queue": "crash-low;crash-dive;crash-cargo",
       "costMin": 12,
-      "status": "analysed",
       "impact": "H",
       "reach": "every fixed-wing aircraft",
       "risk": "M (new behaviour near the ground)",
@@ -2973,6 +2972,12 @@
       "evidence": "LAW-LEDGER L87 (the height rule it replaces), the maintainer after R176; simulator: 19 of 720 flights hit the ground, 28 of 40 v 0 of 40 on the real code.",
       "control": "Arm A = CrashProtection off, same card.",
       "pass": "Replicates 2 and up, clock-clean. crash-dive: (1) arm B reaches the 30 m floor on 0 of 10 airframes, arm A on >= 6 of 10; crash-cargo 0 of 4. (2) No arm B flight aborts for damage beyond arm A. crash-low: (3) arm B mean error over the ob legs within 0.9 to 1.1x of arm A on >= 8 of 10 airframes, and largest bank within 15 deg of arm A on obDL20cl1 and obDL10cl3. (4) no more rocking than arm A + 0.5 s on any airframe. KILL: arm B reaches the floor on 3 or more airframes, or (3) fails on 5 or more. Otherwise a miss is ITERATE.",
+      "head": "41be5d0",
+      "startedUtc": "2026-12-23T15:08:11.9172253Z",
+      "summary": "debugtests\\archive\\R177-20261223\\autorun-summary.txt",
+      "status": "analysed",
+      "finishedUtc": "2026-12-23T15:12:18.2112887Z",
+      "run": "R177",
       "verdict": "ITERATE by the letter, R177. (1) crash-dive arm B reaches the 30 m floor on 1 of 10 (Darkreach, 2 of 2 flights), arm A on 10 of 10; crash-cargo 0 of 4, lowest 129 m. Darkreach was levelling at the abort: 35 m, 2 deg of bank, sinking 8 m/s and slowing, so the card floor is too high for it. (2) no damage aborts. (3) crash-low error 0.98 to 1.00x on 10 of 10, banks within 1 deg. (4) no rocking in either arm. Darkreach reaches 30 m on crash-low in both arms alike: it sinks 7 m/s in a 56 deg bank at 0.70 throttle. Next: B120, held into the sea with a 5 m floor. LAW-LEDGER L89."
     },
     {
@@ -2981,7 +2986,6 @@
       "timeScale": 3,
       "queue": "crash-hold;crash-hold-min",
       "costMin": 8,
-      "status": "approved",
       "impact": "H",
       "reach": "every fixed-wing aircraft",
       "risk": "L (same build as B119)",
@@ -2992,7 +2996,33 @@
       "question": "Does every aircraft stay out of the sea with the marker held into it, at the default margin and at the lowest one?",
       "evidence": "LAW-LEDGER L89, R177: Darkreach was still levelling at 30 m.",
       "control": "R177 crash-dive arm A: 10 of 10 airframes reach 30 m with protection off.",
-      "pass": "Clock-clean flights, replicates 2 and up. crash-hold (2 s): PASS if no airframe reaches the 5 m floor or loses a part; KILL if 3 or more do. crash-hold-min (0.5 s): the same count, for the lowest setting only: if any airframe reaches the floor there, raise the lowest setting (no verdict on the default)."
+      "pass": "Clock-clean flights, replicates 2 and up. crash-hold (2 s): PASS if no airframe reaches the 5 m floor or loses a part; KILL if 3 or more do. crash-hold-min (0.5 s): the same count, for the lowest setting only: if any airframe reaches the floor there, raise the lowest setting (no verdict on the default).",
+      "head": "cac13ac",
+      "startedUtc": "2026-12-23T15:13:14.7168387Z",
+      "status": "analysed",
+      "run": "R178",
+      "finishedUtc": "2026-12-23T15:16:06.4856887Z",
+      "summary": "debugtests\\archive\\R178-20261223\\autorun-summary.txt",
+      "verdict": "PASS, R178, both margins: 0 of 30 flights at 2 s and 0 of 30 at 0.5 s reached the 5 m floor, no part lost, lowest 12.9 to 88.7 m. Superseded the same day: the maintainer wants the wings levelled and the pull left to the pilot, so the build that pulled up is not shipped. What stands: the time-to-spare estimate is right on 10 airframes. LAW-LEDGER L89."
+    },
+    {
+      "id": "B121",
+      "rank": 1,
+      "timeScale": 3,
+      "queue": "crash-low;crash-pull;crash-bank",
+      "costMin": 10,
+      "status": "approved",
+      "impact": "H",
+      "reach": "every fixed-wing aircraft",
+      "risk": "L (levels the wings only, never pulls)",
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22; the maintainer asked for exactly this in chat 2026-12-23",
+      "backlog": "LAW-CHARACTERIZATION s7 #82",
+      "unblocks": "the public release",
+      "needsLever": "Control/CrashProtection (default ON, 2 s), LiftVectorLaw pinned ON.",
+      "question": "Are the wings level by the time the pilot pulls, without changing ordinary low flying or pulling up by itself?",
+      "evidence": "LAW-LEDGER L89; simulator, pilot reacting to the game warning: 192 hits of 720 without, 89 with. Real code: 7 deg of bank at the pull v 49.",
+      "control": "Arm A = CrashProtection off, same card.",
+      "pass": "Clock-clean, replicates 2 and up. (1) On the airframes where arm A is banked 40 deg or more when the marker goes up on crash-bank or crash-pull, arm B is under 20 deg at that moment on >= 80 % of them. (2) Summed over both cards, arm B reaches the 20 m floor on fewer flights than arm A, and its lowest height is not below arm A by more than 20 m on any airframe. (3) crash-low: mean error within 0.9 to 1.1x of arm A on >= 8 of 10 airframes, and largest bank within 15 deg on obDL20cl1 and obDL10cl3. (4) never pulls up by itself: during the two dive legs the nose of arm B is never more than 3 deg above where it was when the leg began. KILL: (3) fails on 5 or more, or arm B reaches the floor on more flights than arm A. Otherwise a miss is ITERATE."
     }
   ]
 }
