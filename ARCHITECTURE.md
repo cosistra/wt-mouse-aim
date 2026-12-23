@@ -690,7 +690,7 @@ and also asserts those three source properties, none of which fails to compile
   gear down. From speed, `_rollAuth` and 40 % of the rated g (`_rpsRatedNow`) `CrashGuard` works out the steepest dive, measured against the slope
   of that ground, that still leaves room to roll level and pull out 15 m up. `_cgDanger` runs from 0 with the margin to spare to 1 with half of it
   left; above 0 the law stays upright and its bank cap falls from what holds height (80° at most) to level. It rises at once and lets go over 2 s.
-  `_cgRoll`: a roll-over is allowed only if the lowest point on the way round to the marker leaves room (`_radarAlt`, straight down); without it a
+  `_cgRoll`: a roll-over is allowed only if the lowest point on the way round to the marker leaves room (`_radarAlt`, straight down) for rolling level from the bank it takes and pulling out, with half the margin left; without it a
   target more than 60° aside is replaced by one 60° aside, no lower than the nose or the horizon: turn first. With danger 0 and room
   below, nothing changes: a low turn banks as at altitude. *Left upside down* (`_lvPilot`): letting go of the stick past
   120° of bank keeps it inverted, at any height, pulling for targets below and pushing for small errors above, until the marker is more
