@@ -7,6 +7,8 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 - **Fix: in cockpit view, holding the right mouse button no longer makes the camera jump** (issue #6). The game kept adding mouse
   movement to its own view angles while the mod steered the view; they are now kept on the view shown. Found by oguzdeler (PR #10).
+- **`overshoot` in the anomaly log and the usage stats counts only while the marker is still.** It also fired whenever the pilot moved
+  the marker away: all 10 in one hand-flown recording (R181). Counts from 1.1.0 and older are not comparable.
 
 ## 1.1.0 — new flight model
 
