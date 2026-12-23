@@ -271,7 +271,7 @@ namespace NuclearOptionMouseAim
                 "The key that turns the mod on or off in flight. A short on-screen message confirms the change.",
                 null, Ui(MouseAimCat, 2)));
             MouseSensitivity = cf.Bind("Aim", "MouseSensitivity", 0.30f, new ConfigDescription(
-                "How far the aim circle moves per mouse movement. Raise it for faster aiming, lower it for finer aiming.",
+                "How far the aim circle moves per mouse movement, and the view while you look around. Raise it for faster aiming, lower it for finer aiming.",
                 new AcceptableValueRange<float>(0.01f, 2.0f), Ui(MouseAimCat, 3)));
             MouseSmoothing   = cf.Bind("Aim", "MouseSmoothing", 0.20f, new ConfigDescription(
                 "Smooths out mouse jitter. 0 is raw and most responsive; above about 0.5 it feels smooth but laggy.",
