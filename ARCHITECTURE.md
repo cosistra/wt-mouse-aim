@@ -2108,10 +2108,10 @@ reach a state, not an instrument
 ### `blind` — which law does the pilot prefer
 
 `BlindTest.Tick` (from `plugin.Update`, harness build only). `BlindKey` (Home) starts a pair, then swaps its two sides in
-flight; PageUp / PageDown / End vote first / second / same, accepted once both sides were flown. Which side is the new law is
+flight; PageUp / PageDown vote the side being flown better / worse than the other, End the same, accepted once both were flown. Which side is the new law is
 drawn per pair. It calls `ChaseController.SetArm(id, "LiftVectorLaw", …)` for the LOCAL aircraft, again after a respawn, and
 never writes the config. The label goes where `ScenarioPlayer.Notice` goes and names the law only after 10 pairs; every vote is
-appended to `<game>\BepInEx\config\wtmouseaim-blind.csv` (time, version, pair, new law was side, vote, winner).
+appended to `<game>\BepInEx\config\wtmouseaim-blind.csv` (time, version, pair, new law was side, side flown at the vote, vote, winner).
 
 ## L1.7 — `cfg`: configuration & live tuning
 
