@@ -106,7 +106,7 @@ author whether the mod is worth the time, which aircraft matter, and what breaks
 
 | field | what it is | example |
 |---|---|---|
-| `modVersion`, `gameVersion` | the versions you run | `1.1.0`, `0.35.3` |
+| `modVersion`, `gameVersion` | the versions you run | `1.1.0`, `0.35` |
 | `flightModel` | the new or the old flight model | `new` |
 | `minutesFlown` | minutes the mod flew, per aircraft type | `Fighter1: 42` |
 | `changedSettings` | this mod's switches and numbers that are not at their default | `Aim/MouseSensitivity: 0.45` |
