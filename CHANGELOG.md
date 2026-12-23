@@ -48,6 +48,7 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   **Seventeenth build**: a sinking one is no longer followed, that push cost `FastBomber1` and `Darkreach`.
   **Eighteenth build**: it no longer rolls the long way round (284 deg for 67) when the marker is flicked across while
   inverted, and the rudder is damped near the target, where `CargoJet1` swung 5 deg side to side on a still marker.
+  **Nineteenth build**: a little less of that damping, it cost slow and heavy aircraft up to 0.7 s.
 - `ShowDebugHud` also names what `LiftVectorLaw` is doing and draws rings around the nose where its rules change.
 - Harness build only: a blind comparison of `LiftVectorLaw` with the shipped law (Home starts and swaps, PageUp / PageDown / End vote).
 - **`Control/LiftVectorPushG` (default 2)**: its negative-g limit. No effect while the lever is off.

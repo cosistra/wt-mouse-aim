@@ -2219,7 +2219,8 @@ namespace NuclearOptionMouseAim
                 : local.x * sens * fineGain * yawScale * yawWeakFade;
             // Near the target the rudder needs far more damping than ChaseDamping: the fine gain peaks there and the control path is
             // 100 ms late. CargoJet1 swung +-5 deg every 3.1 s on a still marker (R154), and Fighter1 settled in 3.7 s for 2.1 (sim, L83).
-            float yawDamp = lift ? Mathf.Lerp(1.2f, damp, bigTurn) : damp;
+            // 1.2 stopped it too, but reached the target up to 0.7 s later on Darkreach, COIN and trainer (R157, L84).
+            float yawDamp = lift ? Mathf.Lerp(0.8f, damp, bigTurn) : damp;
             tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * yawDamp) * Cfg.YawGain.Value, -1f, 1f);
 
             // ROLL — same eFine/eAlign structure as Legacy, with two changes:
