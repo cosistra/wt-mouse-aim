@@ -148,9 +148,9 @@ flowchart TB
     blind["<b>blind</b><br/>BlindTest<br/>hand-flown blind comparison<br/>of LiftVectorLaw"]
     plugin -->|"BlindKey, votes"| blind
     blind -->|"SetArm on the local aircraft"| chase
-    usage["<b>usage</b><br/>UsageStats<br/>anonymous count, public build only<br/>notice first, off in F1"]
-    plugin -->|"Tick, notice"| usage
-    usage -->|"2 GETs per game start at most"| counter["🟨 GoatCounter<br/>the only network call in the mod"]
+    usage["<b>usage</b><br/>UsageStats<br/>usage stats, public build only<br/>asked in the main menu, default off"]
+    plugin -->|"Start, Tick, question"| usage
+    usage -->|"1 POST per game start, after a yes"| counter["🟨 PostHog EU<br/>the only network call in the mod"]
     sandbox -->|"Forget(ac) after a placement:<br/>every filter and finite difference<br/>straddles the teleport"| chase
     sandbox -->|"SpawnAircraft(player, HQ) — the drone call<br/>with both filled in. Pilot state, camera, HUD,<br/>map icon and gear are then the GAME's"| spawner
 
@@ -2262,7 +2262,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `drone_lod` | `TestDrone.cs` | `DronePhysicsLodPatch` | keeps a DRONE on complex physics at any distance: refuses the >22 km merge (R54), and `KeepComplex` undoes the spawn merge the game only reverses within 15 km (R55); every other aircraft untouched |
 | `sandbox` | `PlayerSpawn.cs` | `PlayerSpawn` | puts the OPERATOR airborne on one key, to hand-fly the law with no mission built — full detail: [L1.6](#sandbox--hand-flying-the-law) |
 | `blind` | `BlindTest.cs` | `BlindTest`, `BlindPairs` | hand-flown blind comparison of `LiftVectorLaw` with the shipped law, through the A/B arm seam — full detail: [L1.6](#blind--which-law-does-the-pilot-prefer) |
-| `usage` | `UsageStats.cs` | `UsageStats` | the anonymous usage count: `used/<version>/<law>` and `plane/<type>`, once per game start, never in the start that shows the notice, never in the harness build. `Endpoint` empty = off. README "What the mod counts" is the contract, `debugtests/test-usage.py` holds it |
+| `usage` | `UsageStats.cs` | `UsageStats` | usage stats after a yes in the main menu: the last session's summary, kept in a file and sent at the next game start under a random ID. `Token` empty (always in the harness build) = no question, nothing sent. README "What the mod counts" is the contract, `debugtests/test-usage.py` holds it |
 
 ### Game types we patch or read
 

@@ -87,6 +87,7 @@ namespace NuclearOptionMouseAim
         {
             Log = Logger;
             Cfg.Bind(base.Config);
+            UsageStats.Start();
 
             _px = new Texture2D(1, 1);
             _px.SetPixel(0, 0, Color.white);
@@ -237,15 +238,7 @@ namespace NuclearOptionMouseAim
                 GUI.color = tc;
             }
 
-            // The one-time notice about the usage count, on its own dark box so it can be read against any sky.
-            if (UsageStats.Notice is string usage)
-            {
-                var box = new Rect((Screen.width - 660f) * 0.5f, Screen.height * 0.18f, 660f, 66f);
-                var uc = GUI.color;
-                GUI.color = new Color(0f, 0f, 0f, 0.75f); GUI.DrawTexture(box, _px);
-                GUI.color = Color.white; GUI.Label(new Rect(box.x + 10f, box.y + 6f, box.width - 20f, box.height - 8f), usage);
-                GUI.color = uc;
-            }
+            UsageStats.DrawQuestion(_px);
 
             // Persistent recording indicator — drawn BEFORE every gate (even on the clean HUD / mod-off)
             // so a running capture is always visible. Top-centre, red, with elapsed time + sample count.

@@ -18,13 +18,9 @@ Helicopters and Fly Level are unchanged.
 - A tidier F1 menu, with a plain description for every setting.
 - `ShowDebugHud` (F1, Diagnostics) now shows what the flight model is doing, with rings around the nose where its behaviour changes.
 
-## New: an anonymous usage count
+## New: usage stats, only if you say yes
 
-The mod now counts how many people fly with it, so I know it is worth keeping up. Once per game start it sends the mod version, which flight model is on, and the aircraft types you fly. **No name, no ID, no server, no IP address kept.**
-
-- The first time you fly, a notice tells you, and nothing is sent until your next game start.
-- To turn it off: F1, Mouse Aim, `Anonymous usage count`.
-- Everything it sends is listed in the README, and the code is one short file, `UsageStats.cs`.
+The main menu asks once whether the mod may count how it is used: minutes flown per aircraft, which flight model, changed mod settings, mod errors and versions, under a random ID. Never your name, Steam ID, servers or missions. Say no and nothing is ever sent. You can change your mind in F1, Mouse Aim, `Share usage stats`. The README lists every field, and the code is one short file, `UsageStats.cs`.
 
 ## Known issues
 

@@ -95,7 +95,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  LeadFloorContinuous;   // #14: the turn-lead floor as a smooth asymptote instead of a hard clamp corner (A/B lever)
         public static ConfigEntry<bool>  PitchEffRelax;         // relax _pitchEff toward 1 while the measuring gate is CLOSED, instead of latching (A/B lever)
         public static ConfigEntry<bool>  CoordPullFlownBank;    // size the coordinating pull off the bank flown, not the target (A/B lever, backlog #84)
-        public static ConfigEntry<bool>  UsageCount, UsageNoticeShown; // UsageStats.cs; the reset button leaves both alone
+        public static ConfigEntry<bool>  UsageStats, UsageAsked; // UsageStats.cs; the reset button leaves both alone
         public static ConfigEntry<bool>  LiftVectorLaw;         // one lift vector drives roll and pitch, instead of the bank/pull/suppressor/align channels (A/B lever, #82)
         public static ConfigEntry<float> LiftVectorPushG;       // how many g the lift-vector law may push (its negative-g limit)
         public static ConfigEntry<bool>  PitchTurnFeedForward;  // ask the FBW for the pitch rate of a level turn at the bank flown (A/B lever, L51)
@@ -286,9 +286,9 @@ namespace NuclearOptionMouseAim
             AimDistance      = cf.Bind("Aim", "AimDistance", 800.0f, new ConfigDescription(
                 "How far ahead the aim circle is drawn, in metres. Visual only; set it near your usual gun range.",
                 new AcceptableValueRange<float>(100f, 3000f), Ui(MouseAimCat, 8, adv: true)));
-            UsageCount       = cf.Bind("Privacy", "UsageCount", true, new ConfigDescription(
-                "Counts, without any name or ID, that someone flew with this mod: mod version, flight model and aircraft type. Turn it off and nothing is sent.",
-                null, Ui(MouseAimCat, 9, name: "Anonymous usage count")));
+            UsageStats       = cf.Bind("Privacy", "UsageStats", false, new ConfigDescription(
+                "Tells the mod's author, under a random ID, how the mod is used: minutes per aircraft, changed settings, errors. Turn it off and nothing is sent, and the ID is deleted.",
+                null, Ui(MouseAimCat, 9, name: "Share usage stats")));
 
             PitchYawSensitivity = cf.Bind("Control", "PitchYawSensitivity", 3.0f, new ConfigDescription(
                 "How hard the plane turns toward the aim circle. Raise it for a snappier plane; lower it if the nose starts to wobble. 3 is the tested default.",
@@ -502,8 +502,8 @@ namespace NuclearOptionMouseAim
                 new ConfigDescription(Internal + "Feed the marker's own pitch-axis motion forward into the pitch command. The game's pitch fly-by-wire takes the stick as a commanded pitch rate, so when the marker is moving the law can simply ask for that rate. Today it cannot: the only thing producing a tracking turn's pitch rate is the error itself, so the nose trails a moving target by 0.7-1.5 degrees in a banked turn (R57), and the pitch damping actively resists the rate the turn needs. ON adds the stick that asks the fly-by-wire for the marker's rate (using the aircraft's probed rate-per-stick scale and live speed) and damps only the nose's rate relative to the marker. The same idea on the azimuth axis is already shipped. Zero for a still marker, in Fly Level, on rotorcraft and on aircraft without a fly-by-wire probe. A marker jump (any sample faster than the aircraft's own full-stick pitch rate) is ignored, and the rate is smoothed twice so the stick sees no fast noise. Was ON by default in v1.0.8 only (R76: banked-track lag to ~0; R79: no effect on steps); back OFF in v1.0.9 because on the oblique drift card it enlarges the bank oscillation on the climbing legs (R86). OFF is today's behaviour, bit-for-bit.", null, Dev));
             CoordPullFlownBank  = cf.Bind("Control", "CoordPullFlownBank", false,
                 new ConfigDescription(Internal + "Size the turn's coordinating pull from the bank the aircraft has actually reached, not the bank it is rolling toward (backlog #84). On a slow roll into a turn the full pull for the final bank used to arrive while the wings were still half-way, so the extra lift went upward and the nose climbed about 2 degrees above the target. ON caps the pull at what the current bank can turn level; once the bank is reached nothing changes. OFF is today's behaviour, bit-for-bit.", null, Dev));
-            UsageNoticeShown    = cf.Bind("Privacy", "UsageNoticeShown", false,
-                new ConfigDescription(Internal + "True once the notice about the usage count has been on screen. Nothing is sent in the game start that shows it.", null, Dev));
+            UsageAsked          = cf.Bind("Privacy", "UsageAsked", false,
+                new ConfigDescription(Internal + "True once the question about usage stats has been answered. Until then nothing is sent.", null, Dev));
             LiftVectorPushG     = cf.Bind("Control", "LiftVectorPushG", 2f,
                 new ConfigDescription(Internal + "How hard LiftVectorLaw may push the nose down, in negative g. 0 only unloads, 1 pushes to -1 g. The shipped law already reaches about -1.8 g on a straight-down step at 260 m/s, so 2 is no harsher than today. Lower it if the push feels unpleasant: the law then rolls and pulls more often. Does nothing while LiftVectorLaw is off.",
                 new AcceptableValueRange<float>(0f, 4f), Dev));
@@ -737,6 +737,20 @@ namespace NuclearOptionMouseAim
 
         // Walk every bound entry and restore its default. Setting BoxedValue fires SettingChanged, so
         // each restored knob is logged via the hook in Bind(); we add one summary line + a fresh snapshot.
+        // Player settings that are not at their default, for UsageStats.cs. Switches and numbers only: no key binds, no free text.
+        internal static System.Collections.Generic.Dictionary<string, string> ChangedPlayerSettings()
+        {
+            var d = new System.Collections.Generic.Dictionary<string, string>();
+            foreach (var def in _file.Keys)
+            {
+                var e = _file[def];
+                if (e.SettingType != typeof(bool) && e.SettingType != typeof(float) && e.SettingType != typeof(int)) continue;
+                if (def.Section == "Privacy" || System.Array.IndexOf(e.Description.Tags, Dev) >= 0 || Equals(e.BoxedValue, e.DefaultValue)) continue;
+                d[def.Section + "/" + def.Key] = System.Convert.ToString(e.BoxedValue, System.Globalization.CultureInfo.InvariantCulture);
+            }
+            return d;
+        }
+
         private static void ResetAllToDefaults()
         {
             if (_file == null) return;
@@ -744,7 +758,7 @@ namespace NuclearOptionMouseAim
             foreach (var def in defs)
             {
                 var entry = _file[def];
-                if (entry == null || entry == ResetToDefaults || entry == UsageCount || entry == UsageNoticeShown) continue; // the button itself; a privacy choice is not tuning
+                if (entry == null || entry == ResetToDefaults || entry == UsageStats || entry == UsageAsked) continue; // the button itself; a privacy choice is not tuning
                 if (!Equals(entry.BoxedValue, entry.DefaultValue))
                     entry.BoxedValue = entry.DefaultValue;
             }

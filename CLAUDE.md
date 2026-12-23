@@ -91,7 +91,7 @@ duplicating it here; that file is kept honest by `debugtests/check-architecture.
 | `TestDrone.cs` | `TestDrone`, `Drone`, `TestDronePatch`, `DronePhysicsLodPatch` | the uncrewed harness: spawn · fly · despawn, N lanes at once on a ring, plus the pre-spawn entry gates | [L1.6 `drone`](ARCHITECTURE.md#drone--spawn-lanes-and-the-entry-gates) |
 | `PlayerSpawn.cs` | `PlayerSpawn` | the sandbox: one key puts the **operator** airborne to hand-fly the law with no mission built | [L1.6 `sandbox`](ARCHITECTURE.md#sandbox--hand-flying-the-law) |
 | `BlindTest.cs` | `BlindTest`, `BlindPairs` | the hand-flown blind comparison of `LiftVectorLaw` with the shipped law (harness build only) | [L1.6 `blind`](ARCHITECTURE.md#blind--which-law-does-the-pilot-prefer) |
-| `UsageStats.cs` | `UsageStats` | the anonymous usage count, the only network code in the mod. README's "What the mod counts" is a promise to players: change both together, `test-usage.py` checks it | [Node index](ARCHITECTURE.md#game-types-we-patch-or-read) |
+| `UsageStats.cs` | `UsageStats` | the opt-in usage stats, the only network code in the mod. README's "What the mod counts" is a promise to players: change both together, `test-usage.py` checks it | [Node index](ARCHITECTURE.md#game-types-we-patch-or-read) |
 | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch` | the view follows the marker, in cockpit and orbit | [L1.4 `campatch`](ARCHITECTURE.md#l14--campatch-camera-follow) |
 
 **Before touching aircraft placement**, read the `MoveAssembly`
