@@ -91,7 +91,10 @@ namespace NuclearOptionMouseAim
         internal static void DrawQuestion(Texture2D px)
         {
             if (Token.Length == 0 || Cfg.UsageAsked.Value || GameManager.gameState != GameState.Menu) return;
-            var box = new Rect((Screen.width - 620f) * 0.5f, 24f, 620f, 152f);
+            float k = Mathf.Min(1.5f, Screen.width / 640f); // text and buttons too; never wider than the screen
+            var m = GUI.matrix;
+            GUI.matrix = m * Matrix4x4.Scale(new Vector3(k, k, 1f));
+            var box = new Rect((Screen.width / k - 620f) * 0.5f, 24f, 620f, 152f);
             var c = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.9f); GUI.DrawTexture(box, px);
             GUI.color = Color.white;
@@ -100,9 +103,9 @@ namespace NuclearOptionMouseAim
                 + "Minutes flown per aircraft, which flight model, changed mod settings, mod errors, mod and game version, under a random ID.\n"
                 + "Never your name, Steam ID, servers, missions or key bindings. Only the mod's author sees it.\n"
                 + "Change your mind any time: F1 > Mouse Aim > Share usage stats. Full list in the README.");
-            if (GUI.Button(new Rect(box.x + 14f, box.yMax - 42f, 290f, 30f), "OK, count me")) Cfg.UsageStats.Value = true;
-            if (GUI.Button(new Rect(box.xMax - 304f, box.yMax - 42f, 290f, 30f), "No thanks")) Cfg.UsageAsked.Value = true;
-            GUI.color = c;
+            if (GUI.Button(new Rect(box.xMax - 304f, box.yMax - 42f, 290f, 30f), "OK, count me")) Cfg.UsageStats.Value = true;
+            if (GUI.Button(new Rect(box.x + 14f, box.yMax - 42f, 290f, 30f), "No thanks")) Cfg.UsageAsked.Value = true;
+            GUI.color = c; GUI.matrix = m;
         }
 
         private static string Snapshot()
@@ -119,13 +122,18 @@ namespace NuclearOptionMouseAim
         {
             if (!File.Exists(IdFile)) File.WriteAllText(IdFile, Guid.NewGuid().ToString("N"));
             var p = JsonConvert.DeserializeObject<Dictionary<string, object>>(json);
-            WTMouseAimPlugin.Log.LogInfo($"[usage] sent '{what}': {json}"); // so the player can check what left the computer
+            WTMouseAimPlugin.Log.LogInfo($"[usage] sending '{what}': {json}"); // so the player can check what left the computer
             p["$process_person_profile"] = false; p["$geoip_disable"] = true;
             string body = JsonConvert.SerializeObject(new Dictionary<string, object>
                 { ["api_key"] = Token, ["event"] = what, ["distinct_id"] = File.ReadAllText(IdFile).Trim(), ["properties"] = p });
             var r = new UnityWebRequest(Url, "POST") { uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body)), timeout = 10 };
             r.SetRequestHeader("Content-Type", "application/json");
-            r.SendWebRequest().completed += _ => r.Dispose();
+            r.SendWebRequest().completed += _ =>
+            {
+                if (r.result == UnityWebRequest.Result.Success) WTMouseAimPlugin.Log.LogInfo("[usage] delivered");
+                else WTMouseAimPlugin.Log.LogWarning("[usage] not delivered: " + r.error);
+                r.Dispose();
+            };
         }
 
         // " in ChaseController.Apply" for an error raised by this mod, else null. The error's own text is never kept: it can hold paths.

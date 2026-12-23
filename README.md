@@ -101,7 +101,7 @@ flight model.
 
 ## What the mod counts
 
-**Nothing, unless you say yes.** The main menu asks once, with an "OK, count me" and a "No thanks" button. The numbers tell the
+**Nothing, unless you say yes.** The main menu asks once, with a "No thanks" and an "OK, count me" button. The numbers tell the
 author whether the mod is worth the time, which aircraft matter, and what breaks. If you say yes, this is all of it:
 
 | field | what it is | example |
@@ -120,7 +120,7 @@ author whether the mod is worth the time, which aircraft matter, and what breaks
   deleted, open an issue with the ID from `BepInEx/config/wtmouseaim-usage-id.txt` before you turn it off.
 - **Where it goes:** [PostHog](https://posthog.com/docs/privacy), in its EU region, kept for one year. It is set to discard IP
   addresses. Only the mod's author can read it.
-- **Check it yourself:** every message is written to `BepInEx/LogOutput.log` as `[usage] sent ...`, and all of the code is in
+- **Check it yourself:** every message is written to `BepInEx/LogOutput.log` as `[usage] sending ...`, followed by `delivered` or `not delivered`, and all of the code is in
   [`UsageStats.cs`](UsageStats.cs).
 
 ---
