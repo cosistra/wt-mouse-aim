@@ -35,7 +35,7 @@ def fly(law, P, V, marker, T, lag, start=(0., 0.), settle=180, until=None, hold=
         S._constV = True
         for _ in range(settle): L.step(dirv(*start))
         S._constV = hold
-        if low: S.h, S.z, S.hill = low[1], 0., low[2]; low[0] = S
+        if low: S.h, S.z, S.hill = low[1], 0., low[2]; S.x = 0.; low[0] = S
         for i in range(int(T * 60)):
             a = dirv(*marker(i / 60)); L.step(a); x = math.atan2(-S.r[1], S.u[1]) * R2D
             bank.append(bank[-1] + dang(bank[-1], x) if bank else x); off.append(angle(S.f, a)); pit.append(L.oP)
