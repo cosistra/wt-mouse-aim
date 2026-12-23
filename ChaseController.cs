@@ -2024,7 +2024,8 @@ namespace NuclearOptionMouseAim
             if (!lift) { _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = _lvSink = 0f; _lvSign = 0f; _lvLow = _lvPilot = false; }
             // No coordinating pull: the lift vector owns the turn. The yaw fade stays for an aircraft measured to roll slowly: there a
             // rudder that is not closing the error only builds sideslip, which swings the nose +-6 deg for ever (CargoJet1, R162, L86).
-            float yawAssist = lift ? assist * Mathf.Clamp01((1.15f - _rollAuth) / 0.575f) : assist;
+            // Only near the target (none past 15 deg): in a larger move the rudder helps, and Darkreach missed it (R169, L88).
+            float yawAssist = lift ? assist * Mathf.Clamp01((1.15f - _rollAuth) / 0.575f) * Mathf.Clamp01(1f - 2f * bigTurn) : assist;
             if (lift) assist = 0f;
 
             // Near the ground, a target far to the side or behind: a level turn first, then down. The target is moved to 60 deg to
