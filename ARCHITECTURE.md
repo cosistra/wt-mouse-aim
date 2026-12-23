@@ -685,11 +685,11 @@ and also asserts those three source properties, none of which fails to compile
   `LiftVector` error with 3× `RollDamping` and the gain scaled by `2.5/_rollAuth` (0.4–2); `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Yaw damping is 0.8 inside `FineAngle`, back to `ChaseDamping` by the full-turn angle (`bigTurn`, L83, L84). `yawAssist` = `assist` x clamp01((1.15 - `_rollAuth`)/0.575) still fades the rudder where it is measured weak on an aircraft measured to roll slower than 1.15 rad/s per stick (`CargoJet1` swing, L86), full inside `FineAngle` and gone by 8° off (x clamp01(1 - 9.5 `bigTurn`), L88). `Zone` names the current mode for the debug overlay. `IntegralStallGate` is ignored while the lever is on.
   *Crash protection* (`CrashGuard`, `Cfg.CrashProtection` + `CrashProtectionSeconds`, player settings, default ON and 2 s, L89): levels the wings when
   the aircraft is about to hit something. **It never pulls up**: the nose keeps following the marker, into the ground too, and pulling is the
-  pilot's. `SenseGround` (in `Apply`, the only part that asks the game) finds the ground along the flight path, up to 15 s ahead: `Datum.WaterPlane()`
+  pilot's. `SenseGround` (in `Apply`, the only part that asks the game) finds the ground along the flight path and along the way to the marker, up to 15 s ahead: `Datum.WaterPlane()`
   plus a `Physics.Raycast` on `PhysicsLayers.StaticsMask`, as the game's own `TerrainWarningSystem.CheckTerrain` does, so hills count. Silent with the
   gear down. From speed, `_rollAuth` and 40 % of the rated g (`_rpsRatedNow`) `CrashGuard` works out the steepest dive, measured against the slope
   of that ground, that still leaves room to roll level and pull out 15 m up. `_cgDanger` runs from 0 with the margin to spare to 1 with half of it
-  left; above 0 the law stays upright and its bank range narrows from what holds height (80° at most) to level **with the ground ahead**: `_cgLevel`, the slope across the heading from the same ray's normal (0.3 s low-pass, 45° at most and never more than holds height), so on a slope the pull leads straight away from it. That tilt is added in step with the danger. It rises at once and lets go over 2 s.
+  left; above 0 the law stays upright and its bank range narrows from what holds height (80° at most) to level **with the ground ahead**: `_cgLevel`, the slope across the heading from the same ray's normal (0.3 s low-pass, never more than holds height), so on a slope the pull leads straight away from it. That tilt is added in step with the danger. It rises at once and lets go over 2 s. **What the pilot steers clear of does not count** (R181): anything steeper than 45° is a wall, for which the flat ground at its foot is used instead, and a hill or roof ahead counts beyond that flat ground only as far as the way to the marker ends in the ground too.
   `_cgRoll`: a roll-over is allowed only if the lowest point on the way round to the marker leaves room (`_radarAlt`, straight down) for rolling level from the bank it takes and pulling out, with half the margin left; without it a
   target more than 60° aside is replaced by one 60° aside, no lower than the nose or the horizon: turn first. With danger 0 and room
   below, nothing changes: a low turn banks as at altitude. *Left upside down* (`_lvPilot`): letting go of the stick past
@@ -798,7 +798,7 @@ is the whole reason a constant column earns three bytes a row.
 read out). `nearM` is how a near pass or a mid-air shows in the data now that the ring is packed by judgement;
 `dmgFrac` already catches a hit.
 
-**v1.0.11: 78 columns** (74 → 78), the pitch command's parts (`pipeline/IMPROVEMENTS.md` #3): `pErrTerm`
+**v1.1.0: 79 columns**, `crash` (`_cgDanger`, or -1 when only the roll-over is refused). **v1.0.11: 78 columns** (74 → 78), the pitch command's parts (`pipeline/IMPROVEMENTS.md` #3): `pErrTerm`
 (the error P term after the `pEff` scaling), `coordPull`, `ffP` (`PitchRateFeedForward`'s stick, 0 when
 off) and `yawAssistW` (the yaw-assist weight `assist`, which is NOT the `assist` column: that is the game's
 flight-assist flag). With `qSched`, `iPitch` and `PitchGain`, the damping term of

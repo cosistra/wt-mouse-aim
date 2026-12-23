@@ -5,7 +5,7 @@ The mod now flies your aircraft to the marker in a new way, and it is **on by de
 - **Much quicker onto targets below you.** The old steering could work against itself there; the new one picks one direction to pull and rolls straight to it.
 - **Less rocking**, above all on down-and-sideways turns and in tight dives.
 - **Follows a climbing marker closely** instead of trailing behind it.
-- **Crash protection.** When you are about to fly into the ground or a hill, it rolls your wings level with the ground, tilted if it is a slope, so you can pull straight away from it. Pulling up is still your job. Ordinary low flying is left alone. It is on by default: F1, Flight has a switch, and a margin that sets how early it steps in.
+- **Crash protection.** When you are about to fly into the ground or a hill, it rolls your wings level with the ground, tilted if it is a slope, so you can pull straight away from it. Pulling up is still your job, and if you steer around a building or a hill it lets you. Ordinary low flying is left alone. It is on by default: F1, Flight has a switch, and a margin that sets how early it steps in.
 - **You have the last word.** Roll it upside down yourself and let go, and it stays that way until you aim well above the nose or far to the side.
 - **Tuned with thousands of automated test flights** on ten fixed-wing aircraft, then flown blind against the old steering by a human, who preferred it in 9 of 10 pairs.
 
