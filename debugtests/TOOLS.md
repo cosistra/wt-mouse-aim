@@ -446,6 +446,11 @@ Two things it deliberately does *not* do: it is not envelope-checked (unlike a d
 [`AIRFRAMES.md`](../AIRFRAMES.md) if the speed matters for your airframe), and it writes **no capture** —
 it is a way to get to a state, not an instrument. Hit `RecordKey` afterwards if you want a CSV.
 
+## test-blind.py — the blind comparison's vote count
+
+`python debugtests/test-blind.py` compiles the `BLIND-PAIRS` region of `BlindTest.cs` and checks that a vote is credited to the
+right law, that both sides must be flown first, and that the order is random. Run it after touching that file.
+
 ## test-arm-schedule.py — concurrent A/B arms
 
 **Concurrent A/B arms (v0.94).** `python debugtests/test-arm-schedule.py` — same trick again, on two

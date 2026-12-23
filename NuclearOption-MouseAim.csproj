@@ -31,7 +31,7 @@
     <DefineConstants>$(DefineConstants);HARNESS</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(Harness)' != 'true'">
-    <Compile Remove="TestDrone.cs;ScenarioPlayer.cs;PlayerSpawn.cs" />
+    <Compile Remove="TestDrone.cs;ScenarioPlayer.cs;PlayerSpawn.cs;BlindTest.cs" />
   </ItemGroup>
 
   <!-- Resolve <game> + BepInEx core reference dir, then declare the game/Unity/BepInEx

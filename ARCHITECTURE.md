@@ -145,6 +145,9 @@ flowchart TB
 
     plugin -->|"SandboxKey (v0.95) — read OUTSIDE<br/>the DroneEnabled gate: this is hand-flying,<br/>not the harness"| sandbox
     sandbox -->|"ResetGLoadTrackers + MoveAssembly<br/>(internal since v0.95) — the safe-teleport<br/>pair is SHARED, never copied"| scenario
+    blind["<b>blind</b><br/>BlindTest<br/>hand-flown blind comparison<br/>of LiftVectorLaw"]
+    plugin -->|"BlindKey, votes"| blind
+    blind -->|"SetArm on the local aircraft"| chase
     sandbox -->|"Forget(ac) after a placement:<br/>every filter and finite difference<br/>straddles the teleport"| chase
     sandbox -->|"SpawnAircraft(player, HQ) — the drone call<br/>with both filled in. Pilot state, camera, HUD,<br/>map icon and gear are then the GAME's"| spawner
 
@@ -162,7 +165,7 @@ flowchart TB
     classDef game fill:#7f1d1d,stroke:#f87171,color:#fef2f2
     classDef plat fill:#78350f,stroke:#fbbf24,color:#fffbeb
     classDef art fill:#14532d,stroke:#4ade80,color:#f0fdf4
-    class plugin,cfg,aim_rig,chase,seam,seam_thr,campatch,telem,scenario,drone,drone_seam,sandbox mod
+    class plugin,cfg,aim_rig,chase,seam,seam_thr,campatch,telem,scenario,drone,drone_seam,sandbox,blind mod
     class pps,pps_thr,pilot_fx,spawner,aircraft,filters,camstates,misc,phys game
     class unity,bepin,harmony,win32 plat
     class log,csv,sidecar,pytool,cards,range art
@@ -915,9 +918,9 @@ nothing because `origDist` failing to 0 beside a plausible datum already reads a
 ## L1.6 — `drone`: the uncrewed harness (v0.81 harness, v0.87 phase 2)
 
 > **NOT IN THE PUBLIC DLL (v1.0.6).** Everything in L1.6 — `TestDrone.cs`, `ScenarioPlayer.cs`,
-> `PlayerSpawn.cs`, the run board, the `Drone`/`Sandbox`/`Scenario` config sections, the card checkboxes,
+> `PlayerSpawn.cs`, `BlindTest.cs`, the run board, the `Drone`/`Sandbox`/`Scenario` config sections, the card checkboxes,
 > `TestDronePatch`, `DronePhysicsLodPatch` and `PilotThrottlePatch` — exists only when built with `-p:Harness=true`, which
-> defines `HARNESS` (the csproj removes the three files otherwise; the call sites in `WTMouseAimPlugin`,
+> defines `HARNESS` (the csproj removes the four files otherwise; the call sites in `WTMouseAimPlugin`,
 > `ChaseController`, `AimRig`, `Cfg` and `Recording` sit under `#if HARNESS`). The default
 > `dotnet build -c Release` is what `release.ps1` ships, and it refuses a DLL containing any of the three
 > type names. Why: the harness spawns and teleports aircraft (NOMNOM policy §4), and players must not be
@@ -2102,6 +2105,14 @@ returning nothing — and `Trigger` catches everything else, because it runs str
 in `Update` and must never throw into the game loop. It writes **no artifact**: this is a way to
 reach a state, not an instrument
 
+### `blind` — which law does the pilot prefer
+
+`BlindTest.Tick` (from `plugin.Update`, harness build only). `BlindKey` (Home) starts a pair, then swaps its two sides in
+flight; PageUp / PageDown / End vote first / second / same, accepted once both sides were flown. Which side is the new law is
+drawn per pair. It calls `ChaseController.SetArm(id, "LiftVectorLaw", …)` for the LOCAL aircraft, again after a respawn, and
+never writes the config. The label goes where `ScenarioPlayer.Notice` goes and names the law only after 10 pairs; every vote is
+appended to `<game>\BepInEx\config\wtmouseaim-blind.csv` (time, version, pair, new law was side, vote, winner).
+
 ## L1.7 — `cfg`: configuration & live tuning
 
 ```mermaid
@@ -2247,6 +2258,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `drone_seam` | `TestDrone.cs` | `TestDronePatch` | writes a DRONE's `ControlInputs`; a no-op for every other aircraft — full detail: [L1.6](#drone_seam--the-per-pilot-write-seam) |
 | `drone_lod` | `TestDrone.cs` | `DronePhysicsLodPatch` | keeps a DRONE on complex physics at any distance: refuses the >22 km merge (R54), and `KeepComplex` undoes the spawn merge the game only reverses within 15 km (R55); every other aircraft untouched |
 | `sandbox` | `PlayerSpawn.cs` | `PlayerSpawn` | puts the OPERATOR airborne on one key, to hand-fly the law with no mission built — full detail: [L1.6](#sandbox--hand-flying-the-law) |
+| `blind` | `BlindTest.cs` | `BlindTest`, `BlindPairs` | hand-flown blind comparison of `LiftVectorLaw` with the shipped law, through the A/B arm seam — full detail: [L1.6](#blind--which-law-does-the-pilot-prefer) |
 
 ### Game types we patch or read
 

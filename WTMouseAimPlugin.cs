@@ -192,6 +192,7 @@ namespace NuclearOptionMouseAim
             // above — this is for hand-flying the law, not part of the harness, and needing to arm
             // the drone subsystem to use it would be a lie about what it does.
             if (Input.GetKeyDown(Cfg.SandboxKey.Value)) PlayerSpawn.Trigger();
+            BlindTest.Tick();
             TestDrone.AutorunTick();
 #endif
         }
@@ -253,6 +254,7 @@ namespace NuclearOptionMouseAim
             // since the common case is that one DIDN'T start): pressing the run key must never look
             // like pressing a dead key. Amber, just under the card indicator.
             string notice = ScenarioPlayer.Notice;
+            if (string.IsNullOrEmpty(notice)) notice = BlindTest.Label;
             if (!string.IsNullOrEmpty(notice))
             {
                 var nc = GUI.color;
