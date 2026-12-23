@@ -135,6 +135,9 @@ namespace NuclearOptionMouseAim
             // reason of the two. See ResolveStartSpeed for the resolution order.
             public float  startSpeedCorner;
 
+            // Height (m MSL) below which the card aborts; 0 = FloorAltM. For cards that test the ground itself (crash-*).
+            public float  floorAlt;
+
             public Seg[]  segments;
 
             // --- SELF-DESCRIPTION (v0.90). A card is the whole test, not just the stimulus.
@@ -2300,7 +2303,8 @@ namespace NuclearOptionMouseAim
             // `_frameSet` gates it: the floor guards a RUNNING card, and the placement below is what
             // lifts the aircraft to the card's entry altitude. Checking it first would refuse every run
             // started from the runway — which is exactly where you press the key.
-            if (_frameSet && ac.GlobalPosition().y < FloorAltM)
+            float floor = _card.floorAlt > 0f ? _card.floorAlt : FloorAltM;
+            if (_frameSet && ac.GlobalPosition().y < floor)
             {
                 SetDemand(HeadingFrame(ac) * (Quaternion.Euler(-RecoverElDeg, 0f, 0f) * Vector3.forward));
                 // NOT FATAL (v0.99.1) — this is THE recoverable abort, and the only one. A card that
@@ -2310,7 +2314,7 @@ namespace NuclearOptionMouseAim
                 // in the STOL batch died here on replicate 1 and lost their other three. The level
                 // demand written above is what keeps it out of the water for the tick or two until
                 // that placement runs.
-                Abort($"altitude floor ({FloorAltM:0} m MSL)", fatal: false);
+                Abort($"altitude floor ({floor:0} m MSL)", fatal: false);
                 return;
             }
 

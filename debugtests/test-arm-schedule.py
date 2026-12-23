@@ -86,7 +86,7 @@ LEVERS = [
     "BelowSuppressClosureGate",  # #82 — release the below-nose suppressor when its pushover stalls
     "PitchTrueIntegral",         # YawTrueIntegral v4 on the pitch axis
     "LiftVectorLaw",             # #82 — one lift vector for roll and pitch
-    "LiftVectorGround",          # #82 — no roll-over near the ground
+    "CrashProtection",           # #82 — levels and pulls up before the ground
     "PitchTurnFeedForward",      # B50 — level-turn pitch rate at the bank flown, fed forward
     "CoordPullLiftSide",         # #82/#84 — no coordinating pull while the target is below the wing plane
 ]

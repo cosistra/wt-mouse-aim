@@ -97,7 +97,8 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  CoordPullFlownBank;    // size the coordinating pull off the bank flown, not the target (A/B lever, backlog #84)
         public static ConfigEntry<bool>  UsageStats, UsageAsked; // UsageStats.cs; the reset button leaves both alone
         public static ConfigEntry<bool>  LiftVectorLaw;         // one lift vector drives roll and pitch, instead of the bank/pull/suppressor/align channels (A/B lever, #82)
-        public static ConfigEntry<bool>  LiftVectorGround;      // near the ground the lift-vector law never rolls past level (A/B lever, #82)
+        public static ConfigEntry<bool>  CrashProtection;       // the new flight model levels and pulls up before it hits the ground (A/B lever)
+        public static ConfigEntry<float> CrashProtectionSeconds; // how early, in seconds to spare
         public static ConfigEntry<float> LiftVectorPushG;       // how many g the lift-vector law may push (its negative-g limit)
         public static ConfigEntry<bool>  PitchTurnFeedForward;  // ask the FBW for the pitch rate of a level turn at the bank flown (A/B lever, L51)
         public static ConfigEntry<bool>  CoordPullLiftSide;     // no coordinating pull while the target is below the wing plane (A/B lever, backlog #82/#84, L51/L52)
@@ -324,6 +325,12 @@ namespace NuclearOptionMouseAim
             LiftVectorLaw    = cf.Bind("Control", "LiftVectorLaw", true, new ConfigDescription(
                 "The steering introduced in 1.1.0: faster onto the marker, above all below the nose, with less rocking. Turn it off for the older steering. Helicopters always use the older one.",
                 null, Ui(FlightCat, 11, name: "New flight model")));
+            CrashProtection  = cf.Bind("Control", "CrashProtection", true, new ConfigDescription(
+                "When you are about to fly into the ground, the plane levels its wings and pulls up, harder the closer it gets. Off with the gear down, and your own stick always wins. Part of the new flight model.",
+                null, Ui(FlightCat, 12, name: "Crash protection")));
+            CrashProtectionSeconds = cf.Bind("Control", "CrashProtectionSeconds", 2f, new ConfigDescription(
+                "How early crash protection steps in: the seconds to spare before it would be too late to pull up. Lower lets you dive closer to the ground, higher is safer.",
+                new AcceptableValueRange<float>(0.5f, 6f), Ui(FlightCat, 13, name: "Crash protection margin")));
 
             CameraFollow          = cf.Bind("Camera", "CameraFollow", true, new ConfigDescription(
                 "The view turns toward where you are steering.",
@@ -505,8 +512,6 @@ namespace NuclearOptionMouseAim
                 new ConfigDescription(Internal + "Size the turn's coordinating pull from the bank the aircraft has actually reached, not the bank it is rolling toward (backlog #84). On a slow roll into a turn the full pull for the final bank used to arrive while the wings were still half-way, so the extra lift went upward and the nose climbed about 2 degrees above the target. ON caps the pull at what the current bank can turn level; once the bank is reached nothing changes. OFF is today's behaviour, bit-for-bit.", null, Dev));
             UsageAsked          = cf.Bind("Privacy", "UsageAsked", false,
                 new ConfigDescription(Internal + "True once the question about usage stats has been answered. Until then nothing is sent.", null, Dev));
-            LiftVectorGround    = cf.Bind("Control", "LiftVectorGround", true,
-                new ConfigDescription(Internal + "LiftVectorLaw keeps the aircraft upright near the ground: it banks and turns, or pushes with the wings level, but never rolls over to pull down. The height is worked out for each aircraft from its speed, g-limit and measured roll rate, about 900 m for a fighter at 190 m/s and 1800 m for the big cargo jet. Upside down by your own hand is left alone. Does nothing while LiftVectorLaw is off.", null, Dev));
             LiftVectorPushG     = cf.Bind("Control", "LiftVectorPushG", 2f,
                 new ConfigDescription(Internal + "How hard LiftVectorLaw may push the nose down, in negative g. 0 only unloads, 1 pushes to -1 g. The shipped law already reaches about -1.8 g on a straight-down step at 260 m/s, so 2 is no harsher than today. Lower it if the push feels unpleasant: the law then rolls and pulls more often. Does nothing while LiftVectorLaw is off.",
                 new AcceptableValueRange<float>(0f, 4f), Dev));
@@ -683,7 +688,7 @@ namespace NuclearOptionMouseAim
             bool pullFlown = arm != null ? arm.Arm(CoordPullFlownBank)    : CoordPullFlownBank.Value;
             bool pullLift  = arm != null ? arm.Arm(CoordPullLiftSide)     : CoordPullLiftSide.Value;
             bool liftVec   = arm != null ? arm.Arm(LiftVectorLaw)         : LiftVectorLaw.Value;
-            bool liftGnd   = arm != null ? arm.Arm(LiftVectorGround)      : LiftVectorGround.Value;
+            bool crash     = arm != null ? arm.Arm(CrashProtection)       : CrashProtection.Value;
             bool turnFF    = arm != null ? arm.Arm(PitchTurnFeedForward)  : PitchTurnFeedForward.Value;
             // v1.0.1 — scoped culture swap, same reasoning as ManeuverRecorder.Sample: this builds the
             // '# config' header EVERY offline tool parses (scorecard.py's cfg_params() regex reads the
@@ -711,7 +716,7 @@ namespace NuclearOptionMouseAim
                 $"belowSup={(belowSup ? 1 : 0)} " +
                 // The two hypothesis levers. Printed through Arm() for the same reason the four above are:
                 // a swept aircraft must not put the operator's F1 setting on the same line as its own arm=.
-                $"aoaFloorR={(aoaFloorR ? 1 : 0)} leadCont={(leadCont ? 1 : 0)} pEffRelax={(pEffRelax ? 1 : 0)} yawInt={(yawInt ? 1 : 0)} pitchInt={(pitchInt ? 1 : 0)} bsGate={(bsGate ? 1 : 0)} pitchFF={(pitchFF ? 1 : 0)} pullFlown={(pullFlown ? 1 : 0)} pullLift={(pullLift ? 1 : 0)} pitchTurnFF={(turnFF ? 1 : 0)} liftVec={(liftVec ? 1 : 0)} liftGround={(liftGnd ? 1 : 0)} liftPushG={LiftVectorPushG.Value:0.0} " +
+                $"aoaFloorR={(aoaFloorR ? 1 : 0)} leadCont={(leadCont ? 1 : 0)} pEffRelax={(pEffRelax ? 1 : 0)} yawInt={(yawInt ? 1 : 0)} pitchInt={(pitchInt ? 1 : 0)} bsGate={(bsGate ? 1 : 0)} pitchFF={(pitchFF ? 1 : 0)} pullFlown={(pullFlown ? 1 : 0)} pullLift={(pullLift ? 1 : 0)} pitchTurnFF={(turnFF ? 1 : 0)} liftVec={(liftVec ? 1 : 0)} crash={(crash ? 1 : 0)} crashSec={CrashProtectionSeconds.Value:0.##} liftPushG={LiftVectorPushG.Value:0.0} " +
                 // v0.84 A/B ARM, empty unless a suite is interleaving one. Here rather than on its own
                 // header line because '# config' is the line every offline tool already parses — the
                 // bare `arm=` number falls straight out of scorecard.py's existing cfg_params() regex

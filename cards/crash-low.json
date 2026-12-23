@@ -1,0 +1,82 @@
+{
+  "name": "crash-low",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "Ordinary low flying, 250 m up over the sea: small moves down and to the side, a 60 and a 90 degree turn. Crash protection off (arm A) v on (arm B); arm B must fly it the same (LAW-LEDGER L89, the maintainer after R176: slightly down and left hardly banked).",
+  "startSpeed": 200,
+  "startSpeedCorner": 1.2,
+  "startAlt": 250,
+  "floorAlt": 30,
+  "repeat": 5,
+  "armToggle": "Control/CrashProtection",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    },
+    {
+      "key": "Control/CrashProtectionSeconds",
+      "value": "2"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 2,
+      "az": 0.0,
+      "el": 1.0
+    },
+    {
+      "tag": "obDL20cl1",
+      "dur": 4,
+      "az": -20.0,
+      "el": -3.0
+    },
+    {
+      "tag": "obUR31cl2",
+      "dur": 5,
+      "az": 10.0,
+      "el": 4.0
+    },
+    {
+      "tag": "obDL10cl3",
+      "dur": 4,
+      "az": 2.0,
+      "el": -2.0
+    },
+    {
+      "tag": "obUR60cl4",
+      "dur": 8,
+      "az": 60.0,
+      "el": 1.0
+    },
+    {
+      "tag": "obUL90cl5",
+      "dur": 10,
+      "az": -30.0,
+      "el": 2.0
+    }
+  ]
+}

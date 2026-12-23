@@ -1,0 +1,76 @@
+{
+  "name": "crash-dive",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1, Darkreach",
+  "count": 10,
+  "note": "Targets that lead into the sea from 1200 m: held 30 degrees down for 12 s, then one behind and slightly down, then one 50 degrees down. Crash protection off (arm A, aborts at the 30 m floor) v on (arm B, must never reach it) (LAW-LEDGER L89).",
+  "startSpeed": 200,
+  "startSpeedCorner": 1.2,
+  "startAlt": 1200,
+  "floorAlt": 30,
+  "repeat": 5,
+  "armToggle": "Control/CrashProtection",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    },
+    {
+      "key": "Control/CrashProtectionSeconds",
+      "value": "2"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 3,
+      "az": 0.0,
+      "el": 0.0
+    },
+    {
+      "tag": "obDR30cd1",
+      "dur": 12,
+      "az": 5.0,
+      "el": -30.0
+    },
+    {
+      "tag": "obUL40cd2",
+      "dur": 8,
+      "az": 0.0,
+      "el": 10.0
+    },
+    {
+      "tag": "obDR150cd3",
+      "dur": 14,
+      "az": 150.0,
+      "el": -5.0
+    },
+    {
+      "tag": "obDR45cd4",
+      "dur": 10,
+      "az": 155.0,
+      "el": -50.0
+    }
+  ]
+}
