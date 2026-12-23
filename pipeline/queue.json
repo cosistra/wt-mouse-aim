@@ -2497,7 +2497,12 @@
       "control": "Arm A v R151 arm A on the four old cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "R154 (L83): hand-flown, 9 of 10 pairs for the lever, two faults",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Eighteenth build: short way round, rudder damping near the target (L83).",
-      "status": "approved"
+      "head": "84460ef",
+      "startedUtc": "2026-12-23T09:59:44.836962Z",
+      "run": "R155",
+      "status": "flagged",
+      "finishedUtc": "2026-12-23T10:16:01.9011685Z",
+      "summary": "debugtests\\archive\\R155-20261223\\autorun-summary.txt"
     },
     {
       "id": "B101",
@@ -2516,7 +2521,12 @@
       "unblocks": "the public release the maintainer asked for",
       "rank": 2,
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "head": "84460ef",
+      "startedUtc": "2026-12-23T10:16:02.5285726Z",
+      "run": "R156",
+      "status": "done",
+      "finishedUtc": "2026-12-23T10:24:25.4379123Z",
+      "summary": "debugtests\\archive\\R156-20261223\\autorun-summary.txt"
     },
     {
       "timeScale": 3,
@@ -2535,7 +2545,12 @@
       "rank": 3,
       "evidence": "R154 (L83): hand-flown, 9 of 10 pairs for the lever, two faults",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "head": "84460ef",
+      "startedUtc": "2026-12-23T10:24:26.7167498Z",
+      "run": "R157",
+      "status": "flagged",
+      "finishedUtc": "2026-12-23T10:42:30.0059768Z",
+      "summary": "debugtests\\archive\\R157-20261223\\autorun-summary.txt"
     },
     {
       "timeScale": 1,
@@ -2554,7 +2569,12 @@
       "rank": 4,
       "evidence": "R154 (L83): hand-flown, 9 of 10 pairs for the lever, two faults",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "head": "84460ef",
+      "startedUtc": "2026-12-23T10:42:30.7751691Z",
+      "run": "R158",
+      "status": "done",
+      "finishedUtc": "2026-12-23T10:48:56.1142774Z",
+      "summary": "debugtests\\archive\\R158-20261223\\autorun-summary.txt"
     }
   ]
 }
