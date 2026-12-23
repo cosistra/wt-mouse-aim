@@ -121,6 +121,10 @@
         <Private>false</Private>
       </Reference>
       <!-- Rewired: reading the game's "Pan View"/"Tilt View"/"Pitch"/"Roll"/"Yaw" axes (step 2+) -->
+      <Reference Include="UnityEngine.UnityWebRequestModule">
+        <HintPath>$(GameManaged)\UnityEngine.UnityWebRequestModule.dll</HintPath>
+        <Private>false</Private>
+      </Reference>
       <Reference Include="Rewired_Core">
         <HintPath>$(GameManaged)\Rewired_Core.dll</HintPath>
         <Private>false</Private>

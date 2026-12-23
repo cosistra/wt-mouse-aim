@@ -99,6 +99,26 @@ flight model.
 
 ---
 
+## What the mod counts
+
+The mod counts how many people fly with it, so its author knows whether it is worth the time and which aircraft matter.
+Everything it sends is here, and all of the code for it is in [`UsageStats.cs`](UsageStats.cs).
+
+| counted, at most once per game start | example |
+|---|---|
+| the mod version and which flight model is on | `used/1.1.0/new` |
+| each aircraft type you fly with the mod | `plane/Fighter1` |
+
+- **Never sent:** your name, Steam ID, any other ID, missions, servers, chat, settings, files or how you fly.
+- **Turn it off:** F1 → Mouse Aim → `Anonymous usage count`. The reset button does not turn it back on.
+- **You are told first.** The first time you fly, a notice says so on screen, and nothing is sent until the next game start.
+- **Where it goes:** [GoatCounter](https://www.goatcounter.com/help/privacy), servers in Germany and Finland. Like any
+  website it sees your IP address when the count arrives. It keeps it in memory for up to 8 hours to avoid counting you
+  twice, and never stores it. The two counts cannot be linked to each other or to you.
+- **Check it yourself:** every count is written to `BepInEx/LogOutput.log` as `[usage] counted ...`.
+
+---
+
 ## Known limitations
 
 Measured, not guessed — from the automated flight corpus (see `debugtests/`).

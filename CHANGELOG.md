@@ -12,6 +12,9 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
   Helicopters and Fly Level are unchanged. Everything since 1.0.6 ships with it; the sections below have the details.
 - `IntegralStallGate` is ignored while the new flight model flies: settings files from 1.0.6 still have it on, and the two
   were never flown together.
+- **Anonymous usage count, with a switch** (`Privacy/UsageCount`, F1 > Mouse Aim). At most once per game start: mod version
+  with the flight model in use, and each aircraft type flown. No ID, no name. A notice comes first, and the game start
+  that shows it sends nothing. README, "What the mod counts", lists everything.
 
 ## 1.0.14 (unreleased) — lever: one lift vector instead of competing channels (default OFF)
 

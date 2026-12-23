@@ -129,6 +129,7 @@ namespace NuclearOptionMouseAim
 
         private void Update()
         {
+            UsageStats.Tick();
             // Master enable/disable hotkey (v0.33). Ungated by Enabled so it can always toggle back ON.
             // Setting .Value persists to the config file and logs via the SettingChanged hook.
             if (Input.GetKeyDown(Cfg.ToggleKey.Value))
@@ -234,6 +235,16 @@ namespace NuclearOptionMouseAim
                                        : (_toastOn ? "WT MouseAim  ON"      : "WT MouseAim  OFF");
                 GUI.Label(new Rect((Screen.width - tw) * 0.5f, Screen.height * 0.12f, tw, 24f), msg);
                 GUI.color = tc;
+            }
+
+            // The one-time notice about the usage count, on its own dark box so it can be read against any sky.
+            if (UsageStats.Notice is string usage)
+            {
+                var box = new Rect((Screen.width - 660f) * 0.5f, Screen.height * 0.18f, 660f, 66f);
+                var uc = GUI.color;
+                GUI.color = new Color(0f, 0f, 0f, 0.75f); GUI.DrawTexture(box, _px);
+                GUI.color = Color.white; GUI.Label(new Rect(box.x + 10f, box.y + 6f, box.width - 20f, box.height - 8f), usage);
+                GUI.color = uc;
             }
 
             // Persistent recording indicator — drawn BEFORE every gate (even on the clean HUD / mod-off)
