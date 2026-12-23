@@ -6,7 +6,7 @@ namespace NuclearOptionMouseAim
 {
     // BLIND COMPARISON of LiftVectorLaw against the shipped law, hand-flown (harness build only). The default may only flip on
     // the maintainer's blind preference, and a pilot who knows which law is on is not blind. BlindKey starts a pair and then
-    // swaps between its two sides in flight; PageUp / PageDown / End vote first / second / same. Which side is the new law is
+    // swaps between its two sides in flight; PageUp / PageDown vote the side being flown better / worse than the other, End the same. Which side is the new law is
     // drawn per pair and shown only after the last one. The law is set per aircraft through the A/B arm, never in the config,
     // so quitting halfway leaves the player's settings alone. Do not record while comparing: the capture header names the law.
     internal static class BlindTest
@@ -18,7 +18,7 @@ namespace NuclearOptionMouseAim
 
         internal static string Label => _p != null
             ? $"BLIND {_p.Pair + 1}/{BlindPairs.Total}: flying {(_p.Second ? 2 : 1)}   [{Cfg.BlindKey.Value}] swap"
-              + (_p.CanVote ? "   PgUp: 1 better   PgDn: 2 better   End: same" : "")
+              + (_p.CanVote ? "   PgUp: this one is better   PgDn: this one is worse   End: same" : "")
             : _done;
 
         internal static void Tick()
@@ -29,8 +29,8 @@ namespace NuclearOptionMouseAim
                 else _p.Swap();
             }
             if (_p == null) return;
-            int vote = Input.GetKeyDown(KeyCode.PageUp) ? 1 : Input.GetKeyDown(KeyCode.PageDown) ? 2 : Input.GetKeyDown(KeyCode.End) ? 0 : -1;
-            if (vote >= 0 && _p.CanVote)
+            int vote = Input.GetKeyDown(KeyCode.PageUp) ? 1 : Input.GetKeyDown(KeyCode.PageDown) ? -1 : 0;
+            if ((vote != 0 || Input.GetKeyDown(KeyCode.End)) && _p.CanVote)
             {
                 string line = _p.Vote(vote);
                 try { File.AppendAllText(Path.Combine(BepInEx.Paths.ConfigPath, "wtmouseaim-blind.csv"), $"{DateTime.Now:s},{WTMouseAimPlugin.PluginVersion},{line}\n"); }
@@ -63,12 +63,12 @@ namespace NuclearOptionMouseAim
         internal bool NewLaw => Second != _newFirst;
         internal BlindPairs(System.Random rng) { _rng = rng; _newFirst = rng.Next(2) == 0; }
         internal void Swap() { Second = !Second; _seen2 = true; }
-        // 1 = first was better, 2 = second, 0 = same. Returns "pair,new law was,vote,winner".
+        // About the side being flown: 1 = better than the other, -1 = worse, 0 = same. Returns "pair,new law was,flying,vote,winner".
         internal string Vote(int v)
         {
-            string win = v == 0 ? "same" : (v == 1) == _newFirst ? "new" : "old";
+            string win = v == 0 ? "same" : (v > 0) == NewLaw ? "new" : "old";
             if (win == "new") _new++; else if (win == "old") _old++; else _same++;
-            string line = $"{Pair + 1},{(_newFirst ? 1 : 2)},{v},{win}";
+            string line = $"{Pair + 1},{(_newFirst ? 1 : 2)},{(Second ? 2 : 1)},{v},{win}";
             Pair++; Second = _seen2 = false; _newFirst = _rng.Next(2) == 0;
             return line;
         }
