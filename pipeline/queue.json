@@ -2397,7 +2397,13 @@
       "unblocks": "the Control/LiftVectorLaw default decision",
       "rank": 1,
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "head": "af34b79",
+      "startedUtc": "2026-12-23T00:30:43.7850921Z",
+      "summary": "debugtests\\archive\\R150-20261223\\autorun-summary.txt",
+      "finishedUtc": "2026-12-23T00:39:50.6527035Z",
+      "status": "done",
+      "run": "R150",
+      "verdict": "ITERATE. Control 36/40. (1) PASS 0.12x, 10 of 10. (2) MISS: fleet 1.02x, FastBomber1 2.4 to 2.9 deg. (3) MISS: 4 cells, COIN and trainer obDL2lvt. (4) PASS. (2) and (3) are only on the leg flown straight after a climb the lever now follows, so it starts higher and slower; the first down leg is unchanged. No law change follows from it. LAW-LEDGER L81."
     },
     {
       "timeScale": 3,
@@ -2416,7 +2422,13 @@
       "control": "Arm A v R144 arm A, all four cards, sim/flown.py: fleet mean error within 0.9-1.1x and reversals within 0.8-1.2x per card, or that card is VOID. coordPull = 0 on arm B rows.",
       "evidence": "R148 (L80): Darkreach rocks on hand-steep from the sink push",
       "backlog": "LAW-CHARACTERIZATION s7 #82. Seventeenth build: only a climbing marker is followed.",
-      "status": "approved"
+      "head": "af34b79",
+      "startedUtc": "2026-12-23T00:39:51.8215983Z",
+      "summary": "debugtests\\archive\\R151-20261223\\autorun-summary.txt",
+      "finishedUtc": "2026-12-23T00:53:48.4992143Z",
+      "status": "done",
+      "run": "R151",
+      "verdict": "ITERATE. Control valid. Every clause passes, Darkreach rocks 0 s in 3 of 3, except hand-steep reversals 1.101x against 1.10x (R144 1.12x, R148 1.02x). LAW-LEDGER L81."
     },
     {
       "timeScale": 3,
@@ -2435,7 +2447,13 @@
       "rank": 3,
       "evidence": "seventeenth build",
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "head": "af34b79",
+      "startedUtc": "2026-12-23T00:53:49.8447278Z",
+      "summary": "debugtests\\archive\\R152-20261223\\autorun-summary.txt",
+      "finishedUtc": "2026-12-23T01:12:49.8929017Z",
+      "status": "done",
+      "run": "R152",
+      "verdict": "PASS, every clause. Control 39/40, 10/10, 38/40. LAW-LEDGER L81."
     }
   ]
 }
