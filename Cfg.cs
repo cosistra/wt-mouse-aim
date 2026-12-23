@@ -326,7 +326,7 @@ namespace NuclearOptionMouseAim
                 "The steering introduced in 1.1.0: faster onto the marker, above all below the nose, with less rocking. Turn it off for the older steering. Helicopters always use the older one.",
                 null, Ui(FlightCat, 11, name: "New flight model")));
             CrashProtection  = cf.Bind("Control", "CrashProtection", true, new ConfigDescription(
-                "When you are about to fly into the ground, the plane rolls its wings level, so you can pull up at once. It never pulls up for you, is off with the gear down, and is part of the new flight model.",
+                "When you are about to fly into the ground, the plane rolls its wings level with the ground, so you can pull straight away from it. It never pulls up for you, is off with the gear down, and is part of the new flight model.",
                 null, Ui(FlightCat, 12, name: "Crash protection")));
             CrashProtectionSeconds = cf.Bind("Control", "CrashProtectionSeconds", 2f, new ConfigDescription(
                 "How early crash protection steps in: the seconds to spare before it is too late to pull up. Lower lets you bank closer to the ground, higher is safer.",

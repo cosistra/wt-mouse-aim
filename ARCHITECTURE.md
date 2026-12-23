@@ -689,7 +689,7 @@ and also asserts those three source properties, none of which fails to compile
   plus a `Physics.Raycast` on `PhysicsLayers.StaticsMask`, as the game's own `TerrainWarningSystem.CheckTerrain` does, so hills count. Silent with the
   gear down. From speed, `_rollAuth` and 40 % of the rated g (`_rpsRatedNow`) `CrashGuard` works out the steepest dive, measured against the slope
   of that ground, that still leaves room to roll level and pull out 15 m up. `_cgDanger` runs from 0 with the margin to spare to 1 with half of it
-  left; above 0 the law stays upright and its bank cap falls from what holds height (80° at most) to level. It rises at once and lets go over 2 s.
+  left; above 0 the law stays upright and its bank range narrows from what holds height (80° at most) to level **with the ground ahead**: `_cgLevel`, the slope across the heading from the same ray's normal (0.3 s low-pass, 45° at most and never more than holds height), so on a slope the pull leads straight away from it. That tilt is added in step with the danger. It rises at once and lets go over 2 s.
   `_cgRoll`: a roll-over is allowed only if the lowest point on the way round to the marker leaves room (`_radarAlt`, straight down) for rolling level from the bank it takes and pulling out, with half the margin left; without it a
   target more than 60° aside is replaced by one 60° aside, no lower than the nose or the horizon: turn first. With danger 0 and room
   below, nothing changes: a low turn banks as at altitude. *Left upside down* (`_lvPilot`): letting go of the stick past
