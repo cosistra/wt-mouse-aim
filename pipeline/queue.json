@@ -2472,7 +2472,13 @@
       "unblocks": "the Control/LiftVectorLaw default decision",
       "rank": 1,
       "approvedBy": "Maintainer, chat 2026-12-22 ('please keep going and improving ... without my assistance')",
-      "status": "approved"
+      "startedUtc": "2026-12-23T01:21:01.3939122Z",
+      "head": "1752668",
+      "status": "done",
+      "run": "R153",
+      "finishedUtc": "2026-12-23T01:57:07.5236099Z",
+      "summary": "debugtests\\archive\\R153-20261223\\autorun-summary.txt",
+      "verdict": "NO SHIP. track, corner, drift FAIL(wobble) with responsiveness met; step, ob28, lo28 HARM. Control 193/194 key-legs v R146. Harm cells 6: Darkreach obDR28olvt (2), COIN and trainer obDL2lvt (4, the leg-order effect of L81). Overshoot cells on the drift up legs 10 to 5. LAW-LEDGER L82. Default stays OFF."
     }
   ]
 }
