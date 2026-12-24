@@ -3,6 +3,15 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.2.3 (2026-12-25)
+
+- **Fix: mouse aim on systems without `user32.dll`** (found through the usage stats, one player on 1.1.1). The mod reads the pointer through that Windows library; when it cannot be
+  loaded, every frame failed and the mouse did nothing. It now falls back to the game engine's own mouse axis, with the cursor locked, and counts it once per session.
+- **An error in the mouse code also gives you the stock controls back.** The safety net of 1.2.0 only covered the flight controls.
+- **The usage stats send less.** `gameVersion` is the number only: mod loaders add codes and mod names to the text, and most codes came from a single player. Settings are rounded to two digits.
+  They now count what only went to the log: an aircraft the mod cannot read, and the name of a patch that failed. One failed patch no longer stops the ones after it.
+- **`PRIVACY.md`**: why the mod asks for stats and what is promised about them. `USAGE-TALLY.md`: the public totals.
+
 ## 1.2.2 (2026-12-24)
 
 - **In free-look, the target reticle stays where it was on your screen** and moves with your view. In 1.2.1 it jumped to the screen centre, which in third person is on your own plane.

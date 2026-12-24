@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.2.2 -->
+<!-- ARCH-VERSION: 1.2.3 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -284,6 +284,9 @@ let Unity warp the cursor too and zero our own delta. **Focused only (v1.0.7):**
 `flyHidden` (and with it both capture regimes) requires `Application.isFocused` — an alt-tabbed game
 that keeps updating must not pin the desktop pointer. The game's `CursorManager` uses the same rule.
 `CursorRefreshPatch` keeps the game from re-locking the cursor under us while RMB is held.
+
+**Without `user32.dll` (v1.2.3).** `ReadMouse` catches the first `DllNotFoundException`, counts it once in the usage stats and from then on reads Unity's `Mouse X`/`Mouse Y`
+with the cursor Locked instead of recentred.
 
 **Measured from where the pointer landed (v1.2.0, issue #5).** The delta is taken from `GetCursorPos` read right after the last
 `SetCursorPos`, never from the point asked for. With display scaling the two can differ by a pixel, and that pixel used to read as
@@ -2293,7 +2296,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `cfg` | `Cfg.cs` | `Cfg`, `ConfigurationManagerAttributes` | every config bind + F1 metadata |
 | `aim_rig` | `AimRig.cs` | `AimRig`, `Guards` | world-locked marker, Win32 raw mouse, cursor regimes; `Guards` = "should the mod be passive" |
 | `chase` | `ChaseController.cs` | `ChaseController` | the instructor: marker → stick. **One instance per aircraft** (`For(ac)`/`Forget`); holds the control law, the probes, and the A/B arm seam — full detail: [L1.3](#chase--instance-model-seams-and-the-ab-arm) |
-| `seam` | `ChaseController.cs` | `PilotPlayerStatePatch` | Harmony prefix/postfix on `PilotPlayerState.PlayerAxisControls`. **Fails open (v1.2.0):** 10 ticks in a row that throw set `Broken`, `Cfg.On` goes false for the session and the stock controls run; the master key retries. Before, a law that threw every tick left the pilot no controls at all (0.68 on game 0.35, issue #8). Everything that asks "is the mod on" asks `Cfg.On`, not `Enabled` |
+| `seam` | `ChaseController.cs` | `PilotPlayerStatePatch` | Harmony prefix/postfix on `PilotPlayerState.PlayerAxisControls`. **Fails open (v1.2.0):** 10 ticks in a row that throw set `Broken`, `Cfg.On` goes false for the session and the stock controls run; the master key retries. `AimTick` (v1.2.3) runs `AimRig.Update` from the plugin's `Update` under the same rule, with its own count. Before, a law that threw every tick left the pilot no controls at all (0.68 on game 0.35, issue #8). Everything that asks "is the mod on" asks `Cfg.On`, not `Enabled` |
 | `seam_thr` | `ChaseController.cs` | `PilotThrottlePatch` | Harmony prefix on `PilotPlayerState.PlayerThrottleAxis1Controls` (**Update**, not FixedUpdate). Skips native while a card plays, so the pilot's throttle/customAxis1 axes never reach `ControlInputs` — the game's airbrake reads `throttle == 0` every rendered frame, so owning throttle on the fixed step alone left it half-open |
 | `seam_brake` | `ChaseController.cs` | `BrakeKeyPatch`, `AirbrakeOnlyPatch` | Harmony postfix on `PilotPlayerState.PlayerThrottleAxis1Controls`: with `Control/BrakeKeyAirbrake` on, the game's Brake key writes throttle 0 in the air, which is what opens the game's airbrakes. Not on collective aircraft, in auto-hover or below takeoff speed. With `Control/AirbrakeOnly` the throttle stays and `AirbrakeOnlyPatch` shows 0 to the two readers that open a brake, for that aircraft and until the next frame |
 | `campatch` | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch`, `TargetReticlePatch`, `TargetReticle3DPatch` | view follows the marker in cockpit + orbit, and the game's target reticle sits on the marker (v1.2.0). `CombatHUD.LateUpdate` selects around the 2D `targetDesignator`, moved in a prefix; the visible one on the 3D HUD is a mesh, moved in a postfix on `PhysicalHUDRoot.LateUpdate`, after the camera. During free-look both keep the screen position they had when it began, and in third person the turrets point there too (`TargetReticlePatch.LookDir`, v1.2.2), and they go back to the game's own place, the screen centre, when the marker is out of view and when the mod is off |
@@ -2305,7 +2308,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `sandbox` | `PlayerSpawn.cs` | `PlayerSpawn` | puts the OPERATOR airborne on one key, to hand-fly the law with no mission built — full detail: [L1.6](#sandbox--hand-flying-the-law) |
 | `blind` | `BlindTest.cs` | `BlindTest`, `BlindPairs` | hand-flown blind comparison of `LiftVectorLaw` with the shipped law, through the A/B arm seam — full detail: [L1.6](#blind--which-law-does-the-pilot-prefer) |
 | `selftest` | `SelfTest.cs` | `SelfTest`, `FakeInput`, `FakeButtonPatch` | player-side self-test with made-up input: mouse, brake key, target reticle, free-look, error fallback, turret — full detail: [L1.6](#selftest--the-players-side) |
-| `usage` | `UsageStats.cs` | `UsageStats` | usage stats after a yes in the main menu: the last session's summary, kept in a file and sent at the next game start under a random ID. `Token` empty (always in the harness build) = no question, nothing sent. README "What the mod counts" is the contract, `debugtests/test-usage.py` holds it |
+| `usage` | `UsageStats.cs` | `UsageStats` | usage stats after a yes in the main menu: the last session's summary, kept in a file and sent at the next game start under a random ID. `Token` empty (always in the harness build) = no question, nothing sent. README "What the mod counts" is the contract, `PRIVACY.md` the promise, `debugtests/test-usage.py` holds it |
 
 ### Game types we patch or read
 

@@ -176,9 +176,9 @@ namespace NuclearOptionMouseAim
             if (aimCapture || lookCapture)
             {
 #if HARNESS
-                raw = FakeInput.On ? FakeInput.TakeMouse() : ReadMouseDelta();
+                raw = FakeInput.On ? FakeInput.TakeMouse() : ReadMouse();
 #else
-                raw = ReadMouseDelta();
+                raw = ReadMouse();
 #endif
                 float sm = Mathf.Clamp01(Cfg.MouseSmoothing.Value);
                 _smoothedDelta = Vector2.Lerp(raw, _smoothedDelta, sm); // sm=0 -> raw, higher -> smoother/laggier
@@ -262,6 +262,24 @@ namespace NuclearOptionMouseAim
             _prevNoseDbg = t.forward;
         }
 
+        // Without user32.dll (one player's system, v1.1.1: DllNotFoundException on every frame, so no mouse aim at all) read Unity's own axis.
+        // It has the same scale; the cursor is Locked then (ApplyCursorRegime), or the pointer would stop at the screen edge.
+        private static bool _noUser32;
+        private static Vector2 ReadMouse()
+        {
+            if (!_noUser32)
+            {
+                try { return ReadMouseDelta(); }
+                catch (System.DllNotFoundException e)
+                {
+                    _noUser32 = true;
+                    UsageStats.Caught(e);   // once per session, so we can see how many players are on this path
+                    WTMouseAimPlugin.Log.LogWarning($"[mouse] user32.dll cannot be loaded here ({SystemInfo.operatingSystem}): reading the mouse through Unity instead.");
+                }
+            }
+            return new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
+        }
+
         // Raw hardware mouse delta via Win32 — works from frame 1 with no alt-tab, unlike Unity's
         // focus-gated legacy axis. Read the OS cursor, take its delta from where the last recentre left it,
         // then warp it back to the primary-screen centre so big sweeps never clamp at the desktop edge.
@@ -308,7 +326,7 @@ namespace NuclearOptionMouseAim
             _captured = aimCapture;
             if (aimCapture)
             {
-                Cursor.lockState = CursorLockMode.None;
+                Cursor.lockState = _noUser32 ? CursorLockMode.Locked : CursorLockMode.None;
                 Cursor.visible = false;
             }
             else if (flyHidden)

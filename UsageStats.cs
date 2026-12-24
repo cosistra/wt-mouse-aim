@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -28,12 +29,16 @@ namespace NuclearOptionMouseAim
 
         private sealed class Session
         {
-            public string modVersion = WTMouseAimPlugin.PluginVersion, gameVersion = Application.version, flightModel;
+            public string modVersion = WTMouseAimPlugin.PluginVersion, gameVersion = Number(Application.version), flightModel;
             public Dictionary<string, float> minutesFlown = new Dictionary<string, float>();     // per aircraft type
             public Dictionary<string, string> changedSettings = new Dictionary<string, string>(); // player settings not at default
-            public Dictionary<string, int> problems = new Dictionary<string, int>();             // wobble warnings and mod errors, by kind
+            public Dictionary<string, int> problems = new Dictionary<string, int>();             // wobble warnings, mod errors, failed probes and patches, by kind
             public bool cleanExit;
         }
+
+        // The number only (v1.2.3). Mod loaders append codes and mod names to it, most of them seen from one player only, and the game shows
+        // the same text in its public lobby list: sent whole, it could tie the random ID to a lobby host.
+        private static string Number(string version) => Regex.Match(version ?? "", @"^[\d.]*").Value;
 
         private static Session _s;
         private static float _unsaved;
@@ -53,7 +58,8 @@ namespace NuclearOptionMouseAim
             Try(() =>
             {
                 if (!On) { Forget(); return; }
-                if (File.Exists(LastFile)) { string last = File.ReadAllText(LastFile); File.Delete(LastFile); Send("session", last); }
+                if (File.Exists(LastFile)) { string last = File.ReadAllText(LastFile); File.Delete(LastFile);
+                    Send("session", Regex.Replace(last, "(\"gameVersion\":\"[\\d.]*)[^\"]*", "$1")); }   // a file written before v1.2.3 holds the long text
                 _s = new Session();
             });
         }
@@ -85,6 +91,7 @@ namespace NuclearOptionMouseAim
             if (_s == null) return;
             _s.problems.TryGetValue(kind, out int n);
             _s.problems[kind] = n + 1;
+            if (n == 0 && (kind.StartsWith("error ") || kind.StartsWith("probe "))) Try(Save);   // a crash right after it must not lose it
         }
 
         // An error we caught ourselves, counted like one Unity logged.
@@ -105,7 +112,7 @@ namespace NuclearOptionMouseAim
                 "WT Mouse Aim: may the mod count how it is used?\n"
                 + "Minutes flown per aircraft, which flight model, changed mod settings, mod errors, mod and game version, under a random ID.\n"
                 + "Never your name, Steam ID, servers, missions or key bindings. Only the mod's author sees it.\n"
-                + "Change your mind any time: F1 > Mouse Aim > Share usage stats. Full list in the README.");
+                + "Change your mind any time: F1 > Mouse Aim > Share usage stats. Full list and promises: README and PRIVACY.md on GitHub.");
             if (GUI.Button(new Rect(box.xMax - 304f, box.yMax - 42f, 290f, 30f), "OK, count me")) Cfg.UsageStats.Value = true;
             if (GUI.Button(new Rect(box.x + 14f, box.yMax - 42f, 290f, 30f), "No thanks")) Cfg.UsageAsked.Value = true;
             GUI.color = c; GUI.matrix = m;

@@ -92,7 +92,7 @@ duplicating it here; that file is kept honest by `debugtests/check-architecture.
 | `PlayerSpawn.cs` | `PlayerSpawn` | the sandbox: one key puts the **operator** airborne to hand-fly the law with no mission built | [L1.6 `sandbox`](ARCHITECTURE.md#sandbox--hand-flying-the-law) |
 | `BlindTest.cs` | `BlindTest`, `BlindPairs` | the hand-flown blind comparison of `LiftVectorLaw` with the shipped law (harness build only) | [L1.6 `blind`](ARCHITECTURE.md#blind--which-law-does-the-pilot-prefer) |
 | `SelfTest.cs` | `SelfTest`, `FakeInput`, `FakeButtonPatch` | the player-side self-test (`harness/autorun.ps1 -SelfTest`): flies the player's own aircraft with made-up mouse and button input and logs PASS/FAIL. Never touches the real pointer (harness build only) | [L1.6 `selftest`](ARCHITECTURE.md#selftest--the-players-side) |
-| `UsageStats.cs` | `UsageStats` | the opt-in usage stats, the only network code in the mod. README's "What the mod counts" is a promise to players: change both together, `test-usage.py` checks it | [Node index](ARCHITECTURE.md#game-types-we-patch-or-read) |
+| `UsageStats.cs` | `UsageStats` | the opt-in usage stats, the only network code in the mod. README's "What the mod counts" and `PRIVACY.md` are promises to players: change them together with the code, new fields need a new yes, `test-usage.py` checks it | [Node index](ARCHITECTURE.md#game-types-we-patch-or-read) |
 | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch`, `TargetReticlePatch`, `TargetReticle3DPatch` | the view follows the marker, in cockpit and orbit; the game's target reticle sits on the marker | [L1.4 `campatch`](ARCHITECTURE.md#l14--campatch-camera-follow) |
 
 **Before touching aircraft placement**, read the `MoveAssembly`
@@ -239,6 +239,8 @@ breaks them on the way to `gh`). Rewrite it per release. The script commits pend
 Release with the DLL asset (`gh` CLI), then refreshes the NOMNOM manifest (`*.nomnom.json`)
 version/downloadUrl/hash and commits that bump as a follow-up. After the first release is listed,
 NOMNOM's hourly job auto-picks up later ones.
+
+**Refresh [`USAGE-TALLY.md`](USAGE-TALLY.md) with each release** (or when asked): PostHog deletes events after a year, that file keeps the monthly totals.
 
 **Commit-then-build is load-bearing, don't reorder it.** The compiler stamps `SourceRevisionId`
 from HEAD at build time, so building first ships a DLL that names the *previous* commit — which

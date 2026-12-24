@@ -197,14 +197,15 @@ namespace NuclearOptionMouseAim
                 FakeInput.Held.Remove("Free Look");
             }
 
-            // --- a law that throws hands the controls back
+            // --- an error in the law, or in the mouse code, hands the controls back
+            foreach (bool mouse in new[] { false, true })
             {
                 var h = new Harmony("com.no.wtmouseaim.selftest");
-                foreach (var apply in AccessTools.GetDeclaredMethods(typeof(ChaseController)).Where(x => x.Name == "Apply"))
-                    h.Patch(apply, prefix: new HarmonyMethod(typeof(SelfTest), nameof(Throwing)));
-                yield return Wait(0.6f); bool stopped = PilotPlayerStatePatch.Broken && !Cfg.On; Shot("stopped"); yield return Wait(0.2f);
+                foreach (var target in AccessTools.GetDeclaredMethods(mouse ? typeof(AimRig) : typeof(ChaseController)).Where(x => x.Name == (mouse ? "Update" : "Apply")))
+                    h.Patch(target, prefix: new HarmonyMethod(typeof(SelfTest), nameof(Throwing)));
+                yield return Wait(0.6f); bool stopped = PilotPlayerStatePatch.Broken && !Cfg.On; Shot(mouse ? "stopped-mouse" : "stopped"); yield return Wait(0.2f);
                 h.UnpatchSelf(); PilotPlayerStatePatch.Retry(); yield return Wait(1f);
-                Check("an error in the law gives the stock controls back, and a retry works", stopped && Cfg.On && !PilotPlayerStatePatch.Broken, $"stopped {stopped}, on again {Cfg.On}");
+                Check($"an error in the {(mouse ? "mouse code" : "law")} gives the stock controls back, and a retry works", stopped && Cfg.On && !PilotPlayerStatePatch.Broken, $"stopped {stopped}, on again {Cfg.On}");
             }
 
             // --- turret
@@ -216,6 +217,13 @@ namespace NuclearOptionMouseAim
                 yield return new WaitForFixedUpdate();
                 var gun = a.weaponManager.currentWeaponStation.Turrets[0]; float miss = Vector3.Angle(gun.GetDirection() - gun.transform.position, AimRig.AimForward);
                 Check("third person: the gun points at the circle", miss < 3f, $"{miss:0.0} deg off, following a moving point"); Shot("turret"); yield return Wait(0.3f);
+            }
+            {
+                // The way the mouse is read where user32.dll is missing. Nobody can move it here, so this proves only that it works without an error.
+                var missing = AccessTools.Field(typeof(AimRig), "_noUser32"); missing.SetValue(null, true); string error = "none";
+                try { AccessTools.Method(typeof(AimRig), "ReadMouse").Invoke(null, null); } catch (Exception e) { error = (e.InnerException ?? e).GetType().Name; }
+                missing.SetValue(null, false);
+                Check("without user32.dll the mouse is read through Unity", error == "none", $"error {error}");
             }
             Check("the real pointer was left alone", Cursor.lockState == CursorLockMode.None, $"lock {Cursor.lockState}");
         }

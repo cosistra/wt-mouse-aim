@@ -590,6 +590,7 @@ namespace NuclearOptionMouseAim
                             {
                                 _fbwRefsOk = false;
                                 WTMouseAimPlugin.Log.LogWarning($"[fbw] private field refs unavailable ({e.Message}) — using decompiled defaults (9g/25deg).");
+                                UsageStats.Problem("probe fbw fields");
                             }
                         }
                         if (_fbwRefsOk && _fbwFbw != null)
@@ -609,6 +610,7 @@ namespace NuclearOptionMouseAim
                 {
                     _fbwFbw = null; _fbwEnabled = false;
                     WTMouseAimPlugin.Log.LogWarning($"[fbw] probe failed for this airframe ({e.Message}) — v0.55 normalization inactive.");
+                    UsageStats.Problem("probe fbw");
                 }
             }
             // v1.0.0 — RETRY the helo probe when the class latch it reads has changed since it last ran.
@@ -666,6 +668,7 @@ namespace NuclearOptionMouseAim
             {
                 _heloOk = false;
                 WTMouseAimPlugin.Log.LogWarning($"[helofbw] probe failed ({e.Message}) — helo rate normalization inactive (pre-0.58 behaviour).");
+                UsageStats.Problem("probe helo");
             }
         }
 
@@ -3079,16 +3082,30 @@ namespace NuclearOptionMouseAim
         // on every tick leaves the pilot with none at all: 0.68 on game 0.35 did exactly that (issue #8). After FailLimit failed ticks
         // in a row the mod stands down for this session (Cfg.On goes false, the player's setting stays) and the stock controls run.
         internal static bool Broken { get; private set; }
-        internal static void Retry() { Broken = false; _fails = 0; }
+        internal static void Retry() { Broken = false; _fails = _aimFails = 0; }
         private const int FailLimit = 10;   // 0.2 s: one bad tick while an aircraft is being removed is not a broken mod
         private static int  _fails;
         private static bool _prefixOk;
-        private static void Failed(System.Exception e)
+        private static void Failed(System.Exception e) => Failed(ref _fails, e);
+
+        // The mouse and the marker run in the plugin's Update, outside the two patches below, with a count of their own: a good flight tick
+        // must not reset it (v1.2.3; until then an error there left a mod that flew at a marker nobody could move).
+        private static int _aimFails;
+        internal static void AimTick()
         {
-            if (_fails++ == 0) { WTMouseAimPlugin.Log.LogError($"[seam] flight control failed: {e}"); UsageStats.Caught(e); }
-            if (_fails < FailLimit || Broken) return;
+            try { AimRig.Update(); _aimFails = 0; }
+            catch (System.Exception e) { Failed(ref _aimFails, e); }
+        }
+
+        // The flight-control patch itself could not be applied (a game update): nothing of the mod can work, so do not take the mouse or the view.
+        internal static void StandDown() { Broken = true; WTMouseAimPlugin.ShowFailure(); }
+
+        private static void Failed(ref int fails, System.Exception e)
+        {
+            if (fails++ == 0) { WTMouseAimPlugin.Log.LogError($"[seam] mouse aim failed: {e}"); UsageStats.Caught(e); }
+            if (fails < FailLimit || Broken) return;
             Broken = true;
-            WTMouseAimPlugin.Log.LogError($"[seam] {FailLimit} failed ticks in a row: mouse aim is stopped, stock controls are back. [{Cfg.ToggleKey.Value}] tries again.");
+            WTMouseAimPlugin.Log.LogError($"[seam] {FailLimit} failures in a row: mouse aim is stopped, stock controls are back. [{Cfg.ToggleKey.Value}] tries again.");
             WTMouseAimPlugin.ShowFailure();
         }
 

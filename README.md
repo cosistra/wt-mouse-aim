@@ -118,11 +118,11 @@ author whether the mod is worth the time, which aircraft matter, and what breaks
 
 | field | what it is | example |
 |---|---|---|
-| `modVersion`, `gameVersion` | the versions you run | `1.1.0`, `0.35` |
+| `modVersion`, `gameVersion` | the version numbers you run | `1.2.3`, `0.35.4` |
 | `flightModel` | the new or the old flight model | `new` |
-| `minutesFlown` | minutes the mod flew, per aircraft type | `Fighter1: 42` |
-| `changedSettings` | this mod's switches and numbers that are not at their default | `Aim/MouseSensitivity: 0.45` |
-| `problems` | how often the mod wobbled or had an error, by kind | `over-roll: 2` |
+| `minutesFlown` | minutes the mod flew, per aircraft type, including aircraft from other mods | `Fighter1: 42` |
+| `changedSettings` | this mod's switches and numbers that are not at their default, rounded | `Aim/MouseSensitivity: 0.45` |
+| `problems` | how often the mod wobbled, had an error or could not read an aircraft, by kind | `over-roll: 2` |
 | `cleanExit` | whether the game closed normally | `true` |
 
 - **A random ID** comes with it, so that one player is not counted as many. It is made when you say yes and is linked to nothing else.
@@ -131,7 +131,8 @@ author whether the mod is worth the time, which aircraft matter, and what breaks
 - **Turn it off:** F1 → Mouse Aim → `Share usage stats`. That also deletes the ID from your computer. To have what was already sent
   deleted, open an issue with the ID from `BepInEx/config/wtmouseaim-usage-id.txt` before you turn it off.
 - **Where it goes:** [PostHog](https://posthog.com/docs/privacy), in its EU region, kept for one year. It is set to discard IP
-  addresses. Only the mod's author can read it.
+  addresses. Only the mod's author can read it. Totals over all players may be published ([USAGE-TALLY.md](USAGE-TALLY.md)).
+- **What we promise about it:** [PRIVACY.md](PRIVACY.md).
 - **Check it yourself:** every message is written to `BepInEx/LogOutput.log` as `[usage] sending ...`, followed by `delivered` or `not delivered`, and all of the code is in
   [`UsageStats.cs`](UsageStats.cs).
 

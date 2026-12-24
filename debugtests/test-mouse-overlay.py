@@ -4,7 +4,7 @@
     python debugtests/test-mouse-overlay.py        # needs dotnet; exit 1 on failure
 
 Proves: a still mouse never moves the marker, also when the pointer lands a pixel off (issue #5, display scaling) or may
-not reach the screen centre; hand movement comes through one to one, in all directions; the off-screen arrow is on the
+not reach the screen centre; without user32.dll the engine's own axis is read and it is counted once; hand movement comes through one to one, in all directions; the off-screen arrow is on the
 right side and inside the screen. The pointer is a model: nothing here touches the real one.
 """
 import shutil, subprocess, sys, tempfile
@@ -18,14 +18,19 @@ using System;
 struct Vector2 { public float x,y; public Vector2(float a,float b){x=a;y=b;} public static Vector2 zero=>new Vector2(0,0);
   public float sqrMagnitude=>x*x+y*y; public static Vector2 operator*(Vector2 a,float k)=>new Vector2(a.x*k,a.y*k); }
 static class Mathf { public static float Abs(float a)=>MathF.Abs(a); public static float Min(float a,float b)=>MathF.Min(a,b); public static float Max(float a,float b)=>MathF.Max(a,b); }
+static class Input { public static float X,Y; public static float GetAxisRaw(string n)=>n=="Mouse X"?X:n=="Mouse Y"?Y:throw new ArgumentException(n); }
+static class SystemInfo { public static string operatingSystem="test"; }
+static class UsageStats { public static int N; public static void Caught(Exception e)=>N++; }
+static class WTMouseAimPlugin { public static class Log { public static void LogWarning(string s){} } }
 static class P {
+  static bool _noUser32, noDll;
   struct POINT { public int X,Y; } struct RECT { public int Left,Top,Right,Bottom; }
   const int SM_CXSCREEN=0, SM_CYSCREEN=1; const float PixelToAxis=0.1f;
   static bool _captureFresh; static POINT _origin;
   static int px,py,offX,offY; static RECT clip; static int W=2560,H=1440;
   static int Cl(int v,int a,int b)=>v<a?a:v>b?b:v;
   static void Put(int x,int y){ px=Cl(x,clip.Left,clip.Right-1); py=Cl(y,clip.Top,clip.Bottom-1); }
-  static int GetSystemMetrics(int n)=>n==0?W:H;
+  static int GetSystemMetrics(int n)=>noDll?throw new DllNotFoundException("user32.dll"):n==0?W:H;
   static bool GetCursorPos(out POINT p){ p=new POINT{X=px,Y=py}; return true; }
   static bool SetCursorPos(int x,int y){ Put(x+offX,y+offY); return true; }
   static bool GetClipCursor(out RECT r){ r=clip; return true; }
@@ -49,6 +54,10 @@ static class P {
       Check(e.x>=39.9f&&e.x<=1880.1f&&e.y>=39.9f&&e.y<=1040.1f,$"arrow {x},{y} outside the margin: {e.x},{e.y}");
       Check(MathF.Abs(MathF.Abs(dx)-920)<.1f||MathF.Abs(MathF.Abs(dy)-500)<.1f,$"arrow {x},{y} not at an edge: {e.x},{e.y}");
       Check((sx==0||MathF.Sign(dx)==sx)&&(sy==0||MathF.Sign(dy)==sy),$"arrow {x},{y} on the wrong side: {e.x},{e.y}"); }
+    Case("through ReadMouse",all,0,0); Put(px+7,py); Check(MathF.Abs(ReadMouse().x-.7f)<.001f&&!_noUser32,"with user32.dll the pointer is not used");
+    noDll=true; Input.X=.7f; Input.Y=-.3f;
+    for(int i=0;i<100;i++){ var d=ReadMouse(); Check(d.x==.7f&&d.y==-.3f,$"without user32.dll: read {d.x},{d.y}"); }
+    Check(_noUser32&&UsageStats.N==1,$"without user32.dll: counted {UsageStats.N} times, not once");
     return fails==0?0:1; }
 }
 """
@@ -62,6 +71,7 @@ def method(src, sig):
 def main():
     if shutil.which("dotnet") is None: sys.exit("SKIP is not a pass: dotnet not found")
     code = method((ROOT / "AimRig.cs").read_text(encoding="utf-8"), "private static Vector2 ReadMouseDelta(") + "\n" + \
+           method((ROOT / "AimRig.cs").read_text(encoding="utf-8"), "private static Vector2 ReadMouse()") + "\n" + \
            method((ROOT / "WTMouseAimPlugin.cs").read_text(encoding="utf-8"), "private static Vector2 EdgePoint(")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         (Path(d) / "mo.csproj").write_text(PROJ, encoding="utf-8")

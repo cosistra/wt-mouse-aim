@@ -799,7 +799,9 @@ namespace NuclearOptionMouseAim
                 var e = _file[def];
                 if (e.SettingType != typeof(bool) && e.SettingType != typeof(float) && e.SettingType != typeof(int)) continue;
                 if (def.Section == "Privacy" || System.Array.IndexOf(e.Description.Tags, Dev) >= 0 || Equals(e.BoxedValue, e.DefaultValue)) continue;
-                d[def.Section + "/" + def.Key] = System.Convert.ToString(e.BoxedValue, System.Globalization.CultureInfo.InvariantCulture);
+                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                // Two digits: a slider's seven would make a player recognisable by their settings alone.
+                d[def.Section + "/" + def.Key] = e.BoxedValue is float f ? double.Parse(f.ToString("G2", inv), inv).ToString(inv) : System.Convert.ToString(e.BoxedValue, inv);
             }
             return d;
         }

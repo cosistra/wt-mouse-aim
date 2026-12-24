@@ -20,7 +20,7 @@ namespace NuclearOptionMouseAim
     {
         public const string PluginGuid    = "com.no.wtmouseaim";
         public const string PluginName    = "WT Mouse Aim";
-        public const string PluginVersion = "1.2.2";
+        public const string PluginVersion = "1.2.3";
 
         internal static ManualLogSource Log;
 
@@ -94,15 +94,16 @@ namespace NuclearOptionMouseAim
             _px.Apply();
 
             var harmony = new Harmony(PluginGuid);
-            harmony.PatchAll(typeof(PilotPlayerStatePatch));
-            harmony.PatchAll(typeof(CockpitCameraPatch));
-            harmony.PatchAll(typeof(CameraOrbitPatch));
-            harmony.PatchAll(typeof(CameraSwitchStatePatch));
-            harmony.PatchAll(typeof(CursorRefreshPatch));
-            harmony.PatchAll(typeof(TargetReticlePatch));
-            harmony.PatchAll(typeof(TargetReticle3DPatch));
-            harmony.PatchAll(typeof(BrakeKeyPatch));
-            harmony.PatchAll(typeof(AirbrakeOnlyPatch));
+            // One by one: a game update that breaks one patch costs that feature, not the ones after it, and the stats name the patch (v1.2.3).
+            foreach (var patch in new[] { typeof(PilotPlayerStatePatch), typeof(CockpitCameraPatch), typeof(CameraOrbitPatch), typeof(CameraSwitchStatePatch),
+                                          typeof(CursorRefreshPatch), typeof(TargetReticlePatch), typeof(TargetReticle3DPatch), typeof(BrakeKeyPatch), typeof(AirbrakeOnlyPatch) })
+                try { harmony.PatchAll(patch); }
+                catch (System.Exception e)
+                {
+                    Log.LogError($"[patch] {patch.Name} could not be applied: {e}");
+                    UsageStats.Problem($"error {e.GetType().Name} in patch {patch.Name}");
+                    if (patch == typeof(PilotPlayerStatePatch)) PilotPlayerStatePatch.StandDown();
+                }
             // The drone seam is patched UNCONDITIONALLY, even with Drone/DroneEnabled off: the flag is
             // live-tunable from F1, so a conditional patch would need a restart to take effect. The
             // postfix costs one integer compare per aircraft per fixed step while no drone is alive.
@@ -160,7 +161,7 @@ namespace NuclearOptionMouseAim
 
             if (Cfg.On && Input.GetKeyDown(Cfg.RecentreKey.Value) && AimRig.TryGetContext(out var rc, out _) && !rc.disabled)
                 AimRig.SetAimForward(rc.transform.forward);
-            AimRig.Update();
+            PilotPlayerStatePatch.AimTick();   // AimRig.Update, inside the safety net
 
             // Fly Level toggle (v0.24). Edge-triggered; needs an aircraft to latch the heading onto.
             if (Cfg.On && Cfg.FlyLevelEnabled.Value &&

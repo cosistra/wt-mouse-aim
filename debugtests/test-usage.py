@@ -18,6 +18,10 @@ fields = re.findall(r"(\w+)(?: = [^,;]+)?[,;]", re.sub(r"//.*|public|string|bool
 want = {"modVersion", "gameVersion", "flightModel", "minutesFlown", "changedSettings", "problems", "cleanExit"}
 got = {f for f in fields if f in want or f[0].islower()}; assert got == want, f"fields sent {got} v README {want}"
 for f in want: assert f"`{f}`" in readme, f"README does not list {f}"
+assert u.count("Application.version") == 1 and "Number(Application.version)" in u, "the version text must be cut to its number: mod loaders add codes to it"
+assert 'ToString("G2"' in cfg, "settings must be rounded: seven digits single a player out"
+privacy = (R / "PRIVACY.md").read_text(encoding="utf-8")
+for w in ("never sold", "consent", "one year", "delete"): assert w in privacy, f"PRIVACY.md lost its promise: {w}"
 assert re.search(r"#if HARNESS\s+\"\";\s+#else", u), "the harness build must have no token"
 reset = cfg[cfg.index("void ResetAllToDefaults()"):]
 assert "entry == UsageStats" in reset and "entry == UsageAsked" in reset, "the reset button would undo a privacy choice"
