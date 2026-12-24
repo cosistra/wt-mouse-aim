@@ -92,7 +92,7 @@ namespace NuclearOptionMouseAim
         {
             var ws = ac.weaponManager != null ? ac.weaponManager.currentWeaponStation : null;
             if (!Cfg.TurretsFollowAim.Value || !ac.LocalSim || ws == null || !ws.HasTurret()) return;
-            Vector3 dir = frozen && cam != null ? cam.transform.forward : _aimForward;
+            Vector3 dir = frozen && cam != null ? TargetReticlePatch.LookDir(cam) : _aimForward;
             ws.SetTurretVector(dir);
             if (Time.timeSinceLevelLoad - _turretSent > 0.2f || Time.timeSinceLevelLoad < _turretSent)
             {

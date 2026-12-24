@@ -405,17 +405,26 @@ namespace NuclearOptionMouseAim
         private static Object  _moved;   // the image we moved, null while it is at its own place
         private static Vector3 _home;
 
-        // On the marker, or in the middle of the view during free-look: looking around is how you pick targets (maintainer, 2026-12-24, v1.2.1).
-        // False => the game's own place, the screen centre: mod off, or the marker is out of view.
+        // Where on the screen the reticle was when free-look began (0..1). It stays there while you look around, so nothing jumps and you
+        // select what you look at (maintainer, 2026-12-24, v1.2.2; 1.2.1 put it in the middle, which in third person is your own plane).
+        private static readonly Vector3 Middle = new Vector3(0.5f, 0.5f, 0f);
+        private static Vector3 _hold = Middle;
+        internal static Vector3 LookDir(Camera cam) => cam.ViewportPointToRay(_hold).direction;
+
+        // On the marker, or held on the screen during free-look. False => the game's own place, the screen centre: mod off, or the marker is out of view.
         internal static bool AtMarker(out Camera cam, out Vector3 world, out Vector3 screen)
         {
             world = screen = default; cam = null;
+            bool frozen = AimRig.AimFrozen();
+            if (!frozen) _hold = Middle;
             if (!Cfg.On || !Cfg.TargetReticleFollowsAim.Value) return false;
             if (CameraStateManager.cameraMode != CameraMode.cockpit && CameraStateManager.cameraMode != CameraMode.orbit) return false;
             if (!AimRig.TryGetContext(out var ac, out cam) || ac.disabled) return false;
-            world = AimRig.AimFrozen() ? cam.transform.position + cam.transform.forward * 1000f : AimRig.MouseAimPos(ac);
+            world = frozen ? cam.transform.position + LookDir(cam) * 1000f : AimRig.MouseAimPos(ac);
             screen = cam.WorldToScreenPoint(world);
-            return screen.z > 0.01f && screen.x >= 0f && screen.x <= Screen.width && screen.y >= 0f && screen.y <= Screen.height;
+            if (screen.z <= 0.01f || screen.x < 0f || screen.x > Screen.width || screen.y < 0f || screen.y > Screen.height) return false;
+            if (!frozen) _hold = new Vector3(screen.x / Screen.width, screen.y / Screen.height, 0f);
+            return true;
         }
 
         private static void Prefix(CombatHUD __instance)

@@ -77,7 +77,7 @@ https://github.com/user-attachments/assets/00afefa5-f5c9-479c-9c92-4d6c2e1452b7
   and an arrow at the screen edge when the circle is out of view. The circle is dashed while free-look has it frozen.
 - **Zoom-aware aiming.** The mouse slows down as you zoom in, so fine corrections stay fine.
 - **Select what you aim at.** The game's target reticle sits on the aim circle, so the select key takes the target you point at. While you
-  hold free-look it is in the middle of your view, so you select what you look at.
+  hold free-look it stays where it is on your screen, so you select what you look at.
 - **Turrets follow the aim.** In 3rd-person, every turret of the selected weapon points at the circle, with a dot where each one
   is aiming (green on target). In the cockpit they follow your view, as in the stock game.
 - **Brake key in the air.** Hold the game's brake key to cut the throttle and open the airbrakes; let go and your throttle comes back.

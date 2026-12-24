@@ -3,6 +3,11 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.2.2 (2026-12-24)
+
+- **In free-look, the target reticle stays where it was on your screen** and moves with your view. In 1.2.1 it jumped to the screen centre, which in third person is on your own plane.
+  In third person, turrets point at it too while you look around.
+
 ## 1.2.1 (2026-12-24)
 
 - **In free-look, the target reticle is in the middle of your view**, so you select what you look at. In 1.2.0 it stayed on the aim circle as long as the circle was in view.

@@ -305,7 +305,7 @@ namespace NuclearOptionMouseAim
                 "Third person: all turrets of the selected weapon point at the aim circle, or where you look during free look. A dot shows where each one points, green when it is on target. In the cockpit they follow your view, as in the stock game.",
                 null, Ui(MouseAimCat, 9, name: "Turrets follow the aim")));
             TargetReticleFollowsAim = cf.Bind("Aim", "TargetReticleFollowsAim", true, new ConfigDescription(
-                "The game's target reticle sits on the aim circle, so you select what you aim at. While you hold free-look it is in the middle of your view, so you select what you look at.",
+                "The game's target reticle sits on the aim circle, so you select what you aim at. While you hold free-look it stays where it is on your screen, so you select what you look at.",
                 null, Ui(MouseAimCat, 10, name: "Select targets at the aim circle")));
             MaxAimAngle      = cf.Bind("Aim", "MaxAimAngle", 180.0f, new ConfigDescription(
                 "How far off the nose the aim circle may go, in degrees. 180 means no limit.",
