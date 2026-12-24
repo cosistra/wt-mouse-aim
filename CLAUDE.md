@@ -85,14 +85,15 @@ duplicating it here; that file is kept honest by `debugtests/check-architecture.
 | `WTMouseAimPlugin.cs` | `WTMouseAimPlugin` | BepInEx entry point, `Awake`/`OnGUI` overlay, hotkeys, `PluginVersion` (the version SoT), session id, and the `FixedUpdate` that drives `TestDrone.FixedTick`. Also draws the harness run board | [L1.6 `plugin`](ARCHITECTURE.md#plugin--the-harness-run-board) |
 | `Cfg.cs` | `Cfg`, `ConfigurationManagerAttributes` | every config bind + the F1 metadata. **The live list of hotkeys and knobs lives here, not in this file** — grep it for `ConfigEntry<KeyCode>`. A new player knob binds with `Ui(category, position)` and a plain one- or two-sentence tooltip, *above* the first `Dev` bind. A new law, lever or log knob binds with `Internal + "..."` and `Dev`. `test-f1-menu.py` checks both | [L1.7 `cfg`](ARCHITECTURE.md#l17--cfg-configuration--live-tuning) |
 | `AimRig.cs` | `AimRig`, `Guards` | the world-locked aim marker + Win32 raw mouse; `Guards` answers "should the mod be passive right now" | [L1.2 `aim_rig`](ARCHITECTURE.md#l12--aim_rig-the-world-locked-marker) |
-| `ChaseController.cs` | `ChaseController`, `PilotPlayerStatePatch`, `PilotThrottlePatch` | **the control law** (`Apply`), the per-airframe probes, the A/B arm seam, and the two Harmony seams on `PilotPlayerState`. **One instance per aircraft** — `ChaseController.For(ac)`, never `new` | [L1.3 `chase`](ARCHITECTURE.md#l13--chase-the-instructor-the-heart-of-the-mod) |
+| `ChaseController.cs` | `ChaseController`, `PilotPlayerStatePatch`, `PilotThrottlePatch`, `BrakeKeyPatch`, `AirbrakeOnlyPatch` | **the control law** (`Apply`), the per-airframe probes, the A/B arm seam, and the Harmony seams on `PilotPlayerState` (one of them, `BrakeKeyPatch`, is the airbrake on the Brake key). **One instance per aircraft** — `ChaseController.For(ac)`, never `new` | [L1.3 `chase`](ARCHITECTURE.md#l13--chase-the-instructor-the-heart-of-the-mod) |
 | `Recording.cs` | `ManeuverRecorder`, `AnomalyLog` | the instrumentation sinks the law emits to: the CSV capture (79 CSV columns as of v1.1.0) and the anomaly log. One recorder per aircraft | [L1.5 `telem`](ARCHITECTURE.md#l15--telem-the-instrumentation-loop) |
 | `ScenarioPlayer.cs` | `ScenarioPlayer` | test-card playback + card recording; owns the **safe-teleport primitive**, the per-card config pins and the A/B arm schedule. One instance per aircraft | [L1.6 `scenario`](ARCHITECTURE.md#scenario--playback-placement-cards-and-arms) |
 | `TestDrone.cs` | `TestDrone`, `Drone`, `TestDronePatch`, `DronePhysicsLodPatch` | the uncrewed harness: spawn · fly · despawn, N lanes at once on a ring, plus the pre-spawn entry gates | [L1.6 `drone`](ARCHITECTURE.md#drone--spawn-lanes-and-the-entry-gates) |
 | `PlayerSpawn.cs` | `PlayerSpawn` | the sandbox: one key puts the **operator** airborne to hand-fly the law with no mission built | [L1.6 `sandbox`](ARCHITECTURE.md#sandbox--hand-flying-the-law) |
 | `BlindTest.cs` | `BlindTest`, `BlindPairs` | the hand-flown blind comparison of `LiftVectorLaw` with the shipped law (harness build only) | [L1.6 `blind`](ARCHITECTURE.md#blind--which-law-does-the-pilot-prefer) |
+| `SelfTest.cs` | `SelfTest`, `FakeInput`, `FakeButtonPatch` | the player-side self-test (`harness/autorun.ps1 -SelfTest`): flies the player's own aircraft with made-up mouse and button input and logs PASS/FAIL. Never touches the real pointer (harness build only) | [L1.6 `selftest`](ARCHITECTURE.md#selftest--the-players-side) |
 | `UsageStats.cs` | `UsageStats` | the opt-in usage stats, the only network code in the mod. README's "What the mod counts" is a promise to players: change both together, `test-usage.py` checks it | [Node index](ARCHITECTURE.md#game-types-we-patch-or-read) |
-| `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch` | the view follows the marker, in cockpit and orbit | [L1.4 `campatch`](ARCHITECTURE.md#l14--campatch-camera-follow) |
+| `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch`, `TargetReticlePatch`, `TargetReticle3DPatch` | the view follows the marker, in cockpit and orbit; the game's target reticle sits on the marker | [L1.4 `campatch`](ARCHITECTURE.md#l14--campatch-camera-follow) |
 
 **Before touching aircraft placement**, read the `MoveAssembly`
 [graveyard](ARCHITECTURE.md#v0972--moveassembly-is-a-rigid-transform-and-nothing-else-the-graveyard):
@@ -134,11 +135,11 @@ dotnet build NuclearOption-MouseAim.csproj -c Release -p:Harness=true   # OUR bu
 cp bin/Release/NuclearOption-MouseAim.dll "<game>/BepInEx/plugins/WTMouseAim/"   # game must be closed to overwrite
 ```
 **Two builds, one tree (v1.0.6).** The default build compiles `TestDrone.cs`, `ScenarioPlayer.cs`,
-`PlayerSpawn.cs` and `BlindTest.cs` OUT (csproj `Compile Remove`; every call site elsewhere is under `#if HARNESS`), so the
+`PlayerSpawn.cs`, `BlindTest.cs` and `SelfTest.cs` OUT (csproj `Compile Remove`; every call site elsewhere is under `#if HARNESS`), so the
 public DLL has no harness type, hotkey or F1 entry — players cannot reach spawn/teleport in any form
 (NOMNOM §4). **Any harness work — flying cards, drone batches — needs `-p:Harness=true`**; a public DLL
 silently has no F2/F6/F4 keys. `release.ps1` builds the default and refuses a DLL naming any harness
-type. When adding a harness call site outside those four files, wrap it in `#if HARNESS` and build
+type. When adding a harness call site outside those five files, wrap it in `#if HARNESS` and build
 BOTH configurations before handing back.
 > **Local automation:** this repo's maintainer has git-ignored Claude Code hooks under `.claude/hooks/`
 > that auto-build (compile check, no deploy since v1.0.7 — autorun owns the installed DLL) on any `*.cs` edit. A fresh checkout has **no** hooks — run the two commands
@@ -200,8 +201,8 @@ redistributable — see `LICENSE`).
 only; cold parse 1.15 s, warm **0.03 s** off a cache written *beside the decompile* (never in the repo —
 `--json` warns loudly if you aim it inside) and keyed on `(path, mtime, size, PARSER_VERSION)`. Source
 resolves from the positional arg, else `$NUCLEAR_OPTION_DECOMPILE`, else the **0.34.1** default
-(the live game is **0.35.3** / Unity 6000.3 since 2026-12; its decompile is
-`E:/Downloads/modNO/decompiled-0353/Assembly-CSharp.decompiled.cs` — read *current behaviour* there.
+(the live game is **0.35.4** / Unity 6000.3 since 2026-12-24; its decompile is
+`~/decompiled/decompiled-0354/Assembly-CSharp.decompiled.cs` — read *current behaviour* there.
 **Code comments cite game members by name** (`` `Aircraft.partDamageTracker` ``), swept 2026-12-21 and
 checked to resolve on 0.35.3; the docs' `:NNNNN` citations still index 0.34.1)
 `E:/Downloads/modNO/decompiled-0341/Assembly-CSharp.decompiled.cs`.

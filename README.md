@@ -28,7 +28,8 @@ https://github.com/user-attachments/assets/445cf942-f47b-4fd4-85a4-887fec76c296
 
 https://github.com/user-attachments/assets/9d779c48-f08e-4a09-bcf5-a8cdd02b59cd
 
-> **Tip:** the 3rd-person camera looks and reads best with the **Quality of Life (QoL)** overhaul mod installed (available in NOMM) and the game's **third-person HUD** turned on.
+> **Recommended with this mod:** [Third Person HUD - Standalone](https://github.com/HillMangYo/NuclearOption-Third-Person-HUD-Standalone) by HillMangYo and
+> George Pied (yessidor), also in NOMM. The game hides its flight HUD in 3rd person; this mod shows it there too, and the two work well together.
 
 **Target marking + missiles** — designating targets and sending missiles while the aim layer keeps the nose where you point.
 
@@ -72,9 +73,20 @@ https://github.com/user-attachments/assets/00afefa5-f5c9-479c-9c92-4d6c2e1452b7
 - **Every airframe.** Fixed-wing, helicopters, and hover-VTOLs all fly off the same chase law
   (rotorcraft steer their cyclic + tail rotor; collective stays on your throttle). Helicopters can
   be opted out via the `ControlRotorcraft` setting if you prefer them on stock controls.
+- **Aim display.** An aim circle in your own size and colour, a line to it from the nose, a small plane symbol that shows your bank,
+  and an arrow at the screen edge when the circle is out of view. The circle is dashed while free-look has it frozen.
+- **Zoom-aware aiming.** The mouse slows down as you zoom in, so fine corrections stay fine.
+- **Select what you aim at.** The game's target reticle sits on the aim circle, so the select key takes the target you point at. When the
+  circle is out of view, for example while you look around, the reticle is at the screen centre.
+- **Turrets follow the aim.** In 3rd-person, every turret of the selected weapon points at the circle, with a dot where each one
+  is aiming (green on target). In the cockpit they follow your view, as in the stock game.
+- **Brake key in the air.** Hold the game's brake key to cut the throttle and open the airbrakes; let go and your throttle comes back.
+  The Cricket and the Medusa have no airbrakes, so there it only cuts the throttle. F1 can turn it off (`BrakeKeyAirbrake`) or make it
+  leave the engine running (`AirbrakeOnly`; other players then do not see the airbrakes open).
+- **Recentre key (F1).** A key of your choice puts the circle back on the nose (`RecentreKey`, no key by default).
 - **One-key master toggle (F10).** Flip the whole mod on/off in flight without opening the menu —
   a brief on-screen toast confirms the change.
-- **Clean HUD by default.** Out of the box you see just the reticle, the airframe marker, and the
+- **Clean HUD by default.** Out of the box you see just the reticle, the nose symbol, the line between them, and the
   Fly Level banner. The diagnostic readouts (status, live stick command, anomaly/phase) are hidden
   behind `ShowDebugHud` for tuning.
 - **Live tuning (F1).** About 20 player settings (mouse, flight, camera, HUD), plus more under

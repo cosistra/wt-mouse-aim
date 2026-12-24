@@ -123,7 +123,7 @@ if (-not (& dotnet --list-sdks 2>$null)) {
 & $dotnet build $csproj -c Release
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 if (-not (Test-Path $dll)) { throw "Build did not produce $dll" }
-foreach ($t in 'TestDrone','ScenarioPlayer','PlayerSpawn','BlindTest') {
+foreach ($t in 'TestDrone','ScenarioPlayer','PlayerSpawn','BlindTest','SelfTest','FakeInput') {
     if (Select-String -Path $dll -Pattern $t -SimpleMatch -Quiet) { throw "Public DLL contains harness type '$t' - refusing to ship." }
 }
 

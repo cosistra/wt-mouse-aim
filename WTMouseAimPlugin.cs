@@ -20,7 +20,7 @@ namespace NuclearOptionMouseAim
     {
         public const string PluginGuid    = "com.no.wtmouseaim";
         public const string PluginName    = "WT Mouse Aim";
-        public const string PluginVersion = "1.1.1";
+        public const string PluginVersion = "1.2.0";
 
         internal static ManualLogSource Log;
 
@@ -99,6 +99,10 @@ namespace NuclearOptionMouseAim
             harmony.PatchAll(typeof(CameraOrbitPatch));
             harmony.PatchAll(typeof(CameraSwitchStatePatch));
             harmony.PatchAll(typeof(CursorRefreshPatch));
+            harmony.PatchAll(typeof(TargetReticlePatch));
+            harmony.PatchAll(typeof(TargetReticle3DPatch));
+            harmony.PatchAll(typeof(BrakeKeyPatch));
+            harmony.PatchAll(typeof(AirbrakeOnlyPatch));
             // The drone seam is patched UNCONDITIONALLY, even with Drone/DroneEnabled off: the flag is
             // live-tunable from F1, so a conditional patch would need a restart to take effect. The
             // postfix costs one integer compare per aircraft per fixed step while no drone is alive.
@@ -106,11 +110,12 @@ namespace NuclearOptionMouseAim
             harmony.PatchAll(typeof(TestDronePatch));
             harmony.PatchAll(typeof(DronePhysicsLodPatch));   // drones stay complex past 22 km (R54)
             TestDrone.AutorunInit(base.Config);
+            SelfTest.Init(this, harmony, base.Config);
 #endif
             // ponytail: the load line is a LOAD LINE — version + keys + where the history lives.
             // (It used to mirror the entire changelog; that lives in CHANGELOG.md now.)
             Logger.LogInfo($"{PluginName} v{PluginVersion} loaded — WT-style mouse-aim instructor (EvolvedLegacy law). "
-                + $"Keys: [{Cfg.ToggleKey.Value}] master on/off, [{Cfg.FlyLevelKey.Value}] fly level, "
+                + $"Keys: [{Cfg.ToggleKey.Value}] master on/off, [{Cfg.FlyLevelKey.Value}] fly level, [{Cfg.RecentreKey.Value}] recentre, "
                 + $"[{Cfg.RecordKey.Value}] maneuver recorder, F1 config, RMB free-look. "
 #if HARNESS
                 // Card keys belong here too: CLAUDE.md promises this line lists every active binding.
@@ -127,6 +132,8 @@ namespace NuclearOptionMouseAim
         // change is confirmed on-screen even while the mod (and its overlay) are off.
         private static float _toastUntil = -999f;
         private static bool  _toastOn;
+        private static float _failUntil = -999f;
+        internal static void ShowFailure() => _failUntil = Time.time + 12f;
 
         private void Update()
         {
@@ -135,7 +142,8 @@ namespace NuclearOptionMouseAim
             // Setting .Value persists to the config file and logs via the SettingChanged hook.
             if (Input.GetKeyDown(Cfg.ToggleKey.Value))
             {
-                Cfg.Enabled.Value = !Cfg.Enabled.Value;
+                if (PilotPlayerStatePatch.Broken) { PilotPlayerStatePatch.Retry(); Cfg.Enabled.Value = true; }
+                else Cfg.Enabled.Value = !Cfg.Enabled.Value;
                 _toastUntil = Time.time + 2f;
                 _toastOn = Cfg.Enabled.Value;
             }
@@ -150,10 +158,12 @@ namespace NuclearOptionMouseAim
             TestDrone.SampleFrameTime();
 #endif
 
+            if (Cfg.On && Input.GetKeyDown(Cfg.RecentreKey.Value) && AimRig.TryGetContext(out var rc, out _) && !rc.disabled)
+                AimRig.SetAimForward(rc.transform.forward);
             AimRig.Update();
 
             // Fly Level toggle (v0.24). Edge-triggered; needs an aircraft to latch the heading onto.
-            if (Cfg.Enabled.Value && Cfg.FlyLevelEnabled.Value &&
+            if (Cfg.On && Cfg.FlyLevelEnabled.Value &&
                 Input.GetKeyDown(Cfg.FlyLevelKey.Value) &&
                 AimRig.TryGetContext(out var ac, out _) && !ac.disabled)
             {
@@ -223,6 +233,20 @@ namespace NuclearOptionMouseAim
             var card = ScenarioPlayer.Player;
 #endif
 
+            if (PilotPlayerStatePatch.Broken && Time.time < _failUntil)
+            {
+                var fc = GUI.color; var fm = GUI.matrix;
+                var box = new Rect((Screen.width - 420f) * 0.5f, Screen.height * 0.18f, 420f, 44f);
+                float fs = 1.4f * Mathf.Max(1f, Screen.height / 1080f);   // the default label is small, and grey on sky
+                GUIUtility.ScaleAroundPivot(new Vector2(fs, fs), new Vector2(Screen.width * 0.5f, box.y));
+                GUI.color = new Color(0f, 0f, 0f, 0.75f);
+                GUI.DrawTexture(box, _px);
+                GUI.color = new Color(1f, 0.8f, 0.4f, 1f);
+                GUI.Label(new Rect(box.x + 8f, box.y + 4f, box.width - 16f, box.height - 8f),
+                    $"WT MouseAim stopped after an error. You have the stock controls.\nPress [{Cfg.ToggleKey.Value}] to try again. Details are in BepInEx/LogOutput.log.");
+                GUI.matrix = fm; GUI.color = fc;
+            }
+
             // Master-toggle toast — drawn BEFORE the overlay/enabled guard so it confirms an OFF flip too.
             if (Time.time < _toastUntil)
             {
@@ -282,7 +306,7 @@ namespace NuclearOptionMouseAim
             DrawRunBoard();
 #endif
 
-            if (!Cfg.ShowOverlay.Value || !Cfg.Enabled.Value)
+            if (!Cfg.ShowOverlay.Value || !Cfg.On)
                 return;
             if (!AimRig.TryGetContext(out var ac, out var cam))
                 return;
@@ -351,10 +375,48 @@ namespace NuclearOptionMouseAim
             // Boresight cross (where the nose actually points). In cockpit we hide it once the nose is on
             // the marker (declutter — it sits under the reticle anyway). In 3rd-person the airframe is
             // off-centre from the reticle, so the cross is genuinely useful: always show it there.
-            if (boreVis && (inOrbit || off >= 5f))
-                Cross(boreScreen, 10f, 2f, new Color(0.6f, 0.9f, 1f, 0.9f)); // boresight: pale blue +
-            if (aimVis)
-                CircleOutline(aimScreen, 13f, new Color(1f, 0.95f, 0.4f, 0.55f)); // aim marker: faint yellow ring
+            float s = Mathf.Max(1f, Screen.height / 1080f);   // the sizes below are 1080p pixels
+            bool noseShown = boreVis && (inOrbit || off >= 5f);
+            bool aimOn = aimVis && aimScreen.x >= 0f && aimScreen.x <= Screen.width && aimScreen.y >= 0f && aimScreen.y <= Screen.height;
+            Color circle = Cfg.AimCircleColor.Value;
+            float radius = 13f * s * Cfg.AimCircleSize.Value;
+            if (noseShown)
+            {
+                var pale = new Color(0.6f, 0.9f, 1f, 0.9f); // boresight: pale blue
+                if (Cfg.PlaneSymbol.Value)
+                {
+                    // Wings and fin as this camera sees them, so the symbol banks (and foreshortens) with the plane.
+                    Vector3 w = cam.transform.InverseTransformDirection(t.right), f = cam.transform.InverseTransformDirection(t.up);
+                    Vector2 c = boreScreen, wing = new Vector2(w.x, -w.y) * (16f * s), fin = new Vector2(f.x, -f.y) * (9f * s);
+                    Line(c - wing, c + wing, 2f * s, pale);
+                    Line(c, c + fin, 2f * s, pale);
+                }
+                else Cross(boreScreen, 10f * s, 2f * s, pale);
+            }
+            if (aimOn)
+            {
+                CircleOutline(aimScreen, radius, s, AimRig.AimFrozen(), circle); // dashed while frozen (free-look)
+                Vector2 a = boreScreen, b = aimScreen, d = (b - a).normalized;
+                float gap = 20f * s;
+                if (Cfg.AimLine.Value && noseShown && Vector2.Distance(a, b) > gap + radius)
+                    Line(a + d * gap, b - d * radius, 1.5f * s, new Color(circle.r, circle.g, circle.b, circle.a * 0.6f));
+            }
+            else
+            {
+                // Off the screen or behind the camera: an arrow at the edge, on the side to turn to.
+                Vector3 v = cam.transform.InverseTransformPoint(AimRig.MouseAimPos(ac));
+                Vector2 tip = EdgePoint(new Vector2(v.x, -v.y), Screen.width, Screen.height, 40f * s);
+                float back = Mathf.Atan2(-v.y, v.x) + Mathf.PI;
+                var col = new Color(circle.r, circle.g, circle.b, Mathf.Max(circle.a, 0.8f));
+                for (int k = -1; k <= 1; k += 2)
+                    Line(tip, tip + new Vector2(Mathf.Cos(back + k * 0.6f), Mathf.Sin(back + k * 0.6f)) * (18f * s), 3f * s, col);
+            }
+            // Where each turret of the selected weapon points. The game shows this in the cockpit only.
+            var station = inOrbit && Cfg.TurretsFollowAim.Value && ac.weaponManager != null ? ac.weaponManager.currentWeaponStation : null;
+            if (station != null && station.HasTurret())
+                foreach (var turret in station.Turrets)
+                    if (turret != null && WorldToGui(cam, turret.GetDirection(), out var tp))
+                        Dot(tp, 3f * s, turret.IsOnTarget() ? new Color(0.4f, 1f, 0.5f, 0.9f) : new Color(1f, 1f, 1f, 0.6f));
 
             // Tiny text readout (top-left) so feel/cone clamping is verifiable. DEBUG-only (v0.33):
             // hidden by default so installers get a clean reticle-only HUD; ShowDebugHud reveals it.
@@ -647,16 +709,36 @@ namespace NuclearOptionMouseAim
             GUI.color = prev;
         }
 
-        private static void CircleOutline(Vector3 c, float radius, Color col)
+        private static void Line(Vector2 a, Vector2 b, float w, Color col)
+        {
+            Vector2 d = b - a;
+            var prev = GUI.color; var m = GUI.matrix; GUI.color = col;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
+            GUI.DrawTexture(new Rect(a.x, a.y - w * 0.5f, d.magnitude, w), _px);
+            GUI.matrix = m; GUI.color = prev;
+        }
+
+        // The point where the ray from the screen centre along dir meets the screen edge, `margin` inside it.
+        private static Vector2 EdgePoint(Vector2 dir, float width, float height, float margin)
+        {
+            if (dir.sqrMagnitude < 1e-6f) dir = new Vector2(0f, 1f);   // dead behind: any way round will do
+            float hw = width * 0.5f, hh = height * 0.5f;
+            float k = Mathf.Min((hw - margin) / Mathf.Max(Mathf.Abs(dir.x), 1e-6f), (hh - margin) / Mathf.Max(Mathf.Abs(dir.y), 1e-6f));
+            return new Vector2(hw + dir.x * k, hh + dir.y * k);
+        }
+
+        private static void CircleOutline(Vector3 c, float radius, float s, bool dashed, Color col)
         {
             var prev = GUI.color; GUI.color = col;
-            const int seg = 28;
+            int seg = Mathf.Max(28, Mathf.RoundToInt(radius / s * 28f / 13f / 4f) * 4);   // dots stay about 3 px apart at any size
+            float dot = 2.5f * s;
             for (int i = 0; i < seg; i++)
             {
+                if (dashed && i % 4 >= 2) continue;
                 float ang = (i / (float)seg) * Mathf.PI * 2f;
                 float x = c.x + Mathf.Cos(ang) * radius;
                 float y = c.y + Mathf.Sin(ang) * radius;
-                GUI.DrawTexture(new Rect(x - 1f, y - 1f, 2.5f, 2.5f), _px);
+                GUI.DrawTexture(new Rect(x - dot * 0.5f, y - dot * 0.5f, dot, dot), _px);
             }
             GUI.color = prev;
         }

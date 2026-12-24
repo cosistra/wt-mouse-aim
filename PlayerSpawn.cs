@@ -89,7 +89,7 @@ namespace NuclearOptionMouseAim
         }
 
         // --- CASE B: spawn one and get seated in it. ----------------------------------------------
-        private static void SpawnAround()
+        internal static void SpawnAround()
         {
             var sp = NetworkSceneSingleton<Spawner>.i;
             if (sp == null)

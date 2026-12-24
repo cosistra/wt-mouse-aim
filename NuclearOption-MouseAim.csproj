@@ -31,7 +31,7 @@
     <DefineConstants>$(DefineConstants);HARNESS</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(Harness)' != 'true'">
-    <Compile Remove="TestDrone.cs;ScenarioPlayer.cs;PlayerSpawn.cs;BlindTest.cs" />
+    <Compile Remove="TestDrone.cs;ScenarioPlayer.cs;PlayerSpawn.cs;BlindTest.cs;SelfTest.cs" />
   </ItemGroup>
 
   <!-- Resolve <game> + BepInEx core reference dir, then declare the game/Unity/BepInEx
@@ -113,6 +113,10 @@
       </Reference>
       <Reference Include="UnityEngine.AudioModule">
         <HintPath>$(GameManaged)\UnityEngine.AudioModule.dll</HintPath>
+        <Private>false</Private>
+      </Reference>
+      <Reference Include="UnityEngine.ScreenCaptureModule" Condition="'$(Harness)' == 'true'">
+        <HintPath>$(GameManaged)\UnityEngine.ScreenCaptureModule.dll</HintPath>
         <Private>false</Private>
       </Reference>
       <!-- UnityEngine.Input (legacy "Mouse X/Y" axes) for high-res raw mouse delta -->

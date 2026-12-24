@@ -87,6 +87,9 @@ namespace NuclearOptionMouseAim
             _s.problems[kind] = n + 1;
         }
 
+        // An error we caught ourselves, counted like one Unity logged.
+        internal static void Caught(Exception e) => Problem("error " + e.GetType().Name + OurFrame(e.StackTrace));
+
         // Main menu only: the cursor is free there. No answer = asked again next time, and nothing sent.
         internal static void DrawQuestion(Texture2D px)
         {

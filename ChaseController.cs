@@ -703,7 +703,7 @@ namespace NuclearOptionMouseAim
             // marker (the reticle is drawn in those views too). Only the mouse-driven aiming is cockpit-
             // only; the chase itself runs in any view.
             bool active =
-                Cfg.Enabled.Value &&
+                Cfg.On &&
                 Cfg.WriteControl.Value &&
                 (fixedWing || Cfg.ControlRotorcraft.Value) &&  // collective aircraft (helis/VTOLs) only when opted in
                 pilotStrength >= 0.2f &&                 // not blacked out
@@ -3075,8 +3075,39 @@ namespace NuclearOptionMouseAim
     {
         private static int _lastAircraftId;
 
-        // Return false => skip native PlayerAxisControls (we own the stick this frame).
+        // THE WAY OUT WHEN WE ARE BROKEN (v1.2.0). In the cockpit the prefix switches the game's own controls off, so a law that throws
+        // on every tick leaves the pilot with none at all: 0.68 on game 0.35 did exactly that (issue #8). After FailLimit failed ticks
+        // in a row the mod stands down for this session (Cfg.On goes false, the player's setting stays) and the stock controls run.
+        internal static bool Broken { get; private set; }
+        internal static void Retry() { Broken = false; _fails = 0; }
+        private const int FailLimit = 10;   // 0.2 s: one bad tick while an aircraft is being removed is not a broken mod
+        private static int  _fails;
+        private static bool _prefixOk;
+        private static void Failed(System.Exception e)
+        {
+            if (_fails++ == 0) { WTMouseAimPlugin.Log.LogError($"[seam] flight control failed: {e}"); UsageStats.Caught(e); }
+            if (_fails < FailLimit || Broken) return;
+            Broken = true;
+            WTMouseAimPlugin.Log.LogError($"[seam] {FailLimit} failed ticks in a row: mouse aim is stopped, stock controls are back. [{Cfg.ToggleKey.Value}] tries again.");
+            WTMouseAimPlugin.ShowFailure();
+        }
+
         private static bool Prefix(PilotPlayerState __instance)
+        {
+            _prefixOk = false;
+            try { bool native = Begin(__instance); _prefixOk = true; return native; }
+            catch (System.Exception e) { Failed(e); return true; }
+        }
+
+        private static void Postfix(PilotPlayerState __instance)
+        {
+            if (Broken) return;
+            try { Fly(__instance); if (_prefixOk) _fails = 0; }
+            catch (System.Exception e) { Failed(e); }
+        }
+
+        // Return false => skip native PlayerAxisControls (we own the stick this frame).
+        private static bool Begin(PilotPlayerState __instance)
         {
             if (!TryResolve(__instance, out var aircraft, out bool fixedWing, out float pilotStrength))
                 return true; // can't resolve — let native run
@@ -3137,7 +3168,7 @@ namespace NuclearOptionMouseAim
             TestDrone.AutorunActive && GameManager.GetLocalAircraft(out var l) && ReferenceEquals(l, a);
 #endif
 
-        private static void Postfix(PilotPlayerState __instance)
+        private static void Fly(PilotPlayerState __instance)
         {
             if (TryResolve(__instance, out var aircraft, out _, out _)
 #if HARNESS
@@ -3202,4 +3233,57 @@ namespace NuclearOptionMouseAim
         }
     }
 #endif
+
+    // The game's Brake key in the air (Control/BrakeKeyAirbrake). The game opens its airbrakes, split rudders included, whenever the
+    // throttle is exactly 0, so holding the key writes 0 right after the game wrote the lever. The lever position lives in the game's
+    // simulatedThrottle, untouched, so the throttle comes back on release; and the throttle is synced, so others see the boards.
+    // Never where thrust holds the aircraft up: collective aircraft, auto-hover, below takeoff speed.
+    [HarmonyPatch(typeof(PilotPlayerState), "PlayerThrottleAxis1Controls")]
+    internal static class BrakeKeyPatch
+    {
+        private static void Postfix(PilotPlayerState __instance)
+        {
+            if (!Cfg.BrakeKeyAirbrake.Value || !Cfg.On) return;
+            if (GameManager.playerInput == null || !GameManager.playerInput.GetButton("Brake")) return;
+#if HARNESS
+            if (ScenarioPlayer.PlayerPlaying) return;   // the card owns the throttle
+#endif
+            if (!PilotPlayerStatePatch.TryResolve(__instance, out var ac, out bool fixedWing, out _)) return;
+            if (!fixedWing || ac.IsAutoHoverEnabled() || ac.radarAlt < ac.definition.spawnOffset.y + 1f) return;
+            if (ac.speed < ac.GetAircraftParameters().takeoffSpeed) return;
+            if (Cfg.AirbrakeOnly.Value) AirbrakeOnlyPatch.Hold(ac.GetInputs());
+            else ac.GetInputs().throttle = 0f;
+        }
+    }
+
+    // Airbrakes with the engine running (Control/AirbrakeOnly). Only two places open a brake, and both just test `throttle == 0`: the
+    // airbrake panels and the split surfaces. They alone get to read 0; the engine, the gauges and the network keep the real throttle.
+    // The drag is computed by whoever flies the aircraft, so it is real; other players see the brakes shut, because the synced throttle is not 0.
+    [HarmonyPatch]
+    internal static class AirbrakeOnlyPatch
+    {
+        private static ControlInputs _inputs;
+        private static int _frame = -10;
+        // Lasts to the next frame only, so nothing stays open when the game stops asking for the throttle (auto-hover, a lost aircraft).
+        internal static void Hold(ControlInputs inputs) { _inputs = inputs; _frame = Time.frameCount; }
+
+        private static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(Airbrake), "Update");
+            yield return AccessTools.Method(typeof(ControlSurface), "UpdateJobFields");
+        }
+
+        private static void Prefix(ControlInputs ___controlInputs, out float __state)
+        {
+            __state = -1f;
+            if (Time.frameCount > _frame + 1 || ___controlInputs == null || ___controlInputs != _inputs) return;
+            __state = ___controlInputs.throttle;
+            ___controlInputs.throttle = 0f;
+        }
+
+        private static void Postfix(ControlInputs ___controlInputs, float __state)
+        {
+            if (__state >= 0f) ___controlInputs.throttle = __state;
+        }
+    }
 }

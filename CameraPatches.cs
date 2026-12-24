@@ -1,4 +1,6 @@
 using HarmonyLib;
+using NuclearOption.PhysicalHUD;
+using NuclearOption.UIStyleSystem;
 using UnityEngine;
 
 namespace NuclearOptionMouseAim
@@ -19,7 +21,7 @@ namespace NuclearOptionMouseAim
 
         private static void Postfix(CameraCockpitState __instance, CameraStateManager cam)
         {
-            if (!Cfg.Enabled.Value || !OwnsView || cam == null || cam.transform == null)
+            if (!Cfg.On || !OwnsView || cam == null || cam.transform == null)
             { _overriding = false; return; }
 
             // NOTE: we deliberately KEEP steering the view toward the (now frozen) marker while a
@@ -79,7 +81,7 @@ namespace NuclearOptionMouseAim
                     if (pi.GetAxisCoordinateMode("Tilt View") == Rewired.AxisCoordinateMode.Absolute) _tilt += tilt - Mathf.Clamp(_tilt, -65f, 65f);
                 }
             }
-            Vector2 d = AimRig.LookDelta * Cfg.MouseSensitivity.Value;
+            Vector2 d = AimRig.LookDelta * AimRig.Sens;
             _pan  = Mathf.Clamp(_pan + d.x, -175f, 175f);
             _tilt = Mathf.Clamp(_tilt - d.y * (Cfg.InvertPitch.Value ? -1f : 1f), -85f, 85f);
         }
@@ -129,7 +131,7 @@ namespace NuclearOptionMouseAim
 
         private static void Prefix(CameraOrbitState __instance)
         {
-            if (!Cfg.Enabled.Value || !Cfg.CameraFollow.Value) return;
+            if (!Cfg.On || !Cfg.CameraFollow.Value) return;
             if (CameraStateManager.cameraMode != CameraMode.orbit) return;
             if (!AimRig.TryGetContext(out var ac, out _)) return;
             if (ac.disabled) return;                                // dead: leave the native camera alone
@@ -248,7 +250,7 @@ namespace NuclearOptionMouseAim
         // override frame re-seeds smoothing from wherever the camera actually is — no snap on re-entry.
         private static bool ApplyAimPose(CameraOrbitState st, CameraStateManager cam)
         {
-            if (!Cfg.Enabled.Value || !Cfg.CameraFollow.Value) { _aimRotValid = false; _freeLookSeeded = false; return false; }
+            if (!Cfg.On || !Cfg.CameraFollow.Value) { _aimRotValid = false; _freeLookSeeded = false; return false; }
             // Re-check the mode: native Inputs() (Center button etc.) may have switched state this frame.
             if (CameraStateManager.cameraMode != CameraMode.orbit) { _aimRotValid = false; _freeLookSeeded = false; return false; }
             if (!AimRig.TryGetContext(out var ac, out _) || ac.disabled) { _aimRotValid = false; _freeLookSeeded = false; return false; }
@@ -277,7 +279,7 @@ namespace NuclearOptionMouseAim
                 // Drive the look with the SAME smoothed mouse delta + MouseSensitivity as aiming (from
                 // AimRig), so free-look and aim feel identical. d.x = mouse right (+), d.y = mouse up (+).
                 Vector2 d = AimRig.LookDelta;
-                float sens = Cfg.MouseSensitivity.Value;
+                float sens = AimRig.Sens;
                 _flYaw  += d.x * sens;
                 _flPitch = Mathf.Clamp(_flPitch + d.y * sens * (Cfg.InvertPitch.Value ? -1f : 1f), -85f, 85f);
 
@@ -392,10 +394,76 @@ namespace NuclearOptionMouseAim
     // NO 0.35 that re-locks the cursor every time (0.34 only did it when visibility changed), and a locked cursor sits at the
     // window centre, so AimRig's Win32 delta read zero and 3rd-person RMB free-look was dead. While we read the
     // mouse and no menu flag is up, there is nothing for the game to refresh; a menu opening still gets through.
+    // ---------------------------------------------------------------------------------------------
+    // Target selection happens at the marker (Aim/TargetReticleFollowsAim). The game selects what is within 100 px of its target
+    // reticle, which never leaves the screen centre, while the marker sits elsewhere. There are TWO reticles: `CombatHUD.targetDesignator`,
+    // a 2D image that TargetSelect always measures from and that the 3D HUD (the 0.35 default) hides, and the 3D HUD's own mesh, the one
+    // you see. Move the first before the game selects, the second after the HUD has placed itself on the camera.
+    [HarmonyPatch(typeof(CombatHUD), "LateUpdate")]
+    internal static class TargetReticlePatch
+    {
+        private static Object  _moved;   // the image we moved, null while it is at its own place
+        private static Vector3 _home;
+
+        // False => the reticle belongs at the screen centre: mod off, or the marker is out of view (free-look, mostly). While it is in view the reticle stays on it,
+        // free-look or not (maintainer, 2026-12-24).
+        internal static bool AtMarker(out Camera cam, out Vector3 world, out Vector3 screen)
+        {
+            world = screen = default; cam = null;
+            if (!Cfg.On || !Cfg.TargetReticleFollowsAim.Value) return false;
+            if (CameraStateManager.cameraMode != CameraMode.cockpit && CameraStateManager.cameraMode != CameraMode.orbit) return false;
+            if (!AimRig.TryGetContext(out var ac, out cam) || ac.disabled) return false;
+            world = AimRig.MouseAimPos(ac);
+            screen = cam.WorldToScreenPoint(world);
+            return screen.z > 0.01f && screen.x >= 0f && screen.x <= Screen.width && screen.y >= 0f && screen.y <= Screen.height;
+        }
+
+        private static void Prefix(CombatHUD __instance)
+        {
+            var img = __instance.targetDesignator;
+            if (img == null) return;
+            var tr = img.transform;
+            if (AtMarker(out _, out _, out var p))
+            {
+                if (_moved != img) { _home = tr.localPosition; _moved = img; }
+                tr.position = new Vector3(p.x, p.y, tr.position.z);   // the HUD canvas is a screen overlay: its units are pixels
+            }
+            else if (_moved == img) { tr.localPosition = _home; _moved = null; }
+        }
+    }
+
+    [HarmonyPatch(typeof(PhysicalHUDRoot), "LateUpdate")]
+    internal static class TargetReticle3DPatch
+    {
+        private static Object  _moved;
+        private static Vector3 _home;
+
+        private static void Postfix(PhysicalHUDRoot __instance)
+        {
+            var hmd = SceneSingleton<PhysicalHMDCenter>.i;
+            var mesh = hmd != null ? hmd.TargetDesignator : null;
+            if (mesh == null) return;
+            var tr = mesh.transform;
+            if (TargetReticlePatch.AtMarker(out var cam, out var world, out _))
+            {
+                if (_moved != mesh) { _home = tr.localPosition; _moved = mesh; }
+                // In WORLD space, on the HUD's own plane: the HUD root is scaled, so the game's local-space helper lands twice as far out.
+                Vector3 eye = cam.transform.position, d = world - eye;
+                tr.position = eye + d * (__instance.CollimationDistance / Vector3.Dot(d, cam.transform.forward));
+                mesh.SetColor(ThemeManager.Active.ColorTheme.AllClear);   // the game fades it out near the gunsight, where the marker spends most of its time
+            }
+            else if (_moved == mesh) { tr.localPosition = _home; _moved = null; }
+        }
+    }
+
     [HarmonyPatch(typeof(CursorManager), "Refresh")]
     internal static class CursorRefreshPatch
     {
+#if HARNESS
+        private static bool Prefix() => !FakeInput.On && (!AimRig.Captured || CursorManager.GetFlags() != CursorFlags.None);
+#else
         private static bool Prefix() => !AimRig.Captured || CursorManager.GetFlags() != CursorFlags.None;
+#endif
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -3,6 +3,28 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.2.0 (2026-12-24) — aim circle, airbrake key, turrets, and two fixes
+
+- **Fix: the aim circle no longer drifts by itself** (issue #5). The mod puts the mouse pointer back in the middle of the screen every frame and
+  read the distance from the point it asked for. On some PCs, probably through display scaling, the pointer lands a pixel beside it, which
+  read as mouse movement on every frame: 1.8 deg/s at 60 fps and default sensitivity, the rate in the player's video. It now measures from where the pointer landed.
+  If the pointer may not reach the middle of the main screen, it uses the middle of the area it may move in.
+- **If the mod breaks, you get the stock controls back.** In the cockpit the mod switches the game's own controls off, so an error on every tick
+  left no controls at all (0.68 on game 0.35, most likely issue #8). After 10 failed ticks in a row (0.2 s) it stands down, says so, and the on/off key tries again.
+- **Aim circle:** size and colour are settings now, it grows with the screen resolution (it was 26 px everywhere), and it is dashed while frozen in free-look.
+- **An arrow at the screen edge** shows where the circle is when it is off the screen or behind you.
+- **A line from the nose to the circle** (`HUD/AimLine`), and **the nose cross is a small plane** with wings and a fin that banks with yours (`HUD/PlaneSymbol`). Both on by default, each with its own switch.
+- **Slower aim when zoomed in** (`Aim/ZoomSlowdown`, default ON): the circle crosses the screen at the same speed at any zoom.
+- **Recentre key** (`Aim/RecentreKey`, no key by default) puts the circle back on the nose.
+- **Targets are selected at the aim circle** (`Aim/TargetReticleFollowsAim`, default ON). The game selects what is within 100 px of its own reticle, which sat at the
+  screen centre, away from the circle. The reticle is now on the circle and no longer fades out near the gunsight; when the circle is out of view it is at the centre.
+- **Turrets follow the aim in third person** (`Aim/TurretsFollowAim`, default ON; backlog #88, idea from oguzdeler, PR #10): every turret of the selected weapon,
+  with a dot where each one points, green on target. The game only did this in the cockpit, and still does it there with your view.
+- **The brake key opens the airbrakes in the air** (`Control/BrakeKeyAirbrake`, default ON). The game opens them at zero throttle, so holding the key cuts the
+  throttle and letting go gives it back. Not on helicopters, in auto-hover, or below takeoff speed. `COIN` and `EW1` have neither airbrakes nor split surfaces: there it only cuts the throttle.
+  `Control/AirbrakeOnly` (default OFF) opens them with the engine running: only the airbrakes and split surfaces read a zero throttle. Other players do not see them open then.
+- The flight law is unchanged.
+
 ## 1.1.1
 
 - **Fix: in cockpit view, holding the right mouse button no longer makes the camera jump** (issue #6). The game kept adding mouse

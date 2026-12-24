@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.1.1 -->
+<!-- ARCH-VERSION: 1.2.0 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -148,6 +148,8 @@ flowchart TB
     blind["<b>blind</b><br/>BlindTest<br/>hand-flown blind comparison<br/>of LiftVectorLaw"]
     plugin -->|"BlindKey, votes"| blind
     blind -->|"SetArm on the local aircraft"| chase
+    selftest["<b>selftest</b><br/>SelfTest · FakeInput<br/>player-side checks,<br/>made-up input"]
+    plugin -->|"WTM_SELFTEST"| selftest
     usage["<b>usage</b><br/>UsageStats<br/>usage stats, public build only<br/>asked in the main menu, default off"]
     plugin -->|"Start, Tick, question"| usage
     usage -->|"1 POST per game start, after a yes"| counter["🟨 PostHog EU<br/>the only network call in the mod"]
@@ -283,9 +285,20 @@ let Unity warp the cursor too and zero our own delta. **Focused only (v1.0.7):**
 that keeps updating must not pin the desktop pointer. The game's `CursorManager` uses the same rule.
 `CursorRefreshPatch` keeps the game from re-locking the cursor under us while RMB is held.
 
+**Measured from where the pointer landed (v1.2.0, issue #5).** The delta is taken from `GetCursorPos` read right after the last
+`SetCursorPos`, never from the point asked for. With display scaling the two can differ by a pixel, and that pixel used to read as
+mouse movement on every frame: 1.8 deg/s of drift with the hand off the mouse, which is the rate in the player's video. If
+the pointer is confined to an area without the screen centre, the recentre goes to the middle of that area. `test-mouse-overlay.py`.
+
+**One mouse scale: `AimRig.Sens`** = `MouseSensitivity` × the zoom (`tan(fov/2)/tan(desiredFOV/2)`, never above 1). Aiming and both
+free-looks use it, so they stay equally fast.
+
+**Turrets (`PointTurrets`, third person only).** Every turret of the selected weapon station follows the marker, or the view during
+free-look. A turret with a target ignores the vector, so target tracking and other stations' automatic turrets are untouched.
+
 **Writers of the aim vector** (there are only three, deliberately): the mouse nudge above; the cone
 clamp; and `SetAimForward`, which the chase calls during manual flight so that releasing the stick
-leaves the instructor holding the heading you ended on.
+leaves the instructor holding the heading you ended on, and the plugin on `Aim/RecentreKey`.
 
 ---
 
@@ -934,7 +947,7 @@ nothing because `origDist` failing to 0 beside a plausible datum already reads a
 ## L1.6 — `drone`: the uncrewed harness (v0.81 harness, v0.87 phase 2)
 
 > **NOT IN THE PUBLIC DLL (v1.0.6).** Everything in L1.6 — `TestDrone.cs`, `ScenarioPlayer.cs`,
-> `PlayerSpawn.cs`, `BlindTest.cs`, the run board, the `Drone`/`Sandbox`/`Scenario` config sections, the card checkboxes,
+> `PlayerSpawn.cs`, `BlindTest.cs`, `SelfTest.cs`, the run board, the `Drone`/`Sandbox`/`Scenario` config sections, the card checkboxes,
 > `TestDronePatch`, `DronePhysicsLodPatch` and `PilotThrottlePatch` — exists only when built with `-p:Harness=true`, which
 > defines `HARNESS` (the csproj removes the four files otherwise; the call sites in `WTMouseAimPlugin`,
 > `ChaseController`, `AimRig`, `Cfg` and `Recording` sit under `#if HARNESS`). The default
@@ -1544,6 +1557,11 @@ the only caller is the drone seam, and the write sits past `!_collective`. It ne
 BepInEx entry point, hotkeys, IMGUI overlay, `PluginVersion` SoT, session id, and the `FixedUpdate`
 that drives `drone.FixedTick` (the mod's only fixed-step hook that exists before any aircraft does).
 
+**The overlay (v1.2.0).** Sizes are 1080p pixels times `Screen.height / 1080` (never below 1). Aim circle (size and colour from F1, dashed
+while the marker is frozen), nose symbol (`PlaneSymbol`: the plane's right and up axes in camera space, so it banks and
+foreshortens; off = the old cross), a line between the two (`AimLine`), an arrow at the screen edge when the circle is off screen or behind
+the camera (`EdgePoint`), and in third person a dot where each turret of the selected weapon points, green on target.
+
 #### v0.90 — the harness run board
 
 : `DrawRunBoard`, top-left, drawn in the **pre-gate** band before `ShowOverlay`/`Enabled` and before
@@ -2129,6 +2147,16 @@ drawn per pair. It calls `ChaseController.SetArm(id, "LiftVectorLaw", …)` for 
 never writes the config. The label goes where `ScenarioPlayer.Notice` goes and names the law only after 10 pairs; every vote is
 appended to `<game>\BepInEx\config\wtmouseaim-blind.csv` (time, version, pair, new law was side, side flown at the vote, vote, winner).
 
+### `selftest` — the player's side
+
+Test cards fly drones, which have no pointer, overlay, brake key or target reticle. `SelfTest` (v1.2.0, harness build only) flies the player's
+own aircraft in WTM-Range and logs one `[selftest] PASS` or `FAIL` line per feature, then writes `wtm-autorun.done` and quits.
+`harness/autorun.ps1 -SelfTest` starts it through the `WTM_SELFTEST` env var (a folder for screenshots); without it nothing here runs.
+It never touches the operator's pointer: while `FakeInput.On`, `AimRig` takes its movement from `FakeInput.Mouse` instead of `ReadMouseDelta`,
+sets no cursor state and needs no focus, `CursorRefreshPatch` keeps the game from locking the pointer, and `FakeButtonPatch` answers
+`Rewired.Player.GetButton`. So it checks everything behind a button, not the key binding itself. The launcher shows the window without
+activating it, off the screen: a minimised one renders nothing. All settings are at their defaults for the run, in memory only.
+
 ## L1.7 — `cfg`: configuration & live tuning
 
 ```mermaid
@@ -2265,9 +2293,10 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `cfg` | `Cfg.cs` | `Cfg`, `ConfigurationManagerAttributes` | every config bind + F1 metadata |
 | `aim_rig` | `AimRig.cs` | `AimRig`, `Guards` | world-locked marker, Win32 raw mouse, cursor regimes; `Guards` = "should the mod be passive" |
 | `chase` | `ChaseController.cs` | `ChaseController` | the instructor: marker → stick. **One instance per aircraft** (`For(ac)`/`Forget`); holds the control law, the probes, and the A/B arm seam — full detail: [L1.3](#chase--instance-model-seams-and-the-ab-arm) |
-| `seam` | `ChaseController.cs` | `PilotPlayerStatePatch` | Harmony prefix/postfix on `PilotPlayerState.PlayerAxisControls` |
+| `seam` | `ChaseController.cs` | `PilotPlayerStatePatch` | Harmony prefix/postfix on `PilotPlayerState.PlayerAxisControls`. **Fails open (v1.2.0):** 10 ticks in a row that throw set `Broken`, `Cfg.On` goes false for the session and the stock controls run; the master key retries. Before, a law that threw every tick left the pilot no controls at all (0.68 on game 0.35, issue #8). Everything that asks "is the mod on" asks `Cfg.On`, not `Enabled` |
 | `seam_thr` | `ChaseController.cs` | `PilotThrottlePatch` | Harmony prefix on `PilotPlayerState.PlayerThrottleAxis1Controls` (**Update**, not FixedUpdate). Skips native while a card plays, so the pilot's throttle/customAxis1 axes never reach `ControlInputs` — the game's airbrake reads `throttle == 0` every rendered frame, so owning throttle on the fixed step alone left it half-open |
-| `campatch` | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch` | view follows the marker in cockpit + orbit |
+| `seam_brake` | `ChaseController.cs` | `BrakeKeyPatch`, `AirbrakeOnlyPatch` | Harmony postfix on `PilotPlayerState.PlayerThrottleAxis1Controls`: with `Control/BrakeKeyAirbrake` on, the game's Brake key writes throttle 0 in the air, which is what opens the game's airbrakes. Not on collective aircraft, in auto-hover or below takeoff speed. With `Control/AirbrakeOnly` the throttle stays and `AirbrakeOnlyPatch` shows 0 to the two readers that open a brake, for that aircraft and until the next frame |
+| `campatch` | `CameraPatches.cs` | `CockpitCameraPatch`, `CameraOrbitPatch`, `CameraSwitchStatePatch`, `CursorRefreshPatch`, `TargetReticlePatch`, `TargetReticle3DPatch` | view follows the marker in cockpit + orbit, and the game's target reticle sits on the marker (v1.2.0). `CombatHUD.LateUpdate` selects around the 2D `targetDesignator`, moved in a prefix; the visible one on the 3D HUD is a mesh, moved in a postfix on `PhysicalHUDRoot.LateUpdate`, after the camera. Both go back to the screen centre when the marker is out of view and when the mod is off |
 | `telem` | `Recording.cs` | `ManeuverRecorder`, `AnomalyLog` | the instrumentation sinks: the CSV recorder and the anomaly log — full detail: [L1.5](#telem--the-csv-contract-column-by-column) |
 | `scenario` | `ScenarioPlayer.cs` | `ScenarioPlayer` | test-card playback + card recording. **One instance per aircraft since v0.86**; owns the safe-teleport primitive, card config, and the A/B arm schedule — full detail: [L1.6](#scenario--playback-placement-cards-and-arms) |
 | `drone` | `TestDrone.cs` | `TestDrone`, `Drone` | uncrewed aircraft: spawn · fly · despawn, N at once on a staggered launch and a lane ring — full detail: [L1.6](#drone--spawn-lanes-and-the-entry-gates) |
@@ -2275,6 +2304,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `drone_lod` | `TestDrone.cs` | `DronePhysicsLodPatch` | keeps a DRONE on complex physics at any distance: refuses the >22 km merge (R54), and `KeepComplex` undoes the spawn merge the game only reverses within 15 km (R55); every other aircraft untouched |
 | `sandbox` | `PlayerSpawn.cs` | `PlayerSpawn` | puts the OPERATOR airborne on one key, to hand-fly the law with no mission built — full detail: [L1.6](#sandbox--hand-flying-the-law) |
 | `blind` | `BlindTest.cs` | `BlindTest`, `BlindPairs` | hand-flown blind comparison of `LiftVectorLaw` with the shipped law, through the A/B arm seam — full detail: [L1.6](#blind--which-law-does-the-pilot-prefer) |
+| `selftest` | `SelfTest.cs` | `SelfTest`, `FakeInput`, `FakeButtonPatch` | player-side self-test with made-up input: mouse, brake key, target reticle, free-look, error fallback, turret — full detail: [L1.6](#selftest--the-players-side) |
 | `usage` | `UsageStats.cs` | `UsageStats` | usage stats after a yes in the main menu: the last session's summary, kept in a file and sent at the next game start under a random ID. `Token` empty (always in the harness build) = no question, nothing sent. README "What the mod counts" is the contract, `debugtests/test-usage.py` holds it |
 
 ### Game types we patch or read
@@ -2289,7 +2319,10 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `Aircraft.FilterInputs` | called **manually** — the FBW/stability filter runs only from pilot states, so a drone with no pilot state would fly completely unfiltered without this | `drone` per-tick |
 | `Datum.WaterPlane()`, `PhysicsLayers.StaticsMask`, `Unit.radarAlt`, `Aircraft.gearDeployed` | **read** (public) by `ChaseController.SenseGround`: where the ground is ahead. No ground found = no crash protection, the law flies as at altitude | `chase` |
 | `Unit.DisableUnit` + `Object.Destroy(go, 2f)` | called — the game's own removal path from `RemoveUnitOutcome.RemoveUnit`, minus the ejection branch (that fires only for an aircraft with a `Player`) | `drone` despawn |
-| `PilotPlayerState.PlayerThrottleAxis1Controls` | **patched** (prefix, skip-native, card only) | `seam_thr` |
+| `PilotPlayerState.PlayerThrottleAxis1Controls` | **patched** (postfix, writes `throttle = 0` while the Brake key is held; the game's `simulatedThrottle` keeps the lever, so it comes back on release) | `seam_brake` |
+| `PilotPlayerState.PlayerThrottleAxis1Controls` | prefix (skip-native, card only) **written but NEVER REGISTERED**: `Awake` has no `PatchAll(typeof(PilotThrottlePatch))`, so only the fixed-step `OwnInputs` owns the throttle while a hand-flown card plays. Drones have no player state and do not need it | `seam_thr` |
+| `WeaponManager.currentWeaponStation`, `WeaponStation.HasTurret` / `Turrets` / `SetTurretVector`, `Aircraft.SetTurretVector`, `Turret.GetDirection` / `IsOnTarget` | **called** (public), third person only: `AimRig.PointTurrets` gives every turret of the selected station the marker's direction. The game does the same in the cockpit with the view direction (`Turret.FixedUpdate`), and `SetTurretVector` is its own network message at its own rate | `aim_rig`, `plugin` (the dots) |
+| `CameraStateManager.desiredFOV`, `mainCamera.fieldOfView` | **read** (public) by `AimRig.Sens`: how far the view is zoomed in | `aim_rig` |
 | `Pilot.Pilot_OnAeroInputsApplied` | **patched** (postfix) — fires for every pilot in the mission; no-ops unless the pilot's aircraft is in the drone dictionary | `drone_seam` |
 | `Aircraft.SetPhysicsMode` | **patched** (prefix, harness only) — skips a request to go SIMPLE for a drone, so `CheckRadarAlt`'s >22 km-from-camera LOD never merges a harness aircraft (R54: a merged aircraft re-placed by `MoveAssembly` is lost, 58/58). Going complex and every non-drone aircraft are untouched. The spawn-time `SetSimplePhysics` merge is not routed through it, so `TestDrone.KeepComplex` (from `FixedTick`, after the drone's first pilot step) calls `Aircraft.SetComplexPhysics` itself: the game only flips an aircraft complex within 15 km of the camera, and a 16-lane ring sits at 15.4 km (R55: 160/160 captures flew merged) | `drone_lod` |
 | `Spawner.SpawnAircraft` | **called** (public) via `NetworkSceneSingleton<Spawner>.i`, with `player=null, loadout=null, HQ=null, hangar=null` — the encyclopedia browser's own throwaway-aircraft call shape. Gated on `Spawner.IsServer`; refuses cleanly otherwise | `drone` |
@@ -2317,6 +2350,10 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | ~~`RelaxedStabilityController`~~ | **gone in NO 0.35** — probe removed v1.0.6 | — |
 | `TiltWingController`, `SwivelDuctSystem`, `CompoundHeloController` | `GetComponentInChildren` | `chase` archetype fingerprint |
 | `CursorManager.Refresh` | **patched** (prefix): skipped while we read the mouse and no menu flag is up; NO 0.35 re-locks the cursor on every call and `CameraOrbitState.Inputs` calls it each frame RMB is held | `campatch` |
+| `CombatHUD.LateUpdate` | **patched** (prefix, puts `targetDesignator` on the marker before `TargetSelect` measures its 100 px from it) | `campatch` |
+| `PhysicalHUDRoot.LateUpdate` | **patched** (postfix, puts `PhysicalHMDCenter.TargetDesignator` on the marker at full colour) | `campatch` |
+| `Airbrake.Update`, `ControlSurface.UpdateJobFields` | **patched** (prefix/postfix: `controlInputs.throttle` reads 0 inside them while the brake key is held with `AirbrakeOnly` on) | `seam_brake` |
+| `Rewired.Player.GetButton(string)` | **patched** (postfix, self-test runs only: answers from `FakeInput.Held`) | `selftest` |
 | `CursorManager.visible` | read **and written** via reflection | `aim_rig` cache resync |
 | `Aircraft`, `GameManager`, `CameraStateManager`, `Rewired`, `DynamicMap`, `RadialMenuMain`, `NuclearOption.UI.LeaderboardMenu`, `TargetCalc`, `PlayerSettings` | public API | various |
 

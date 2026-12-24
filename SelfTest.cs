@@ -1,0 +1,201 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HarmonyLib;
+using UnityEngine;
+
+namespace NuclearOptionMouseAim
+{
+    // Input the self-test makes up. While On, the mod takes its mouse movement from here and nothing in the game or the mod touches the
+    // real pointer, so a test can run while somebody works at the PC. Harness build only.
+    internal static class FakeInput
+    {
+        internal static bool On;
+        internal static Vector2 Mouse;                                    // the next frame's movement, in the units of ReadMouseDelta
+        internal static readonly HashSet<string> Held = new HashSet<string>();   // the game's own action names, "Brake", "Free Look"
+        internal static Vector2 TakeMouse() { var m = Mouse; Mouse = Vector2.zero; return m; }
+    }
+
+    [HarmonyPatch(typeof(Rewired.Player), nameof(Rewired.Player.GetButton), typeof(string))]
+    internal static class FakeButtonPatch
+    {
+        private static void Postfix(string actionName, ref bool __result) { if (FakeInput.On) __result = FakeInput.Held.Contains(actionName); }
+    }
+
+    // THE PLAYER-SIDE SELF-TEST (v1.2.0). Test cards fly drones, which have no pointer, overlay, brake key or target reticle. This flies the
+    // player's own aircraft in WTM-Range with FakeInput and logs one [selftest] PASS or FAIL line per feature. harness/autorun.ps1
+    // -SelfTest sets WTM_SELFTEST to a folder for screenshots; without it nothing here runs.
+    internal static class SelfTest
+    {
+        private static string _dir;
+        private static int _failed;
+        private static readonly List<string> _results = new List<string>();   // for the done-file: the game can quit before BepInEx flushes its log
+
+        internal static void Init(WTMouseAimPlugin plugin, Harmony harmony, BepInEx.Configuration.ConfigFile cf)
+        {
+            _dir = Environment.GetEnvironmentVariable("WTM_SELFTEST");
+            if (string.IsNullOrWhiteSpace(_dir)) return;
+            FakeInput.On = true;
+            harmony.PatchAll(typeof(FakeButtonPatch));
+            cf.SaveOnConfigSet = false;                    // the player's settings file is never written
+            foreach (var kv in cf) if (kv.Key.Section != "Privacy") kv.Value.BoxedValue = kv.Value.DefaultValue;
+            Application.runInBackground = true;
+            AudioListener.volume = 0f;
+            plugin.StartCoroutine(Guarded(Run()));
+        }
+
+        private static void Log(string s) => WTMouseAimPlugin.Log.LogInfo("[selftest] " + s);
+        private static void Check(string what, bool ok, string measured) { if (!ok) _failed++; _results.Add($"{(ok ? "PASS" : "FAIL")}  {what}  ({measured})"); Log(_results[_results.Count - 1]); }
+        private static void Shot(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(_dir, name + ".png"), 2);
+        private static WaitForSeconds Wait(float s) => new WaitForSeconds(s);
+        private static Aircraft Mine() => GameManager.GetLocalAircraft(out var a) ? a : null;
+        private static Camera Cam => SceneSingleton<CameraStateManager>.i.mainCamera;
+
+        // A test that throws must still finish: the launcher waits for the done-file.
+        private static IEnumerator Guarded(IEnumerator run)
+        {
+            var stack = new Stack<IEnumerator>(); stack.Push(run);
+            while (stack.Count > 0)
+            {
+                object next;
+                try { if (!stack.Peek().MoveNext()) { stack.Pop(); continue; } next = stack.Peek().Current; }
+                catch (Exception e) { Check("no exception", false, e.ToString()); break; }
+                if (next is IEnumerator inner) stack.Push(inner); else yield return next;
+            }
+            File.WriteAllText(Path.Combine(BepInEx.Paths.BepInExRootPath, "wtm-autorun.done"), $"{(_failed == 0 ? "ok" : _failed + " failed")}\n{WTMouseAimPlugin.RunTag}\nR{WTMouseAimPlugin.RunIndex}\nselftest\n{string.Join("\n", _results)}\n");
+            Application.Quit();
+        }
+
+        private static IEnumerator Spawn(string key, float speed)
+        {
+            var old = Mine(); float t0 = Time.realtimeSinceStartup;
+            Cfg.SandboxAirframe.Value = key; Cfg.SandboxSpeed.Value = speed; Cfg.SandboxAlt.Value = 1500f;
+            PlayerSpawn.SpawnAround();
+            while ((Mine() == null || Mine() == old) && Time.realtimeSinceStartup - t0 < 15f) yield return null;
+            yield return Wait(2.5f);
+            if (Mine() == null || Mine() == old) throw new InvalidOperationException("spawn failed: " + key);
+        }
+
+        private static void Aim(Aircraft a, float right, float up)
+        {
+            Vector3 f = Vector3.ProjectOnPlane(a.transform.forward, Vector3.up).normalized;
+            AimRig.SetAimForward(Quaternion.AngleAxis(right, Vector3.up) * Quaternion.AngleAxis(-up, Vector3.Cross(Vector3.up, f)) * f);
+        }
+
+        // How far the brakes are open, 0 to 1: airbrake panels, or the split surfaces of the planes without them.
+        private static float Brakes(Aircraft a)
+        {
+            float open = 0f;
+            foreach (var b in UnityEngine.Object.FindObjectsByType<Airbrake>(FindObjectsSortMode.None))
+                if (Traverse.Create(b).Field("attachedAircraft").GetValue<Aircraft>() == a) open = Mathf.Max(open, Traverse.Create(b).Field("openAmount").GetValue<float>());
+            foreach (var c in UnityEngine.Object.FindObjectsByType<ControlSurface>(FindObjectsSortMode.None))
+            {
+                var t = Traverse.Create(c); float max = t.Field("maxSplit").GetValue<float>();
+                if (max > 0f && t.Field("aircraft").GetValue<Aircraft>() == a)
+                    open = Mathf.Max(open, Quaternion.Angle(t.Field("splitUpper").GetValue<Transform>().localRotation, t.Field("splitLower").GetValue<Transform>().localRotation) / (2f * max));
+            }
+            return open;
+        }
+
+        private static bool Throwing() => throw new InvalidOperationException("selftest: made to fail on purpose");
+
+        private static IEnumerator Run()
+        {
+            float t0 = Time.realtimeSinceStartup;
+            while (NetworkSceneSingleton<Spawner>.i == null || !GameManager.GetLocalPlayer<NuclearOption.Networking.Player>(out var p) || p == null || p.HQ == null)
+            {
+                if (Time.realtimeSinceStartup - t0 > 120f) throw new TimeoutException("the mission never started");
+                yield return null;
+            }
+            yield return Wait(6f);
+            var csm = SceneSingleton<CameraStateManager>.i;
+
+            // --- mouse, brake key
+            foreach (var key in new[] { "SmallFighter1", "Multirole1" })
+            {
+                yield return Spawn(key, 250f);
+                var a = Mine(); var ci = a.GetInputs();
+                Vector3 m = AimRig.AimForward; FakeInput.Mouse = new Vector2(20f, 0f); yield return Wait(0.5f);
+                float moved = Vector3.Angle(m, AimRig.AimForward);
+                m = AimRig.AimForward; yield return Wait(2f);
+                float drift = Vector3.Angle(m, AimRig.AimForward);
+                Check($"{key}: the mouse moves the circle, and it stays put after that", moved > 1f && drift < 0.01f, $"moved {moved:0.0} deg, then {drift:0.000}");
+
+                Aim(a, 0f, 0f); yield return Wait(1f);
+                float before = ci.throttle, shut = Brakes(a);
+                Cfg.BrakeKeyAirbrake.Value = false; FakeInput.Held.Add("Brake"); yield return Wait(1f);
+                Check($"{key}: brake key does nothing with the setting off", ci.throttle == before && Brakes(a) < 0.5f, $"throttle {before:0.00} -> {ci.throttle:0.00}, brakes {shut:0.00} -> {Brakes(a):0.00}");
+                Cfg.BrakeKeyAirbrake.Value = true;
+                foreach (bool only in new[] { false, true })
+                {
+                    Cfg.AirbrakeOnly.Value = only; FakeInput.Held.Add("Brake"); yield return Wait(2f);
+                    float held = ci.throttle, open = Brakes(a), v = a.speed; Shot($"brake-{key}{(only ? "-only" : "")}"); FakeInput.Held.Remove("Brake"); yield return Wait(2f);
+                    Check($"{key}: brake key opens the brakes {(only ? "and leaves the engine alone" : "and cuts the throttle")}, and shuts them again",
+                        before > 0f && held == (only ? before : 0f) && Mathf.Abs(ci.throttle - before) < 0.01f && open > 0.8f && Brakes(a) < 0.5f,
+                        $"throttle {before:0.00} -> {held:0.00} -> {ci.throttle:0.00}, brakes {shut:0.00} -> {open:0.00} -> {Brakes(a):0.00}, speed {v:0}");
+                }
+                Cfg.AirbrakeOnly.Value = false;
+            }
+
+            // --- target reticle and selection
+            {
+                var a = Mine(); var hud = SceneSingleton<CombatHUD>.i; var hmd = SceneSingleton<NuclearOption.PhysicalHUD.PhysicalHMDCenter>.i;
+                foreach (bool orbit in new[] { false, true })
+                {
+                    string view = orbit ? "third person" : "cockpit";
+                    if (orbit) { csm.SwitchState(csm.orbitState); yield return Wait(1.5f); }
+                    Aim(a, 12f, 4f); yield return Wait(0.5f); yield return new WaitForEndOfFrame();
+                    Vector2 circle = Cam.WorldToScreenPoint(AimRig.MouseAimPos(a));
+                    float pick = Vector2.Distance(circle, hud.targetDesignator.transform.position), seen = Vector2.Distance(circle, Cam.WorldToScreenPoint(hmd.TargetDesignator.transform.position));
+                    // The selection point is placed before the camera moves, so it trails by a frame; the game's radius is 100 px.
+                    Check($"{view}: the diamond is on the circle", seen < 2f && pick < 20f, $"diamond {seen:0.0} px off, selection point {pick:0.0} px off, circle at {circle}");
+                    Shot("reticle-" + (orbit ? "orbit" : "cockpit"));
+
+                    // The nearest building, once the plane has turned to it: the game marks, and so selects, only what is near enough and in view.
+                    var u = UnitRegistry.allUnits.Where(x => x is Building && !x.disabled).OrderBy(x => (x.transform.position - a.transform.position).sqrMagnitude).First();
+                    for (float t = 0f; t < 25f; t += Time.deltaTime)
+                    {
+                        Vector3 to = u.transform.position - a.transform.position; AimRig.SetAimForward(to.normalized); yield return null;
+                        if (t > 1f && Vector3.Angle(a.transform.forward, to) < 15f) break;
+                    }
+                    yield return null;
+                    AccessTools.Method(typeof(CombatHUD), "TargetSelect").Invoke(hud, new object[] { false }); yield return null;
+                    var got = a.weaponManager.GetTargetList();
+                    Check($"{view}: selects the unit under the circle", got.Contains(u), $"aimed at {u.unitName}, {(u.transform.position - a.transform.position).magnitude / 1000f:0.0} km, at {Cam.WorldToScreenPoint(u.transform.position)}, selection point {(Vector2)hud.targetDesignator.transform.position}, selected {string.Join(", ", got.Select(x => x.unitName))}");
+                    hud.DeselectAll(false);
+                }
+                Aim(a, 12f, 4f); yield return Wait(0.3f); FakeInput.Held.Add("Free Look"); yield return Wait(0.3f); yield return new WaitForEndOfFrame();
+                float still = Vector2.Distance(Cam.WorldToScreenPoint(AimRig.MouseAimPos(a)), Cam.WorldToScreenPoint(hmd.TargetDesignator.transform.position));
+                Check("free-look: the diamond stays on the circle", still < 2f, $"{still:0.0} px off");
+                Vector3 view0 = Cam.transform.forward; FakeInput.Mouse = new Vector2(400f, 0f); yield return Wait(0.5f);
+                float turned = Vector3.Angle(view0, Cam.transform.forward), centre = Vector2.Distance(hud.targetDesignator.transform.position, new Vector2(Screen.width, Screen.height) * 0.5f);
+                Check("free-look: the mouse turns the view, and the reticle is at the centre once the circle is out of it", turned > 60f && centre < 1f, $"turned {turned:0} deg, {centre:0.0} px off");
+                FakeInput.Held.Remove("Free Look");
+            }
+
+            // --- a law that throws hands the controls back
+            {
+                var h = new Harmony("com.no.wtmouseaim.selftest");
+                foreach (var apply in AccessTools.GetDeclaredMethods(typeof(ChaseController)).Where(x => x.Name == "Apply"))
+                    h.Patch(apply, prefix: new HarmonyMethod(typeof(SelfTest), nameof(Throwing)));
+                yield return Wait(0.6f); bool stopped = PilotPlayerStatePatch.Broken && !Cfg.On; Shot("stopped"); yield return Wait(0.2f);
+                h.UnpatchSelf(); PilotPlayerStatePatch.Retry(); yield return Wait(1f);
+                Check("an error in the law gives the stock controls back, and a retry works", stopped && Cfg.On && !PilotPlayerStatePatch.Broken, $"stopped {stopped}, on again {Cfg.On}");
+            }
+
+            // --- turret
+            {
+                yield return Spawn("AttackHelo1", 50f);
+                var a = Mine(); csm.SwitchState(csm.orbitState); yield return Wait(1f);
+                // Aimed relative to the airframe, inside the gun's own limits (-60 to 10 deg), whatever the helicopter is doing.
+                for (float t = 0f; t < 4f; t += Time.deltaTime) { AimRig.SetAimForward(a.transform.rotation * Quaternion.Euler(15f, 25f, 0f) * Vector3.forward); yield return null; }
+                yield return new WaitForFixedUpdate();
+                var gun = a.weaponManager.currentWeaponStation.Turrets[0]; float miss = Vector3.Angle(gun.GetDirection() - gun.transform.position, AimRig.AimForward);
+                Check("third person: the gun points at the circle", miss < 3f, $"{miss:0.0} deg off, following a moving point"); Shot("turret"); yield return Wait(0.3f);
+            }
+            Check("the real pointer was left alone", Cursor.lockState == CursorLockMode.None, $"lock {Cursor.lockState}");
+        }
+    }
+}

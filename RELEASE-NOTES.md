@@ -1,9 +1,18 @@
-A small follow-up to 1.1.0, all about looking around in the cockpit.
+The aim display gets an overhaul, turrets listen to you in third person, and two old annoyances are gone.
 
-- **Fixed: the cockpit camera no longer jumps when you hold the right mouse button.** The view stays where it is and looks around from there. Thanks to oguzdeler for finding the cause.
-- **Looking around in the cockpit is now as fast as steering.** Both use `MouseSensitivity` and `MouseSmoothing` (F1, Mouse Aim), as third person already did. Turn off `CameraFollow` if you want the game's own view sensitivity back.
-- The mod's own warning count no longer mistakes you moving the marker for the plane overshooting. This also makes the optional usage stats more honest.
+**Fixed**
+- **The aim circle no longer drifts by itself.** On some PCs it kept sliding to one side with the mouse untouched. Thanks to DamnGermanKraut for the video that showed why.
+- **If a game update ever breaks the mod, you keep your controls.** The mod now steps aside after an error, tells you, and gives you the stock controls back. Before, the keys could go dead.
 
-**New here since 1.0.6?** The big changes, a new flight model and a cleaned-up F1 menu, are in the 1.1.0 notes: https://github.com/cosistra/wt-mouse-aim/releases/tag/v1.1.0
+**New**
+- **Aim circle in your size and colour** (F1, HUD). It also grows with your screen resolution, and is dashed while free-look has it frozen.
+- **An arrow at the screen edge** when the circle is out of view, a **line** from the nose to the circle, and a small **plane symbol** that shows your bank. The line and the symbol can be switched off.
+- **Slower mouse when zoomed in**, for finer gunnery. On by default.
+- **Targets are selected at the aim circle.** The game's target reticle now sits on it, instead of at the screen centre. When the circle is out of view, the reticle is at the centre. On by default.
+- **Turrets follow the aim circle in third person**, all of them on the selected weapon, with a dot where each one points. In the cockpit they follow your view, as before.
+- **Brake key opens the airbrakes in the air.** Hold it and the throttle is cut and the airbrakes open; let go and your throttle comes back. The Cricket and the Medusa have no airbrakes, so there it only cuts the throttle. On by default. A second switch, Airbrakes without cutting the engine, leaves the engine running (off by default; other players then do not see the airbrakes open). Both are in F1, Flight.
+- **Recentre key** to put the circle back on the nose. Pick a key in F1, Mouse Aim.
+
+How the plane flies is unchanged.
 
 Requires BepInEx 5 and BepInEx.ConfigurationManager (F1). Something feels wrong? Open an issue on GitHub with the aircraft, what you were doing, and your `BepInEx/LogOutput.log`. Full history: CHANGELOG.md.

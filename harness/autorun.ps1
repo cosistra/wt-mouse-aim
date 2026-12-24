@@ -4,6 +4,10 @@ Unattended harness batch: boot the game into WTM-Range, fly -Queue, quit, then i
     ./harness/autorun.ps1 -Queue "oblique-6-c"                  # one fleet
     ./harness/autorun.ps1 -Queue "a;b,c" -TimeoutMin 90         # ScenarioBatchQueue syntax
     ./harness/autorun.ps1 -Queue "oblique-6-c" -TimeScale 2     # game clock 2x (WTM_TIMESCALE)
+    ./harness/autorun.ps1 -SelfTest                             # the player's side: mouse, brake key, reticle, turrets (SelfTest.cs)
+
+-SelfTest uses made-up mouse and button input. Its window sits off the screen and never takes the focus or the pointer, so it can run
+while you work. Screenshots go to %TEMP%\wtm-selftest; exit 0 means every check passed.
 
 It deploys the HARNESS DLL for the run and puts the DLL that was there back afterwards. The queue
 reaches the mod through the WTM_AUTORUN env var, never through the cfg file
@@ -11,12 +15,15 @@ reaches the mod through the WTM_AUTORUN env var, never through the cfg file
 summary is printed and also saved beside the archived captures.
 #>
 param(
-    [Parameter(Mandatory)][string]$Queue,
+    [string]$Queue,
+    [switch]$SelfTest,
     [int]$TimeoutMin = 120,
     [ValidateRange(1, 8)][double]$TimeScale = 1,
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
+if ([bool]$Queue -eq [bool]$SelfTest) { throw 'give either -Queue or -SelfTest' }
+if ($SelfTest -and -not $PSBoundParameters.ContainsKey('TimeoutMin')) { $TimeoutMin = 6 }
 $repo = Split-Path -Parent $PSScriptRoot
 $game = ((& "$repo\build\locate-game.ps1") -split '\|')[0]
 $bep  = Join-Path $game 'BepInEx'
@@ -108,7 +115,7 @@ function Restore-ScreenPrefs {
 $scr = Get-ScreenPrefs
 $ours = ($scr.Keys | Where-Object { $_ -match 'Resolution Width_h' -and $scr[$_] -eq 640 }) -and ($scr.Keys | Where-Object { $_ -match 'Resolution Height_h' -and $scr[$_] -eq 360 })
 if (-not $ours) { if ($scr.Count) { $scr | ConvertTo-Json | Set-Content $scrBak } else { Remove-Item $scrBak -ErrorAction SilentlyContinue } }
-Add-Type -Namespace Wtm -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int cmd); [DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr h);'
+Add-Type -Namespace Wtm -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int cmd); [DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr h); [DllImport("user32.dll")] public static extern bool SetWindowPos(System.IntPtr h, System.IntPtr after, int x, int y, int w, int t, uint flags);'
 
 $status = 'no done-file'
 $launched = Get-Date
@@ -117,7 +124,10 @@ try {
     Remove-Item $done -ErrorAction SilentlyContinue
 
     # --- fly. -closeafter is the game's own hard cap; the outer wait is the backstop ------------
-    $env:WTM_AUTORUN = $Queue
+    if ($SelfTest) {
+        $env:WTM_SELFTEST = Join-Path $env:TEMP 'wtm-selftest'
+        New-Item -ItemType Directory -Force $env:WTM_SELFTEST | Out-Null
+    } else { $env:WTM_AUTORUN = $Queue }
     $env:WTM_TIMESCALE = "$TimeScale"
     $argv = '-autoHost', '-mission', 'WTM-Range', '-state', 'SinglePlayer', '-socket', 'Offline',
             '-limitframerate', '60', '-closeafter', "$($TimeoutMin * 60)",
@@ -128,7 +138,14 @@ try {
     $until = (Get-Date).AddMinutes($TimeoutMin + 5)
     while (-not $p.WaitForExit(500) -and (Get-Date) -lt $until) {
         $p.Refresh()
-        if ($p.MainWindowHandle -ne [IntPtr]::Zero -and -not [Wtm.Win]::IsIconic($p.MainWindowHandle)) { [void][Wtm.Win]::ShowWindow($p.MainWindowHandle, 7) }
+        if ($SelfTest) {
+            # A minimised window renders nothing, and the checks measure the picture: show it without activating (4), off the screen and at the bottom (NOSIZE | NOACTIVATE).
+            if ($p.MainWindowHandle -ne [IntPtr]::Zero) {
+                if ([Wtm.Win]::IsIconic($p.MainWindowHandle)) { [void][Wtm.Win]::ShowWindow($p.MainWindowHandle, 4) }
+                [void][Wtm.Win]::SetWindowPos($p.MainWindowHandle, [IntPtr]1, -20000, 0, 0, 0, 0x11)
+            }
+        }
+        elseif ($p.MainWindowHandle -ne [IntPtr]::Zero -and -not [Wtm.Win]::IsIconic($p.MainWindowHandle)) { [void][Wtm.Win]::ShowWindow($p.MainWindowHandle, 7) }
     }
     if (-not $p.HasExited) {
         Stop-Process -Id $p.Id -Force
@@ -139,8 +156,14 @@ try {
     if (Test-Path $done) { $status = (Get-Content $done)[0] }
 }
 finally {
-    Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE -ErrorAction SilentlyContinue
+    Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE, Env:WTM_SELFTEST -ErrorAction SilentlyContinue
     if (-not $p -or -not (Get-Process -Id $p.Id -ErrorAction SilentlyContinue)) { Copy-Item $backup $dll -Force; Restore-ScreenPrefs }
+}
+
+if ($SelfTest) {
+    if (Test-Path $done) { Get-Content $done | Select-Object -Skip 4 | Write-Host }
+    Write-Host "[selftest] $status, screenshots in $(Join-Path $env:TEMP 'wtm-selftest')"
+    if ($status -eq 'ok') { exit 0 } else { exit 1 }
 }
 
 # --- collect: index + archive before the next launch overwrites LogOutput.log -----------------

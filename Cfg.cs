@@ -8,6 +8,7 @@ namespace NuclearOptionMouseAim
     internal static class Cfg
     {
         public static ConfigEntry<bool>  Enabled;
+        internal static bool On => Enabled.Value && !PilotPlayerStatePatch.Broken; // what every consumer asks: switched on, and not stopped by an error
         public static ConfigEntry<KeyCode> ToggleKey; // master enable/disable hotkey (default F10)
         public static ConfigEntry<bool>  ShowOverlay;
         public static ConfigEntry<bool>  ShowDebugHud; // show the diagnostic text readouts (off = clean reticle-only HUD)
@@ -22,6 +23,16 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<float> MaxAimAngle;      // cone half-angle (deg) the marker is clamped within
         public static ConfigEntry<float> AimDistance;      // metres ahead the aim point is placed (projection only)
         public static ConfigEntry<bool>  InvertPitch;
+        public static ConfigEntry<KeyCode> RecentreKey;    // puts the marker back on the nose (default unbound)
+        public static ConfigEntry<bool>  ZoomSlowdown;     // scale the mouse by the zoom (AimRig.Sens)
+        public static ConfigEntry<bool>  TargetReticleFollowsAim; // targets are picked around the marker, not the screen centre (TargetReticlePatch)
+        public static ConfigEntry<bool>  TurretsFollowAim; // third person: hand-aimed turrets follow the marker (AimRig.PointTurrets)
+        public static ConfigEntry<bool>  AirbrakeOnly;     // ... and leaves the engine running (AirbrakeOnlyPatch)
+        public static ConfigEntry<bool>  BrakeKeyAirbrake; // the game's Brake key opens the airbrakes in the air (BrakeKeyPatch)
+        public static ConfigEntry<float> AimCircleSize;    // 1 = 26 px across at 1080p; scales up with the screen
+        public static ConfigEntry<Color> AimCircleColor;   // alpha is the opacity
+        public static ConfigEntry<bool>  AimLine;          // line from the nose cross to the marker
+        public static ConfigEntry<bool>  PlaneSymbol;      // the nose cross drawn as wings + fin, showing bank
 
         // --- Chase law (writes flight controls). Per-axis gains may be negative to flip a sign.
         // (v0.65: the ControlLawMode/ControlLawKey A/B switch was removed — one fixed-wing law now.
@@ -258,6 +269,8 @@ namespace NuclearOptionMouseAim
             + "unreadable. 'I broke it, fix it please' restores it. Developer notes follow. ";
 #endif
 
+        private static readonly Color CircleYellow = new Color(1f, 0.95f, 0.4f, 0.55f);
+
         public static void Bind(ConfigFile cf)
 {
             // ---- PLAYER MENU (v1.0.7). Grouped by F1 category, in menu order: ConfigurationManager orders
@@ -282,15 +295,27 @@ namespace NuclearOptionMouseAim
             RightClickFreeze = cf.Bind("Control", "RightClickFreeze", true, new ConfigDescription(
                 "Hold the right mouse button to freeze the aim circle and look around with the mouse. The plane keeps flying to the frozen point.",
                 null, Ui(MouseAimCat, 6)));
+            RecentreKey      = cf.Bind("Aim", "RecentreKey", KeyCode.None, new ConfigDescription(
+                "Puts the aim circle back on the nose, so the plane stops turning. No key is set by default.",
+                null, Ui(MouseAimCat, 7, name: "Recentre key")));
+            ZoomSlowdown     = cf.Bind("Aim", "ZoomSlowdown", true, new ConfigDescription(
+                "Slows the mouse down as you zoom in, so the aim circle crosses the screen at the same speed at any zoom.",
+                null, Ui(MouseAimCat, 8, name: "Slower aim when zoomed in")));
+            TurretsFollowAim = cf.Bind("Aim", "TurretsFollowAim", true, new ConfigDescription(
+                "Third person: all turrets of the selected weapon point at the aim circle, or where you look during free look. A dot shows where each one points, green when it is on target. In the cockpit they follow your view, as in the stock game.",
+                null, Ui(MouseAimCat, 9, name: "Turrets follow the aim")));
+            TargetReticleFollowsAim = cf.Bind("Aim", "TargetReticleFollowsAim", true, new ConfigDescription(
+                "The game's target reticle sits on the aim circle, so you select what you aim at. When the circle is out of view, for example while you look around, the reticle is at the screen centre.",
+                null, Ui(MouseAimCat, 10, name: "Select targets at the aim circle")));
             MaxAimAngle      = cf.Bind("Aim", "MaxAimAngle", 180.0f, new ConfigDescription(
                 "How far off the nose the aim circle may go, in degrees. 180 means no limit.",
-                new AcceptableValueRange<float>(5f, 180f), Ui(MouseAimCat, 7, adv: true)));
+                new AcceptableValueRange<float>(5f, 180f), Ui(MouseAimCat, 11, adv: true)));
             AimDistance      = cf.Bind("Aim", "AimDistance", 800.0f, new ConfigDescription(
                 "How far ahead the aim circle is drawn, in metres. Visual only; set it near your usual gun range.",
-                new AcceptableValueRange<float>(100f, 3000f), Ui(MouseAimCat, 8, adv: true)));
+                new AcceptableValueRange<float>(100f, 3000f), Ui(MouseAimCat, 12, adv: true)));
             UsageStats       = cf.Bind("Privacy", "UsageStats", false, new ConfigDescription(
                 "Tells the mod's author, under a random ID, how the mod is used: minutes per aircraft, changed settings, errors. Turn it off and nothing is sent, and the ID is deleted.",
-                null, Ui(MouseAimCat, 9, name: "Share usage stats")));
+                null, Ui(MouseAimCat, 13, name: "Share usage stats")));
 
             PitchYawSensitivity = cf.Bind("Control", "PitchYawSensitivity", 3.0f, new ConfigDescription(
                 "How hard the plane turns toward the aim circle. Raise it for a snappier plane; lower it if the nose starts to wobble. 3 is the tested default.",
@@ -332,6 +357,13 @@ namespace NuclearOptionMouseAim
                 "How early crash protection steps in: the seconds to spare before it is too late to pull up. Lower lets you bank closer to the ground, higher is safer.",
                 new AcceptableValueRange<float>(0.5f, 6f), Ui(FlightCat, 13, name: "Crash protection margin")));
 
+            BrakeKeyAirbrake = cf.Bind("Control", "BrakeKeyAirbrake", true, new ConfigDescription(
+                "In the air, holding the game's brake key cuts the throttle to zero, which opens the airbrakes on planes that have them. Let go and your throttle comes back. Not on helicopters, in auto-hover or below takeoff speed.",
+                null, Ui(FlightCat, 14, name: "Brake key opens airbrakes")));
+            AirbrakeOnly     = cf.Bind("Control", "AirbrakeOnly", false, new ConfigDescription(
+                "The brake key opens the airbrakes but leaves the engine at your throttle. In multiplayer, other players do not see the airbrakes open.",
+                null, Ui(FlightCat, 15, name: "Airbrakes without cutting the engine")));
+
             CameraFollow          = cf.Bind("Camera", "CameraFollow", true, new ConfigDescription(
                 "The view turns toward where you are steering.",
                 null, Ui(CameraCat, 1)));
@@ -366,15 +398,27 @@ namespace NuclearOptionMouseAim
             ShowOverlay      = cf.Bind("HUD", "ShowOverlay", true, new ConfigDescription(
                 "Shows the aim circle, the nose cross and the turn cone.",
                 null, Ui(HudCat, 1)));
+            AimCircleSize    = cf.Bind("HUD", "AimCircleSize", 1f, new ConfigDescription(
+                "Size of the aim circle. It already grows with your screen resolution.",
+                new AcceptableValueRange<float>(0.5f, 4f), Ui(HudCat, 2)));
+            AimCircleColor   = cf.Bind("HUD", "AimCircleColor", CircleYellow, new ConfigDescription(
+                "Colour of the aim circle, its line and its arrow. The last value (alpha) is how solid it is.",
+                null, Ui(HudCat, 3, name: "Aim circle colour")));
+            AimLine          = cf.Bind("HUD", "AimLine", true, new ConfigDescription(
+                "Draws a faint line from the nose to the aim circle.",
+                null, Ui(HudCat, 4, name: "Line from nose to circle")));
+            PlaneSymbol      = cf.Bind("HUD", "PlaneSymbol", true, new ConfigDescription(
+                "Draws the nose cross as a small plane, with wings and a tail fin, so you can see how you are banked. Off is the plain cross.",
+                null, Ui(HudCat, 5, name: "Plane symbol on the nose")));
             GLocFadeEnabled  = cf.Bind("HUD", "GLocFadeEnabled", true, new ConfigDescription(
                 "Greys out the screen as you approach blackout, in every view, because the controls cut out in third person too.",
-                null, Ui(HudCat, 2)));
+                null, Ui(HudCat, 6)));
             GLocFadeMaxAlpha = cf.Bind("HUD", "GLocFadeMaxAlpha", 0.7f, new ConfigDescription(
                 "How dark the screen gets at full blackout. 1 is pure black.",
-                new AcceptableValueRange<float>(0f, 1f), Ui(HudCat, 3)));
+                new AcceptableValueRange<float>(0f, 1f), Ui(HudCat, 7)));
             GLocFadeOnset    = cf.Bind("HUD", "GLocFadeOnset", 0.4f, new ConfigDescription(
                 "When the grey-out starts. Higher warns earlier.",
-                new AcceptableValueRange<float>(0.25f, 1.0f), Ui(HudCat, 4, adv: true)));
+                new AcceptableValueRange<float>(0.25f, 1.0f), Ui(HudCat, 8, adv: true)));
 
             ShowDebugHud     = cf.Bind("HUD", "ShowDebugHud", false, new ConfigDescription(
                 "Shows the live command and status readouts in the top left, and rings around the nose where the steering changes how it flies.",

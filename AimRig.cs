@@ -47,6 +47,9 @@ namespace NuclearOptionMouseAim
         [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT p);
         [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
         [DllImport("user32.dll")] private static extern int GetSystemMetrics(int n);
+        [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
+        [DllImport("user32.dll")] private static extern bool GetClipCursor(out RECT r);
+        private static POINT _origin;                      // where the pointer really was after our last recentre
         private const int SM_CXSCREEN = 0, SM_CYSCREEN = 1;
         // Unity's legacy "Mouse X" axis ≈ hardwarePixels x 0.1 (its default InputManager sensitivity).
         // Multiplying the raw Win32 pixel delta by the same factor keeps MouseSensitivity meaning the
@@ -66,10 +69,42 @@ namespace NuclearOptionMouseAim
         internal static Vector2 LookDelta => _lookDelta;
         internal static bool Captured => _captured;
 
+        // MouseSensitivity, slowed by the zoom: the marker crosses the SCREEN equally fast at any zoom. desiredFOV is the view's own
+        // unzoomed FOV. One value for aiming and both free-looks, which must feel the same.
+        internal static float Sens
+        {
+            get
+            {
+                float sens = Cfg.MouseSensitivity.Value;
+                var csm = SceneSingleton<CameraStateManager>.i;
+                if (!Cfg.ZoomSlowdown.Value || csm == null || csm.mainCamera == null || csm.desiredFOV < 1f) return sens;
+                float zoom = Mathf.Tan(csm.mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(csm.desiredFOV * 0.5f * Mathf.Deg2Rad);
+                return sens * Mathf.Clamp(zoom, 0.05f, 1f);
+            }
+        }
+
+        // Third person: every turret of the selected station points at the marker, or along the view during free-look (backlog #88).
+        // The game does this itself in the cockpit only (Turret.FixedUpdate, with the view direction). A turret that has a target
+        // ignores the vector, so target tracking and the automatic turrets of other stations are untouched. The network message
+        // and its rate (5/s) are the game's own; ours goes once per station.
+        private static float _turretSent;
+        private static void PointTurrets(Aircraft ac, Camera cam, bool frozen)
+        {
+            var ws = ac.weaponManager != null ? ac.weaponManager.currentWeaponStation : null;
+            if (!Cfg.TurretsFollowAim.Value || !ac.LocalSim || ws == null || !ws.HasTurret()) return;
+            Vector3 dir = frozen && cam != null ? cam.transform.forward : _aimForward;
+            ws.SetTurretVector(dir);
+            if (Time.timeSinceLevelLoad - _turretSent > 0.2f || Time.timeSinceLevelLoad < _turretSent)
+            {
+                ac.SetTurretVector(ws.Number, dir);
+                _turretSent = Time.timeSinceLevelLoad;
+            }
+        }
+
         public static void Update()
         {
             bool ok = TryGetContext(out var ac, out var cam);
-            bool context = Cfg.Enabled.Value && ok && !ac.disabled; // dead plane => release cursor, stop aiming
+            bool context = Cfg.On && ok && !ac.disabled; // dead plane => release cursor, stop aiming
 #if HARNESS
             // AUTORUN: -autoHost seats the host in a jet, and nobody is flying it. Never take the
             // operator's mouse for it (R45: the batch steered that jet off the laptop's trackpad).
@@ -103,6 +138,9 @@ namespace NuclearOptionMouseAim
             // an alt-tabbed game that keeps updating (runInBackground) pinned the desktop pointer to screen
             // centre. Unfocused = the visible regime, the same rule CursorManager applies (`|| !isFocused`).
             bool flyHidden  = flying && !menuWants && Application.isFocused;
+#if HARNESS
+            if (FakeInput.On) flyHidden = flying && !menuWants;   // made-up input needs no focus
+#endif
             // `&& !ScenarioPlayer.PlayerPlaying` — a running test card owns the marker. Without this
             // the mouse keeps nudging _aimForward every rendered frame while the card writes it on the
             // fixed step, so any stray hand movement is silently summed into the stimulus and the run
@@ -137,7 +175,11 @@ namespace NuclearOptionMouseAim
             Vector2 raw = Vector2.zero;
             if (aimCapture || lookCapture)
             {
+#if HARNESS
+                raw = FakeInput.On ? FakeInput.TakeMouse() : ReadMouseDelta();
+#else
                 raw = ReadMouseDelta();
+#endif
                 float sm = Mathf.Clamp01(Cfg.MouseSmoothing.Value);
                 _smoothedDelta = Vector2.Lerp(raw, _smoothedDelta, sm); // sm=0 -> raw, higher -> smoother/laggier
             }
@@ -152,7 +194,7 @@ namespace NuclearOptionMouseAim
 
             if (aimCapture)
             {
-                float sens = Cfg.MouseSensitivity.Value;
+                float sens = Sens;
                 float pan  = _smoothedDelta.x;
                 float tilt = _smoothedDelta.y * (Cfg.InvertPitch.Value ? -1f : 1f);
                 // Pick the rotation frame by view. Cockpit: the airframe up/right (== screen, since the
@@ -189,6 +231,8 @@ namespace NuclearOptionMouseAim
             if (Vector3.Angle(t.forward, _aimForward) > Cfg.MaxAimAngle.Value)
                 _aimForward = Vector3.RotateTowards(t.forward, _aimForward, Cfg.MaxAimAngle.Value * Mathf.Deg2Rad, 0f).normalized;
 
+            if (inOrbit) PointTurrets(ac, cam, frozen);
+
             // Per-frame diagnostics. The "snaps to 0 / can't leave centre" question is: does the marker
             // sit still while the nose eats it (plane-driven decay), or does the marker itself fail to move?
             //   markerOff  : current nose->marker angle (the residual we're steering on)
@@ -219,25 +263,28 @@ namespace NuclearOptionMouseAim
         }
 
         // Raw hardware mouse delta via Win32 — works from frame 1 with no alt-tab, unlike Unity's
-        // focus-gated legacy axis. Read the OS cursor, take its delta from the primary-screen centre,
-        // then warp it back to centre so the next frame measures from the same origin and big sweeps
-        // never clamp at the desktop edge. Screen Y is +down, so we flip it to +up. The factor brings
+        // focus-gated legacy axis. Read the OS cursor, take its delta from where the last recentre left it,
+        // then warp it back to the primary-screen centre so big sweeps never clamp at the desktop edge.
+        // MEASURE FROM WHERE IT LANDED, not from the point we asked for (issue #5): with display scaling the
+        // pointer can land a pixel off, and that pixel read as mouse movement on every frame: 1.8 deg/s of
+        // drift at 60 fps, with the hand off the mouse. If something confines the pointer to an area
+        // without the screen centre (another monitor), recentre in the middle of that area instead. Screen Y is +down, so we flip it to +up. The factor brings
         // the pixel delta onto Unity's legacy-axis scale so MouseSensitivity is read-backend independent.
         private static Vector2 ReadMouseDelta()
         {
             int cx = GetSystemMetrics(SM_CXSCREEN) / 2;
             int cy = GetSystemMetrics(SM_CYSCREEN) / 2;
-            if (!GetCursorPos(out POINT p))
-            {
-                SetCursorPos(cx, cy);
-                return Vector2.zero;
-            }
-            float dx = p.X - cx;
-            float dy = p.Y - cy;
+            if (GetClipCursor(out RECT r) && r.Right > r.Left && r.Bottom > r.Top &&
+                (cx <= r.Left || cx >= r.Right - 1 || cy <= r.Top || cy >= r.Bottom - 1))
+            { cx = (r.Left + r.Right) / 2; cy = (r.Top + r.Bottom) / 2; }
+            bool read = GetCursorPos(out POINT p);
+            float dx = p.X - _origin.X;
+            float dy = p.Y - _origin.Y;
             SetCursorPos(cx, cy);                 // recenter for the next frame
-            if (_captureFresh)
+            bool landed = GetCursorPos(out _origin);
+            if (_captureFresh || !read || !landed)
             {
-                _captureFresh = false;            // first captured frame is just the warp-to-centre; ignore it
+                _captureFresh = !landed;          // the first captured frame only sets the origin; without one, start over
                 return Vector2.zero;
             }
             return new Vector2(dx, -dy) * PixelToAxis;
@@ -253,6 +300,9 @@ namespace NuclearOptionMouseAim
         //   visible    (menu/pause/UI) — a normal pointer.
         private static void ApplyCursorRegime(bool flyHidden, bool aimCapture)
         {
+#if HARNESS
+            if (FakeInput.On) { _captured = aimCapture; return; }   // the self-test never touches the real pointer
+#endif
             _managing = true;
             if (aimCapture && !_captured) _captureFresh = true; // drop the recenter-warp jump as aiming starts
             _captured = aimCapture;
@@ -357,6 +407,9 @@ namespace NuclearOptionMouseAim
         {
             var pi = GameManager.playerInput;
             bool freeLook = pi != null && pi.GetButton("Free Look");
+#if HARNESS
+            if (FakeInput.On) return freeLook;   // not the right mouse button of whoever is working at the PC
+#endif
             return freeLook || (Cfg.RightClickFreeze.Value && Input.GetMouseButton(1));
         }
 
