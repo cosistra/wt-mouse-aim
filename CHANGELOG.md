@@ -3,6 +3,11 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.2.1 (2026-12-24)
+
+- **In free-look, the target reticle is in the middle of your view**, so you select what you look at. In 1.2.0 it stayed on the aim circle as long as the circle was in view.
+  It keeps its full colour there; the game fades its own near the gunsight.
+
 ## 1.2.0 (2026-12-24) — aim circle, airbrake key, turrets, and two fixes
 
 - **Fix: the aim circle no longer drifts by itself** (issue #5). The mod puts the mouse pointer back in the middle of the screen every frame and

@@ -405,15 +405,15 @@ namespace NuclearOptionMouseAim
         private static Object  _moved;   // the image we moved, null while it is at its own place
         private static Vector3 _home;
 
-        // False => the reticle belongs at the screen centre: mod off, or the marker is out of view (free-look, mostly). While it is in view the reticle stays on it,
-        // free-look or not (maintainer, 2026-12-24).
+        // On the marker, or in the middle of the view during free-look: looking around is how you pick targets (maintainer, 2026-12-24, v1.2.1).
+        // False => the game's own place, the screen centre: mod off, or the marker is out of view.
         internal static bool AtMarker(out Camera cam, out Vector3 world, out Vector3 screen)
         {
             world = screen = default; cam = null;
             if (!Cfg.On || !Cfg.TargetReticleFollowsAim.Value) return false;
             if (CameraStateManager.cameraMode != CameraMode.cockpit && CameraStateManager.cameraMode != CameraMode.orbit) return false;
             if (!AimRig.TryGetContext(out var ac, out cam) || ac.disabled) return false;
-            world = AimRig.MouseAimPos(ac);
+            world = AimRig.AimFrozen() ? cam.transform.position + cam.transform.forward * 1000f : AimRig.MouseAimPos(ac);
             screen = cam.WorldToScreenPoint(world);
             return screen.z > 0.01f && screen.x >= 0f && screen.x <= Screen.width && screen.y >= 0f && screen.y <= Screen.height;
         }

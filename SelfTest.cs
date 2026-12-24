@@ -165,13 +165,32 @@ namespace NuclearOptionMouseAim
                     var got = a.weaponManager.GetTargetList();
                     Check($"{view}: selects the unit under the circle", got.Contains(u), $"aimed at {u.unitName}, {(u.transform.position - a.transform.position).magnitude / 1000f:0.0} km, at {Cam.WorldToScreenPoint(u.transform.position)}, selection point {(Vector2)hud.targetDesignator.transform.position}, selected {string.Join(", ", got.Select(x => x.unitName))}");
                     hud.DeselectAll(false);
+
+                    // Free-look at the same building with the circle parked elsewhere: what you look at is what you select.
+                    Aim(a, -18f, 6f); FakeInput.Held.Add("Free Look");
+                    for (float t = 0f; t < 3f; t += Time.deltaTime)
+                    {
+                        Vector3 to = Cam.transform.InverseTransformDirection(u.transform.position - Cam.transform.position);
+                        FakeInput.Mouse = new Vector2(Mathf.Atan2(to.x, to.z), Mathf.Atan2(to.y, to.z)) * Mathf.Rad2Deg; yield return null;
+                    }
+                    yield return new WaitForEndOfFrame();
+                    Vector2 mid = new Vector2(Screen.width, Screen.height) * 0.5f;
+                    seen = Vector2.Distance(mid, Cam.WorldToScreenPoint(hmd.TargetDesignator.transform.position)); pick = Vector2.Distance(mid, hud.targetDesignator.transform.position);
+                    float away = Vector2.Distance(mid, Cam.WorldToScreenPoint(AimRig.MouseAimPos(a)));
+                    Check($"{view}, free-look: the diamond is in the middle of the view", seen < 2f && pick < 2f && away > 100f, $"diamond {seen:0.0} px off, selection point {pick:0.0} px off, circle {away:0} px away");
+                    Shot("freelook-" + (orbit ? "orbit" : "cockpit")); yield return null;
+                    AccessTools.Method(typeof(CombatHUD), "TargetSelect").Invoke(hud, new object[] { false }); yield return null;
+                    got = a.weaponManager.GetTargetList();
+                    // Identical hangars stand side by side, and the game ranks all it marks within 100 px: any one of them near the middle, and not at the circle, is right.
+                    Vector2 at = got.Count == 1 ? (Vector2)Cam.WorldToScreenPoint(got[0].transform.position) : new Vector2(-999f, -999f), ring = Cam.WorldToScreenPoint(AimRig.MouseAimPos(a));
+                    Check($"{view}, free-look: selects what you look at", Vector2.Distance(at, mid) < 100f && Vector2.Distance(at, ring) > 100f,
+                        $"looked at {u.unitName} {Vector2.Distance(Cam.WorldToScreenPoint(u.transform.position), mid):0} px from the middle, selected {string.Join(", ", got.Select(x => x.unitName))} {Vector2.Distance(at, mid):0} px from the middle and {Vector2.Distance(at, ring):0} px from the circle, the same one: {got.Contains(u)}");
+                    hud.DeselectAll(false); FakeInput.Held.Remove("Free Look"); yield return Wait(1f);
                 }
-                Aim(a, 12f, 4f); yield return Wait(0.3f); FakeInput.Held.Add("Free Look"); yield return Wait(0.3f); yield return new WaitForEndOfFrame();
-                float still = Vector2.Distance(Cam.WorldToScreenPoint(AimRig.MouseAimPos(a)), Cam.WorldToScreenPoint(hmd.TargetDesignator.transform.position));
-                Check("free-look: the diamond stays on the circle", still < 2f, $"{still:0.0} px off");
+                Aim(a, 12f, 4f); yield return Wait(0.3f); FakeInput.Held.Add("Free Look"); yield return Wait(0.3f);
                 Vector3 view0 = Cam.transform.forward; FakeInput.Mouse = new Vector2(400f, 0f); yield return Wait(0.5f);
                 float turned = Vector3.Angle(view0, Cam.transform.forward), centre = Vector2.Distance(hud.targetDesignator.transform.position, new Vector2(Screen.width, Screen.height) * 0.5f);
-                Check("free-look: the mouse turns the view, and the reticle is at the centre once the circle is out of it", turned > 60f && centre < 1f, $"turned {turned:0} deg, {centre:0.0} px off");
+                Check("free-look: the mouse turns the view, and the reticle stays in the middle of it", turned > 60f && centre < 1f, $"turned {turned:0} deg, {centre:0.0} px off");
                 FakeInput.Held.Remove("Free Look");
             }
 
