@@ -2175,7 +2175,10 @@ namespace NuclearOptionMouseAim
             float wMaxP = 0f, wMaxY = 0f;
             if (_collective && _heloOk)
             {
-                wMaxP = Mathf.Max(0.05f, Mathf.Min(_heloMaxAngVel.x, _heloGLimit * 9.81f / Mathf.Max(vMag, 10f)));
+                // HeliPitchUnits (A/B, default off): the game's target rate is Clamp(stick * maxAngularVel.x, +-g-cap), so the slope is
+                // maxAngularVel.x at every speed. Dividing by the cap makes the real gain kHelo * slope / cap: 5 s^-1 at 120 m/s (R225).
+                wMaxP = Mathf.Max(0.05f, Arm(Cfg.HeliPitchUnits) ? _heloMaxAngVel.x
+                    : Mathf.Min(_heloMaxAngVel.x, _heloGLimit * 9.81f / Mathf.Max(vMag, 10f)));
                 wMaxY = Mathf.Max(0.05f, _heloMaxAngVel.y);
                 pErrTerm = -Mathf.Clamp(kHelo * Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) / wMaxP, -1f, 1f) * pullGate;
             }
@@ -2235,15 +2238,18 @@ namespace NuclearOptionMouseAim
             // damping on pitchRate - w). Live state + probed g-limit only. Gated off past cos(bank) <= 1/gLimit
             // (that level turn is not flyable) and inverted. ponytail: a hard gate, so a transient past ~84 deg bank
             // drops the term in one tick; MaxBankAngle (72) keeps commanded banks well inside it.
-            else if (!_collective && _rpsRefNow > 1e-3f && vMag > 1f && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive)
-                     && Arm(Cfg.PitchTurnFeedForward))
+            // HeliTurnRate (A/B, default off): the same for helicopters, in their own units (wMaxP), INSTEAD of coordPull. That is a share of
+            // full stick: at 90 m/s and 40 deg of bank it asks for four times the rate of the turn, and it follows the bank wanted.
+            else if (vMag > 1f && !(Cfg.FlyLevelEnabled.Value && FlyLevelActive)
+                     && (_collective ? _heloOk && Arm(Cfg.HeliTurnRate) : _rpsRefNow > 1e-3f && Arm(Cfg.PitchTurnFeedForward)))
             {
+                if (_collective) coordPull = 0f;
                 float rY = Mathf.Clamp(t.right.y, -1f, 1f);
                 float cosB = t.up.y > 0f ? Mathf.Sqrt(1f - rY * rY) : 0f;
-                if (cosB > 1f / Mathf.Max(1f, _fbwGLimit))
+                if (cosB > 1f / Mathf.Max(1f, _collective ? _heloGLimit : _fbwGLimit))
                 {
-                    float n = 1f / cosB, w = 9.81f * (n - 1f / n) / vMag;
-                    ffP = -w / _rpsRefNow;
+                    float n = 1f / cosB, w = 9.81f * (n - 1f / n) / vMag * (1f - _heliBlend);
+                    ffP = -w / (_collective ? wMaxP : _rpsRefNow);
                     pRateRel = pitchRate - w;
                 }
             }
