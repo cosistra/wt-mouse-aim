@@ -12,7 +12,7 @@ Getting along with other mods, found through the usage stats. Nothing here knows
 - **The mod leaves vehicles alone.** Tanks and boats from other mods use the aircraft controls, so mouse aim worked against their driver. It now steers only what can fly: a flight
   computer, a rotor, or enough wing to carry the weight. Anything it cannot read counts as an aircraft.
 - **Shared keys are pointed out.** When another mod uses the same key, the on/off and recording messages say which one, and the log lists all of them at start.
-- Usage stats: a turn is counted 3 seconds after it ends, so swinging past the target can be seen. Before, that was never recorded for anybody.
+- Usage stats: a turn is counted 3 seconds after it ends, so swinging past the target can be seen. Before, most of it came too late to be counted.
 
 ## 1.3.2 (2026-12-25)
 

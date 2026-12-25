@@ -883,7 +883,7 @@ namespace NuclearOptionMouseAim
                     float azNow  = Mathf.Atan2(aimDir.x,   aimDir.z)   * Mathf.Rad2Deg;
                     float azPrev = Mathf.Atan2(_prevAim.x, _prevAim.z) * Mathf.Rad2Deg;
                     float rawAR  = Mathf.DeltaAngle(azPrev, azNow) / dt;
-                    float azTau = Arm(Cfg.SteadyMarkerRate) ? 1f : HdgRateTau;   // a slow hand moves in steps, and V turns each into bank
+                    float azTau = _lvOn && Arm(Cfg.SteadyMarkerRate) ? 1f : HdgRateTau;   // a slow hand moves in steps, and V turns each into bank. The older law needs the fast one (R217: helicopter error +21 %)
                     _aimAzRateFilt += (dt / (azTau + dt)) * (rawAR - _aimAzRateFilt);
                     // PitchRateFeedForward: same sample, same guard, same tau — projected on the body up axis
                     // exactly as pitchRate projects the nose's own rate, so the two subtract cleanly.
