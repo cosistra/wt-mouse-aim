@@ -8,7 +8,7 @@
 Rule (pipeline/README.md): **a default flips only on a full battery PASS.** The overnight run flipped
 a lever after two cards and reverted it after the third (IMPROVEMENTS.md #2).
 
-Each card is its template from pipeline/battery.json with exactly four things changed: `name`,
+Each card is its template from pipeline/battery.json (flies the shipped flight model) with exactly four things changed: `name`,
 `armToggle`, the segment tags (the template's suffix `strip` replaced by `code` + tagSuffix, so a
 battery is never pooled with anything else), and `note`. Everything that decides what a run measures
 (geometry, roster, speed, pins, repeat) is the template's. The row is written `proposed` through
@@ -21,7 +21,7 @@ CARDS = os.path.join(REPO, "cards")
 sys.path.insert(0, os.path.join(REPO, "pipeline"))
 sys.path.insert(0, os.path.join(REPO, "debugtests"))
 from qedit import edit, write_atomic, QUEUE  # noqa: E402
-from scorecard import infer_type  # noqa: E402
+from scorecard import card_json, infer_type  # noqa: E402
 
 CHANGED = {"name", "armToggle", "note", "segments"}
 
@@ -48,6 +48,7 @@ def make(knob, suffix):
         c = copy.deepcopy(src)
         c["name"] = f"bat-{suffix}-{t['role']}"
         c["armToggle"] = knob
+        c["config"] = [x for x in c["config"] if x["key"] != knob]     # a switch under test cannot be pinned too
         for s in c["segments"]:
             tag = s.get("tag", "")
             if tag == "arm": continue
@@ -62,6 +63,7 @@ def make(knob, suffix):
 
 
 def four_field_problems(src, c):
+    src = dict(src, config=[x for x in src["config"] if x["key"] != c["armToggle"]])
     p = [f"field {k} differs" for k in set(src) | set(c) if k not in CHANGED and src.get(k) != c.get(k)]
     if len(src["segments"]) != len(c["segments"]): p.append("segment count differs")
     for a, b in zip(src["segments"], c["segments"]):
@@ -117,7 +119,7 @@ def main(argv):
         paths = []
         for _, _, c in cards:
             paths.append(os.path.join(d, c["name"] + ".json"))
-            write_atomic(paths[-1], json.dumps(c, indent=2, ensure_ascii=False) + "\n")
+            write_atomic(paths[-1], card_json(c))
         rc, out, mins = check_cards(paths)
     if rc: raise SystemExit(out + "\ncheck-card refused the battery; nothing written")
     nid, r = row(knob, suffix, cards, mins)
@@ -125,19 +127,20 @@ def main(argv):
         for _, _, c in cards: print(c["name"], [s["tag"] for s in c["segments"]])
         print(json.dumps(r, indent=2)); return
     for _, _, c in cards:
-        write_atomic(os.path.join(CARDS, c["name"] + ".json"), json.dumps(c, indent=2, ensure_ascii=False) + "\n")
+        write_atomic(os.path.join(CARDS, c["name"] + ".json"), card_json(c))
     edit(nid, r, new=True)
     print(f"battery: 6 cards in cards/bat-{suffix}-*.json, row {nid} proposed ({r['costMin']} min at {r['timeScale']}x). "
           f"Commit: git add cards/bat-{suffix}-*.json (the row is already staged).")
 
 
 def selftest():
-    cards = make("Control/PitchRateFeedForward", "zz")
+    cards = make("Control/CrashProtection", "zz")
     assert len(cards) == 6, len(cards)
     for _, src, c in cards:
         p = four_field_problems(src, c)
         assert not p, (c["name"], p)
         assert all(s["tag"].endswith("zz") for s in c["segments"] if s["tag"] != "arm"), c["name"]
+    assert all(x["key"] != "Control/LiftVectorLaw" for _, _, c in make("Control/LiftVectorLaw", "zz") for x in c["config"])
     bad = copy.deepcopy(cards[0][2]); bad["repeat"] = 1
     assert four_field_problems(cards[0][1], bad), "the four-field check missed a changed repeat"
     tags = [s["tag"] for _, _, c in cards for s in c["segments"] if s["tag"] != "arm"]
@@ -146,10 +149,10 @@ def selftest():
         paths = []
         for _, _, c in cards:
             paths.append(os.path.join(d, c["name"] + ".json"))
-            write_atomic(paths[-1], json.dumps(c, indent=2, ensure_ascii=False) + "\n")
+            write_atomic(paths[-1], card_json(c))
         rc, out, mins = check_cards(paths)
     assert rc == 0, out
-    _, r = row("Control/PitchRateFeedForward", "zz", cards, mins)
+    _, r = row("Control/CrashProtection", "zz", cards, mins)
     assert r["timeScale"] == 2 and r["queue"].count(";") == 5 and r["status"] == "proposed", r
     print(f"battery selftest: PASS (6 cards, four-field rule holds, tags unique and same scorecard type, "
           f"check-card 0 FAILED, {mins:.0f} wall-min at {r['timeScale']}x)")

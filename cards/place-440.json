@@ -10,45 +10,16 @@
   "repeat": 5,
   "armToggle": "none",
   "config": [
-    {
-      "key": "Scenario/ScenarioThrottle",
-      "value": "0.92"
-    },
-    {
-      "key": "Scenario/ScenarioEntryFuel",
-      "value": "1.00"
-    },
-    {
-      "key": "Scenario/ScenarioForceEntry",
-      "value": "true"
-    },
-    {
-      "key": "Drone/DroneAltDeckM",
-      "value": "3000"
-    },
-    {
-      "key": "Drone/DroneStaggerSec",
-      "value": "3"
-    }
+    {"key": "Scenario/ScenarioThrottle", "value": "0.92"},
+    {"key": "Scenario/ScenarioEntryFuel", "value": "1.00"},
+    {"key": "Scenario/ScenarioForceEntry", "value": "true"},
+    {"key": "Drone/DroneAltDeckM", "value": "3000"},
+    {"key": "Drone/DroneStaggerSec", "value": "3"},
+    {"key": "Control/LiftVectorLaw", "value": "true"}
   ],
   "segments": [
-    {
-      "tag": "arm",
-      "dur": 6,
-      "az": -1.0,
-      "el": 0
-    },
-    {
-      "tag": "finePL440R",
-      "dur": 20,
-      "az": 1.0,
-      "el": 0
-    },
-    {
-      "tag": "finePL440L",
-      "dur": 20,
-      "az": -1.0,
-      "el": 0
-    }
+    {"tag": "arm", "dur": 6, "az": -1.0, "el": 0},
+    {"tag": "finePL440R", "dur": 20, "az": 1.0, "el": 0},
+    {"tag": "finePL440L", "dur": 20, "az": -1.0, "el": 0}
   ]
 }

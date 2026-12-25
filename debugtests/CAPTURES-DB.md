@@ -8,8 +8,9 @@ question spanning
 batches — *"does this effect hold in R28, R29 AND R30?"* — is one `GROUP BY`, not three tool runs
 stitched into prose.
 
-It is **derived and gitignored**. The CSVs under `<game>/BepInEx` are the source of truth; the `.db`
-is rebuilt in ~30 s and re-indexed warm in ~0.3 s over the whole corpus.
+It is gitignored, 13 GB, and **not rebuildable**: 3,351 of its 25,969 captures have no CSV in `archive/` any more (3,327 of them only in
+`NuclearOptionBackup/`, 24 nowhere). Never delete it. `--rebuild` is safe: it re-reads the CSVs it
+finds and keeps every other capture, but it takes hours and drops the raw `rows` of what it re-reads (`--with-rows` brings them back).
 
 ```bash
 python debugtests/index-captures.py "<game>/BepInEx"   # build / refresh (idempotent, ~0.3 s warm)
@@ -342,7 +343,7 @@ jet.** For a real Vmax use `sc_infoMaxSpeed`. See `AIRFRAMES.md` trap 5.
 > It must be `--rebuild`: the warm path skips any capture whose
 > `(mtime, size)` is unchanged, and a metric change moves neither, so a plain re-run picks up nothing.
 > ```bash
-> python debugtests/index-captures.py "<game>/BepInEx" debugtests/archive --rebuild   # ~30 s
+> python debugtests/index-captures.py "<game>/BepInEx" debugtests/archive --rebuild   # hours; captures without a CSV keep their old values
 > ```
 
 | column | type | provenance |

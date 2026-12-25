@@ -11,69 +11,19 @@
   "repeat": 9,
   "armToggle": "Control/LiftVectorLaw",
   "config": [
-    {
-      "key": "Scenario/ScenarioThrottle",
-      "value": "0.70"
-    },
-    {
-      "key": "Scenario/ScenarioEntryFuel",
-      "value": "1.00"
-    },
-    {
-      "key": "Scenario/ScenarioForceEntry",
-      "value": "true"
-    },
-    {
-      "key": "Drone/DroneAltDeckM",
-      "value": "0"
-    },
-    {
-      "key": "Drone/DroneStaggerSec",
-      "value": "3"
-    }
+    {"key": "Scenario/ScenarioThrottle", "value": "0.70"},
+    {"key": "Scenario/ScenarioEntryFuel", "value": "1.00"},
+    {"key": "Scenario/ScenarioForceEntry", "value": "true"},
+    {"key": "Drone/DroneAltDeckM", "value": "0"},
+    {"key": "Drone/DroneStaggerSec", "value": "3"}
   ],
   "segments": [
-    {
-      "tag": "arm",
-      "dur": 6,
-      "az": 0.0,
-      "el": 0.0
-    },
-    {
-      "tag": "obDR20fk",
-      "dur": 8,
-      "az": 3.0,
-      "el": -20.0
-    },
-    {
-      "tag": "obUL20fk",
-      "dur": 10,
-      "az": 0.0,
-      "el": 0.0
-    },
-    {
-      "tag": "obDL12fk",
-      "dur": 8,
-      "az": -3.0,
-      "el": -12.0
-    },
-    {
-      "tag": "obUR12fk",
-      "dur": 10,
-      "az": 0.0,
-      "el": 0.0
-    },
-    {
-      "tag": "obDR30fk",
-      "dur": 8,
-      "az": 4.0,
-      "el": -30.0
-    },
-    {
-      "tag": "obUL30fk",
-      "dur": 10,
-      "az": 0.0,
-      "el": 0.0
-    }
+    {"tag": "arm", "dur": 6, "az": 0.0, "el": 0.0},
+    {"tag": "obDR20fk", "dur": 8, "az": 3.0, "el": -20.0},
+    {"tag": "obUL20fk", "dur": 10, "az": 0.0, "el": 0.0},
+    {"tag": "obDL12fk", "dur": 8, "az": -3.0, "el": -12.0},
+    {"tag": "obUR12fk", "dur": 10, "az": 0.0, "el": 0.0},
+    {"tag": "obDR30fk", "dur": 8, "az": 4.0, "el": -30.0},
+    {"tag": "obUL30fk", "dur": 10, "az": 0.0, "el": 0.0}
   ]
 }

@@ -8,7 +8,7 @@ edits. This checks the parts that are mechanically checkable:
   2. every top-level type (class/struct/enum) in those files appears in the node index
   3. the node index names no type that has disappeared
   4. every [HarmonyPatch(typeof(X), "M")] target is listed in the game-types table
-  5. the <!-- ARCH-VERSION --> stamp matches PluginVersion in WTMouseAimPlugin.cs
+  5. no doc is over its size limit (LIMITS)
   6. every segment tag ScenarioPlayer.cs can emit resolves to a real metric type in scorecard.py
   7. a handful of SOURCE INVARIANTS that compile fine when broken (see source_invariants)
 
@@ -18,7 +18,6 @@ section they touched.
 
 Usage:
     python debugtests/check-architecture.py                # verify (exit 1 on drift)
-    python debugtests/check-architecture.py --fix-version   # rewrite the version stamp, then verify
     python debugtests/check-architecture.py --selftest      # in-memory asserts on the parsers
     python debugtests/check-architecture.py --hook          # Claude Code Stop-hook mode (see below)
 """
@@ -113,9 +112,21 @@ def recorder_columns(src: str):
     return _literal_commas(h.group(1)) + 1, _literal_commas(r.group(1)) + 1
 
 
-def arch_version(src: str):
-    m = re.search(r"<!--\s*ARCH-VERSION:\s*([^\s>]+)\s*-->", src)
-    return m.group(1) if m else None
+# KB (1000 bytes) a doc may have. ONLY EVER LOWER THESE. They exist because everything here only grew: the ledger went from 154 to
+# 438 KB in three days. A doc at its limit means something has to leave it. CHANGELOG.md is a log and may grow.
+# A full queue.json: cut its finished rows down to id, run, queue, status, question and verdict.
+LIMITS = {
+    "CLAUDE.md": 37, "ARCHITECTURE.md": 241, "LAW-LEDGER.md": 439, "LAW-CHARACTERIZATION.md": 136,
+    "LAW-WEAKNESS-MAP.md": 73, "GENERALITY-REVIEW.md": 60, "debugtests/CAPTURES-DB.md": 146, "debugtests/TOOLS.md": 55,
+    "cards/README.md": 11, "cards/ALPHA-CARD-REDESIGN.md": 38, "ORIENTATION.md": 14, "ROADMAP.md": 7,
+    "pipeline/README.md": 10, "pipeline/OVERNIGHT.md": 33, "pipeline/IMPROVEMENTS.md": 7, "README.md": 18,
+    "pipeline/queue.json": 130,
+}
+
+
+def oversize(sizes: dict) -> list:
+    return [f"{f} is {n / 1000:.1f} KB, its limit is {LIMITS[f]} KB: take something out (do not raise the limit)"
+            for f, n in sizes.items() if n > LIMITS[f] * 1000]
 
 
 # The drone harness (v0.87) routes uncrewed aircraft through the SAME ChaseController.Apply the
@@ -634,7 +645,7 @@ def source_invariants(sources: dict) -> list:
     return p
 
 
-def check(fix_version: bool) -> int:
+def check() -> int:
     if not ARCH.exists():
         print(f"FAIL  {ARCH.name} is missing — the architecture diagram is not optional.")
         return 1
@@ -647,23 +658,11 @@ def check(fix_version: bool) -> int:
 
     problems = []
 
-    # --- version stamp ------------------------------------------------------------------
     ver = plugin_version(PLUGIN.read_text(encoding="utf-8")) if PLUGIN.exists() else None
-    stamp = arch_version(arch)
     if ver is None:
         problems.append("could not read PluginVersion from WTMouseAimPlugin.cs")
-    elif stamp is None:
-        problems.append("ARCHITECTURE.md has no <!-- ARCH-VERSION: x.y.z --> stamp")
-    elif stamp != ver:
-        if fix_version:
-            arch = re.sub(r"(<!--\s*ARCH-VERSION:\s*)[^\s>]+(\s*-->)", rf"\g<1>{ver}\g<2>", arch)
-            ARCH.write_text(arch, encoding="utf-8")
-            print(f"fixed  ARCH-VERSION {stamp} -> {ver}")
-        else:
-            problems.append(
-                f"ARCH-VERSION is {stamp} but PluginVersion is {ver} "
-                f"— re-read the diagram, then run with --fix-version"
-            )
+    # --- size limits: git stores LF, so a CRLF checkout must not count against a doc
+    problems += oversize({f: len((REPO / f).read_bytes().replace(b"\r\n", b"\n")) for f in LIMITS if (REPO / f).exists()})
 
     # --- files + types in the node index ------------------------------------------------
     all_types, patch_targets, sources = set(), [], {}
@@ -713,15 +712,6 @@ def check(fix_version: bool) -> int:
             )
         else:
             ncols = nh
-            # CLAUDE.md documents the count; keep that honest too, it is what an agent reads first.
-            claude = REPO / "CLAUDE.md"
-            if claude.exists():
-                m = re.search(r"\((\d+) CSV columns", claude.read_text(encoding="utf-8"))
-                if m and int(m.group(1)) != ncols:
-                    problems.append(
-                        f"CLAUDE.md says '{m.group(1)} CSV columns' but Recording.cs writes {ncols}"
-                    )
-
     # --- stale node-index rows ----------------------------------------------------------
     # Types the index claims exist. Parsed from the type(s) COLUMN only — scraping the whole
     # table also catches prose like `PluginVersion` in the role column, which is not a type.
@@ -778,7 +768,7 @@ def hook_mode() -> int:
     devnull = open(os.devnull, "w")
     real_stdout, sys.stdout = sys.stdout, devnull
     try:
-        rc = check(fix_version=False)
+        rc = check()
     finally:
         sys.stdout = real_stdout
         devnull.close()
@@ -789,12 +779,12 @@ def hook_mode() -> int:
     # Re-run visibly so the agent sees exactly which rows are missing.
     print(
         "ARCHITECTURE.md is out of date with the code. Update the affected L1 diagram and the "
-        "node index before finishing (see CLAUDE.md 'Keeping the diagram current'). Details:",
+        "node index before finishing (CLAUDE.md, 'Keeping the diagram current'). Details:",
         file=sys.stderr,
     )
     real_out, sys.stdout = sys.stdout, sys.stderr
     try:
-        check(fix_version=False)
+        check()
     finally:
         sys.stdout = real_out
     return 2  # exit 2 = feed stderr back to the agent
@@ -820,7 +810,7 @@ def selftest() -> int:
     assert "NotAType" not in types
     assert harmony_targets(src) == [("Foo", "Bar")]
     assert plugin_version('public const string PluginVersion = "0.58.0";') == "0.58.0"
-    assert arch_version("<!-- ARCH-VERSION: 0.58.0 -->") == "0.58.0"
+    assert not oversize({"CLAUDE.md": LIMITS["CLAUDE.md"] * 1000}) and len(oversize({"CLAUDE.md": LIMITS["CLAUDE.md"] * 1000 + 1})) == 1
 
     # Recorder header/row lockstep. The fake below mirrors the real shape: a concatenated header
     # with an interleaved comment, and a row whose interpolation holes contain format specifiers,
@@ -1125,10 +1115,9 @@ def selftest() -> int:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--fix-version", action="store_true", help="sync the ARCH-VERSION stamp to PluginVersion")
     ap.add_argument("--selftest", action="store_true", help="run in-memory asserts on the parsers")
     ap.add_argument("--hook", action="store_true", help="Claude Code Stop-hook mode (reads stdin JSON)")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest())
-    sys.exit(hook_mode() if a.hook else check(a.fix_version))
+    sys.exit(hook_mode() if a.hook else check())

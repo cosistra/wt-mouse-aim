@@ -22,6 +22,7 @@ a banked entry is reached by replaying what banked him. Between legs the marker 
 azimuth and the next leg's first elevation (tag `arm`, unscored) while the drone levels out.
 """
 import argparse, glob, json, csv, math, os, statistics, sys
+from scorecard import card_json
 
 D2R = math.pi / 180.0
 TEXT = ("phase", "controlLaw", "segTag")
@@ -353,12 +354,6 @@ def build(name, runs, arm):
     return card, table, drop
 
 
-def dump(card):
-    """Header one key per line, one segment per line: a regenerated track diffs as one line."""
-    head = json.dumps({k: v for k, v in card.items() if k != "segments"}, indent=2, ensure_ascii=False)
-    return head[:-2] + ',\n  "segments": [\n    ' + ",\n    ".join(json.dumps(s) for s in card["segments"]) + "\n  ]\n}\n"
-
-
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", nargs="?", help="folder with the hand recordings (…-R100-NN-….csv)")
@@ -380,7 +375,7 @@ def main(argv):
     for name in names:
         card, table, drop = build(name, runs, a.arm)
         with open(os.path.join(a.out, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(dump(card))
+            f.write(card_json(card))
         print("%s: %.1f s, %d segments, marker descends %.0f m at 230 m/s"
               % (name, sum(s["dur"] for s in card["segments"]), len(card["segments"]), drop))
         for _, n, label, rec, t0, t1, sn, tags in table:

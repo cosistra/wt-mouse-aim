@@ -4,64 +4,25 @@
   "step": 0.02,
   "airframe": "Fighter1, Multirole1, SmallFighter1, trainer, VTOLTrainer1, CAS1, COIN, EW1, FastBomber1",
   "count": 9,
-  "note": "PitchRateFeedForward v2 (default ON since v1.0.8) BELOW CORNER ON 28 deg OBLIQUE STEPS, ARMED: arm A = OFF, arm B = ON (the shipped law). oblique-28-lo-bas verbatim except name, armToggle (Control/BelowAlignSuppress -> Control/PitchRateFeedForward; BelowAlignSuppress is now at its shipped default ON on both arms, nothing pins it) and tags (28lb -> 28lbf, never pooled with R68). WHY: L33 shows v2 inert on 6 deg steps at 0.95x corner only. This card checks the same no-harm claim on 28 deg steps at 0.80x corner (qSched ~0.43, FBW alpha limiter live), on the stol roster with CAS1/COIN, and its arm A re-validates the R68 arm-B baseline (BelowAlignSuppress ON, feed-forward absent) that the #82 below-corner work compares against. HYPOTHESIS: the step's raw sample (28 deg in one tick, ~29 rad/s) is far above _rpsRefNow at any speed and is dropped, so the lever is inert: B/A within noise on every metric. PASS/FAIL: the pipeline row's (B27), per lane, replicates 2-9 (X27). FAIL = any stability clause on any lane-leg; a responsiveness change either way is reported, NULL is the expected pass. VALIDITY: as oblique-28-lo-bas, per capture median spd over obDL28lbf <= 1.15x sc_cornerSpeed, else VOID for the below-corner question; grep 'ENTRY CONDITION NOT HELD' first. Per lane, never pooled.",
+  "note": "BATTERY TEMPLATE since 2026-12-25: no switch of its own, flies the shipped flight model; harness/battery.py puts the switch under test in. HISTORY: PitchRateFeedForward v2 (default ON since v1.0.8) BELOW CORNER ON 28 deg OBLIQUE STEPS, ARMED: arm A = OFF, arm B = ON (the shipped law). oblique-28-lo-bas verbatim except name, armToggle (Control/BelowAlignSuppress -> Control/PitchRateFeedForward; BelowAlignSuppress is now at its shipped default ON on both arms, nothing pins it) and tags (28lb -> 28lbf, never pooled with R68). WHY: L33 shows v2 inert on 6 deg steps at 0.95x corner only. This card checks the same no-harm claim on 28 deg steps at 0.80x corner (qSched ~0.43, FBW alpha limiter live), on the stol roster with CAS1/COIN, and its arm A re-validates the R68 arm-B baseline (BelowAlignSuppress ON, feed-forward absent) that the #82 below-corner work compares against. HYPOTHESIS: the step's raw sample (28 deg in one tick, ~29 rad/s) is far above _rpsRefNow at any speed and is dropped, so the lever is inert: B/A within noise on every metric. PASS/FAIL: the pipeline row's (B27), per lane, replicates 2-9 (X27). FAIL = any stability clause on any lane-leg; a responsiveness change either way is reported, NULL is the expected pass. VALIDITY: as oblique-28-lo-bas, per capture median spd over obDL28lbf <= 1.15x sc_cornerSpeed, else VOID for the below-corner question; grep 'ENTRY CONDITION NOT HELD' first. Per lane, never pooled.",
   "startSpeed": 120,
   "startSpeedCorner": 0.8,
   "startAlt": 4000,
   "repeat": 9,
-  "armToggle": "Control/PitchRateFeedForward",
+  "armToggle": "none",
   "config": [
-    {
-      "key": "Scenario/ScenarioThrottle",
-      "value": "0.25"
-    },
-    {
-      "key": "Scenario/ScenarioEntryFuel",
-      "value": "1.00"
-    },
-    {
-      "key": "Scenario/ScenarioForceEntry",
-      "value": "true"
-    },
-    {
-      "key": "Drone/DroneAltDeckM",
-      "value": "0"
-    },
-    {
-      "key": "Drone/DroneStaggerSec",
-      "value": "3"
-    }
+    {"key": "Scenario/ScenarioThrottle", "value": "0.25"},
+    {"key": "Scenario/ScenarioEntryFuel", "value": "1.00"},
+    {"key": "Scenario/ScenarioForceEntry", "value": "true"},
+    {"key": "Drone/DroneAltDeckM", "value": "0"},
+    {"key": "Drone/DroneStaggerSec", "value": "3"},
+    {"key": "Control/LiftVectorLaw", "value": "true"}
   ],
   "segments": [
-    {
-      "tag": "arm",
-      "dur": 6,
-      "az": 0.0,
-      "el": 19.8
-    },
-    {
-      "tag": "obDR28lbf",
-      "dur": 20,
-      "az": 19.8,
-      "el": 0.0
-    },
-    {
-      "tag": "obDL28lbf",
-      "dur": 20,
-      "az": 0.0,
-      "el": -19.8
-    },
-    {
-      "tag": "obUL28lbf",
-      "dur": 20,
-      "az": -19.8,
-      "el": 0.0
-    },
-    {
-      "tag": "obUR28lbf",
-      "dur": 20,
-      "az": 0.0,
-      "el": 19.8
-    }
+    {"tag": "arm", "dur": 6, "az": 0.0, "el": 19.8},
+    {"tag": "obDR28lbf", "dur": 20, "az": 19.8, "el": 0.0},
+    {"tag": "obDL28lbf", "dur": 20, "az": 0.0, "el": -19.8},
+    {"tag": "obUL28lbf", "dur": 20, "az": -19.8, "el": 0.0},
+    {"tag": "obUR28lbf", "dur": 20, "az": 0.0, "el": 19.8}
   ]
 }

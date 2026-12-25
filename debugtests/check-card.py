@@ -274,7 +274,11 @@ def entry_speed(card, af, K):
 #     Control/HeliHoverSpeed held stale v0.43 values, which no card declared and no artifact recorded.
 # The native card FIELDS (airframe, count, repeat, armToggle, startSpeed/startSpeedCorner, startAlt)
 # are checked separately below -- they have their own fallthrough rules and their own messages.
+# Switches that only the old flight model reads: on the new one both arms are the same flight (36 cards did that until 2026-12-25).
+OLD_LAW_ONLY = {"Control/" + k for k in ("IntegralStallGate", "BelowAlignSuppress", "BelowSuppressClosureGate", "PitchEffRelax",
+                                         "CoordPullFlownBank", "CoordPullLiftSide", "PitchRateFeedForward", "PitchTurnFeedForward")}
 PINS_REQUIRED = [
+    ("Control/LiftVectorLaw",       "which flight model flies: true = the one players get, false = the old one"),
     ("Scenario/ScenarioThrottle",   "the throttle held for the whole card = the energy profile"),
     ("Scenario/ScenarioEntryFuel",  "the fuel ratio set at entry = the MASS every replicate flies"),
     ("Scenario/ScenarioForceEntry", "whether the aircraft is PUT on condition or merely asked to be"),
@@ -404,6 +408,18 @@ def check_card(card, K, AF):
     # --- setup grammar: scorecard owns it, do not re-spell it here
     for p in scorecard.card_setup_problems(card):
         add(FAIL, "setup", p)
+
+    # --- a setting or class that does not exist is dropped without a word in the game, so both arms fly the same thing
+    armed = (card.get("armToggle") or "").strip()
+    for what, spec in [("armToggle", armed)] * (armed.lower() not in ("", "none")) + [("config", c.get("key")) for c in card.get("config") or []]:
+        sk = scorecard.split_spec(spec)
+        if sk and "/".join(sk) not in K:
+            add(FAIL, "setting", "%s names '%s', which is not a setting in Cfg.cs" % (what, spec))
+        elif what == "armToggle" and sk and "/".join(sk) in OLD_LAW_ONLY and str(pinned(card, "Control/LiftVectorLaw")).lower() != "false":
+            add(FAIL, "setting", "arms '%s', which only the old flight model reads. Pin Control/LiftVectorLaw = false, or both arms are the same flight" % spec)
+    for c in (card.get("cls") or "").split(","):
+        if c.strip() and c.strip() not in ("Plane",) + ROTOR_CLS:
+            add(FAIL, "cls", "cls '%s' is not a PilotType (Plane, Helo, Tiltwing, VTOL): every lane would skip the card" % c.strip())
 
     # --- CHECK 1: every tag resolves to a scored type -----------------------------------------
     # An unrecognised tag is not an error at runtime; the segment simply becomes invisible to every
@@ -695,7 +711,7 @@ def check_card(card, K, AF):
     # batch. The C# half of this is ScenarioPlayer's CARD-OWNS region, which makes the declared
     # value WIN; this half makes sure there is one to win with.
     for spec, why in PINS_REQUIRED + (PINS_ROTOR if is_rotor(card) else []):
-        if pinned(card, spec) is None:
+        if pinned(card, spec) is None and spec != armed:
             add(FAIL, "ownership",
                 "does not declare '%s' -- it decides %s, and undeclared it comes from whatever F1 "
                 "happens to hold (shipped default %s). Add {\"key\": \"%s\", \"value\": \"...\"} to "
@@ -856,6 +872,8 @@ def selftest():
     assert not [x for x in check_card(good, K, AF) if x[0] == FAIL], check_card(good, K, AF)
 
     # --- CHECK 6, both directions. The whole point is that it FAILS the pre-v1.0.2 shape.
+    assert levels(dict(good, armToggle="Control/Gone"), "setting") and levels(dict(good, armToggle="LiftVectorLaw"), "setting") == [] and levels(dict(good, cls="Heli"), "cls")
+    assert levels(dict(good, armToggle="Control/PitchEffRelax"), "setting")
     for spec, _ in PINS_REQUIRED:
         stripped = dict(good, config=[o for o in good["config"] if o["key"] != spec])
         assert any(l == FAIL and spec in m for l, m in levels(stripped, "ownership")), spec

@@ -11,26 +11,11 @@
   "repeat": 9,
   "armToggle": "Control/LiftVectorLaw",
   "config": [
-    {
-      "key": "Scenario/ScenarioThrottle",
-      "value": "0.70"
-    },
-    {
-      "key": "Scenario/ScenarioEntryFuel",
-      "value": "1.00"
-    },
-    {
-      "key": "Scenario/ScenarioForceEntry",
-      "value": "true"
-    },
-    {
-      "key": "Drone/DroneAltDeckM",
-      "value": "0"
-    },
-    {
-      "key": "Drone/DroneStaggerSec",
-      "value": "3"
-    }
+    {"key": "Scenario/ScenarioThrottle", "value": "0.70"},
+    {"key": "Scenario/ScenarioEntryFuel", "value": "1.00"},
+    {"key": "Scenario/ScenarioForceEntry", "value": "true"},
+    {"key": "Drone/DroneAltDeckM", "value": "0"},
+    {"key": "Drone/DroneStaggerSec", "value": "3"}
   ],
   "segments": [
     {"tag": "arm", "dur": 6.0, "az": 0.0, "el": -0.68},

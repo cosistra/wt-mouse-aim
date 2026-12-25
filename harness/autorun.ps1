@@ -82,6 +82,9 @@ if ($NoBuild) {
 $cardDir = Join-Path $bep 'config\wtmouseaim-cards'
 New-Item -ItemType Directory -Force $cardDir, "$ll\Missions\WTM-Range" | Out-Null
 Copy-Item "$repo\cards\*.json" $cardDir -Force
+# Cards the repo no longer has go from the game folder too (deleted ones by name from git, and players' samples that expired). Others are not ours.
+$old = @(git -C $repo log --diff-filter=D --name-only --format= -- 'cards/*.json' | Split-Path -Leaf) + @(Get-ChildItem $cardDir -Filter 'player-*.json' | ForEach-Object Name)
+$old | Sort-Object -Unique | Where-Object { -not (Test-Path "$repo\cards\$_") -and (Test-Path "$cardDir\$_") } | ForEach-Object { Remove-Item "$cardDir\$_" }
 Copy-Item "$repo\harness\WTM-Range\WTM-Range.json" "$ll\Missions\WTM-Range\" -Force
 
 # The run counter lives in <game> and restarts at 1 on a fresh BepInEx (it did for NO 0.35), so a

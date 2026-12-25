@@ -20,8 +20,7 @@ is.
    - `pipeline/players/report.md` if it exists (README → *What the players say*): what real players run into outranks our own ideas;
    - the queue, especially the last few `verdict`s;
    - the item index of `LAW-CHARACTERIZATION.md` §7;
-   - the finding index of `LAW-LEDGER.md` (OPEN and PLAUSIBLE rows);
-   - the TL;DR of `LAW-WEAKNESS-MAP.md`.
+   - `LAW-LEDGER.md`: grep the OPEN and PLAUSIBLE rows.
 2. **Pick candidates** that move the requirement:
    - a `cards/player-*.json` that has not flown: first ask only whether the drone wobbles the same (`flight-card.py --same`);
    - an armed lever never flown (grep `(A/B lever)` in `Cfg.cs`, then check `captures.db` for a card

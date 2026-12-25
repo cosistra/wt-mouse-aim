@@ -26,7 +26,7 @@ So every large doc here now starts with an **index** that maps topic → section
 | [`debugtests/CAPTURES-DB.md`](debugtests/CAPTURES-DB.md) | ~76 KB | index at top → schema, or the metric matrix, or the batch index |
 | [`debugtests/TOOLS.md`](debugtests/TOOLS.md) | ~46 KB | tool table at top → the one tool you are running |
 | [`CHANGELOG.md`](CHANGELOG.md) | ~295 KB | **never read whole** — grep for a version or a symbol |
-| [`cards/README.md`](cards/README.md) | ~76 KB | `## The grid` → the one card's row; the sizing sections only when writing a card |
+| [`cards/README.md`](cards/README.md) | ~11 KB | short enough to read whole |
 | [`LAW-WEAKNESS-MAP.md`](LAW-WEAKNESS-MAP.md) | ~72 KB | TL;DR at top → one `W#` section |
 
 `grep` already does most of this; there is deliberately no query helper to learn.
@@ -86,7 +86,7 @@ duplicating it here; that file is kept honest by `debugtests/check-architecture.
 | `Cfg.cs` | `Cfg`, `ConfigurationManagerAttributes` | every config bind + the F1 metadata. **The live list of hotkeys and knobs lives here, not in this file** — grep it for `ConfigEntry<KeyCode>`. A new player knob binds with `Ui(category, position)` and a plain one- or two-sentence tooltip, *above* the first `Dev` bind. A new law, lever or log knob binds with `Internal + "..."` and `Dev`. `test-f1-menu.py` checks both | [L1.7 `cfg`](ARCHITECTURE.md#l17--cfg-configuration--live-tuning) |
 | `AimRig.cs` | `AimRig`, `Guards` | the world-locked aim marker + Win32 raw mouse; `Guards` answers "should the mod be passive right now" | [L1.2 `aim_rig`](ARCHITECTURE.md#l12--aim_rig-the-world-locked-marker) |
 | `ChaseController.cs` | `ChaseController`, `PilotPlayerStatePatch`, `PilotThrottlePatch`, `BrakeKeyPatch`, `AirbrakeOnlyPatch` | **the control law** (`Apply`), the per-airframe probes, the A/B arm seam, and the Harmony seams on `PilotPlayerState` (one of them, `BrakeKeyPatch`, is the airbrake on the Brake key). **One instance per aircraft** — `ChaseController.For(ac)`, never `new` | [L1.3 `chase`](ARCHITECTURE.md#l13--chase-the-instructor-the-heart-of-the-mod) |
-| `Recording.cs` | `ManeuverRecorder`, `AnomalyLog` | the instrumentation sinks the law emits to: the CSV capture (79 CSV columns as of v1.1.0) and the anomaly log. One recorder per aircraft | [L1.5 `telem`](ARCHITECTURE.md#l15--telem-the-instrumentation-loop) |
+| `Recording.cs` | `ManeuverRecorder`, `AnomalyLog` | the instrumentation sinks the law emits to: the CSV capture and the anomaly log. One recorder per aircraft | [L1.5 `telem`](ARCHITECTURE.md#l15--telem-the-instrumentation-loop) |
 | `ScenarioPlayer.cs` | `ScenarioPlayer` | test-card playback + card recording; owns the **safe-teleport primitive**, the per-card config pins and the A/B arm schedule. One instance per aircraft | [L1.6 `scenario`](ARCHITECTURE.md#scenario--playback-placement-cards-and-arms) |
 | `TestDrone.cs` | `TestDrone`, `Drone`, `TestDronePatch`, `DronePhysicsLodPatch` | the uncrewed harness: spawn · fly · despawn, N lanes at once on a ring, plus the pre-spawn entry gates | [L1.6 `drone`](ARCHITECTURE.md#drone--spawn-lanes-and-the-entry-gates) |
 | `PlayerSpawn.cs` | `PlayerSpawn` | the sandbox: one key puts the **operator** airborne to hand-fly the law with no mission built | [L1.6 `sandbox`](ARCHITECTURE.md#sandbox--hand-flying-the-law) |
@@ -264,19 +264,8 @@ worse than none — it sends the next agent to the wrong file with confidence.
 - a new game type read by reflection (add it to the game-types table, note the fail-soft behaviour);
 - a new artifact, sink, or offline tool.
 
-**Verify before you hand back:**
-```
-python debugtests/check-architecture.py            # exit 1 on drift; run this after any code change
-python debugtests/check-architecture.py --fix-version   # sync the ARCH-VERSION stamp after a version bump
-python debugtests/check-architecture.py --selftest      # asserts on the parsers
-```
-Two automatic gates back this up, so it isn't only a matter of the agent remembering:
-- **Stop hook** — `.claude/settings.json` (committed, so it applies in a fresh checkout too) runs the
-  checker when an agent finishes a turn. On drift it exits 2, which feeds the problem list back to
-  the agent to fix before handing back. It is silent when clean, and it checks at end-of-turn rather
-  than on every edit so a multi-step refactor isn't nagged mid-flight.
-- **Release gate** — `release.ps1` runs the same check before it builds, so a drifted diagram cannot
-  ship. Bypass with `-SkipArchCheck` if you ever need to.
+**Verify before you hand back:** `python debugtests/check.py` runs every offline check in parallel (about 25 s). The Stop hook in
+`.claude/settings.json` runs the architecture part when an agent finishes a turn, and `release.ps1` runs all of it before it builds.
 
 **What the checker checks BEYOND the diagram (v0.96).** It is no longer only a diagram checker — it
 imports `scorecard.py` and reads method bodies out of `Cfg.cs` / `ScenarioPlayer.cs` / `TestDrone.cs` /
@@ -309,7 +298,7 @@ imports `scorecard.py` and reads method bodies out of `Cfg.cs` / `ScenarioPlayer
   reset by `NextCard`, minus a named per-RUN allowlist (`_card`, `_queue`, `_qi`, `_armEntry`,
   `_armIdx`, `_anchorSet`, `_aborted`), plus `Abort` still taking its `fatal` flag. Ledger #12's
   shape: adding a field to one teardown and not the other is silent.
-- **The CSV header/row lockstep**, and that CLAUDE.md's documented column count matches the code.
+- **The CSV header/row lockstep**, and the docs' size limits.
 
 These greps assume the repo's 8-space method indentation. If a file is ever reformatted they degrade
 to loud "X not found" problems, never to silent passes.
@@ -349,25 +338,16 @@ fix the prose too.** A green checker on a wrong diagram is the failure mode to a
   `entry_alt_from` on a run's first placement, throttle is the `thr` column, fuel is `entry_fuel_to`.
   Where the corpus and the default disagree the corpus wins and the card's `note` records why.
   See `ARCHITECTURE.md` L1.7 for the mechanism and `cards/README.md` for the declaration table.
-- **A batch analysis UPDATES a standing doc. Never mint a new `R##-*.md`, `SESSION-*.md` or
-  `*-FINDINGS.md`.** That habit produced ~25 files that went stale faster than they could be
-  maintained, disagreed with each other and with the code, and were consolidated away on 2026-08-02.
-  There is a fixed home for every kind of finding:
-  - a claim you can now believe, or must stop believing → **`LAW-LEDGER.md`** (ESTABLISHED /
-    PLAUSIBLE / **REFUTED** / OPEN — one line, with batch, n and effect size). It is the single home
-    for findings.
-  - an open action item → **`LAW-CHARACTERIZATION.md` §7**, the durable backlog.
-  - a ONE-LAW violation (a constant that should be a probe) → **`GENERALITY-REVIEW.md`**.
-  - a ranked weakness, or a hypothesis to stop re-proposing → **`LAW-WEAKNESS-MAP.md`**.
-  - a schema / metric / SQL trap → **`debugtests/CAPTURES-DB.md`**.
-  - a card's validity verdict → that card's own `note` field, plus `cards/README.md`.
-  - what shipped → **`CHANGELOG.md`** (append-only).
+- **One home per finding, and docs that do not grow.** The four habits that keep this repo settled (2026-12-25; before them, every
+  batch was told in up to five places and the ledger tripled in three days):
+  1. **A batch's verdict lives in `pipeline/queue.json`,** nowhere else. `LAW-LEDGER.md` changes only when a belief changes, and then
+     one line of at most 400 characters **replaces** the line it corrects. A new todo is one line in `LAW-CHARACTERIZATION.md` §7, a
+     ONE-LAW violation one in `GENERALITY-REVIEW.md`, a schema or SQL trap one in `debugtests/CAPTURES-DB.md`. Never a new findings file.
+  2. **Every doc has a size limit that only goes down** (`LIMITS` in `check-architecture.py`). Full means something has to leave.
+  3. **Present tense.** Docs and code comments say what is and why. What was is in git and `CHANGELOG.md`.
+  4. **A failed experiment takes its switch and its cards with it,** on the branch that records the verdict.
 
-  Then add one row to the **batch index** in `debugtests/CAPTURES-DB.md` naming the run tag and where
-  its conclusions went, and archive the raw captures. The ledger line is the finding; the CSVs are the
-  evidence; nothing in between needs to exist. A batch that changed no standing doc is a result — say
-  so in one line. **Deleting a doc is fine; deleting the only record of why something is the way it is
-  is not** — move the fact first, then delete.
+  Deleting the only record of *why* something is the way it is is not tidying: move the fact first, then delete.
 - **Keep this CLAUDE.md current in the same change.** When a change alters file structure, types,
   paths, the build/release flow, or a sign convention, update the matching section here as part of
   that change — the Layout/Paths sections are the agent's map, and stale notes cause wrong-file edits.
@@ -413,10 +393,9 @@ fix the prose too.** A green checker on a wrong diagram is the failure mode to a
 ## Local-only, not in a fresh checkout
 These are git-ignored (machine-specific or work-in-progress) — mentioned so an agent knows what the
 maintainer's tree has that yours won't:
-- `debugtests/captures.db` (~563 MB) — **the corpus.** Every offline conclusion in `LAW-LEDGER.md`
-  was derived from it. Too big for git (`debugtests/.gitignore`); rebuilt by `index-captures.py` from
-  raw captures, so it is reproducible in principle but not cheaply.
-- `debugtests/archive/` (~508 MB) — the raw per-batch CSV dumps already indexed into the db above.
+- `debugtests/captures.db` (13 GB) — **the corpus.** Every offline conclusion in `LAW-LEDGER.md`
+  was derived from it. Too big for git and **not rebuildable**: 3,351 of its captures have no CSV any more. Never delete it.
+- `debugtests/archive/` (11 GB) — the raw per-batch CSV dumps already indexed into the db above.
 - `.claude/hooks/`, `.claude/settings.local.json` — the auto-build hook (compile check only) and local paths.
 - `plans/` — design plans agreed but **not yet built** (parked "potential improvements"). Drop a new
   standalone markdown file here instead of starting code when an idea should be captured for later.

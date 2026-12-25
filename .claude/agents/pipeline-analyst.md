@@ -36,11 +36,12 @@ FAILS, however good its error number is.
      for arm B against arm A.
    - Exclude replicate 1 (ledger X27).
    - Report n per arm. If an arm has fewer than 4 scored replicates, call the verdict PROVISIONAL.
-3. **Route the finding** per `CLAUDE.md` → Conventions:
-   - one `LAW-LEDGER.md` row (plus its index line);
-   - one batch-index row in `debugtests/CAPTURES-DB.md`;
-   - update the backlog item's status in `LAW-CHARACTERIZATION.md` §7.
-   - Never mint a new findings doc.
+3. **Route the finding.** The verdict in queue.json (step 4) is its only home. Beyond that:
+   - `LAW-LEDGER.md`, only if a belief changed: **one line of at most 400 characters that replaces the line it corrects**. No
+     second telling, no index entry, no numbers the verdict already has;
+   - `LAW-CHARACTERIZATION.md` §7: the backlog item's status word, nothing else;
+   - a failed experiment: say in your report which switch and which cards should now be deleted.
+   - No batch-index row. Never mint a new findings doc. The docs have size limits (`check-architecture.py`): full means something leaves.
    - Write each doc whole to a temp file and `os.replace` it (`from qedit import write_atomic`,
      with `pipeline/` on `sys.path`). Never open the real path for writing before the content is ready.
 4. **Write back to `pipeline/queue.json`**, that row only, with

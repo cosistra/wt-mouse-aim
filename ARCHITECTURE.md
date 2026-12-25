@@ -1,6 +1,5 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.3.0 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -2393,23 +2392,12 @@ same standing rule as `CLAUDE.md` itself. "Structural" means: a file added/remov
 top-level type added/removed; a Harmony patch added/removed/retargeted; a stage added, removed, or
 reordered in the `Apply` pipeline; a new game type read by reflection; a new artifact or offline tool.
 
-**2. The checker (runs in seconds).**
+**2. The checker.** `python debugtests/check.py` runs every offline check in parallel; `check-architecture.py` is the part about this
+file. It fails if a `.cs` file or top-level type is missing from the node index, if the index names a type that no longer exists, if a
+`[HarmonyPatch]` target isn't in the game-types table, or if a doc is over its size limit.
 
-```
-python debugtests/check-architecture.py          # verify
-python debugtests/check-architecture.py --fix-version   # sync the version stamp only
-```
-
-It fails if a `.cs` file or top-level type is missing from the node index, if the index names a type
-that no longer exists, if a `[HarmonyPatch]` target isn't listed in the game-types table, or if the
-`ARCH-VERSION` stamp has drifted from `PluginVersion`. It is stdlib-only and needs no game install —
-same contract as the other tools in `debugtests/`.
-
-**3. The gates.** Two, so this doesn't rely on anyone remembering:
-- a **Stop hook** in the committed `.claude/settings.json` runs the checker when an agent finishes a
-  turn and feeds any drift back to it (exit 2) before it can hand back — silent when clean, and
-  end-of-turn rather than per-edit so a multi-step refactor isn't nagged mid-flight;
-- **`release.ps1`** runs the checker before it builds, so a drifted diagram can't ship.
+**3. The gates.** A Stop hook in `.claude/settings.json` runs the architecture part when an agent finishes a turn; `release.ps1` runs all
+of `check.py` before it builds.
 
 **When the checker passes but the diagram is still wrong** — a reordered pipeline stage, a changed
 signal name, a law that now does something different — the checker cannot see that. Re-read the L1

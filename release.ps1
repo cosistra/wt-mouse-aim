@@ -31,8 +31,8 @@
 .PARAMETER Deploy
     Also copy the built DLL into the local game's BepInEx plugins folder (dev convenience).
 
-.PARAMETER SkipArchCheck
-    Skip the ARCHITECTURE.md drift check that runs before the build.
+.PARAMETER SkipChecks
+    Skip debugtests/check.py, every offline check there is. Says so in red.
 
 .EXAMPLE
     ./release.ps1 -Notes "pole-stable horizon leveling"
@@ -42,7 +42,7 @@ param(
     [string]$Notes,
     [switch]$NoCommit,
     [switch]$Deploy,
-    [switch]$SkipArchCheck
+    [switch]$SkipChecks
 )
 
 $ErrorActionPreference = 'Stop'
@@ -74,28 +74,10 @@ if (git tag -l $tag) {
           "there is no GitHub release for it - delete it (git tag -d $tag; git push origin --delete $tag) and re-run."
 }
 
-# --- 1b. Architecture-diagram drift gate -------------------------------------------------------
-# ARCHITECTURE.md is the system map agents (and humans) navigate by, so a drifted diagram must not
-# ship. Checks files/types/patches against the node index and the ARCH-VERSION stamp against
-# PluginVersion. Skippable (-SkipArchCheck); a missing Python is a warning, not a blocked release.
-if (-not $SkipArchCheck) {
-    Step "Checking ARCHITECTURE.md is current"
-    # No ?? operator here on purpose: this script must stay runnable in Windows PowerShell 5.1.
-    $py = Get-Command python -ErrorAction SilentlyContinue
-    if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
-    if (-not $py) {
-        Write-Host "python not found - skipping the architecture check." -ForegroundColor Yellow
-    } else {
-        & $py.Source 'debugtests/check-architecture.py'
-        if ($LASTEXITCODE -ne 0) {
-            throw "ARCHITECTURE.md is out of date (see above). Update it, or re-run with -SkipArchCheck."
-        }
-        # The offline suite (~30 s): every test-*.py, plus the self-tests of the tools they lean on.
-        Step "Running the offline test suite"
-        foreach ($t in Get-ChildItem 'debugtests/test-*.py') { & $py.Source $t.FullName | Out-Null; Ok $t.Name }
-        foreach ($t in 'scorecard','index-captures','check-architecture') { & $py.Source "debugtests/$t.py" --selftest | Out-Null; Ok "$t --selftest" }
-    }
-}
+# --- 1b. Offline checks -----------------------------------------------------------------------
+# Every test, selftest, the architecture map, the docs' size limits and all cards (~25 s). No Python = no release: a skipped check looks like a passed one.
+if ($SkipChecks) { Write-Host 'SKIPPED every offline check (-SkipChecks).' -ForegroundColor Red }
+else { Step 'Running every offline check'; python 'debugtests/check.py'; Ok 'debugtests/check.py' }
 
 # --- 2. Commit pending changes -----------------------------------------------------------------
 # Must run BEFORE the build so the DLL's embedded SourceRevisionId names the released commit.

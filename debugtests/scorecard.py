@@ -185,6 +185,13 @@ TAG_TYPE_RULES = [
 # it fails loudly before anything flies.
 
 
+def card_json(card):
+    """A card's text: one line per field and per segment, so 2,000 track numbers are one line and not 2,000."""
+    head = json.dumps({k: v for k, v in card.items() if k not in ("segments", "config")}, indent=2, ensure_ascii=False)[:-2]
+    part = lambda k: ',\n  "%s": [\n    ' % k + ",\n    ".join(json.dumps(x, ensure_ascii=False) for x in card[k]) + "\n  ]" if card.get(k) else ""
+    return head + part("config") + part("segments") + "\n}\n"
+
+
 def split_spec(spec):
     """('Section', 'Key') for a config spec, or None if it's malformed. Mirrors
     ScenarioPlayer.SplitSpec: bare keys default to section 'Control', at most one slash, and

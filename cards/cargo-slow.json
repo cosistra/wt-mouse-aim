@@ -9,63 +9,20 @@
   "startSpeedCorner": 1.1,
   "startAlt": 1500,
   "repeat": 1,
+  "armToggle": "none",
   "config": [
-    {
-      "key": "Scenario/ScenarioThrottle",
-      "value": "0.58"
-    },
-    {
-      "key": "Scenario/ScenarioEntryFuel",
-      "value": "1.00"
-    },
-    {
-      "key": "Scenario/ScenarioForceEntry",
-      "value": "true"
-    },
-    {
-      "key": "Drone/DroneAltDeckM",
-      "value": "0"
-    },
-    {
-      "key": "Drone/DroneStaggerSec",
-      "value": "3"
-    },
-    {
-      "key": "Control/LiftVectorLaw",
-      "value": "true"
-    }
+    {"key": "Scenario/ScenarioThrottle", "value": "0.58"},
+    {"key": "Scenario/ScenarioEntryFuel", "value": "1.00"},
+    {"key": "Scenario/ScenarioForceEntry", "value": "true"},
+    {"key": "Drone/DroneAltDeckM", "value": "0"},
+    {"key": "Drone/DroneStaggerSec", "value": "3"},
+    {"key": "Control/LiftVectorLaw", "value": "true"}
   ],
   "segments": [
-    {
-      "tag": "arm",
-      "dur": 8,
-      "az": 0.0,
-      "el": 2.0
-    },
-    {
-      "tag": "obUR5cs1",
-      "dur": 20,
-      "az": 5.0,
-      "el": 3.0
-    },
-    {
-      "tag": "obDL5cs2",
-      "dur": 20,
-      "az": 0.0,
-      "el": 2.0
-    },
-    {
-      "tag": "obUR5cs3",
-      "dur": 20,
-      "az": 3.5,
-      "el": 5.5
-    },
-    {
-      "tag": "obDL5cs4",
-      "dur": 20,
-      "az": 0.0,
-      "el": 2.0
-    }
-  ],
-  "armToggle": "none"
+    {"tag": "arm", "dur": 8, "az": 0.0, "el": 2.0},
+    {"tag": "obUR5cs1", "dur": 20, "az": 5.0, "el": 3.0},
+    {"tag": "obDL5cs2", "dur": 20, "az": 0.0, "el": 2.0},
+    {"tag": "obUR5cs3", "dur": 20, "az": 3.5, "el": 5.5},
+    {"tag": "obDL5cs4", "dur": 20, "az": 0.0, "el": 2.0}
+  ]
 }

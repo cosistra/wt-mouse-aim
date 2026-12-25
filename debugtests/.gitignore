@@ -1,7 +1,6 @@
-# index-captures.py's SQLite index (rebuildable in ~30 s from <game>/BepInEx; 6 MB, or ~500 MB
-# once --with-rows materializes a batch). Derived data, never a source of truth — the CSVs are.
-# Archive directories written by --archive land under debugtests/<tag>-<date>/ and are already
-# covered by the root .gitignore's `debugtests/*/`.
+# captures.db: the SQLite index of every test flight, 13 GB. NOT rebuildable any more: 3,351 of its captures
+# have no CSV in archive/, so never delete it. (index-captures.py --rebuild
+# is safe: it re-reads the CSVs it finds and keeps the rest. It takes hours and drops the raw `rows` of what it re-reads.)
 *.db
 *.db-wal
 *.db-shm

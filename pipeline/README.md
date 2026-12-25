@@ -21,7 +21,7 @@ and be picked up cold.
 |---|---|---|---|
 | **maintainer** | you | `status: approved` (or `rejected`), edits to any proposal | — |
 | **runner** | [`harness/pipeline.ps1`](../harness/pipeline.ps1), no LLM | `running` → `done` / `flagged` / `failed`, `run`, `head`, `finishedUtc` | approves, analyses |
-| **analyst** | agent [`.claude/agents/pipeline-analyst.md`](../.claude/agents/pipeline-analyst.md) | `verdict`, `status: analysed`, `held` on later batches if a control missed; the ledger line and the batch-index row | code, cards, criteria, defaults |
+| **analyst** | agent [`.claude/agents/pipeline-analyst.md`](../.claude/agents/pipeline-analyst.md) | `verdict`, `status: analysed`, `held` on later batches if a control missed; a ledger line only if a belief changed | code, cards, criteria, defaults |
 | **planner** | agent [`.claude/agents/pipeline-planner.md`](../.claude/agents/pipeline-planner.md) | new `proposed` rows, their cards (check-card must pass), `rank` | `approved`, law code, defaults |
 | **dispatcher** | the Claude session you leave open | launches the runner, spawns analyst and planner when there is work | the queue itself |
 

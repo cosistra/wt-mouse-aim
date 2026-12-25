@@ -10,71 +10,21 @@
   "repeat": 5,
   "armToggle": "Control/IntegralStallGate",
   "config": [
-    {
-      "key": "Scenario/ScenarioThrottle",
-      "value": "0.85"
-    },
-    {
-      "key": "Scenario/ScenarioEntryFuel",
-      "value": "1.00"
-    },
-    {
-      "key": "Scenario/ScenarioForceEntry",
-      "value": "true"
-    },
-    {
-      "key": "Drone/DroneAltDeckM",
-      "value": "0"
-    },
-    {
-      "key": "Drone/DroneStaggerSec",
-      "value": "3"
-    },
-    {
-      "key": "Control/HeliForwardSpeed",
-      "value": "60"
-    },
-    {
-      "key": "Control/HeliHoverSpeed",
-      "value": "20"
-    }
+    {"key": "Scenario/ScenarioThrottle", "value": "0.85"},
+    {"key": "Scenario/ScenarioEntryFuel", "value": "1.00"},
+    {"key": "Scenario/ScenarioForceEntry", "value": "true"},
+    {"key": "Drone/DroneAltDeckM", "value": "0"},
+    {"key": "Drone/DroneStaggerSec", "value": "3"},
+    {"key": "Control/HeliForwardSpeed", "value": "60"},
+    {"key": "Control/HeliHoverSpeed", "value": "20"},
+    {"key": "Control/LiftVectorLaw", "value": "false"}
   ],
   "segments": [
-    {
-      "tag": "arm",
-      "dur": 6,
-      "az": 0,
-      "el": 0
-    },
-    {
-      "tag": "fineWV60",
-      "dur": 20,
-      "az": 0,
-      "el": 0
-    },
-    {
-      "tag": "az8wv60",
-      "dur": 40,
-      "az": 8,
-      "el": 0
-    },
-    {
-      "tag": "az8wv60rec",
-      "dur": 40,
-      "az": 0,
-      "el": 0
-    },
-    {
-      "tag": "az12wv60",
-      "dur": 40,
-      "az": 12,
-      "el": 0
-    },
-    {
-      "tag": "az12wv60rec",
-      "dur": 40,
-      "az": 0,
-      "el": 0
-    }
+    {"tag": "arm", "dur": 6, "az": 0, "el": 0},
+    {"tag": "fineWV60", "dur": 20, "az": 0, "el": 0},
+    {"tag": "az8wv60", "dur": 40, "az": 8, "el": 0},
+    {"tag": "az8wv60rec", "dur": 40, "az": 0, "el": 0},
+    {"tag": "az12wv60", "dur": 40, "az": 12, "el": 0},
+    {"tag": "az12wv60rec", "dur": 40, "az": 0, "el": 0}
   ]
 }

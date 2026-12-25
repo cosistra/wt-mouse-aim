@@ -29,6 +29,7 @@ All tools are **stdlib-only Python**, run from the repo root, and every one has 
 | **`sim/flown.py`** | after flying `cards/hand-*.json` with a lever arm. Per-flight rocking seconds, bank reversals and mean error, shipped v lever, fleet and per airframe; `CARD:TAG,TAG` adds the mean error on single legs. Used by `LAW-LEDGER.md` L60 and rows B60 on |
 | **`players.py`** | what the players' usage stats say: errors, wobble per aircraft and version, and a card per flight sample. `--sql` prints the queries. Output is git-ignored, see `pipeline/README.md` | — |
 | **`flight-card.py`** | turns one flight sample into a drone card that replays the player's aim; `--same <RUN>`: did the drone wobble like the player? | — |
+| `check.py` | **every offline check, in parallel** | itself |
 | `check-architecture.py` | does `ARCHITECTURE.md` still match the code? | `CLAUDE.md` → Keeping the diagram current |
 | `index-decompiled.py` | reverse a `:NNNNN` citation into a type/member | [decompile index](#index-decompiledpy--the-decompile-index) |
 | **`harness/autorun.ps1`** | fly a queue with nobody at the keyboard: boot → fly → quit → index → archive; exit 0 only with captures | `ARCHITECTURE.md` L1.6, *v1.0.7 AUTORUN* |

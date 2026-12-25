@@ -100,7 +100,7 @@ def main():
     a = ap.parse_args()
     if a.selftest: return selftest()
     if not a.run: ap.error("run tag required")
-    cx = sqlite3.connect(DB)
+    cx = sqlite3.connect("file:%s?mode=ro" % str(DB).replace("\\", "/"), uri=True)
     run = measure(cx, [a.run], a.card, a.arm)
     base = measure(cx, a.base.split(","), a.base_card or a.card, a.base_arm)
     if not run: sys.exit(f"no scored captures for {a.run} / {a.card} / arm {a.arm}")
