@@ -101,6 +101,12 @@ namespace NuclearOptionMouseAim
 
         private static bool Throwing() => throw new InvalidOperationException("selftest: made to fail on purpose");
 
+        private static IEnumerator Questions(string name)
+        {
+            for (int q = 1; q <= 2; q++) { UsageStats.Preview = q; UsageStats._tickFlights = q == 1; yield return Wait(1.2f); Shot(name + q); yield return Wait(0.3f); }
+            UsageStats.Preview = 0; UsageStats._tickFlights = true;
+        }
+
         // autorun.ps1 -Shots: pictures for the mod's pages, a jet turning towards the circle. Several each; a person picks one.
         private static IEnumerator Pictures(CameraStateManager csm)
         {
@@ -112,6 +118,7 @@ namespace NuclearOptionMouseAim
                     Aim(Mine(), way.x, way.y);
                     for (int i = 1; i <= 5; i++) { yield return Wait(0.5f); Shot($"page-{key}-{(way.x > 0 ? "right" : "left")}-{i}"); }
                 }
+            UsageStats.TestStart(); yield return Questions("page-question-"); UsageStats.TestEnd();   // the text at a size a player sees it
         }
 
         private static IEnumerator Run()
@@ -243,8 +250,7 @@ namespace NuclearOptionMouseAim
             {
                 UsageStats.TestStart();
                 Check("usage stats: nothing without a yes", !UsageStats.Mark("felt wrong", true).StartsWith("Noted") && UsageStats.Outbox.Count == 0, $"{UsageStats.Outbox.Count} messages");
-                for (int q = 1; q <= 2; q++) { UsageStats.Preview = q; yield return Wait(1.2f); Shot("question-" + q); yield return Wait(0.2f); }
-                UsageStats.Preview = 0;
+                yield return Questions("question-");
                 UsageStats.Answer(true, true, true);
                 yield return Spawn("Multirole1", 250f);
                 var a = Mine();

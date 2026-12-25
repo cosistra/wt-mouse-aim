@@ -3,6 +3,10 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## Unreleased
+
+- The two ticks in the usage stats question are drawn as [X], because the game's own tick is a grey dot that hardly shows whether it is on.
+
 ## 1.3.1 (2026-12-25)
 
 - **One question about usage stats instead of up to three:** Yes or No, with two ticks for more detail and flight samples, both ticked at first. Players who share already see only

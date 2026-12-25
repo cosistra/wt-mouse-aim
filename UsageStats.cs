@@ -233,7 +233,7 @@ namespace NuclearOptionMouseAim
         // One question, main menu only: the cursor is free there. No answer = asked again next time, and nothing sent.
         // Whoever already shares the stats sees only the ticks they have not answered yet.
         private static int _shown; private static float _shownAt;
-        private static bool _tickMore = true, _tickFlights = true;
+        internal static bool _tickMore = true, _tickFlights = true;
         internal static void DrawQuestion(Texture2D px)
         {
             bool fresh = !Cfg.UsageAsked.Value;
@@ -258,7 +258,9 @@ namespace NuclearOptionMouseAim
             bool askMore = fresh || !Cfg.UsageMoreAsked.Value, askFlights = fresh || !Cfg.FlightAsked.Value;
             const float w = 752f, gap = 8f;
             float k = Mathf.Min(1.5f, Screen.width / 800f); // text and buttons too; never wider than the screen
-            var tick = new GUIStyle(GUI.skin.toggle) { wordWrap = true };
+            // Unity's own tick is a grey dot that hardly shows whether it is on, so the text is the button and the mark is drawn here.
+            var tick = new GUIStyle(GUI.skin.label) { padding = new RectOffset(34, 4, 0, 0) };
+            bool Tick(Rect r, bool on, string text) { on = GUI.Toggle(r, on, text, tick); GUI.Label(new Rect(r.x + 2f, r.y, 32f, 24f), on ? "[X]" : "[  ]", new GUIStyle(GUI.skin.label) { padding = new RectOffset() }); return on; }
             float High(GUIStyle s, string text) => s.CalcHeight(new GUIContent(text), w) + gap;   // never cut a line of a question like this
             float hIntro = High(GUI.skin.label, intro), hMore = askMore ? High(tick, more) : 0f, hFlights = askFlights ? High(tick, flights) : 0f, hNever = High(GUI.skin.label, never);
             var m = GUI.matrix; bool was = GUI.enabled; var c = GUI.color;
@@ -268,8 +270,8 @@ namespace NuclearOptionMouseAim
             GUI.color = Color.white;
             float x = box.x + 14f, y = box.y + 10f;
             GUI.Label(new Rect(x, y, w, hIntro), intro); y += hIntro;
-            if (askMore) { _tickMore = GUI.Toggle(new Rect(x, y, w, hMore - gap), _tickMore, more, tick); y += hMore; }
-            if (askFlights) { _tickFlights = GUI.Toggle(new Rect(x, y, w, hFlights - gap), _tickFlights, flights, tick); y += hFlights; }
+            if (askMore) { _tickMore = Tick(new Rect(x, y, w, hMore - gap), _tickMore, more); y += hMore; }
+            if (askFlights) { _tickFlights = Tick(new Rect(x, y, w, hFlights - gap), _tickFlights, flights); y += hFlights; }
             GUI.Label(new Rect(x, y, w, hNever), never);
             GUI.enabled = Time.unscaledTime - _shownAt > 1f;   // a click meant for the menu must not answer it
             bool no = GUI.Button(new Rect(x, box.yMax - 42f, 370f, 30f), fresh ? "No" : "No, keep it as it was");
@@ -366,7 +368,7 @@ namespace NuclearOptionMouseAim
 
 #if HARNESS
         // The self-test's stand-in for a player: own files, nothing leaves the computer.
-        internal static void TestStart() { Token = "selftest"; Cfg.UsageStats.Value = Cfg.UsageAsked.Value = false; Forget(); Start(); }
+        internal static void TestStart() { Token = "selftest"; Cfg.UsageStats.Value = Cfg.UsageAsked.Value = Cfg.UsageMoreAsked.Value = Cfg.FlightAsked.Value = false; Forget(); Start(); }
         internal static void TestNextGameStart() { EndMark(); Save(); Begin(); }
         internal static void TestEnd() { Cfg.UsageStats.Value = false; Token = ""; }
 #endif
