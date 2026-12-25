@@ -85,7 +85,9 @@ https://github.com/user-attachments/assets/00afefa5-f5c9-479c-9c92-4d6c2e1452b7
   leave the engine running (`AirbrakeOnly`; other players then do not see the airbrakes open).
 - **Recentre key (F1).** A key of your choice puts the circle back on the nose (`RecentreKey`, no key by default).
 - **One-key master toggle (F10).** Flip the whole mod on/off in flight without opening the menu —
-  a brief on-screen toast confirms the change.
+  a brief on-screen toast confirms the change, and tells you when another mod uses the same key.
+- **Gets along with other mods.** If another mod breaks one of its hooks, only that feature goes back to the game. Tanks and
+  boats from other mods are left alone: mouse aim steers only what can fly.
 - **Clean HUD by default.** Out of the box you see just the reticle, the nose symbol, the line between them, and the
   Fly Level banner. The diagnostic readouts (status, live stick command, anomaly/phase) are hidden
   behind `ShowDebugHud` for tuning.
