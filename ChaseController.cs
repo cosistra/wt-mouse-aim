@@ -883,7 +883,8 @@ namespace NuclearOptionMouseAim
                     float azNow  = Mathf.Atan2(aimDir.x,   aimDir.z)   * Mathf.Rad2Deg;
                     float azPrev = Mathf.Atan2(_prevAim.x, _prevAim.z) * Mathf.Rad2Deg;
                     float rawAR  = Mathf.DeltaAngle(azPrev, azNow) / dt;
-                    _aimAzRateFilt += (dt / (HdgRateTau + dt)) * (rawAR - _aimAzRateFilt);
+                    float azTau = Arm(Cfg.SteadyMarkerRate) ? 1f : HdgRateTau;   // a slow hand moves in steps, and V turns each into bank
+                    _aimAzRateFilt += (dt / (azTau + dt)) * (rawAR - _aimAzRateFilt);
                     // PitchRateFeedForward: same sample, same guard, same tau — projected on the body up axis
                     // exactly as pitchRate projects the nose's own rate, so the two subtract cleanly.
                     // v2 (R74, L29): a marker STEP is one raw sample of ~4.4 rad/s (6 deg in 1/60 s) whose filtered
