@@ -14,6 +14,36 @@ namespace NuclearOptionMouseAim
             DynamicMap.mapMaximized ||
             RadialMenuMain.IsInUse() ||
             NuclearOption.UI.LeaderboardMenu.IsOpen(); // game 0.34 renamed Leaderboard -> NuclearOption.UI.LeaderboardMenu
+
+        // ONLY STEER WHAT CAN FLY. Mods build tanks and boats on the game's Aircraft class, and those read the same stick as throttle and
+        // steering, so chasing a marker with it fights the driver. Asked of the thing itself, never of a list of mods, and it stands down
+        // only when every answer is no: no flight computer, no rotor, and wings that could not carry its weight at its own top speed.
+        // Anything that cannot be read counts as "it flies".
+        private static readonly System.Collections.Generic.Dictionary<int, bool> _flies = new System.Collections.Generic.Dictionary<int, bool>();
+        public static bool CanFly(Aircraft ac)
+        {
+            int id = ac.GetInstanceID();
+            if (_flies.TryGetValue(id, out bool can)) return can;
+            can = true;
+            try
+            {
+                var filter = ac.GetControlsFilter();
+                var (on, fbw) = filter != null ? filter.GetFlyByWireParameters() : (false, null);
+                bool computer = filter is HeloControlsFilter || (on && fbw[2] > 1f);   // [2] = corner speed, as in ResolveFbw
+                bool rotor = ac.GetComponentInChildren<RotorShaft>(true) != null || ac.GetComponentInChildren<TiltWingController>(true) != null
+                          || ac.GetComponentInChildren<SwivelDuctSystem>(true) != null;
+                float wings = 0f, mass = ac.GetMass(), top = ac.GetAircraftParameters().maxSpeed;
+                foreach (var part in ac.partLookup) if (part is AeroPart a) wings += a.WingArea;
+                can = Flies(computer, rotor, wings, mass, top);
+                if (!can)
+                    WTMouseAimPlugin.Log.LogInfo(WTMouseAimPlugin.Inv($"[seam] '{ac.definition?.name}' cannot fly ({mass:0} kg on {wings:0.0} m2 of wing, top speed {top:0} m/s, no rotor, no flight computer): mouse aim leaves it alone."));
+            }
+            catch (System.Exception e) { WTMouseAimPlugin.Log.LogWarning($"[seam] could not tell whether this can fly ({e.Message}): taken as an aircraft."); }
+            return _flies[id] = can;
+        }
+        // Sea-level air and a lift coefficient of 1.5, which is generous.
+        internal static bool Flies(bool computer, bool rotor, float wings, float mass, float top) =>
+            computer || rotor || !(mass > 0f) || !(top > 0f) || 0.5f * 1.225f * top * top * wings * 1.5f >= mass * 9.81f;
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -155,7 +185,7 @@ namespace NuclearOptionMouseAim
             // Free-look: WE drive the camera with the mouse (so it gets the same sensitivity as aiming), so
             // capture the cursor exactly like aiming (None+hidden + Win32 recenter) instead of handing the look
             // to native. In the cockpit only while CockpitCameraPatch owns the view; otherwise native (Locked+hidden).
-            bool lookCapture = flyHidden && frozen && (inOrbit || (inCockpit && CockpitCameraPatch.OwnsView));
+            bool lookCapture = flyHidden && frozen && ((inOrbit && CameraOrbitPatch.Runs) || (inCockpit && CockpitCameraPatch.OwnsView));
             ApplyCursorRegime(flyHidden, aimCapture || lookCapture);
 
             Transform t = ac.transform;
@@ -440,7 +470,7 @@ namespace NuclearOptionMouseAim
             var csm = SceneSingleton<CameraStateManager>.i;
             if (csm == null || csm.mainCamera == null)
                 return false;
-            if (!GameManager.GetLocalAircraft(out ac) || ac == null)
+            if (!GameManager.GetLocalAircraft(out ac) || ac == null || !Guards.CanFly(ac))
                 return false;
             cam = csm.mainCamera;
             return true;

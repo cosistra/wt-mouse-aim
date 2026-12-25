@@ -17,10 +17,14 @@ namespace NuclearOptionMouseAim
         private static float _pan, _tilt;
         private static bool  _overriding;
 
-        internal static bool OwnsView => Cfg.CameraFollow.Value && !PlayerSettings.useTrackIR; // don't fight head-tracking
+        // Not "we patched it" but "it ran just now". Harmony builds one new method out of everybody's patches, so one outdated patch of
+        // another mod makes ours fail too (a player's 1.3.2, 2026-12-25). Then the view and the mouse stay the game's.
+        private static int _ran = -10;
+        internal static bool OwnsView => Time.frameCount - _ran <= 2 && Cfg.CameraFollow.Value && !PlayerSettings.useTrackIR; // don't fight head-tracking
 
         private static void Postfix(CameraCockpitState __instance, CameraStateManager cam)
         {
+            _ran = Time.frameCount;
             if (!Cfg.On || !OwnsView || cam == null || cam.transform == null)
             { _overriding = false; return; }
 
@@ -114,6 +118,8 @@ namespace NuclearOptionMouseAim
     [HarmonyPatch(typeof(CameraOrbitState), "UpdateState")]
     internal static class CameraOrbitPatch
     {
+        private static int _ran = -10;                                  // as in CockpitCameraPatch
+        internal static bool Runs => Time.frameCount - _ran <= 2;
         private static float _pan;   // last stable orbit yaw — held through the vertical singularity
         private static bool  _prevNearPole;    // edge detection: pole-hold enter/exit diagnostics
         private static bool  _prevFrozen;      // edge detection: RMB/Free-Look freeze enter/exit
@@ -225,6 +231,7 @@ namespace NuclearOptionMouseAim
         // failure). With the override active it should sit ~CameraPitchOffset and stay there.
         private static void Postfix(CameraOrbitState __instance, CameraStateManager cam)
         {
+            _ran = Time.frameCount;
             if (cam == null || cam.mainCamera == null) return;
             bool overrode = ApplyAimPose(__instance, cam);
 

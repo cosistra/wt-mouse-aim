@@ -121,6 +121,8 @@ namespace NuclearOptionMouseAim
             UsageStats.TestStart(); yield return Questions("page-question-"); UsageStats.TestEnd();   // the text at a size a player sees it
         }
 
+        private static IEnumerable<CodeInstruction> Outdated(IEnumerable<CodeInstruction> code) => throw new InvalidOperationException("looks for something this game version no longer has");
+
         private static IEnumerator Run()
         {
             float t0 = Time.realtimeSinceStartup;
@@ -227,6 +229,31 @@ namespace NuclearOptionMouseAim
                 yield return Wait(0.6f); bool stopped = PilotPlayerStatePatch.Broken && !Cfg.On; Shot(mouse ? "stopped-mouse" : "stopped"); yield return Wait(0.2f);
                 h.UnpatchSelf(); PilotPlayerStatePatch.Retry(); yield return Wait(1f);
                 Check($"an error in the {(mouse ? "mouse code" : "law")} gives the stock controls back, and a retry works", stopped && Cfg.On && !PilotPlayerStatePatch.Broken, $"stopped {stopped}, on again {Cfg.On}");
+            }
+
+            // --- other mods: one with an outdated patch on the same game function, one with the same key, one that adds a vehicle
+            {
+                var view = AccessTools.Method(typeof(CameraCockpitState), "UpdateState"); var ours = new Harmony(WTMouseAimPlugin.PluginGuid); var other = new Harmony("selftest.other");
+                yield return Spawn("SmallFighter1", 250f); csm.SwitchState(csm.cockpitState); yield return Wait(1f);
+                FakeInput.Held.Add("Free Look"); yield return Wait(0.5f); bool owned = CockpitCameraPatch.OwnsView && AimRig.Captured;
+                ours.Unpatch(view, HarmonyPatchType.All, WTMouseAimPlugin.PluginGuid);
+                bool theirs = false, mine = false; string blame = "";
+                try { other.Patch(view, transpiler: new HarmonyMethod(typeof(SelfTest), nameof(Outdated))); } catch { theirs = true; }
+                try { ours.CreateClassProcessor(typeof(CockpitCameraPatch)).Patch(); } catch { mine = true; blame = WTMouseAimPlugin.AlsoPatchedBy(typeof(CockpitCameraPatch)); }
+                yield return Wait(0.5f); bool released = !CockpitCameraPatch.OwnsView && !AimRig.Captured;
+                other.Unpatch(view, HarmonyPatchType.All, "selftest.other"); ours.Unpatch(view, HarmonyPatchType.All, WTMouseAimPlugin.PluginGuid);
+                ours.CreateClassProcessor(typeof(CockpitCameraPatch)).Patch(); yield return Wait(0.5f);
+                bool back = CockpitCameraPatch.OwnsView && AimRig.Captured; FakeInput.Held.Remove("Free Look");
+                Check("another mod's outdated patch: free-look gets its mouse back, and the log says who", owned && theirs && mine && released && blame.Contains("selftest.other") && back,
+                    $"ours before {owned}, their patch failed {theirs}, then ours failed {mine}, mouse released {released}, ours again {back}, '{blame.Trim()}'");
+
+                var cfg = new BepInEx.Configuration.ConfigFile(Path.Combine(BepInEx.Paths.ConfigPath, "wtmouseaim-selftest-keys.cfg"), false) { SaveOnConfigSet = false };
+                cfg.Bind("a", "plain", KeyCode.F6); cfg.Bind("a", "shortcut", new BepInEx.Configuration.KeyboardShortcut(KeyCode.F7, KeyCode.LeftControl));
+                bool f6 = WTMouseAimPlugin.Uses(cfg, KeyCode.F6), f7 = WTMouseAimPlugin.Uses(cfg, KeyCode.F7), f5 = WTMouseAimPlugin.Uses(cfg, KeyCode.F5);
+                Check("another mod's key is seen in its settings", f6 && f7 && !f5, $"plain {f6}, with Ctrl {f7}, unused {f5}");
+
+                bool jet = Guards.CanFly(Mine()), glider = Guards.Flies(false, false, 20f, 8000f, 200f), tank = Guards.Flies(false, false, 3f, 26000f, 25f), unread = Guards.Flies(false, false, 0f, 0f, 0f);
+                Check("only what can fly is steered", jet && glider && !tank && unread, $"jet {jet}, no computer but wings {glider}, 26 t on 3 m2 at 25 m/s {tank}, nothing could be read {unread}");
             }
 
             // --- turret

@@ -100,7 +100,7 @@ namespace NuclearOptionMouseAim
                 try { harmony.PatchAll(patch); }
                 catch (System.Exception e)
                 {
-                    Log.LogError($"[patch] {patch.Name} could not be applied: {e}");
+                    Log.LogError($"[patch] {patch.Name} could not be applied, so that feature is off and the game does it. {AlsoPatchedBy(patch)}{e}");
                     UsageStats.Problem($"error {e.GetType().Name} in patch {patch.Name}");
                     if (patch == typeof(PilotPlayerStatePatch)) PilotPlayerStatePatch.StandDown();
                 }
@@ -129,10 +129,56 @@ namespace NuclearOptionMouseAim
             Logger.LogInfo($"[session] run R{RunIndex}  id {SessionId}  ({RunTag}) — recordings, the anomaly file and this log share this id for cross-referencing.");
         }
 
+        // Harmony builds one method out of everybody's patches: any of these may be the one that broke it.
+        internal static string AlsoPatchedBy(System.Type patch)
+        {
+            try
+            {
+                var on = HarmonyMethodExtensions.GetMergedFromType(patch);
+                string names = "";
+                foreach (var owner in Harmony.GetPatchInfo(AccessTools.Method(on.declaringType, on.methodName)).Owners)
+                    if (owner != PluginGuid) names += " " + owner;
+                return names.Length > 0 ? $"Also patched by:{names}. Update those first. " : "";
+            }
+            catch { return ""; }
+        }
+
+        // Other mods with the same key: pressing theirs switches ours too, and nobody meant it. Read from their own settings.
+        private static string AlsoOn(KeyCode key)
+        {
+            string names = "";
+            foreach (var p in BepInEx.Bootstrap.Chainloader.PluginInfos.Values)
+                try
+                {
+                    if (key == KeyCode.None || p.Instance == null || p.Metadata.GUID == PluginGuid) continue;
+                    if (Uses(p.Instance.Config, key)) names += (names.Length > 0 ? ", " : "") + p.Metadata.Name;
+                }
+                catch { /* another mod's settings: whatever is wrong with them is not ours to report */ }
+            return names;
+        }
+
+        // With Ctrl or Alt in front it still counts: ours goes off on the key alone.
+        internal static bool Uses(BepInEx.Configuration.ConfigFile config, KeyCode key)
+        {
+            foreach (var e in config)
+                if (e.Value.BoxedValue is KeyCode k ? k == key : e.Value.BoxedValue is BepInEx.Configuration.KeyboardShortcut s && s.MainKey == key) return true;
+            return false;
+        }
+
+        private void Start()   // every plugin is loaded by now
+        {
+            foreach (var e in base.Config)
+            {
+                string who = e.Value.BoxedValue is KeyCode key ? AlsoOn(key) : "";
+                if (who.Length > 0) Log.LogWarning($"[keys] [{e.Value.BoxedValue}] ({e.Key.Key}) is also a key of: {who}. Change one of them in F1.");
+            }
+        }
+
         // Master ON/OFF toast (v0.33): briefly surfaced when the toggle hotkey flips the mod, so the
         // change is confirmed on-screen even while the mod (and its overlay) are off.
         private static float _toastUntil = -999f;
         private static bool  _toastOn;
+        private static string _toastClash = "";
         private static float _failUntil = -999f;
         private static string _note; private static float _noteUntil = -999f;
         internal static void ShowFailure() => _failUntil = Time.time + 12f;
@@ -150,8 +196,9 @@ namespace NuclearOptionMouseAim
                     if (Cfg.Enabled.Value) UsageStats.Mark("switched off", false);   // in flight: somebody did not like what they got
                     Cfg.Enabled.Value = !Cfg.Enabled.Value;
                 }
-                _toastUntil = Time.time + 2f;
                 _toastOn = Cfg.Enabled.Value;
+                _toastClash = AlsoOn(Cfg.ToggleKey.Value);
+                _toastUntil = Time.time + (_toastClash.Length > 0 ? 5f : 2f);
             }
 
             // FRAME TIME, sampled here because here is the only place it is real: Time.unscaledDeltaTime
@@ -186,7 +233,8 @@ namespace NuclearOptionMouseAim
             if (Input.GetKeyDown(Cfg.RecordKey.Value))
             {
                 bool on = ManeuverRecorder.ToggleLocal();   // v0.86: the LOCAL player's recorder
-                _toastUntil = Time.time + 2f;
+                _toastClash = AlsoOn(Cfg.RecordKey.Value);
+                _toastUntil = Time.time + (_toastClash.Length > 0 ? 5f : 2f);
                 _toastOn = on; // reuse the toast: cyan "REC" on, amber off (label switched in OnGUI)
                 _toastRec = true;
             }
@@ -264,12 +312,13 @@ namespace NuclearOptionMouseAim
                 var tc = GUI.color;
                 // REC/master toasts are cyan-on / amber-off.
                 GUI.color = _toastOn ? new Color(0.3f, 0.9f, 1f, 0.95f) : new Color(1f, 0.7f, 0.3f, 0.95f);
-                const float tw = 300f;
+                const float tw = 460f;
                 string tag = rec != null ? rec.Tag : "";
                 string msg = _toastRec ? (_toastOn ? $"MouseAim  REC START  {tag}"
                                                    : $"MouseAim  REC STOP  {tag}")
                                        : (_toastOn ? "WT MouseAim  ON"      : "WT MouseAim  OFF");
-                GUI.Label(new Rect((Screen.width - tw) * 0.5f, Screen.height * 0.12f, tw, 24f), msg);
+                if (_toastClash.Length > 0) msg += $"\n[{(_toastRec ? Cfg.RecordKey : Cfg.ToggleKey).Value}] is also a key of: {_toastClash}. Not what you wanted? Press it again.";
+                GUI.Label(new Rect((Screen.width - tw) * 0.5f, Screen.height * 0.12f, tw, 60f), msg);
                 GUI.color = tc;
             }
 

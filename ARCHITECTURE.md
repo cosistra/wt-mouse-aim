@@ -742,7 +742,7 @@ and also asserts those three source properties, none of which fails to compile
 ```mermaid
 flowchart TB
     subgraph CK["CockpitCameraPatch — postfix on CameraCockpitState.UpdateState"]
-        k1{"stand down?<br/>TrackIR · CameraFollow off · no context"}
+        k1{"stand down?<br/>TrackIR · CameraFollow off · no context<br/>(no context: also what cannot fly, Guards.CanFly)"}
         k1 -->|yes| k2["leave native alone"]
         k1 -->|no| k3["marker → pan/tilt targets<br/>seed from live angles on rising edge<br/>smooth → set localRotation"]
         k1 -->|"no, free-look held"| k4["Look: AimRig.LookDelta × MouseSensitivity,<br/>as fast as the marker (v1.1.1)<br/>stick/hat, Center, padlock stay native's"]

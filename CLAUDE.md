@@ -99,6 +99,12 @@ The same goes for this file.
 - **ONE control law for ALL airframes, at all loads and speeds. No per-plane tuning.** Every gain and gate keys off values probed from the game's own components (always failing softly:
   "could not read it" is never "it is zero") or off live state. A fix that works because a constant suits one plane is wrong even if it fixes the report. Check a law change against a light
   jet at high speed, a loaded jet near its alpha limit, a low-limit trainer and a hovering helicopter.
+- **A good neighbour among other mods.** Never code for a named mod; behave so that any reasonable mod works beside this one.
+  1. Watch, do not rewrite: prefix or postfix, never a transpiler. Skip the game's own code only for the local player, only while the mod is really doing that job.
+  2. Every hook stands alone. When one is missing, that feature is the game's again, mouse included.
+  3. Trust what just ran, not what was asked for: Harmony builds one method out of everybody's patches, so another mod's broken patch takes ours with it (`OwnsView`, `CameraOrbitPatch.Runs`).
+  4. Steer only what can fly, asked of its own parts (`Guards.CanFly`). What cannot be read counts as an aircraft.
+  5. Keys get shared and pressed by accident: say so (`AlsoOn`), change nothing of theirs, and read a switch-off in the usage stats as *unknown*, not as a complaint.
 - **The goal: the most responsive aircraft that never wobbles.** Hard manoeuvres are the manual override's job.
 - **New law by default, old law as backup.** A new flight law ships ON, and the one it replaces stays behind a plain switch in F1 (today `Control/LiftVectorLaw`, "New flight model").
 - **The test card owns every run parameter; F1 owns the operator.** What decides what a run measures is declared on the card. A new such knob binds with `Cfg.CardOwned`, joins `PINS_REQUIRED` /

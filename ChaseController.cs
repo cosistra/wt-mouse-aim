@@ -132,7 +132,10 @@ namespace NuclearOptionMouseAim
         private float  _manvAlignT, _manvCaptureT;       // sec to first |phi|<20deg / first off<FineAngle (-1 = not yet)
         private float  _manvPeakBank, _manvPeakG, _manvPeakRoll; // peak |bank| / |g| / |rollRate| over the maneuver
         private float  _manvSettle;                      // sec off has stayed under FineAngle (capture-settle timer)
-        private bool   _manvOvershot;                    // an overshoot anomaly fired during this maneuver
+        private bool   _manvOvershot;                    // an overshoot anomaly fired during this maneuver, or just after it
+        private string _manvDone;                        // the line of a turn that ended, waiting for its last word until _manvDoneT
+        private float  _manvDoneT;
+        private const float OvershootWatch = 3f;         // s
 
         // Recent-frame ring buffer (v0.25.1): every FixedUpdate we stash a compact state snapshot here but
         // log NOTHING. When a detector fires, DumpTrail emits the last ~20 frames as a single [anomaly:trail]
@@ -728,7 +731,7 @@ namespace NuclearOptionMouseAim
                 _yawWagFlips = 0; _prevSignYW = 0f; _yawWagWinStart = 0f;
                 _wobbleFlips = 0; _prevSignRW = 0f; _wobbleWinStart = 0f;
                 _azlcWinStart = 0f; _azlcFlips = _azlcFlipsPrev = 0; _azlcPeak = _azlcPeakPrev = 0f; _azlcPrevAz = 0f; // fresh az-limit-cycle window (v0.58)
-                _manvActive = false; _manvSettle = 0f; _manvOvershot = false; LastPhase = ""; // fresh maneuver tracker
+                _manvActive = false; _manvSettle = 0f; _manvOvershot = false; _manvDone = null; LastPhase = ""; // fresh maneuver tracker
                 _manualHold = 0f; _gEng = 0f; // fresh global hard-handoff state (no stale manual hold)
                 _ringHead = _ringCount = 0; // clear the context buffer for this command
                 _prevFwdValid = false; // don't compute a huge rotation rate across the engage gap
@@ -2800,7 +2803,7 @@ namespace NuclearOptionMouseAim
             if (_offMin < 5f && off > _offMin + Cfg.AnomalyOvershootDeg.Value)
             {
                 Anomaly("overshoot", $"min={_offMin:0.0} rebound={(off - _offMin):0.0}deg", ref _anOvershootT, now, ac, off, bank);
-                _manvOvershot = true; // mark the in-progress maneuver as having overshot (reused by [maneuver])
+                _manvOvershot = true; // the turn in progress, or the one that just ended (TrackManeuver)
                 _offMin = off; // start a fresh approach window
             }
             if (off > 40f) _offMin = off;
@@ -3035,6 +3038,15 @@ namespace NuclearOptionMouseAim
         {
             float now = Time.time;
 
+            // A turn is reported OvershootWatch after it ended. Reported at once, "swung past" was 0 for every player: the nose has not
+            // had the time to swing past yet. A new turn that starts meanwhile ends the wait.
+            if (_manvDone != null && (now > _manvDoneT || off > Cfg.AlignAngle.Value))
+            {
+                WTMouseAimPlugin.Log.LogInfo(_manvDone + $"overshoot={(_manvOvershot ? "Y" : "n")}");
+                if (this == Player && _manvCaptureT >= 0f) UsageStats.Turn(ac, _manvPeakOff, _manvCaptureT, _manvOvershot);
+                _manvDone = null;
+            }
+
             if (!_manvActive && off > Cfg.AlignAngle.Value)
             {
                 _manvActive = true;
@@ -3059,11 +3071,11 @@ namespace NuclearOptionMouseAim
                 float dur = now - _manvStartT;
                 string align   = _manvAlignT   >= 0f ? WTMouseAimPlugin.Inv($"{_manvAlignT:0.00}s")   : "n/a";
                 string capture = _manvCaptureT >= 0f ? WTMouseAimPlugin.Inv($"{_manvCaptureT:0.00}s") : "n/a";
-                WTMouseAimPlugin.Log.LogInfo(
+                _manvDone =
                     WTMouseAimPlugin.Inv($"[maneuver] start={_manvStartOff:0}deg peak={_manvPeakOff:0}deg dur={dur:0.00}s ") +
                     WTMouseAimPlugin.Inv($"toAlign={align} toCapture={capture} peakBank={_manvPeakBank:0}deg peakG={_manvPeakG:0.0} ") +
-                    WTMouseAimPlugin.Inv($"peakRollRate={_manvPeakRoll:0.00} overshoot={(_manvOvershot ? "Y" : "n")}"));
-                if (this == Player && _manvCaptureT >= 0f) UsageStats.Turn(ac, _manvPeakOff, _manvCaptureT, _manvOvershot);
+                    WTMouseAimPlugin.Inv($"peakRollRate={_manvPeakRoll:0.00} ");
+                _manvDoneT = now + OvershootWatch;
                 _manvActive = false;
                 _manvSettle = 0f;
             }
@@ -3217,7 +3229,7 @@ namespace NuclearOptionMouseAim
             var pilot = Traverse.Create(inst).Field("pilot").GetValue<Pilot>();
             if (pilot == null) return false;
             aircraft = pilot.aircraft;
-            if (aircraft == null) return false;
+            if (aircraft == null || !Guards.CanFly(aircraft)) return false;
             fixedWing = aircraft.GetAircraftParameters().takeoffDistance > 0f;
             // GLOC: native zeroes inputs when pilotStrength < 0.2 (blackout). Read it so we can defer.
             pilotStrength = Traverse.Create(inst).Field("pilotStrength").GetValue<float>();

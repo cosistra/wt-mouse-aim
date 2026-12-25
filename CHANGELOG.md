@@ -3,6 +3,17 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## Unreleased
+
+Getting along with other mods, found through the usage stats. Nothing here knows any mod by name.
+
+- **Free-look keeps working when another mod breaks our camera hook.** One outdated patch on the same game function makes every later one fail too. The mod then still took the mouse
+  for a view it could not turn. It now takes the mouse only while its own camera code really runs, and the log names the mods that patch the same function.
+- **The mod leaves vehicles alone.** Tanks and boats from other mods use the aircraft controls, so mouse aim worked against their driver. It now steers only what can fly: a flight
+  computer, a rotor, or enough wing to carry the weight. Anything it cannot read counts as an aircraft.
+- **Shared keys are pointed out.** When another mod uses the same key, the on/off and recording messages say which one, and the log lists all of them at start.
+- Usage stats: a turn is counted 3 seconds after it ends, so swinging past the target can be seen. Before, that was never recorded for anybody.
+
 ## 1.3.2 (2026-12-25)
 
 - The two ticks in the usage stats question are drawn as [X], because the game's own tick is a grey dot that hardly shows whether it is on.
