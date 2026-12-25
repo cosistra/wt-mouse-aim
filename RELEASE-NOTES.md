@@ -1,13 +1,10 @@
-**Fix**
-- The two ticks in the usage stats question are now a clear [X] or [ ]. In 1.3.1 they were small grey dots, and it was hard to see what was on.
+**Works better alongside other mods**
+- Free look no longer goes dead when another mod breaks our camera hook. The mouse goes back to the game, and `BepInEx/LogOutput.log` names the other mods on the same spot, so you know what to update.
+- Tanks and boats from other mods are left alone. Mouse aim used to work against you there. It now steers only what can fly.
+- Same key as another mod? The on/off and recording messages now say which one, so you know why it went off. You can change our keys in F1.
 
-**From 1.3.1, if you missed it: one question instead of three**
-- Too many windows in the main menu. It is now one question, Yes or No, with two ticks for what a Yes includes: more detail and flight samples. Both start ticked, so untick what you do not want to send.
-- Already sharing? You only see what you have not answered yet, and No keeps everything as it was.
-- New switch in F1 > Mouse Aim: Share more detail. So you can now turn off each part on its own.
-- Turning the stats off now forgets every answer. Before, the one about flight samples could stay.
-
-The full list is in the README, and what we promise is in https://github.com/cosistra/wt-mouse-aim/blob/main/PRIVACY.md
+**For those who share usage stats**
+- Swinging past the target after a turn is now counted. Before, most of it was missed. Nothing new is sent.
 
 How the plane flies is unchanged.
 

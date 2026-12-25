@@ -3,7 +3,7 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## Unreleased
+## 1.3.3 (2026-12-25)
 
 Getting along with other mods, found through the usage stats. Nothing here knows any mod by name.
 
