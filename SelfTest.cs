@@ -222,15 +222,6 @@ namespace NuclearOptionMouseAim
                 Check($"an error in the {(mouse ? "mouse code" : "law")} gives the stock controls back, and a retry works", stopped && Cfg.On && !PilotPlayerStatePatch.Broken, $"stopped {stopped}, on again {Cfg.On}");
             }
 
-            // --- the mod was off when the game started: say so once, and stop as soon as it is on
-            {
-                bool quiet = !WTMouseAimPlugin.SaysOff;
-                Cfg.Enabled.Value = false; WTMouseAimPlugin.OffChecked = false; yield return Wait(0.5f);
-                bool said = WTMouseAimPlugin.SaysOff; Shot("switched-off"); yield return Wait(0.2f);
-                Cfg.Enabled.Value = true; yield return Wait(0.2f); bool gone = !WTMouseAimPlugin.SaysOff;
-                Check("starting with the mod off is said on screen, until it is on", quiet && said && gone, $"quiet before {quiet}, said {said}, gone {gone}");
-            }
-
             // --- turret
             {
                 yield return Spawn("AttackHelo1", 50f);

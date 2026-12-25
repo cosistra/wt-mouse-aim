@@ -216,7 +216,7 @@ First launch writes the config to `<game>\BepInEx\config\com.no.wtmouseaim.cfg`.
 | **F7** | Toggle **Fly Level** — hold wings-level, velocity vector on the horizon |
 | **F8** | Start and stop a flight recording. It begins 15 seconds before you press the key, and is saved as `mouseaim-rec-*.csv` in the `BepInEx` folder, for a bug report |
 | **F9** | **That felt wrong**: sends the last 15 seconds to the author at the next game start, if you share [flight samples](#what-the-mod-counts) |
-| **F10** | Toggle the whole mod **ON/OFF** (master switch). It is remembered: start the game with it off and the mod says so once |
+| **F10** | Toggle the whole mod **ON/OFF** (master switch). It is remembered between game starts |
 | **F1** | Open the live config (requires ConfigurationManager) |
 
 ## Tuning
