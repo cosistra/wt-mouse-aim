@@ -1,6 +1,6 @@
 # Architecture — WT Mouse Aim
 
-<!-- ARCH-VERSION: 1.2.3 -->
+<!-- ARCH-VERSION: 1.3.0 -->
 
 The system diagram for this mod. **L0** is the at-a-glance map; **L1** sections zoom into each box.
 Every box carries a stable node id (`aim_rig`, `chase_apply`, …) — the [Node index](#node-index) maps
@@ -151,6 +151,7 @@ flowchart TB
     selftest["<b>selftest</b><br/>SelfTest · FakeInput<br/>player-side checks,<br/>made-up input"]
     plugin -->|"WTM_SELFTEST"| selftest
     usage["<b>usage</b><br/>UsageStats<br/>usage stats, public build only<br/>asked in the main menu, default off"]
+    telem -->|"flight sample:<br/>the last 20 s, no position"| usage
     plugin -->|"Start, Tick, question"| usage
     usage -->|"1 POST per game start, after a yes"| counter["🟨 PostHog EU<br/>the only network call in the mod"]
     sandbox -->|"Forget(ac) after a placement:<br/>every filter and finite difference<br/>straddles the teleport"| chase
@@ -867,6 +868,10 @@ flowchart LR
 ### `telem` — the CSV contract, column by column
 
 CSV capture (**69 cols** as of v0.97.0) + `.airframe.json` sidecar + event-only anomaly sink.
+**The last 20 seconds are always kept (v1.3.0).** `Sample` runs whenever the mod flies and puts each finished CSV row into a buffer, recording or not. F8 writes the last 15 s of it
+at the top of its file (rows older than `# started`), and `FlightSample` cuts the columns without position or clock out of it for `usage`, plus the marker and nose directions relative to the first row, which `debugtests/flight-card.py` turns into a test card. A card's file never gets the buffer,
+and drones do not fill it.
+
 **`ManeuverRecorder` is an instance class since v0.86, one per aircraft** — same registry as `chase`
 (`For(ac)` / `Forget` / `Sweep` / `Player`), because N drones writing one `StreamWriter` is not a
 worse capture but one file with N aircraft's rows interleaved under one header. `Forget` **closes an
@@ -2308,7 +2313,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `sandbox` | `PlayerSpawn.cs` | `PlayerSpawn` | puts the OPERATOR airborne on one key, to hand-fly the law with no mission built — full detail: [L1.6](#sandbox--hand-flying-the-law) |
 | `blind` | `BlindTest.cs` | `BlindTest`, `BlindPairs` | hand-flown blind comparison of `LiftVectorLaw` with the shipped law, through the A/B arm seam — full detail: [L1.6](#blind--which-law-does-the-pilot-prefer) |
 | `selftest` | `SelfTest.cs` | `SelfTest`, `FakeInput`, `FakeButtonPatch` | player-side self-test with made-up input: mouse, brake key, target reticle, free-look, error fallback, turret — full detail: [L1.6](#selftest--the-players-side) |
-| `usage` | `UsageStats.cs` | `UsageStats` | usage stats after a yes in the main menu: the last session's summary, kept in a file and sent at the next game start under a random ID. `Token` empty (always in the harness build) = no question, nothing sent. README "What the mod counts" is the contract, `PRIVACY.md` the promise, `debugtests/test-usage.py` holds it |
+| `usage` | `UsageStats.cs` | `UsageStats` | usage stats after a yes in the main menu, in three steps: the 1.1.0 list, the longer 1.3.0 list, flight samples (the 15 s before and 5 s after a wobble, a mid-flight switch-off or the felt-wrong key, taken from the recorder's buffer). Kept in a file and sent at the next game start under a random ID; only a session's first mod error goes out at once. The harness build has no token and no network code; the self-test reads `Outbox`. README "What the mod counts" is the contract, `PRIVACY.md` the promise, `debugtests/test-usage.py` holds them |
 
 ### Game types we patch or read
 

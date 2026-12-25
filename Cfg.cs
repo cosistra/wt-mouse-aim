@@ -106,7 +106,8 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  LeadFloorContinuous;   // #14: the turn-lead floor as a smooth asymptote instead of a hard clamp corner (A/B lever)
         public static ConfigEntry<bool>  PitchEffRelax;         // relax _pitchEff toward 1 while the measuring gate is CLOSED, instead of latching (A/B lever)
         public static ConfigEntry<bool>  CoordPullFlownBank;    // size the coordinating pull off the bank flown, not the target (A/B lever, backlog #84)
-        public static ConfigEntry<bool>  UsageStats, UsageAsked; // UsageStats.cs; the reset button leaves both alone
+        public static ConfigEntry<bool>  UsageStats, UsageAsked, UsageMore, UsageMoreAsked, FlightSamples, FlightAsked; // UsageStats.cs; the reset button leaves section Privacy alone
+        public static ConfigEntry<KeyCode> FeltWrongKey;
         public static ConfigEntry<bool>  LiftVectorLaw;         // one lift vector drives roll and pitch, instead of the bank/pull/suppressor/align channels (A/B lever, #82)
         public static ConfigEntry<bool>  CrashProtection;       // the new flight model levels the wings when it is about to hit the ground (A/B lever)
         public static ConfigEntry<float> CrashProtectionSeconds; // how early, in seconds to spare
@@ -316,6 +317,12 @@ namespace NuclearOptionMouseAim
             UsageStats       = cf.Bind("Privacy", "UsageStats", false, new ConfigDescription(
                 "Tells the mod's author, under a random ID, how the mod is used: minutes per aircraft, changed settings, errors. Turn it off and nothing is sent, and the ID is deleted.",
                 null, Ui(MouseAimCat, 13, name: "Share usage stats")));
+            FlightSamples    = cf.Bind("Privacy", "FlightSamples", false, new ConfigDescription(
+                "Also sends up to three 20-second flight samples per session when the plane wobbles, you switch the mod off in flight, or you press the key below. They never say where you were. Needs Share usage stats.",
+                null, Ui(MouseAimCat, 14, name: "Share flight samples")));
+            FeltWrongKey     = cf.Bind("Privacy", "FeltWrongKey", KeyCode.F9, new ConfigDescription(
+                "Press it when the plane did something that felt wrong. The last 15 seconds then go to the mod's author, if you share flight samples.",
+                null, Ui(MouseAimCat, 15, name: "That felt wrong key")));
 
             PitchYawSensitivity = cf.Bind("Control", "PitchYawSensitivity", 3.0f, new ConfigDescription(
                 "How hard the plane turns toward the aim circle. Raise it for a snappier plane; lower it if the nose starts to wobble. 3 is the tested default.",
@@ -556,6 +563,12 @@ namespace NuclearOptionMouseAim
                 new ConfigDescription(Internal + "Size the turn's coordinating pull from the bank the aircraft has actually reached, not the bank it is rolling toward (backlog #84). On a slow roll into a turn the full pull for the final bank used to arrive while the wings were still half-way, so the extra lift went upward and the nose climbed about 2 degrees above the target. ON caps the pull at what the current bank can turn level; once the bank is reached nothing changes. OFF is today's behaviour, bit-for-bit.", null, Dev));
             UsageAsked          = cf.Bind("Privacy", "UsageAsked", false,
                 new ConfigDescription(Internal + "True once the question about usage stats has been answered. Until then nothing is sent.", null, Dev));
+            UsageMore           = cf.Bind("Privacy", "UsageMore", false,
+                new ConfigDescription(Internal + "True if the player agreed to the longer list of usage stats (v1.3.0). False = only the list of 1.1.0 is sent.", null, Dev));
+            UsageMoreAsked      = cf.Bind("Privacy", "UsageMoreAsked", false,
+                new ConfigDescription(Internal + "True once the question about the longer list has been answered.", null, Dev));
+            FlightAsked         = cf.Bind("Privacy", "FlightAsked", false,
+                new ConfigDescription(Internal + "True once the question about flight samples has been answered.", null, Dev));
             LiftVectorPushG     = cf.Bind("Control", "LiftVectorPushG", 2f,
                 new ConfigDescription(Internal + "How hard LiftVectorLaw may push the nose down, in negative g. 0 only unloads, 1 pushes to -1 g. The shipped law already reaches about -1.8 g on a straight-down step at 260 m/s, so 2 is no harsher than today. Lower it if the push feels unpleasant: the law then rolls and pulls more often. Does nothing while LiftVectorLaw is off.",
                 new AcceptableValueRange<float>(0f, 4f), Dev));
@@ -813,7 +826,7 @@ namespace NuclearOptionMouseAim
             foreach (var def in defs)
             {
                 var entry = _file[def];
-                if (entry == null || entry == ResetToDefaults || entry == UsageStats || entry == UsageAsked) continue; // the button itself; a privacy choice is not tuning
+                if (entry == null || entry == ResetToDefaults || def.Section == "Privacy") continue; // the button itself; a privacy choice is not tuning
                 if (!Equals(entry.BoxedValue, entry.DefaultValue))
                     entry.BoxedValue = entry.DefaultValue;
             }

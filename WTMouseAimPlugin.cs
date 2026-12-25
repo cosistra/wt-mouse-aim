@@ -20,7 +20,7 @@ namespace NuclearOptionMouseAim
     {
         public const string PluginGuid    = "com.no.wtmouseaim";
         public const string PluginName    = "WT Mouse Aim";
-        public const string PluginVersion = "1.2.3";
+        public const string PluginVersion = "1.3.0";
 
         internal static ManualLogSource Log;
 
@@ -134,6 +134,7 @@ namespace NuclearOptionMouseAim
         private static float _toastUntil = -999f;
         private static bool  _toastOn;
         private static float _failUntil = -999f;
+        private static string _note; private static float _noteUntil = -999f;
         internal static void ShowFailure() => _failUntil = Time.time + 12f;
 
         private void Update()
@@ -144,7 +145,11 @@ namespace NuclearOptionMouseAim
             if (Input.GetKeyDown(Cfg.ToggleKey.Value))
             {
                 if (PilotPlayerStatePatch.Broken) { PilotPlayerStatePatch.Retry(); Cfg.Enabled.Value = true; }
-                else Cfg.Enabled.Value = !Cfg.Enabled.Value;
+                else
+                {
+                    if (Cfg.Enabled.Value) UsageStats.Mark("switched off", false);   // in flight: somebody did not like what they got
+                    Cfg.Enabled.Value = !Cfg.Enabled.Value;
+                }
                 _toastUntil = Time.time + 2f;
                 _toastOn = Cfg.Enabled.Value;
             }
@@ -169,6 +174,11 @@ namespace NuclearOptionMouseAim
                 AimRig.TryGetContext(out var ac, out _) && !ac.disabled)
             {
                 ChaseController.For(ac).ToggleFlyLevel(ac);
+            }
+
+            if (Input.GetKeyDown(Cfg.FeltWrongKey.Value))
+            {
+                _note = UsageStats.Mark("felt wrong", true); _noteUntil = Time.time + 3f;
             }
 
             // Maneuver recorder toggle (v0.35). Ungated by aircraft/Enabled so it can always be stopped;
@@ -264,6 +274,9 @@ namespace NuclearOptionMouseAim
             }
 
             UsageStats.DrawQuestion(_px);
+
+            if (Time.time < _noteUntil)
+                GUI.Label(new Rect((Screen.width - 520f) * 0.5f, Screen.height * 0.15f, 520f, 24f), _note);
 
             // Persistent recording indicator — drawn BEFORE every gate (even on the clean HUD / mod-off)
             // so a running capture is always visible. Top-centre, red, with elapsed time + sample count.

@@ -685,6 +685,10 @@ namespace NuclearOptionMouseAim
             return "<unavailable>";
         }
 
+        // The same for the usage stats, plus which of the probes worked.
+        internal string Probes(Aircraft ac) =>
+            FbwHeader(ac) + (_collective ? " helicopter" : "") + (_heloOk ? " heloProbe=ok" : "") + (_fbwRefsOk ? "" : " fbwFields=failed");
+
         // Called from the prefix. Returns true if WE own the stick (native should be skipped).
         public bool BeginFrame(Aircraft aircraft, bool fixedWing, float pilotStrength)
         {
@@ -1914,7 +1918,7 @@ namespace NuclearOptionMouseAim
                 // no recompute. Throttling/IO live inside Sample(); it's a no-op when not recording.
                 // v0.86: THIS aircraft's recorder (one dictionary probe) — N drones write N CSVs.
                 var rec = ManeuverRecorder.For(aircraft);
-                if (rec.IsRecording)
+                if (rec.Wants)
                 {
                     float elevErr = (Mathf.Asin(Mathf.Clamp(aimDir.y, -1f, 1f))
                                    - Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f))) * Mathf.Rad2Deg;
@@ -2965,7 +2969,7 @@ namespace NuclearOptionMouseAim
             // Assign the next sequential index and flash it on-screen so the pilot can call out "#N felt wrong".
             _anomalyIndex++;
             LastAnomalyIndex = _anomalyIndex; LastAnomalyType = type; LastAnomalyTime = now;
-            UsageStats.Problem(type);
+            if (this == Player) UsageStats.Warning(type, ac);
             float spd = ac.rb != null ? ac.rb.velocity.magnitude : -1f;
             string rec = ManeuverRecorder.For(ac).CurrentFile;   // v0.86: THIS aircraft's capture
             // Inv() on each piece, and note `detail` is rendered explicitly rather than interpolated as
@@ -3059,6 +3063,7 @@ namespace NuclearOptionMouseAim
                     WTMouseAimPlugin.Inv($"[maneuver] start={_manvStartOff:0}deg peak={_manvPeakOff:0}deg dur={dur:0.00}s ") +
                     WTMouseAimPlugin.Inv($"toAlign={align} toCapture={capture} peakBank={_manvPeakBank:0}deg peakG={_manvPeakG:0.0} ") +
                     WTMouseAimPlugin.Inv($"peakRollRate={_manvPeakRoll:0.00} overshoot={(_manvOvershot ? "Y" : "n")}"));
+                if (this == Player && _manvCaptureT >= 0f) UsageStats.Turn(ac, _manvPeakOff, _manvCaptureT, _manvOvershot);
                 _manvActive = false;
                 _manvSettle = 0f;
             }

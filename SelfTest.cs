@@ -225,6 +225,41 @@ namespace NuclearOptionMouseAim
                 missing.SetValue(null, false);
                 Check("without user32.dll the mouse is read through Unity", error == "none", $"error {error}");
             }
+            // --- F8 with its 15 seconds, and the usage stats with all three yeses. Nothing is sent: the harness build has no network code
+            {
+                UsageStats.TestStart();
+                Check("usage stats: nothing without a yes", !UsageStats.Mark("felt wrong", true).StartsWith("Noted") && UsageStats.Outbox.Count == 0, $"{UsageStats.Outbox.Count} messages");
+                for (int q = 1; q <= 3; q++) { UsageStats.Preview = q; yield return Wait(1.2f); Shot("question-" + q); yield return Wait(0.2f); }
+                UsageStats.Preview = 0;
+                UsageStats.Answer(1, true); UsageStats.Answer(3, true);
+                yield return Spawn("Multirole1", 250f);
+                var a = Mine();
+                for (int i = 0; i < 4; i++) { Aim(a, i % 2 == 0 ? 40f : -40f, 3f); yield return Wait(4f); }
+                string said = UsageStats.Mark("felt wrong", true);
+                ManeuverRecorder.ToggleLocal(); yield return Wait(2f);
+                string file = Path.Combine(BepInEx.Paths.BepInExRootPath, ManeuverRecorder.For(a).CurrentFile);
+                ManeuverRecorder.ToggleLocal();
+                var rows = File.ReadAllLines(file).Where(l => l.Length > 0 && char.IsDigit(l[0])).Select(l => float.Parse(l.Split(',')[0], System.Globalization.CultureInfo.InvariantCulture)).ToList();
+                float gap = 0f; for (int i = 1; i < rows.Count; i++) gap = Mathf.Max(gap, rows[i] - rows[i - 1]);
+                Check("F8 starts 15 seconds before the key", rows[rows.Count - 1] - rows[0] > 16f && gap < 0.2f, $"{rows[rows.Count - 1] - rows[0]:0.0} s in a 2 s recording, biggest gap {gap:0.00} s");
+                File.Copy(file, Path.Combine(_dir, "f8.csv"), true); File.Delete(file);
+                yield return Wait(4f);
+                UsageStats.Problem("error Made up in SelfTest"); yield return Wait(0.2f);
+                Cfg.Enabled.Value = false; yield return Wait(1f); Cfg.Enabled.Value = true;
+                UsageStats.TestNextGameStart();
+                var got = UsageStats.Outbox.ToDictionary(o => o.what, o => o.p);
+                File.WriteAllText(Path.Combine(_dir, "flight.json"), got["flight"].ToString());
+                File.WriteAllLines(Path.Combine(_dir, "usage.txt"), UsageStats.Outbox.Select(o => o.what + " " + o.p.ToString(Newtonsoft.Json.Formatting.Indented)));
+                Check("usage stats: joined, error, session and flight, in that order", string.Join(" ", UsageStats.Outbox.Select(o => o.what)) == "joined error session flight" && said.StartsWith("Noted"), string.Join(" ", UsageStats.Outbox.Select(o => o.what)));
+                var miss = new[] { "system", "mods", "turns", "aircraftLimits", "minutesOff" }.Where(k => got["session"][k] == null).ToList();
+                Check("usage stats: the session holds the longer list", miss.Count == 0 && got["session"]["flights"] == null, miss.Count == 0 ? $"system {got["session"]["system"]}, turns {got["session"]["turns"]}".Replace("\n", "").Replace("\r", "") : "missing " + string.Join(", ", miss));
+                var data = ((string)got["flight"]["data"]).Split('\n'); float at = (float)got["flight"]["at"];
+                float last = float.Parse(data[data.Length - 1].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture);
+                Check("flight sample: 15 s before and 5 s after, no position", at > 14f && at < 15.5f && last - at > 4.5f && last - at < 5.5f && !data[0].Contains("pos") && data.All(l => l.Split(',').Length == data[0].Split(',').Length),
+                    $"{data.Length} rows, {string.Join("\n", data).Length / 1024} KB, marked at {at:0.0} of {last:0.0} s");
+                UsageStats.Answer(3, false); UsageStats.TestEnd();
+                Check("usage stats: off deletes the ID and the file, and forgets every yes", !Directory.GetFiles(BepInEx.Paths.ConfigPath, "wtmouseaim-selftest-*").Any() && !Cfg.UsageMore.Value && !Cfg.FlightSamples.Value, $"more {Cfg.UsageMore.Value}, flights {Cfg.FlightSamples.Value}");
+            }
             Check("the real pointer was left alone", Cursor.lockState == CursorLockMode.None, $"lock {Cursor.lockState}");
         }
     }

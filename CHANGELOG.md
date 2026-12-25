@@ -3,6 +3,15 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.3.0 (2026-12-25)
+
+- **F8 recordings start 15 seconds before you press the key**, so you can record something after it happened.
+- **"That felt wrong" key (F9) and flight samples**, only after a yes of their own. The 15 seconds before and 5 seconds after a wobble, a mid-flight switch-off or the key are sent at the
+  next game start, at most three per session, without position, heading or time. They can be flown again by the test drones.
+- **A longer list of usage stats**, only after a new yes: minutes with the mod off, warnings and turn results per aircraft type, the limits the mod read from each type, the kind of system, the IDs
+  of other BepInEx mods, and a session's first mod error right away. Players who agreed before 1.3.0 keep sending the old list until they answer. README and `PRIVACY.md` list all of it.
+- Turning the stats off forgets every yes. The reset button leaves all privacy settings alone.
+
 ## 1.2.3 (2026-12-25)
 
 - **Fix: mouse aim on systems without `user32.dll`** (found through the usage stats, one player on 1.1.1). The mod reads the pointer through that Windows library; when it cannot be

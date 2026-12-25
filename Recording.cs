@@ -27,6 +27,42 @@ namespace NuclearOptionMouseAim
         private int   _sinceFlush;           // rows since the last disk flush (see Start)
         private const int FlushRows = 50;    // ~1 s at the fixed step: crash-loss bound, not per-row I/O
         private string _path;                // current file path (for the summary line)
+
+        // THE LAST 20 SECONDS (v1.3.0), kept while the mod flies whether or not anyone records: F8 starts its file with 15 s of it, and
+        // UsageStats takes a flight sample from it. Finished CSV rows, so both can never disagree with a recording. About 200 KB.
+        internal const float BeforeSec = 15f, AfterSec = 5f;
+        private readonly Queue<(float t, string row, Vector2 aim, Vector2 nose, float roll)> _recent = new Queue<(float t, string row, Vector2 aim, Vector2 nose, float roll)>();
+#if HARNESS
+        private bool KeepsRecent => TestDrone.DroneIdOf(_acId) == 0;   // a drone batch pays nothing for it
+#else
+        private const bool KeepsRecent = true;
+#endif
+        internal bool Wants => _w != null || KeepsRecent;
+
+        // Azimuth and elevation of a direction, degrees.
+        private static Vector2 AzEl(Vector3 d) => new Vector2(Mathf.Atan2(d.x, d.z), Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f))) * Mathf.Rad2Deg;
+
+        // What a flight sample holds. Never position, velocity vector, datum or clock time: they say where and when somebody flew. The five
+        // AimColumns are what debugtests/flight-card.py replays; azimuth counts from the nose at the first row, so no compass heading either.
+        private const string AimColumns = "aimAz,aimEl,noseAz,noseEl,roll";
+        private const string FlightColumns = "t,off,azErr,elevErr,phi,bank,tBankE,outP,outR,outY,pitchRate,yawRate,rollRate,spd,aoa,g,alt,airDensity,thr,aimRate,engP,engR,engY,heliBlend,phase,flyLevel";
+        internal string FlightSample(out float t0)
+        {
+            var names = Header.Split(','); var want = FlightColumns.Split(',');
+            var sb = new System.Text.StringBuilder(FlightColumns).Append(',').Append(AimColumns);
+            float az0 = 0f;
+            t0 = -1f;
+            foreach (var (t, row, aim, nose, roll) in _recent)
+            {
+                if (Time.time - t > BeforeSec + AfterSec) continue;
+                if (t0 < 0f) { t0 = t; az0 = nose.x; }
+                var cells = row.Split(',');
+                sb.Append('\n').Append((t - t0).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
+                for (int i = 1; i < want.Length; i++) sb.Append(',').Append(cells[System.Array.IndexOf(names, want[i])]);
+                sb.Append(WTMouseAimPlugin.Inv($",{Mathf.DeltaAngle(az0, aim.x):0.00},{aim.y:0.00},{Mathf.DeltaAngle(az0, nose.x):0.00},{nose.y:0.00},{roll:0.0}"));
+            }
+            return t0 < 0f ? null : sb.ToString();
+        }
         private int   _recIndex;             // v0.63: the take number THIS recording drew from _recSeq
 
         // TAKE COUNTER — deliberately STATIC, and it is not the LastPhase trap. It carries no aircraft
@@ -477,6 +513,9 @@ namespace NuclearOptionMouseAim
                 _segStart   = Time.time;   // tSeg is measured from the recording start until a tag is set
                 _lastSample = -999f; // force the first frame to sample
                 _samples    = 0;
+                if (string.IsNullOrEmpty(_cardTag))   // a card's file holds the card and nothing else
+                    foreach (var r in _recent)
+                        if (Time.time - r.t <= BeforeSec) { _w.WriteLine(r.row); _samples++; }
                 WTMouseAimPlugin.Log.LogInfo($"[rec] recording -> {_path}");
                 WriteAirframeSidecar(_path, acRef); // M0: capability dump next to the CSV (fail-soft, never throws)
                 return true;
@@ -560,7 +599,7 @@ namespace NuclearOptionMouseAim
             float pErrTerm, float coordPull, float ffP, float yawAssistW, float crash,
             Aircraft ac)
         {
-            if (_w == null) return;
+            if (!Wants) return;
             float now = Time.time;
             float minDt = 1f / Mathf.Clamp(Cfg.RecordRateHz.Value, 1f, 1000f);
             if (now - _lastSample < minDt) return;
@@ -621,7 +660,7 @@ namespace NuclearOptionMouseAim
             System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
             try
             {
-                _w.WriteLine(
+                string row = (
                     $"{now:0.000},{off:0.00},{azErr:0.00},{elevErr:0.00},{phi:0.0},{bigTurn:0.000}," +
                     $"{bank:0.0},{targetBank:0.0},{outP:0.000},{outR:0.000},{outY:0.000}," +
                     $"{pitchRate:0.000},{yawRate:0.000},{rollRate:0.000},{yawEff:0.000},{yawWeak:0.000}," +
@@ -636,6 +675,14 @@ namespace NuclearOptionMouseAim
                     $"{datum.x:0.0},{datum.y:0.0},{datum.z:0.0}," +
                     $"{(fbwOk ? 1 : 0)},{(canOk ? 1 : 0)},{(heloOk ? 1 : 0)},{(yawCapped ? 1 : 0)},{nearM:0}," +
                     $"{pErrTerm:0.0000},{coordPull:0.0000},{ffP:0.0000},{yawAssistW:0.000},{crash:0.00}");
+                if (KeepsRecent)
+                {
+                    var tr = ac != null ? ac.transform : null;
+                    if (tr != null) _recent.Enqueue((now, row, AzEl(AimRig.AimForward), AzEl(tr.forward), Mathf.Atan2(tr.right.y, tr.up.y) * Mathf.Rad2Deg));
+                    while (_recent.Count > 0 && now - _recent.Peek().t > BeforeSec + AfterSec) _recent.Dequeue();
+                }
+                if (_w == null) return;
+                _w.WriteLine(row);
                 _samples++;
                 if (++_sinceFlush >= FlushRows) { _sinceFlush = 0; _w.Flush(); }
             }

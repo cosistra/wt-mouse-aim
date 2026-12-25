@@ -107,7 +107,7 @@ def recorder_columns(src: str):
     # called on other blocks too. No string literal in either block contains `//`.
     src = re.sub(r"//[^\n]*", "", src)
     h = re.search(r"private const string Header\s*=(.*?);\s*\n", src, flags=re.S)
-    r = re.search(r"_w\.WriteLine\(\s*\n(.*?)\);\s*\n", src, flags=re.S)
+    r = re.search(r"string row = \(\s*\n(.*?)\);\s*\n", src, flags=re.S)
     if not h or not r:
         return None, None
     return _literal_commas(h.group(1)) + 1, _literal_commas(r.group(1)) + 1
@@ -834,7 +834,7 @@ def selftest() -> int:
 
         public void Sample(float t, bool flyLevel, float segStart)
         {
-            _w.WriteLine(
+            string row = (
                 $"{t:0.000},{off:0.00},{azErr:0.00}," +
                 $"{phase},{(flyLevel ? 1 : 0)}," +
                 $"{(now - segStart) * 1000f:0.0}");
