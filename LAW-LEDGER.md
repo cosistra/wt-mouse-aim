@@ -114,6 +114,7 @@ One lift vector drives roll and pitch. Shipped v new, ten airframes unless noted
 
 ## Helicopters and tiltwings
 - `H1` `H2` **E** The rotorcraft branch runs since v1.0.0, never before. `QuadVTOL1` hovers with 0.0004-0.013° of terminal error.
+- `H8` **E** The nose bobs in forward flight because the mod divided the wanted pitch rate by the g-cap; the game's slope is `maxAngularVel.x`, the cap only a clamp, so the gain grew with speed (5 s^-1 at 120 m/s). The turn pull was 3-10x too strong. `HeliPitchLaw` fixes both: 12 of 12 cells, reversals x0.35, error x0.71 (R228).
 - `H4` `H6` `X29` `X31` **C** "`AttackHelo1` diverges" and "it can never leave the hover regime" were a stale local config (150/40 for 60/20), not the law.
 - `H7` **E** A steady 1.5-2.5° offset above 40 m/s is the GAME's weathervane: yaw rate error += 0.1 x sideslip° x 0.4 x clamp01((V - 40)/20), against the mod's leaky integrator, which cannot null it. The formula repeats 5 of 5 tags (offset within 0.4 %). `heliBlend` does not select it. Not fixed.
 - `H7` fix, two candidates: cancel the known bias in the helo yaw branch, or key `heliBlend` on the probed band (the three fields sit on `heloFlyByWire`). `rotor-weathervane-60` has no scored flight yet; score a rebuilt sideslip, not `off` alone: a small offset at 60 m/s fits both.

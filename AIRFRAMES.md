@@ -49,7 +49,7 @@ way to read one is to look at an instance, and the recorder already does (`Recor
 above is that field, unanimous across every capture of that airframe in `captures.db`:
 `Multirole1` n=305, `Fighter1`/`FastBomber1` n=240, `trainer` n=195, `Darkreach` n=120,
 `SmallFighter1`/`EW1`/`VTOLTrainer1` n=96, `CAS1`/`COIN` n=48, `AttackHelo1` **n=1**.
-`UtilityHelo1`, `QuadVTOL1` and `UFO` have **never been flown by this project**, so the cell is blank
+The base field means nothing on `UtilityHelo1` and `QuadVTOL1` (below), and `UFO` has never been flown, so the cell is blank
 rather than guessed — fly one and re-read its sidecar.
 
 † `AttackHelo1`'s 170 is the **base** `FlyByWire`'s serialized field, which is what the mod's
@@ -57,7 +57,8 @@ pre-spawn probe reads and therefore what a corner-relative card would use on it 
 never runs the base FBW (`HeloControlsFilter` overrides `Filter` and flies a private `heloFlyByWire`),
 so unlike the fixed-wing rows it does not describe the aircraft that actually flies. On this airframe
 it is moot anyway — 170 is above its whole Vmax (100), so a corner-relative card refuses the lane
-outright (below). The other two rotorcraft have **no measured FBW value at all**: the probe will read
+outright (below). What a rotorcraft flies by (`[helofbw]`, R228), g-cap and full-stick pitch/yaw/roll rate in rad/s:
+`AttackHelo1` 3 g, 0.8/1/1.2; `UtilityHelo1` 4 g, 0.8/0.8/1.2; `QuadVTOL1` 3 g, 0.5/0.8/0.8. Their base field: the probe will read
 whatever their prefab carries and nothing here has seen it, while their fail-soft fallback (AI 120)
 *is* inside their Vmax ceiling — so unlike `AttackHelo1` a corner-relative card may well spawn them,
 at a speed this table cannot vouch for. Fly one and read its sidecar before writing that card.

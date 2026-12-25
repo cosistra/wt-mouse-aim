@@ -584,7 +584,8 @@ and also asserts those three source properties, none of which fails to compile
   v1.0.6: Nuclear Option 0.35 deleted the remap it undid) — and the v0.58 helo
   probe/`ResolveHelo` — reads the private `heloFlyByWire` of `HeloControlsFilter` + tilt/nozzle
   archetype components to rate-normalize rotorcraft commands and drive the hover regime by tilt
-  angle, fail-soft; rotorcraft are force-flown with EvolvedLegacy — and the v0.59 AoA-utilization
+  angle, fail-soft; `HeliPitchLaw` sizes the pitch stick by the slope, not the g-cap, and replaces their
+  coordinating pull by the rate of a level turn (`H8`) — and the v0.59 AoA-utilization
   demand schedule/recovery bias — folds live AoA vs the probed alpha ceiling into `qSched`, gates
   `FineGainBoost`, and adds a restoring pitch past the ceiling; the loaded-jet pitch-relay fix.
 

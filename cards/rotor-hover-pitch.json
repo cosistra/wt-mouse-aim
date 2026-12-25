@@ -1,0 +1,90 @@
+{
+  "name": "rotor-hover-pitch",
+  "cls": "Helo,Tiltwing,VTOL",
+  "step": 0.02,
+  "airframe": "AttackHelo1, UtilityHelo1, QuadVTOL1",
+  "note": "B132: does Control/HeliPitchLaw do harm in the hover? rotor-hover's entry and collective hold, with 8 deg pitch steps and a 45 deg yaw. PASS and FAIL are in the queue row. Goes when HeliPitchLaw is settled.",
+  "startSpeed": 0,
+  "startAlt": 2500,
+  "count": 3,
+  "repeat": 8,
+  "armToggle": "Control/HeliPitchLaw",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/HeliForwardSpeed",
+      "value": "60"
+    },
+    {
+      "key": "Control/HeliHoverSpeed",
+      "value": "20"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "hover",
+      "dur": 10,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "hoverup",
+      "dur": 8,
+      "az": 0,
+      "el": 8
+    },
+    {
+      "tag": "hoverdown",
+      "dur": 8,
+      "az": 0,
+      "el": -8
+    },
+    {
+      "tag": "hoverlevel",
+      "dur": 6,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "hoveryawR",
+      "dur": 10,
+      "az": 45,
+      "el": 0
+    },
+    {
+      "tag": "hoveryawL",
+      "dur": 10,
+      "az": 0,
+      "el": 0
+    }
+  ]
+}

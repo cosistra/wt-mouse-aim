@@ -1074,7 +1074,7 @@
     {
       "id": "B130",
       "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters and VTOLs to be analysed and worked on",
       "queue": "player-heli1p;player-heli2p;player-heli3p;player-heli4p;player-heli5p",
       "timeScale": 2,
@@ -1086,7 +1086,45 @@
       "control": "Arm A = shipped, alternating flights.",
       "question": "B129 again, whole, with the PC kept awake: does the new pitch law beat the shipped one on every rotorcraft, also on tracks it was not tuned on?",
       "evidence": "B126-B129. The rule was set after the void R227 was seen, so it is B129's with the missing cell counted against it. heli5 leaves AttackHelo1 out (too fast for it).",
-      "pass": "Clock-clean, all captures. Over the 12 airframe x track cells: (1) pitch stick reversals per second (0.05) lower on >= 10 of 12, >= 15 % lower on average, and lower on UtilityHelo1 heli1; (2) mean error at most 1.05x on >= 10 of 12, none over 1.15x; (3) sd of the pitch rate not over 1.05x on >= 10 of 12; (4) roll stick reversals at most 1.05x on average. The held-out five (heli4, heli5) alone: (1) and (2) on >= 4 of 5. KILL: (2) fails on 7 or more. Otherwise a miss is ITERATE. R227's flights are not pooled."
+      "pass": "Clock-clean, all captures. Over the 12 airframe x track cells: (1) pitch stick reversals per second (0.05) lower on >= 10 of 12, >= 15 % lower on average, and lower on UtilityHelo1 heli1; (2) mean error at most 1.05x on >= 10 of 12, none over 1.15x; (3) sd of the pitch rate not over 1.05x on >= 10 of 12; (4) roll stick reversals at most 1.05x on average. The held-out five (heli4, heli5) alone: (1) and (2) on >= 4 of 5. KILL: (2) fails on 7 or more. Otherwise a miss is ITERATE. R227's flights are not pooled.",
+      "run": "R228",
+      "verdict": "PASS, R228, clock-clean, 126 of 126, 4 v 4 flights per cell (12 v 12 on UtilityHelo1 heli1). (1) Pitch reversals lower on 12 of 12, x0.35 on average, UtilityHelo1 heli1 x0.29. (2) Mean error lower on 12 of 12, x0.71 on average, worst x0.985. (3) Pitch-rate sd within 1.05x on 11 of 12 (AttackHelo1 heli2 1.25x, from 0.04 to 0.05 rad/s). (4) Roll reversals x0.91 on average; worst QuadVTOL1 heli4 1.21x. Held-out five: 5 of 5 on both, x0.51 and x0.77. Proposed: default ON after a hand flight. Not tested here: below 67 m/s (B131), above 147 m/s, by hand."
+    },
+    {
+      "id": "B131",
+      "rank": 1,
+      "status": "analysed",
+      "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters and VTOLs to be analysed and worked on",
+      "queue": "player-heli7p;player-heli8p",
+      "timeScale": 2,
+      "costMin": 8,
+      "impact": "M",
+      "reach": "rotorcraft from hover to 60 m/s",
+      "risk": "L",
+      "needsLever": "Control/HeliPitchLaw (default OFF)",
+      "control": "Arm A = shipped, alternating flights.",
+      "question": "Does the new pitch law do any harm in slow flight and near the hover?",
+      "evidence": "B130 starts at 81-117 m/s. Below 35-60 m/s only the turn term differs.",
+      "pass": "Clock-clean, all captures. A track started at 40 m/s and one at 5 m/s, three rotorcraft each: (1) mean error at most 1.05x on >= 5 of 6, none over 1.15x; (2) pitch reversals per second not over 1.10x on >= 5 of 6, counting a cell under 0.2 per second in both arms as no harm; (3) no aircraft lost in arm B that is not lost in arm A. KILL: (3) fails.",
+      "run": "R229",
+      "verdict": "VOID, R229: something paused the game (time scale 2 to 0) near the end, so the last flights are incomplete. Not scored. heli8 was no hover either: started at 5 m/s with a fixed collective, the aircraft drifted to 18-68 m/s. Flown again as B132 with a real hover card."
+    },
+    {
+      "id": "B132",
+      "rank": 1,
+      "status": "approved",
+      "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters and VTOLs to be analysed and worked on",
+      "queue": "player-heli7p;rotor-hover-pitch",
+      "timeScale": 2,
+      "costMin": 10,
+      "impact": "M",
+      "reach": "rotorcraft from hover to 60 m/s",
+      "risk": "L",
+      "needsLever": "Control/HeliPitchLaw (default OFF)",
+      "control": "Arm A = shipped, alternating flights.",
+      "question": "B131 again with a real hover: does the new pitch law do any harm in slow flight and in the hover?",
+      "evidence": "R229 was void and has not been scored.",
+      "pass": "Clock-clean, all captures. Six cells: heli7 (starts at 40 m/s) and the hover card (all segments after arm, pooled per flight), three rotorcraft each. (1) Mean error at most 1.05x on >= 5 of 6, none over 1.15x (under 0.2 deg in both arms counts as no harm); (2) pitch reversals per second not over 1.10x on >= 5 of 6 (under 0.2 per second in both arms counts as no harm); (3) no aircraft lost in arm B that is not lost in arm A. KILL: (3) fails."
     }
   ]
 }
