@@ -113,33 +113,35 @@ flight model.
 
 ## What the mod counts
 
-**Nothing, unless you say yes.** The main menu asks, and "No thanks" is a fine answer: the mod works the same. The stats show where the
-mod fails, on which aircraft, and whether a fix helped, so that things get fixed even if nobody reports them. There are two questions.
+**Nothing, unless you say yes.** The main menu asks once, and No is a fine answer: the mod works the same. The stats show where the
+mod fails, on which aircraft, and whether a fix helped, so that things get fixed even if nobody reports them.
 
-**1. Usage stats.** If you say yes, this is all of it:
+It is one question, Yes or No, with two ticks for what a Yes includes: **more detail** and **flight samples**. Both start ticked; untick what you do
+not want to send. All three are switches in F1 → Mouse Aim, too.
+
+**1. Usage stats.** This is all of it. The fields marked * are the *more detail* tick:
 
 | field | what it is | example |
 |---|---|---|
 | `modVersion`, `gameVersion` | the version numbers you run | `1.3.0`, `0.35.4` |
 | `flightModel` | the new or the old flight model | `new` |
 | `minutesFlown` | minutes the mod flew, per aircraft type, including aircraft from other mods | `Fighter1: 42` |
-| `minutesOff` | minutes you flew with the mod switched off | `12.5` |
+| `minutesOff` * | minutes you flew with the mod switched off | `12.5` |
 | `changedSettings` | this mod's switches and numbers that are not at their default, rounded | `Aim/MouseSensitivity: 0.45` |
 | `problems` | how often the mod wobbled, had an error or could not read an aircraft, by kind | `over-roll: 2` |
-| `warnings` | the wobbles again, per aircraft type | `COIN: over-roll 2` |
-| `turns` | per aircraft type: how many turns onto the aim circle, how many swung past it, and the typical size and time | `Fighter1: 80 turns, 6 past, 45 degrees, 2.1 s` |
-| `aircraftLimits` | what the mod read from each aircraft type: its corner speed, g and angle-of-attack limits | `cornerSpeed=175 gLimit=9` |
-| `system` | the kind of system the game runs on | `Windows`, `Wine`, `Linux` |
-| `mods` | the IDs of your other BepInEx mods, because some change what the aircraft are | `com.example.tanks` |
+| `warnings` * | the wobbles again, per aircraft type | `COIN: over-roll 2` |
+| `turns` * | per aircraft type: how many turns onto the aim circle, how many swung past it, and the typical size and time | `Fighter1: 80 turns, 6 past, 45 degrees, 2.1 s` |
+| `aircraftLimits` * | what the mod read from each aircraft type: its corner speed, g and angle-of-attack limits | `cornerSpeed=175 gLimit=9` |
+| `system` * | the kind of system the game runs on | `Windows`, `Wine`, `Linux` |
+| `mods` * | the IDs of your other BepInEx mods, because some change what the aircraft are | `com.example.tanks` |
 | `cleanExit` | whether the game closed normally | `true` |
 
-If the mod has an error, the first one of a session is sent right away as `error`: its kind, never its text, with the aircraft type and the
+With *more detail*, the first mod error of a session is also sent right away as `error`: its kind, never its text, with the aircraft type and the
 versions, system and mods from above.
 
-If you said yes before 1.3.0, only the shorter list you agreed to is sent (no `minutesOff`, `warnings`, `turns`, `aircraftLimits`, `system`, `mods`
-or `error`) until you say yes to the longer one.
+If you said yes before 1.3.0, you only send what you agreed to then, without *more detail*, until you say yes to it.
 
-**2. Flight samples.** A separate question, and off unless you say yes. When the plane wobbles, when you switch the mod off in flight, or when you
+**2. Flight samples.** Only with a Yes and its tick. When the plane wobbles, when you switch the mod off in flight, or when you
 press the **that felt wrong** key (F9), the 15 seconds before and the 5 seconds after are kept, at most three times per session. A sample is a
 small table: stick, aim, bank, turn rates, speed, height, throttle, g and angle of attack, 20 times a second, with the aircraft type, the
 reason, and your versions and changed settings. With it, your exact wobble can be flown again and fixed. Directions count from where the nose
@@ -148,7 +150,7 @@ pointed at the start of the sample. It has no position, no compass heading, no c
 - **A random ID** comes with it, so that one player is not counted as many. It is made when you say yes and is linked to nothing else.
 - **Never sent:** your name, Steam ID, servers, missions, chat, key bindings, files, F8 recordings, or where and when you fly.
 - **When:** once per game start, about the session before; once right after you say yes; and at the first error of a session.
-- **Turn it off:** F1 → Mouse Aim → `Share flight samples` for the samples, `Share usage stats` for everything. The second also deletes the ID
+- **Turn it off:** F1 → Mouse Aim → `Share more detail` or `Share flight samples` for one of them, `Share usage stats` for everything. The last also deletes the ID
   from your computer. To have what was already sent deleted, open an issue with the ID from `BepInEx/config/wtmouseaim-usage-id.txt`
   before you turn it off.
 - **Where it goes:** [PostHog](https://posthog.com/docs/privacy), in its EU region, kept for one year. It is set to discard IP

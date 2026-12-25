@@ -248,13 +248,13 @@ namespace NuclearOptionMouseAim
                 missing.SetValue(null, false);
                 Check("without user32.dll the mouse is read through Unity", error == "none", $"error {error}");
             }
-            // --- F8 with its 15 seconds, and the usage stats with all three yeses. Nothing is sent: the harness build has no network code
+            // --- F8 with its 15 seconds, and the usage stats with a yes to everything. Nothing is sent: the harness build has no network code
             {
                 UsageStats.TestStart();
                 Check("usage stats: nothing without a yes", !UsageStats.Mark("felt wrong", true).StartsWith("Noted") && UsageStats.Outbox.Count == 0, $"{UsageStats.Outbox.Count} messages");
-                for (int q = 1; q <= 3; q++) { UsageStats.Preview = q; yield return Wait(1.2f); Shot("question-" + q); yield return Wait(0.2f); }
+                for (int q = 1; q <= 2; q++) { UsageStats.Preview = q; yield return Wait(1.2f); Shot("question-" + q); yield return Wait(0.2f); }
                 UsageStats.Preview = 0;
-                UsageStats.Answer(1, true); UsageStats.Answer(3, true);
+                UsageStats.Answer(true, true, true);
                 yield return Spawn("Multirole1", 250f);
                 var a = Mine();
                 for (int i = 0; i < 4; i++) { Aim(a, i % 2 == 0 ? 40f : -40f, 3f); yield return Wait(4f); }
@@ -280,7 +280,7 @@ namespace NuclearOptionMouseAim
                 float last = float.Parse(data[data.Length - 1].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture);
                 Check("flight sample: 15 s before and 5 s after, no position", at > 14f && at < 15.5f && last - at > 4.5f && last - at < 5.5f && !data[0].Contains("pos") && data.All(l => l.Split(',').Length == data[0].Split(',').Length),
                     $"{data.Length} rows, {string.Join("\n", data).Length / 1024} KB, marked at {at:0.0} of {last:0.0} s");
-                UsageStats.Answer(3, false); UsageStats.TestEnd();
+                UsageStats.TestEnd();
                 Check("usage stats: off deletes the ID and the file, and forgets every yes", !Directory.GetFiles(BepInEx.Paths.ConfigPath, "wtmouseaim-selftest-*").Any() && !Cfg.UsageMore.Value && !Cfg.FlightSamples.Value, $"more {Cfg.UsageMore.Value}, flights {Cfg.FlightSamples.Value}");
             }
             Check("the real pointer was left alone", Cursor.lockState == CursorLockMode.None, $"lock {Cursor.lockState}");

@@ -5,6 +5,9 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## Unreleased
 
+- **One question about usage stats instead of up to three:** Yes or No, with two ticks for more detail and flight samples, both ticked at first. Players who share already see only
+  the ticks they have not answered, and No keeps things as they are. `Share more detail` is now a switch in F1.
+- Turning the stats off also forgets the answer about flight samples, so turning them on again asks again. It did not when samples were on.
 - **The mod says when it is switched off.** F10 is remembered between game starts, so you could start a flight without mouse aim and think it was broken. Your first aircraft now
   shows how to switch it on.
 

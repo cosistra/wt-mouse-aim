@@ -22,8 +22,9 @@ They answer three questions: what breaks, on which aircraft, and did the fix hel
 
 ## What we promise
 
-1. **Nothing without your consent.** The mod asks in the main menu and sends nothing until you say yes. Flight samples are a question of
-   their own. No is a fine answer: the mod works the same.
+1. **Nothing without your consent.** The mod asks in the main menu and sends nothing until you press Yes. The question lists what a Yes
+   sends. Two parts of it, more detail and flight samples, have a tick of their own; they start ticked, and you can untick them. No is a fine answer:
+   the mod works the same.
 2. **New data needs a new yes.** If a later version wants to send something that is not on the list you agreed to, it asks you first.
 3. **We do not want to know who you are.** No name, Steam ID, server, mission, chat, key bindings or files, and never where
    or when you flew. Your messages carry a random
@@ -48,7 +49,7 @@ They answer three questions: what breaks, on which aircraft, and did the fix hel
 
 ## Your rights
 
-- **Stop:** F1 > Mouse Aim > Share flight samples, or Share usage stats for everything. The second also deletes the random number from your computer.
+- **Stop:** F1 > Mouse Aim > Share more detail or Share flight samples for one of them, Share usage stats for everything. The last also deletes the random number from your computer.
 - **See or delete what was sent:** open an [issue](https://github.com/cosistra/wt-mouse-aim/issues) with the number from
   `BepInEx/config/wtmouseaim-usage-id.txt`. Copy it before you switch the stats off: without it, nobody can find your data, us included.
 - **Complain:** you can contact the data protection authority of your country.
