@@ -815,7 +815,7 @@ is the whole reason a constant column earns three bytes a row.
 read out). `nearM` is how a near pass or a mid-air shows in the data now that the ring is packed by judgement;
 `dmgFrac` already catches a hit.
 
-**v1.1.0: 79 columns**, `crash` (`_cgDanger`, or -1 when only the roll-over is refused). **v1.0.11: 78 columns** (74 → 78), the pitch command's parts (`pipeline/IMPROVEMENTS.md` #3): `pErrTerm`
+**v1.1.0: 79 columns**, `crash` (`_cgDanger`, or -1 when only the roll-over is refused). **v1.0.11: 78 columns** (74 → 78), the pitch command's parts: `pErrTerm`
 (the error P term after the `pEff` scaling), `coordPull`, `ffP` (`PitchRateFeedForward`'s stick, 0 when
 off) and `yawAssistW` (the yaw-assist weight `assist`, which is NOT the `assist` column: that is the game's
 flight-assist flag). With `qSched`, `iPitch` and `PitchGain`, the damping term of
@@ -1167,7 +1167,7 @@ the archive's `autorun-summary.txt` and stops after two non-ok batches in a row.
 moves statuses only. Proposing and analysing are two agent definitions in `.claude/agents/`; every
 verdict reports the same `debugtests/product-scorecard.py` table against R48+R49. The protocol (who
 writes which field, statuses, ranking) is `pipeline/README.md`.
-Three tools sit beside it (2026-12-22, `pipeline/IMPROVEMENTS.md`). `debugtests/clauses.py` scores
+Three tools sit beside it. `debugtests/clauses.py` scores
 a run's arms with the standard clause set and prints one verdict line. `pipeline/qedit.py` is the only
 writer agents use for `queue.json`: a lock file, an atomic `os.replace`, and a staged blob of the index
 copy plus that one row. `harness/battery.py <knob> <suffix>` writes the six-card ship gate from the

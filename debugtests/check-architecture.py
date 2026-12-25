@@ -116,11 +116,10 @@ def recorder_columns(src: str):
 # 438 KB in three days. A doc at its limit means something has to leave it. CHANGELOG.md is a log and may grow.
 # A full queue.json: cut its finished rows down to id, run, queue, status, question and verdict.
 LIMITS = {
-    "CLAUDE.md": 37, "ARCHITECTURE.md": 241, "LAW-LEDGER.md": 439, "LAW-CHARACTERIZATION.md": 136,
-    "LAW-WEAKNESS-MAP.md": 73, "GENERALITY-REVIEW.md": 60, "debugtests/CAPTURES-DB.md": 146, "debugtests/TOOLS.md": 55,
-    "cards/README.md": 11, "cards/ALPHA-CARD-REDESIGN.md": 38, "ORIENTATION.md": 14, "ROADMAP.md": 7,
-    "pipeline/README.md": 10, "pipeline/OVERNIGHT.md": 33, "pipeline/IMPROVEMENTS.md": 7, "README.md": 18,
-    "pipeline/queue.json": 130,
+    "CLAUDE.md": 15, "ARCHITECTURE.md": 241, "LAW-LEDGER.md": 24, "LAW-CHARACTERIZATION.md": 10,
+    "GENERALITY-REVIEW.md": 7, "debugtests/CAPTURES-DB.md": 21, "debugtests/TOOLS.md": 55,
+    "cards/README.md": 11, "cards/ALPHA-CARD-REDESIGN.md": 5,
+    "pipeline/README.md": 10, "README.md": 18, "pipeline/queue.json": 130,
 }
 
 

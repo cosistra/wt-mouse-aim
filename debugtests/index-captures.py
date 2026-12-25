@@ -811,7 +811,7 @@ def check_run(cx, run, detail=True):
     allclock = _clock_flags(cx, run)
     # A/B warm-up replicates (arm NULL on an A/B card: ABBA's replicate 1, never scored, LAW-LEDGER X27)
     # are INFO, not flags. Since ~02:20 on 2026-12-22 the session's first capture carries one ~540 ms
-    # start-up frame, which made the runner's two-non-ok stop fire on every clean batch (IMPROVEMENTS #4).
+    # start-up frame, which made the runner's two-non-ok stop fire on every clean batch.
     hdr = ["airframe", "card", "rec", "speed", "want", "hitch%", "median ms", "worst ms"]
     clock = [r[:-1] for r in allclock if not r[-1]]
     warm = [r[:-1] for r in allclock if r[-1]]

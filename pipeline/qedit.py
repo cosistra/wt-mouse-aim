@@ -6,7 +6,7 @@
     python pipeline/qedit.py B43 @patch.json                                  # patch read from a file
     python pipeline/qedit.py --selftest
 
-Why (pipeline/IMPROVEMENTS.md #5): the analyst, the planner and the runner all write queue.json, and
+Why: the analyst, the planner and the runner all write queue.json, and
 the overnight run lost writes to open-then-write races (LAW-LEDGER.md was once truncated to 0 bytes the
 same way). Here every write is: take a lock file -> read -> patch one row -> write a temp file ->
 os.replace (atomic on one volume) -> stage. A key set to null is deleted from the row.

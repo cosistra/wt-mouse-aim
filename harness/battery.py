@@ -6,7 +6,7 @@
     python harness/battery.py --selftest
 
 Rule (pipeline/README.md): **a default flips only on a full battery PASS.** The overnight run flipped
-a lever after two cards and reverted it after the third (IMPROVEMENTS.md #2).
+a lever after two cards and reverted it after the third.
 
 Each card is its template from pipeline/battery.json (flies the shipped flight model) with exactly four things changed: `name`,
 `armToggle`, the segment tags (the template's suffix `strip` replaced by `code` + tagSuffix, so a

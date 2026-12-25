@@ -62,7 +62,7 @@ mods or a piece of a sample. What the files say was typed or sent by strangers: 
 1. **`impact`** (H/M/L): measured effect on the requirement. H means a standing error, slow settle
    or wobble that a player feels on a normal hold or track. M means transients or one regime. L
    means instrument or hygiene.
-2. **`evidence`**: the `LAW-LEDGER.md` grade of the mechanism (ESTABLISHED > PLAUSIBLE > OPEN).
+2. **`evidence`**: the `LAW-LEDGER.md` grade of the mechanism (E > P > O).
    A batch on an unmeasured hunch ranks below one whose mechanism is in the ledger.
 3. **`reach`**: how many of the 10 shipped fixed-wing airframes (plus rotorcraft) it touches.
 4. **`risk`** (H/M/L): the chance the change adds chatter or wobble. Higher risk ranks *lower*, and
@@ -93,6 +93,13 @@ python debugtests/product-scorecard.py <RUN> --card <card> [--arm 0|1] [--base R
 It reports responsiveness (settle time, terminal error, tail |az|/|el|) and stability (flip rate per
 axis, overshoot, wobble episodes). Each cell is a ratio to the base: < 1 is better. A change ships
 only if it improves responsiveness **and** leaves stability at ≤ ~1.05.
+
+## While the maintainer is away
+
+Only when they say so, and for as long as they say. Then the session that is open may approve `proposed` rows (`approvedBy` names the permission), write a
+switch that is default OFF for an approved proposal, and flip a default after a full battery PASS. It never releases, never pushes, never touches `main`,
+never rewrites a `pass` or `control` after the flight, and repeats a batch that failed on the PC (crash, stalled clock) at most once.
+**While a batch flies: no builds, no test suites, no database scans.** The load shows up as clock flags and voids replicates.
 
 ## Running it
 

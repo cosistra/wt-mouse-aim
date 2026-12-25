@@ -315,7 +315,7 @@ namespace NuclearOptionMouseAim
             // makes that one query. nearM = metres to the nearest other harness drone (TestDrone.
             // MeasureSeparation), -1 = none or the public build. Filter near passes on it.
             "yawCapped,nearM," +
-            // v1.0.11 LAW TERMS (pipeline/IMPROVEMENTS.md #3). Two overnight mechanisms were wrong for ~5 batches
+            // v1.0.11 LAW TERMS. Two overnight mechanisms were wrong for ~5 batches
             // because the pitch command's parts were not in the CSV. tgtP = ((pErrTerm - coordPull) * qSched +
             // iPitch + damping) * PitchGain + ffP, so with qSched/iPitch already logged the damping term is the
             // remainder. pErrTerm = the error P term AFTER the pEff scaling; coordPull = the turn's coordinating

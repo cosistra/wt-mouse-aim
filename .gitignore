@@ -47,5 +47,5 @@ decompiled*/
 pipeline/players/
 cards/player-*.json
 
-# Overnight DLL snapshots (pipeline/OVERNIGHT.md)
+# DLL snapshots of harness builds that flew
 dll-history/
