@@ -120,6 +120,7 @@ class Loop:
 
 class Front:
     """The part of ChaseController.Apply every law shares: filters, lead, AoA gates, pEff, bankTR, integrators. Port of v1.0.13."""
+    mt=.35   # s, the marker-rate filter within 3 deg of the marker; .35 from 8 deg out (C# SteadyMarkerRate: 1)
     def __init__(s):
         s.pAim=None;s.aimRate=s.aAz=s.hr=s.phR=s.cr=s.yw=0.;s.pph=None;s.pAz=None;s.pF=None;s.aP=0.;s.aR=0.;s.asch=1.;s.pe=1.
         s.iP=s.iY=0.;s.arm=0.;s.rel=0.;s.rrf=0.;s.d={}
@@ -131,7 +132,7 @@ class Front:
         qr=V*V*S.rho/(S.Vc**2*1.225);s.rps=S.gLimit*G/max(V,.75*S.Vc)*(cl(qr,.3,1.) if qr<1 else 1.)
         if s.pAim is not None:
             s.aimRate+=lp(.15)*(angle(s.pAim,aim)/dt-s.aimRate)
-            s.aAz+=lp(.35)*(dang(math.atan2(s.pAim[0],s.pAim[2])*R2D,math.atan2(aim[0],aim[2])*R2D)/dt-s.aAz)
+            s.aAz+=lp(lerp(s.mt,.35,c01((s.off-3)/5)))*(dang(math.atan2(s.pAim[0],s.pAim[2])*R2D,math.atan2(aim[0],aim[2])*R2D)/dt-s.aAz)
             s.upS=unit(add(s.upS,add(u,s.upS,-1),lp(1.)));ru=dot(add(aim,s.pAim,-1),s.upS)/dt
             if abs(ru)<=s.rps: s.aUp+=lp(.35)*(ru-s.aUp)
             s.aUpF+=lp(.3)*(s.aUp-s.aUpF)
@@ -215,8 +216,8 @@ class LiftVectorLaw(Front):
     vs=1 the one of R147 to R149; rt=0,yn=.25 the one of R150 to R154; yn=1.2 the one of R155 to R158; yf=0 the one of R159 to R162; lo=0,yo=0 the twentieth build (no ground rule, no pilot-inverted hold); yo=0 the one of R165 to R171; yo=9.5 the one of R172, R173.
     .pilot = True: the pilot let go of the stick upside down (C# _lvPilot)."""
     name='lift'
-    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1,vs=0,rt=1,yn=.8,yf=1,ys=1.15,yo=2,gs=2,gc=15.,ga=.4,gd=.5,gt=1,go=1):
-        super().__init__();s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY,s.kH,s.kJ,s.kU,s.kE,s.kM=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl,vs,rt,yn,yf,ys;s.kNear=yo;s.kG_=gs;s.kC0=gc;s.kGa=ga;s.kGd=gd;s.kGt=gt;s.kGo=go;s.lv=0.;s.dg=0.;s.may=True;s.pilot=False;s.side=0.;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
+    def __init__(s,steep=1,wide=1,far=1,sink=1,cap=1,sgn0=1,bias=.85,rel=1,quick=0,slew=120,own=.7,tap=2,soft=.6,lim=1,rg=1,sf=6,vf=.8,vl=1,vs=0,rt=1,yn=.8,yf=1,ys=1.15,yo=2,gs=2,gc=15.,ga=.4,gd=.5,gt=1,go=1,mt=.35):
+        super().__init__();s.mt=mt;s.kS,s.kW,s.kF,s.kD,s.kC,s.kG,s.kB,s.kR,s.kQ,s.kS2,s.kO,s.kT,s.kZ,s.kL,s.kX,s.kN,s.kV,s.kY,s.kH,s.kJ,s.kU,s.kE,s.kM=steep,wide,far,sink,cap,sgn0,bias,rel,quick,slew,own,tap,soft,lim,rg,sf,vf,vl,vs,rt,yn,yf,ys;s.kNear=yo;s.kG_=gs;s.kC0=gc;s.kGa=ga;s.kGd=gd;s.kGt=gt;s.kGo=go;s.lv=0.;s.dg=0.;s.may=True;s.pilot=False;s.side=0.;s.elP=None;s.elR=s.elH=0.;s.far=False;s.over=s.dn=False;s.T=9.;s.sg=0.;s.ra=2.;s.tb=0.;s.oR=0.;s.mode=0
     def wrap(s,d):
         if abs(d)>120 and s.sg: return abs(d)*s.sg
         s.sg=sgn(d);return d

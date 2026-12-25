@@ -82,6 +82,7 @@ LEVERS = [
     "PitchEffRelax",             # #20's else-branch: Max(_pitchEff, thresh) is a LATCH, not a floor
     "YawTrueIntegral",           # #81 — the yaw fine integrator stops leaking inside the fine cone
     "HeliPitchLaw",              # helicopters: the game's units and the turn's own pitch rate (2 sites)
+    "SteadyMarkerRate",          # the marker's own speed smoothed over 1 s
     "CoordPullFlownBank",        # #84 — coordinating pull sized off the bank flown
     "PitchRateFeedForward",      # #83 — marker body-pitch rate fed forward (v1.0.8 only)
     "BelowSuppressClosureGate",  # #82 — release the below-nose suppressor when its pushover stalls
@@ -92,7 +93,7 @@ LEVERS = [
     "CoordPullLiftSide",         # #82/#84 — no coordinating pull while the target is below the wing plane
 ]
 # One Arm() site per lever. MarkerRateFeedForward and AlignRateLead were deleted 2026-12-21 (hard-wired ON).
-LEVER_SITES = 17  # LiftVectorLaw is read twice: it also shuts IntegralStallGate
+LEVER_SITES = 18  # LiftVectorLaw is read twice: it also shuts IntegralStallGate
 
 PROJ = """<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>

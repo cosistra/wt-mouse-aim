@@ -76,7 +76,7 @@ One lift vector drives roll and pitch. Shipped v new, ten airframes unless noted
 
 ## Old model: wobble and gates
 - `X35` **X** "The wobble is the undamped azimuth-to-bank outer loop at speed", the first six weeks' diagnosis. Its instrument was wrong three ways and R43 flew its condition clean 12 of 12.
-- `O11` `X39` `X43` **C** No roll limit cycle near 2 Hz from the script: clean at 231-505 m/s, 57-112 kPa, with the limiter at 6 or 20. A hand on the mouse, or stores, is what is left.
+- `O11` `X39` `X43` **C** No roll limit cycle near 2 Hz from the script: clean at 231-505 m/s, 57-112 kPa, with the limiter at 6 or 20. It is the hand: a slow one moves the marker in steps, and speed turns its rate into bank. `SteadyMarkerRate` (1 s near the marker) cuts bank travel 22 to 36 % on 10 of 10 airframes at the same error (R223, two players' tracks).
 - `L17` **P** `OutputSlew` 6 is the law's only nonlinearity. Varied once (6 v 20): no difference.
 - `S4` `S6` `X9` **X** "Gates without hysteresis chatter and that is the fine-aim complaint": real gates score no better than sham ones. Regression in the fine cone follows step size.
 - `L7` `X40` **X** `predFloor` 0.30 does bind, but smoothing its corner (`LeadFloorContinuous`) gains nothing. Keep the clamp.

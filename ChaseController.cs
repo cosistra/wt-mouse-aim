@@ -883,7 +883,10 @@ namespace NuclearOptionMouseAim
                     float azNow  = Mathf.Atan2(aimDir.x,   aimDir.z)   * Mathf.Rad2Deg;
                     float azPrev = Mathf.Atan2(_prevAim.x, _prevAim.z) * Mathf.Rad2Deg;
                     float rawAR  = Mathf.DeltaAngle(azPrev, azNow) / dt;
-                    _aimAzRateFilt += (dt / (HdgRateTau + dt)) * (rawAR - _aimAzRateFilt);
+                    // SteadyMarkerRate: a slow hand moves in steps, and V turns each into bank. Only near the marker, or it changes which way a big
+                    // move rolls (R218). The older law needs the fast one (R217: helicopter error +21 %).
+                    float azTau = _lvOn && Arm(Cfg.SteadyMarkerRate) ? Mathf.Lerp(1f, HdgRateTau, (off - 3f) / 5f) : HdgRateTau;
+                    _aimAzRateFilt += (dt / (azTau + dt)) * (rawAR - _aimAzRateFilt);
                     // PitchRateFeedForward: same sample, same guard, same tau — projected on the body up axis
                     // exactly as pitchRate projects the nose's own rate, so the two subtract cleanly.
                     // v2 (R74, L29): a marker STEP is one raw sample of ~4.4 rad/s (6 deg in 1/60 s) whose filtered
@@ -2175,7 +2178,7 @@ namespace NuclearOptionMouseAim
             float wMaxP = 0f, wMaxY = 0f;
             if (_collective && _heloOk)
             {
-                // HeliPitchLaw (A/B, default off): the game's target rate is Clamp(stick * maxAngularVel.x, +-g-cap), so the slope is
+                // HeliPitchLaw (default on): the game's target rate is Clamp(stick * maxAngularVel.x, +-g-cap), so the slope is
                 // maxAngularVel.x at every speed. Dividing by the cap makes the real gain kHelo * slope / cap: 5 s^-1 at 120 m/s (R225).
                 wMaxP = Mathf.Max(0.05f, Arm(Cfg.HeliPitchLaw) ? _heloMaxAngVel.x
                     : Mathf.Min(_heloMaxAngVel.x, _heloGLimit * 9.81f / Mathf.Max(vMag, 10f)));
