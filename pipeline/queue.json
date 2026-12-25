@@ -1131,7 +1131,7 @@
     {
       "id": "B133",
       "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters to be worked on, and to keep testing while away",
       "queue": "player-heli10p",
       "timeScale": 2,
@@ -1143,7 +1143,9 @@
       "control": "Arm A = shipped, alternating flights.",
       "question": "A new recording, made after the law was fixed: the sideways limit cycle of a helicopter near the target. The nose climbs over the target at every bank, which the new law should stop. Does it?",
       "evidence": "The first recording of this warning on a helicopter. Track never used for tuning.",
-      "pass": "Clock-clean, all captures. Three rotorcraft: (1) mean error lower on 3 of 3; (2) pitch reversals per second lower on 3 of 3; (3) the sd of the elevation error lower on >= 2 of 3; (4) bank travel at most 1.15x on >= 2 of 3. KILL: (1) higher on 2 or more."
+      "pass": "Clock-clean, all captures. Three rotorcraft: (1) mean error lower on 3 of 3; (2) pitch reversals per second lower on 3 of 3; (3) the sd of the elevation error lower on >= 2 of 3; (4) bank travel at most 1.15x on >= 2 of 3. KILL: (1) higher on 2 or more.",
+      "run": "R231",
+      "verdict": "ITERATE, R231, clock-clean, 27 of 27. (1) MISSES: mean error lower on 2 of 3, AttackHelo1 1.02x (3.32 to 3.39 deg, p 0.11); UtilityHelo1 x0.81, QuadVTOL1 x0.48. (2) Pitch reversals lower on 3 of 3 (x0.07 to 0.56). (3) Sd of the elevation error lower on 3 of 3, but on AttackHelo1 only x0.98: there the turn pull is not why the nose climbs in a bank. (4) Bank travel at most 1.08x. No harm, so B130's pass stands; what is left on AttackHelo1 is open."
     }
   ]
 }
