@@ -3,7 +3,7 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## Unreleased
+## 1.3.2 (2026-12-25)
 
 - The two ticks in the usage stats question are drawn as [X], because the game's own tick is a grey dot that hardly shows whether it is on.
 
