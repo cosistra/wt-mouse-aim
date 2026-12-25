@@ -1017,7 +1017,7 @@
     {
       "id": "B124",
       "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "approvedBy": "Standing approval for lift-vector batches 2026-12-22; the maintainer asked in chat 2026-12-25 for the players' wobbles to be analysed and solved",
       "queue": "steady-track;steady-roll;steady-steep;player-cargo-a;player-cargo-b",
       "timeScale": 3,
@@ -1029,7 +1029,26 @@
       "control": "Arm A = 0.35 s, same card.",
       "question": "As B123, with the smoothing only near the marker: is the near-target gain kept, and are big moves left alone?",
       "evidence": "R218 (B123): the lever everywhere met three of four rules but changed which way big moves roll. Now it acts within 3 deg of the marker and fades out by 8. Simulator: near-target bank travel 20 to 38 % lower on the two players' tracks, the hand cards as without it.",
-      "pass": "Clock-clean. (1) steady-track, ticks with the marker under 6 deg off: bank travel per second lower on >= 8 of 10 airframes, and >= 10 % lower on average. (2) Mean error on each steady card at most 1.05x of arm A on >= 8 of 10 airframes, none over 1.15x. (3) Bank reversals of 40 deg or more, steady-roll and steady-steep together: not more than arm A. (4) player-cargo: bank travel lower, mean error at most 1.05x. KILL: (2) fails on 5 or more airframes of any card. Otherwise a miss is ITERATE. Same rules as B123, unchanged."
+      "pass": "Clock-clean. (1) steady-track, ticks with the marker under 6 deg off: bank travel per second lower on >= 8 of 10 airframes, and >= 10 % lower on average. (2) Mean error on each steady card at most 1.05x of arm A on >= 8 of 10 airframes, none over 1.15x. (3) Bank reversals of 40 deg or more, steady-roll and steady-steep together: not more than arm A. (4) player-cargo: bank travel lower, mean error at most 1.05x. KILL: (2) fails on 5 or more airframes of any card. Otherwise a miss is ITERATE. Same rules as B123, unchanged.",
+      "run": "R220",
+      "verdict": "ITERATE, R220 (smoothing within 3 deg, out by 8). NOT clock-clean: 33 flagged, dropped from (1) to (3). (1) MISS: near-target travel lower on 8 of 10 but only x0.96 on average. (2) PASS: error within 1.016x on 10 of 10, all cards. (3) MISS per flight: 33.5 v 37.3, trainer 1 v 6 on steady-roll. Read tick by tick: when the marker is thrown from right to left the lever's trainer rolls straight back, the shipped one over the top; a coin toss the count reads as a reversal, not rocking. (4) PASS: CargoJet1 travel x0.71, error 1.00x."
+    },
+    {
+      "id": "B125",
+      "rank": 1,
+      "status": "approved",
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22; the maintainer asked in chat 2026-12-25 for the players' wobbles to be analysed and solved",
+      "queue": "player-slow1;player-slow2",
+      "timeScale": 2,
+      "costMin": 6,
+      "impact": "H",
+      "reach": "every fixed-wing aircraft, whenever the marker is moved slowly",
+      "risk": "L (one filter time)",
+      "needsLever": "Control/SteadyMarkerRate (default OFF)",
+      "control": "Arm A = 0.35 s, same card.",
+      "question": "A slow hand near the target, two players' tracks on ten airframes at 1.2x corner speed: does the lever calm the bank on all of them without losing the target?",
+      "evidence": "R218 and R220: big moves keep their accuracy (within 1.6 % on 10 of 10), the replayed cargo jet rocks 29 to 30 % less. The steady cards are mostly big moves, so they cannot show what the players reported.",
+      "pass": "Clock-clean. On EACH track: (1) bank travel per second lower on >= 8 of 10 airframes and >= 10 % lower on average; (2) mean error at most 1.05x on >= 8 of 10, none over 1.15x; (3) roll stick flips (0.05) not more than arm A on >= 8 of 10. KILL: (2) fails on 5 or more. Otherwise a miss is ITERATE."
     }
   ]
 }

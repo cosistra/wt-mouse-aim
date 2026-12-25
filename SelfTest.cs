@@ -284,7 +284,8 @@ namespace NuclearOptionMouseAim
                 for (int i = 0; i < 4; i++) { Aim(a, i % 2 == 0 ? 40f : -40f, 3f); yield return Wait(4f); }
                 // An overshoot in the seconds AFTER a turn ended belongs to that turn. The closest approach is made up, the rest is the real path.
                 var chase = ChaseController.For(a); var closest = AccessTools.Field(typeof(ChaseController), "_offMin"); var ended = AccessTools.Field(typeof(ChaseController), "_manvDone"); float limit = Cfg.AnomalyOvershootDeg.Value;
-                Aim(a, 40f, 3f); for (float t = 0f; t < 8f && ended.GetValue(chase) == null; t += Time.deltaTime) yield return null;
+                Aim(a, 40f, 3f); yield return Wait(0.5f);   // the turn before this one is reported now
+                for (float t = 0f; t < 8f && ended.GetValue(chase) == null; t += Time.deltaTime) yield return null;
                 bool waiting = ended.GetValue(chase) != null; Cfg.AnomalyOvershootDeg.Value = 0.5f; closest.SetValue(chase, -1f); yield return Wait(0.3f); Cfg.AnomalyOvershootDeg.Value = limit; yield return Wait(4f);
                 string said = UsageStats.Mark("felt wrong", true);
                 ManeuverRecorder.ToggleLocal(); yield return Wait(2f);
