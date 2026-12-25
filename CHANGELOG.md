@@ -3,7 +3,7 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## Unreleased
+## 1.3.1 (2026-12-25)
 
 - **One question about usage stats instead of up to three:** Yes or No, with two ticks for more detail and flight samples, both ticked at first. Players who share already see only
   the ticks they have not answered, and No keeps things as they are. `Share more detail` is now a switch in F1.
