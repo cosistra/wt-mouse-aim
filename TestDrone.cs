@@ -768,6 +768,12 @@ namespace NuclearOptionMouseAim
             var cam = Camera.main;
             if (cam != null && cam.cullingMask != 0) cam.cullingMask = 0;
             if (AudioListener.volume != 0f) AudioListener.volume = 0f;
+            // Rewired hears the keyboard with the window minimised: typing elsewhere paused R229 and slowed R230. No drone needs it.
+            if (Rewired.ReInput.isReady && Rewired.ReInput.controllers.Keyboard.enabled)
+            {
+                Rewired.ReInput.controllers.Keyboard.enabled = false;
+                WTMouseAimPlugin.Log.LogInfo("[autorun] keyboard off for this run.");
+            }
             // 0 = something paused the game: leave it paused rather than silently resume it.
             if (_autoStage >= 1 && Time.timeScale != 0f && Time.timeScale != _autoScale) Time.timeScale = _autoScale;
             switch (_autoStage)

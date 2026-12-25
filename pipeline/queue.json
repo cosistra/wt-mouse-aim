@@ -1112,7 +1112,7 @@
     {
       "id": "B132",
       "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters and VTOLs to be analysed and worked on",
       "queue": "player-heli7p;rotor-hover-pitch",
       "timeScale": 2,
@@ -1124,7 +1124,26 @@
       "control": "Arm A = shipped, alternating flights.",
       "question": "B131 again with a real hover: does the new pitch law do any harm in slow flight and in the hover?",
       "evidence": "R229 was void and has not been scored.",
-      "pass": "Clock-clean, all captures. Six cells: heli7 (starts at 40 m/s) and the hover card (all segments after arm, pooled per flight), three rotorcraft each. (1) Mean error at most 1.05x on >= 5 of 6, none over 1.15x (under 0.2 deg in both arms counts as no harm); (2) pitch reversals per second not over 1.10x on >= 5 of 6 (under 0.2 per second in both arms counts as no harm); (3) no aircraft lost in arm B that is not lost in arm A. KILL: (3) fails."
+      "pass": "Clock-clean, all captures. Six cells: heli7 (starts at 40 m/s) and the hover card (all segments after arm, pooled per flight), three rotorcraft each. (1) Mean error at most 1.05x on >= 5 of 6, none over 1.15x (under 0.2 deg in both arms counts as no harm); (2) pitch reversals per second not over 1.10x on >= 5 of 6 (under 0.2 per second in both arms counts as no harm); (3) no aircraft lost in arm B that is not lost in arm A. KILL: (3) fails.",
+      "run": "R230",
+      "verdict": "PASS, R230, clock-clean, 51 of 51. (1) Mean error not higher on 6 of 6: heli7 (40 m/s start) x0.61 to 0.93, hover x0.98 to 0.99. (2) Pitch reversals lower on 3 of 3 in heli7 (UtilityHelo1 1.21 to 0 per second), none in the hover in either arm. (3) No aircraft lost. In the hover the two laws fly alike, as they should: the units only differ above 35-60 m/s and the turn term fades out. Seen on the way, both arms: a 45 deg turn in the hover is slow, worst on QuadVTOL1 (mean error 20 deg over 10 s)."
+    },
+    {
+      "id": "B133",
+      "rank": 1,
+      "status": "approved",
+      "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters to be worked on, and to keep testing while away",
+      "queue": "player-heli10p",
+      "timeScale": 2,
+      "costMin": 5,
+      "impact": "M",
+      "reach": "helicopters in forward flight",
+      "risk": "L",
+      "needsLever": "Control/HeliPitchLaw (default OFF)",
+      "control": "Arm A = shipped, alternating flights.",
+      "question": "A new recording, made after the law was fixed: the sideways limit cycle of a helicopter near the target. The nose climbs over the target at every bank, which the new law should stop. Does it?",
+      "evidence": "The first recording of this warning on a helicopter. Track never used for tuning.",
+      "pass": "Clock-clean, all captures. Three rotorcraft: (1) mean error lower on 3 of 3; (2) pitch reversals per second lower on 3 of 3; (3) the sd of the elevation error lower on >= 2 of 3; (4) bank travel at most 1.15x on >= 2 of 3. KILL: (1) higher on 2 or more."
     }
   ]
 }
