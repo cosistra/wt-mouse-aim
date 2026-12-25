@@ -1055,7 +1055,7 @@
     {
       "id": "B129",
       "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters and VTOLs to be analysed and worked on",
       "queue": "player-heli1p;player-heli2p;player-heli3p;player-heli4p;player-heli5p;player-heli6p",
       "timeScale": 2,
@@ -1067,7 +1067,26 @@
       "control": "Arm A = shipped, alternating flights.",
       "question": "Does the whole new pitch law beat the shipped one on every rotorcraft, also on tracks it was not tuned on?",
       "evidence": "B126-B128. heli1-3 were used for tuning; heli4 and heli5 are held out. heli6 is one track at about 290 m/s on UtilityHelo1: reported, not scored, since the drone may not hold that speed.",
-      "pass": "Clock-clean. Over the 13 scored airframe x track cells: (1) pitch stick reversals per second (0.05) lower on >= 10 of 13, >= 15 % lower on average, and lower on UtilityHelo1 heli1; (2) mean error at most 1.05x on >= 10 of 13, none over 1.15x; (3) sd of the pitch rate not over 1.05x on >= 10 of 13; (4) roll stick reversals at most 1.05x on average. The held-out six alone: (1) and (2) on >= 4 of 6. KILL: (2) fails on 7 or more. Otherwise a miss is ITERATE."
+      "pass": "Clock-clean. Over the 13 scored airframe x track cells: (1) pitch stick reversals per second (0.05) lower on >= 10 of 13, >= 15 % lower on average, and lower on UtilityHelo1 heli1; (2) mean error at most 1.05x on >= 10 of 13, none over 1.15x; (3) sd of the pitch rate not over 1.05x on >= 10 of 13; (4) roll stick reversals at most 1.05x on average. The held-out six alone: (1) and (2) on >= 4 of 6. KILL: (2) fails on 7 or more. Otherwise a miss is ITERATE.",
+      "run": "R227",
+      "verdict": "VOID, R227: not clock-clean (14 of 126 captures; the PC went into standby twice while it flew) and 36 captures missing (UtilityHelo1 refused 296 m/s, AttackHelo1 refused 116 m/s: both above 0.95 x Vmax). Not scored. The clean flights point the right way. Flown again whole as B130."
+    },
+    {
+      "id": "B130",
+      "rank": 1,
+      "status": "approved",
+      "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters and VTOLs to be analysed and worked on",
+      "queue": "player-heli1p;player-heli2p;player-heli3p;player-heli4p;player-heli5p",
+      "timeScale": 2,
+      "costMin": 16,
+      "impact": "H",
+      "reach": "every helicopter and tiltwing in forward flight",
+      "risk": "M (replaces the helicopter pitch gain and turn pull)",
+      "needsLever": "Control/HeliPitchLaw (default OFF)",
+      "control": "Arm A = shipped, alternating flights.",
+      "question": "B129 again, whole, with the PC kept awake: does the new pitch law beat the shipped one on every rotorcraft, also on tracks it was not tuned on?",
+      "evidence": "B126-B129. The rule was set after the void R227 was seen, so it is B129's with the missing cell counted against it. heli5 leaves AttackHelo1 out (too fast for it).",
+      "pass": "Clock-clean, all captures. Over the 12 airframe x track cells: (1) pitch stick reversals per second (0.05) lower on >= 10 of 12, >= 15 % lower on average, and lower on UtilityHelo1 heli1; (2) mean error at most 1.05x on >= 10 of 12, none over 1.15x; (3) sd of the pitch rate not over 1.05x on >= 10 of 12; (4) roll stick reversals at most 1.05x on average. The held-out five (heli4, heli5) alone: (1) and (2) on >= 4 of 5. KILL: (2) fails on 7 or more. Otherwise a miss is ITERATE. R227's flights are not pooled."
     }
   ]
 }

@@ -34,11 +34,11 @@ $log  = Join-Path $bep 'LogOutput.log'
 $done = Join-Path $bep 'wtm-autorun.done'
 $ll   = Join-Path $env:USERPROFILE 'AppData\LocalLow\Shockfront\NuclearOption'
 function Py { python @args; if ($LASTEXITCODE) { throw "python $($args[0]) failed ($LASTEXITCODE)" } }
-# Keep the machine awake (not the display) for as long as THIS process lives: an unattended batch
+# Keep the machine awake (the display too: with Modern Standby the PC sleeps when it goes off, R227) for as long as THIS process lives: an unattended batch
 # must not sleep mid-capture. Process-scoped on purpose: unlike powercfg, it ends with the script
 # even when the script is killed. ES_CONTINUOUS | ES_SYSTEM_REQUIRED.
 Add-Type -Namespace Wtm -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'
-[void][Wtm.Power]::SetThreadExecutionState([uint32]2147483649)
+[void][Wtm.Power]::SetThreadExecutionState([uint32]2147483651)
 
 if (Get-Process NuclearOption -ErrorAction SilentlyContinue) {
     throw 'Nuclear Option is running. Close it first: this script only ever stops a game it started.'
