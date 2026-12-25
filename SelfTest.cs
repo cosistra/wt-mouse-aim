@@ -101,6 +101,19 @@ namespace NuclearOptionMouseAim
 
         private static bool Throwing() => throw new InvalidOperationException("selftest: made to fail on purpose");
 
+        // autorun.ps1 -Shots: pictures for the mod's pages, a jet turning towards the circle. Several each; a person picks one.
+        private static IEnumerator Pictures(CameraStateManager csm)
+        {
+            foreach (var key in new[] { "Multirole1", "Fighter1", "SmallFighter1" })
+                foreach (var way in new[] { new Vector2(35f, 8f), new Vector2(-50f, 2f) })
+                {
+                    yield return Spawn(key, 230f);
+                    csm.SwitchState(csm.orbitState); yield return Wait(1f);
+                    Aim(Mine(), way.x, way.y);
+                    for (int i = 1; i <= 5; i++) { yield return Wait(0.5f); Shot($"page-{key}-{(way.x > 0 ? "right" : "left")}-{i}"); }
+                }
+        }
+
         private static IEnumerator Run()
         {
             float t0 = Time.realtimeSinceStartup;
@@ -111,6 +124,7 @@ namespace NuclearOptionMouseAim
             }
             yield return Wait(6f);
             var csm = SceneSingleton<CameraStateManager>.i;
+            if (Environment.GetEnvironmentVariable("WTM_SHOTS") == "1") { yield return Pictures(csm); yield break; }
 
             // --- mouse, brake key
             foreach (var key in new[] { "SmallFighter1", "Multirole1" })
@@ -225,13 +239,13 @@ namespace NuclearOptionMouseAim
                 missing.SetValue(null, false);
                 Check("without user32.dll the mouse is read through Unity", error == "none", $"error {error}");
             }
-            // --- F8 with its 15 seconds, and the usage stats with all three yeses. Nothing is sent: the harness build has no network code
+            // --- F8 with its 15 seconds, and the usage stats with a yes to everything. Nothing is sent: the harness build has no network code
             {
                 UsageStats.TestStart();
                 Check("usage stats: nothing without a yes", !UsageStats.Mark("felt wrong", true).StartsWith("Noted") && UsageStats.Outbox.Count == 0, $"{UsageStats.Outbox.Count} messages");
-                for (int q = 1; q <= 3; q++) { UsageStats.Preview = q; yield return Wait(1.2f); Shot("question-" + q); yield return Wait(0.2f); }
+                for (int q = 1; q <= 2; q++) { UsageStats.Preview = q; yield return Wait(1.2f); Shot("question-" + q); yield return Wait(0.2f); }
                 UsageStats.Preview = 0;
-                UsageStats.Answer(1, true); UsageStats.Answer(3, true);
+                UsageStats.Answer(true, true, true);
                 yield return Spawn("Multirole1", 250f);
                 var a = Mine();
                 for (int i = 0; i < 4; i++) { Aim(a, i % 2 == 0 ? 40f : -40f, 3f); yield return Wait(4f); }
@@ -257,7 +271,7 @@ namespace NuclearOptionMouseAim
                 float last = float.Parse(data[data.Length - 1].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture);
                 Check("flight sample: 15 s before and 5 s after, no position", at > 14f && at < 15.5f && last - at > 4.5f && last - at < 5.5f && !data[0].Contains("pos") && data.All(l => l.Split(',').Length == data[0].Split(',').Length),
                     $"{data.Length} rows, {string.Join("\n", data).Length / 1024} KB, marked at {at:0.0} of {last:0.0} s");
-                UsageStats.Answer(3, false); UsageStats.TestEnd();
+                UsageStats.TestEnd();
                 Check("usage stats: off deletes the ID and the file, and forgets every yes", !Directory.GetFiles(BepInEx.Paths.ConfigPath, "wtmouseaim-selftest-*").Any() && !Cfg.UsageMore.Value && !Cfg.FlightSamples.Value, $"more {Cfg.UsageMore.Value}, flights {Cfg.FlightSamples.Value}");
             }
             Check("the real pointer was left alone", Cursor.lockState == CursorLockMode.None, $"lock {Cursor.lockState}");

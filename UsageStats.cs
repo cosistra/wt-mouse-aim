@@ -13,8 +13,8 @@ namespace NuclearOptionMouseAim
 {
     // USAGE STATS, only after the player said yes. This file is the only place in the mod that uses the network, and README.md
     // ("What the mod counts") lists every field below: change both together, debugtests/test-usage.py compares them.
-    // THREE yeses, asked in the main menu: Cfg.UsageStats (the list of 1.1.0), Cfg.UsageMore (the longer list of 1.3.0; new players answer both
-    // at once), Cfg.FlightSamples (the last seconds of a flight that went wrong). A field that needs a yes is not even collected without it.
+    // ONE question in the main menu, a Yes or a No with two ticks: Cfg.UsageStats (the Yes, the list of 1.1.0), Cfg.UsageMore (the longer list of
+    // 1.3.0), Cfg.FlightSamples (the last seconds of a flight that went wrong). A field is not even collected without its own yes.
     // Sent once per game start, about the session BEFORE it: everything is kept in a small file while flying, so nothing has to be sent
     // while the game quits, and a crash still shows up as cleanExit = false. Also right after the first "yes", and at a session's first mod error.
     // The ID is a random number made at that moment. Turning the setting off deletes it, and the file.
@@ -24,7 +24,7 @@ namespace NuclearOptionMouseAim
         // Test flights are not players: no token, so no question, and no code that could send. The self-test sets Token and reads Outbox.
         private static string Token = "";
         internal static readonly List<(string what, JObject p)> Outbox = new List<(string what, JObject p)>();
-        internal static int Preview;   // the self-test draws question 1 to 3 outside the menu
+        internal static int Preview;   // the self-test draws the question outside the menu: 1 = a new player, 2 = one who shares already
         private const string FilePrefix = "wtmouseaim-selftest-";
 #else
         private const string Url = "https://eu.i.posthog.com/i/v0/e/";
@@ -82,6 +82,12 @@ namespace NuclearOptionMouseAim
         {
             if (Token.Length == 0) return;
             Cfg.UsageStats.SettingChanged += (_, __) => Try(Switched);
+            Cfg.UsageMore.SettingChanged += (_, __) => Try(() =>
+            {
+                Cfg.UsageMoreAsked.Value = true;
+                if (More || _s == null) return;
+                _s.system = null; _s.minutesOff = null; _s.warnings = null; _s.turns = null; _s.aircraftLimits = null; _s.mods = null; Save();
+            });
             Cfg.FlightSamples.SettingChanged += (_, __) => Try(() =>
             {
                 Cfg.FlightAsked.Value = true;
@@ -122,7 +128,8 @@ namespace NuclearOptionMouseAim
             {
                 _s = null; _markRec = null; Forget();
                 // No to the stats is a no to all of it. Whoever turns them on again is asked again.
-                Cfg.UsageMore.Value = Cfg.UsageMoreAsked.Value = Cfg.FlightSamples.Value = Cfg.FlightAsked.Value = false;
+                Cfg.UsageMore.Value = Cfg.FlightSamples.Value = false;            // each marks itself as answered,
+                Cfg.UsageMoreAsked.Value = Cfg.FlightAsked.Value = false;         // so this comes second
                 return;
             }
             _s = new Session();
@@ -223,49 +230,65 @@ namespace NuclearOptionMouseAim
             if (data != null) Of(ref _s.flights).Add(new Flight { aircraft = _markKey, why = _markWhy, at = Mathf.Round((_markAt - t0) * 100f) / 100f, data = data });
         }
 
-        // The three questions, main menu only: the cursor is free there. No answer = asked again next time, and nothing sent.
+        // One question, main menu only: the cursor is free there. No answer = asked again next time, and nothing sent.
+        // Whoever already shares the stats sees only the ticks they have not answered yet.
         private static int _shown; private static float _shownAt;
+        private static bool _tickMore = true, _tickFlights = true;
         internal static void DrawQuestion(Texture2D px)
         {
-            int q = !Cfg.UsageAsked.Value ? 1 : !On ? 0 : !Cfg.UsageMoreAsked.Value ? 2 : !Cfg.FlightAsked.Value ? 3 : 0;
+            bool fresh = !Cfg.UsageAsked.Value;
+            int q = fresh ? 1 : On && !(Cfg.UsageMoreAsked.Value && Cfg.FlightAsked.Value) ? 2 : 0;
             if (Token.Length == 0 || GameManager.gameState != GameState.Menu) q = 0;
 #if HARNESS
-            if (Preview > 0) q = Preview;
+            if (Preview > 0) { q = Preview; fresh = q == 1; }
 #endif
             if (q != _shown) { _shown = q; _shownAt = Time.unscaledTime; }
             if (q == 0) return;
-            const string list = "Minutes flown per aircraft, with the mod on or off, and what the mod reads from each aircraft. How long turns took. Warnings and "
-                + "mod errors, the first one right away. Changed mod settings, mod and game version, Windows or Linux, and which other mods you run.\n";
+            string intro = fresh ? "WT Mouse Aim: may the mod send usage stats, so that what goes wrong can be found and fixed?\n"
+                    + "Yes sends minutes flown per aircraft, changed mod settings, how often the mod wobbled or had an error, whether the game closed "
+                    + "normally, and the mod and game version. It also sends what is ticked here:"
+                : "WT Mouse Aim: thank you for sharing usage stats. May it also send what is ticked here? No keeps it as it was.";
+            const string more = "More detail: minutes with the mod off, how long turns took, warnings per aircraft, what the mod reads from each aircraft, "
+                + "the first mod error right away, Windows or Linux, and which other mods you run.";
+            string flights = "Flight samples: the 15 seconds before and 5 seconds after the plane wobbles, you switch the mod off in flight, or you press "
+                + $"[{Cfg.FeltWrongKey.Value}] because it felt wrong. At most 3 per session. Stick, aim, speed, height and turning. Never where or when you flew, "
+                + "or anyone else's aircraft.";
             const string never = "Never your name, Steam ID, servers, missions or key bindings. Under a random ID, only to improve this mod, never sold or shared.\n"
-                + "Change your mind any time: F1 > Mouse Aim > Share usage stats. Full list and promises: README and PRIVACY.md on GitHub.";
-            string text = q == 1 ? "WT Mouse Aim: may the mod send usage stats, so that what goes wrong can be found and fixed?\n" + list + never
-                : q == 2 ? "WT Mouse Aim: thank you for sharing usage stats. May it send a longer list? No keeps it as it was.\n" + list + never
-                : "WT Mouse Aim: may it also send short flight samples, so that a wobble can be flown again and fixed?\n"
-                + "The 15 seconds before and 5 seconds after the plane wobbles, you switch the mod off in flight, or you press "
-                + $"[{Cfg.FeltWrongKey.Value}] because it felt wrong.\n"
-                + "At most 3 per session. Stick, aim, speed, height and turning. Never where or when you flew, or anyone else's aircraft.\n"
-                + "Change your mind any time: F1 > Mouse Aim > Share flight samples.";
+                + "Change your mind any time: F1 > Mouse Aim. Full list and promises: README and PRIVACY.md on GitHub.";
+            bool askMore = fresh || !Cfg.UsageMoreAsked.Value, askFlights = fresh || !Cfg.FlightAsked.Value;
+            const float w = 752f, gap = 8f;
             float k = Mathf.Min(1.5f, Screen.width / 800f); // text and buttons too; never wider than the screen
-            var m = GUI.matrix; bool was = GUI.enabled;
+            var tick = new GUIStyle(GUI.skin.toggle) { wordWrap = true };
+            float High(GUIStyle s, string text) => s.CalcHeight(new GUIContent(text), w) + gap;   // never cut a line of a question like this
+            float hIntro = High(GUI.skin.label, intro), hMore = askMore ? High(tick, more) : 0f, hFlights = askFlights ? High(tick, flights) : 0f, hNever = High(GUI.skin.label, never);
+            var m = GUI.matrix; bool was = GUI.enabled; var c = GUI.color;
             GUI.matrix = m * Matrix4x4.Scale(new Vector3(k, k, 1f));
-            float h = GUI.skin.label.CalcHeight(new GUIContent(text), 752f);   // never cut a line of a question like this
-            var box = new Rect((Screen.width / k - 780f) * 0.5f, 24f, 780f, h + 64f);
-            var c = GUI.color;
+            var box = new Rect((Screen.width / k - 780f) * 0.5f, 24f, 780f, hIntro + hMore + hFlights + hNever + 56f);
             GUI.color = new Color(0f, 0f, 0f, 0.9f); GUI.DrawTexture(box, px);
             GUI.color = Color.white;
-            GUI.Label(new Rect(box.x + 14f, box.y + 10f, 752f, h), text);
-            GUI.enabled = Time.unscaledTime - _shownAt > 1f;   // the next question sits where the last one was: a double click must not answer it
-            bool no = GUI.Button(new Rect(box.x + 14f, box.yMax - 42f, 370f, 30f), q == 2 ? "No, keep it as it was" : "No thanks");
-            bool yes = GUI.Button(new Rect(box.xMax - 384f, box.yMax - 42f, 370f, 30f), q == 1 ? "OK, send them" : q == 2 ? "OK, send these too" : "OK, send samples");
+            float x = box.x + 14f, y = box.y + 10f;
+            GUI.Label(new Rect(x, y, w, hIntro), intro); y += hIntro;
+            if (askMore) { _tickMore = GUI.Toggle(new Rect(x, y, w, hMore - gap), _tickMore, more, tick); y += hMore; }
+            if (askFlights) { _tickFlights = GUI.Toggle(new Rect(x, y, w, hFlights - gap), _tickFlights, flights, tick); y += hFlights; }
+            GUI.Label(new Rect(x, y, w, hNever), never);
+            GUI.enabled = Time.unscaledTime - _shownAt > 1f;   // a click meant for the menu must not answer it
+            bool no = GUI.Button(new Rect(x, box.yMax - 42f, 370f, 30f), fresh ? "No" : "No, keep it as it was");
+            bool yes = GUI.Button(new Rect(box.xMax - 384f, box.yMax - 42f, 370f, 30f), fresh ? "Yes, send these" : "Yes, send what is ticked");
             GUI.enabled = was; GUI.color = c; GUI.matrix = m;
-            if (yes || no) Answer(q, yes);
+#if HARNESS
+            if (Preview > 0) return;
+#endif
+            if (yes || no) Answer(yes, _tickMore, _tickFlights);
         }
 
-        internal static void Answer(int q, bool yes)
+        internal static void Answer(bool yes, bool more, bool flights)
         {
-            if (q == 3) { if (yes) Cfg.FlightSamples.Value = true; Cfg.FlightAsked.Value = true; return; }
-            Cfg.UsageMore.Value = yes; Cfg.UsageMoreAsked.Value = q == 2 || yes;
-            if (q == 1 && yes) Cfg.UsageStats.Value = true;   // sends "joined", so the rest must be set by now
+            // A No to all of it leaves the two ticks unanswered: they are asked if the stats are ever turned on in F1.
+            if (!yes && !On) { Cfg.UsageAsked.Value = true; return; }
+            if (yes && !Cfg.UsageMoreAsked.Value) Cfg.UsageMore.Value = more;
+            if (yes && !Cfg.FlightAsked.Value) Cfg.FlightSamples.Value = flights;
+            Cfg.UsageMoreAsked.Value = Cfg.FlightAsked.Value = true;
+            if (yes) Cfg.UsageStats.Value = true;   // sends "joined", so the rest must be set by now
             Cfg.UsageAsked.Value = true;
         }
 

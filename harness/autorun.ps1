@@ -17,12 +17,14 @@ summary is printed and also saved beside the archived captures.
 param(
     [string]$Queue,
     [switch]$SelfTest,
+    [switch]$Shots,          # with -SelfTest: only take the pictures for the mod's pages, in full resolution
     [int]$TimeoutMin = 120,
     [ValidateRange(1, 8)][double]$TimeScale = 1,
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
 if ([bool]$Queue -eq [bool]$SelfTest) { throw 'give either -Queue or -SelfTest' }
+if ($Shots -and -not $SelfTest) { throw '-Shots needs -SelfTest' }
 if ($SelfTest -and -not $PSBoundParameters.ContainsKey('TimeoutMin')) { $TimeoutMin = 6 }
 $repo = Split-Path -Parent $PSScriptRoot
 $game = ((& "$repo\build\locate-game.ps1") -split '\|')[0]
@@ -116,7 +118,7 @@ function Restore-ScreenPrefs {
     }
 }
 $scr = Get-ScreenPrefs
-$ours = ($scr.Keys | Where-Object { $_ -match 'Resolution Width_h' -and $scr[$_] -eq 640 }) -and ($scr.Keys | Where-Object { $_ -match 'Resolution Height_h' -and $scr[$_] -eq 360 })
+$ours = ($scr.Keys | Where-Object { $_ -match 'Resolution Width_h' -and $scr[$_] -in 640, 1936 }) -and ($scr.Keys | Where-Object { $_ -match 'Resolution Height_h' -and $scr[$_] -in 360, 1089 })
 if (-not $ours) { if ($scr.Count) { $scr | ConvertTo-Json | Set-Content $scrBak } else { Remove-Item $scrBak -ErrorAction SilentlyContinue } }
 Add-Type -Namespace Wtm -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int cmd); [DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr h); [DllImport("user32.dll")] public static extern bool SetWindowPos(System.IntPtr h, System.IntPtr after, int x, int y, int w, int t, uint flags);'
 
@@ -130,11 +132,12 @@ try {
     if ($SelfTest) {
         $env:WTM_SELFTEST = Join-Path $env:TEMP 'wtm-selftest'
         New-Item -ItemType Directory -Force $env:WTM_SELFTEST | Out-Null
+        if ($Shots) { $env:WTM_SHOTS = '1' }
     } else { $env:WTM_AUTORUN = $Queue }
     $env:WTM_TIMESCALE = "$TimeScale"
     $argv = '-autoHost', '-mission', 'WTM-Range', '-state', 'SinglePlayer', '-socket', 'Offline',
             '-limitframerate', '60', '-closeafter', "$($TimeoutMin * 60)",
-            '-screen-fullscreen', '0', '-screen-width', '640', '-screen-height', '360'
+            '-screen-fullscreen', '0', '-screen-width', $(if ($Shots) { '1936' } else { '640' }), '-screen-height', $(if ($Shots) { '1089' } else { '360' })   # 1936x1089: 16:9, and nobody's own setting
     $p = Start-Process (Join-Path $game 'NuclearOption.exe') -ArgumentList $argv -WorkingDirectory $game -WindowStyle Minimized -PassThru
     Write-Host "[autorun] game pid $($p.Id), queue '$Queue', timeScale $TimeScale, cap $TimeoutMin min"
     # Keep its window minimised, without taking the focus (7); the taskbar button stays, so a run can be seen.
@@ -159,7 +162,7 @@ try {
     if (Test-Path $done) { $status = (Get-Content $done)[0] }
 }
 finally {
-    Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE, Env:WTM_SELFTEST -ErrorAction SilentlyContinue
+    Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE, Env:WTM_SELFTEST, Env:WTM_SHOTS -ErrorAction SilentlyContinue
     if (-not $p -or -not (Get-Process -Id $p.Id -ErrorAction SilentlyContinue)) { Copy-Item $backup $dll -Force; Restore-ScreenPrefs }
 }
 

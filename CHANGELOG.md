@@ -3,6 +3,12 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## Unreleased
+
+- **One question about usage stats instead of up to three:** Yes or No, with two ticks for more detail and flight samples, both ticked at first. Players who share already see only
+  the ticks they have not answered, and No keeps things as they are. `Share more detail` is now a switch in F1.
+- Turning the stats off also forgets the answer about flight samples, so turning them on again asks again. It did not when samples were on.
+
 ## 1.3.0 (2026-12-25)
 
 - **F8 recordings start 15 seconds before you press the key**, so you can record something after it happened.
