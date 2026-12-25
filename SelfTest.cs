@@ -282,6 +282,10 @@ namespace NuclearOptionMouseAim
                 yield return Spawn("Multirole1", 250f);
                 var a = Mine();
                 for (int i = 0; i < 4; i++) { Aim(a, i % 2 == 0 ? 40f : -40f, 3f); yield return Wait(4f); }
+                // An overshoot in the seconds AFTER a turn ended belongs to that turn. The closest approach is made up, the rest is the real path.
+                var chase = ChaseController.For(a); var closest = AccessTools.Field(typeof(ChaseController), "_offMin"); var ended = AccessTools.Field(typeof(ChaseController), "_manvDone"); float limit = Cfg.AnomalyOvershootDeg.Value;
+                Aim(a, 40f, 3f); for (float t = 0f; t < 8f && ended.GetValue(chase) == null; t += Time.deltaTime) yield return null;
+                bool waiting = ended.GetValue(chase) != null; Cfg.AnomalyOvershootDeg.Value = 0.5f; closest.SetValue(chase, -1f); yield return Wait(0.3f); Cfg.AnomalyOvershootDeg.Value = limit; yield return Wait(4f);
                 string said = UsageStats.Mark("felt wrong", true);
                 ManeuverRecorder.ToggleLocal(); yield return Wait(2f);
                 string file = Path.Combine(BepInEx.Paths.BepInExRootPath, ManeuverRecorder.For(a).CurrentFile);
@@ -300,6 +304,7 @@ namespace NuclearOptionMouseAim
                 Check("usage stats: joined, error, session and flight, in that order", string.Join(" ", UsageStats.Outbox.Select(o => o.what)) == "joined error session flight" && said.StartsWith("Noted"), string.Join(" ", UsageStats.Outbox.Select(o => o.what)));
                 var miss = new[] { "system", "mods", "turns", "aircraftLimits", "minutesOff" }.Where(k => got["session"][k] == null).ToList();
                 Check("usage stats: the session holds the longer list", miss.Count == 0 && got["session"]["flights"] == null, miss.Count == 0 ? $"system {got["session"]["system"]}, turns {got["session"]["turns"]}".Replace("\n", "").Replace("\r", "") : "missing " + string.Join(", ", miss));
+                string turns = got["session"]["turns"]?.ToString() ?? ""; Check("usage stats: an overshoot just after a turn is counted", waiting && turns.Contains("\"overshot\": 1"), $"turn had ended {waiting}, {turns}".Replace("\n", "").Replace("\r", ""));
                 var data = ((string)got["flight"]["data"]).Split('\n'); float at = (float)got["flight"]["at"];
                 float last = float.Parse(data[data.Length - 1].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture);
                 Check("flight sample: 15 s before and 5 s after, no position", at > 14f && at < 15.5f && last - at > 4.5f && last - at < 5.5f && !data[0].Contains("pos") && data.All(l => l.Split(',').Length == data[0].Split(',').Length),

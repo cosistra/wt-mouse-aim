@@ -998,7 +998,7 @@
     {
       "id": "B123",
       "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "approvedBy": "Standing approval for lift-vector batches 2026-12-22; the maintainer asked in chat 2026-12-25 for the players' wobbles to be analysed and solved",
       "queue": "steady-track;steady-roll;steady-steep;player-cargo-a;player-cargo-b",
       "timeScale": 3,
@@ -1010,7 +1010,26 @@
       "control": "Arm A = 0.35 s, same card.",
       "question": "Does smoothing the marker's own speed over 1 s instead of 0.35 s stop the small bank rocking of a slow hand, without a slower or less accurate turn?",
       "evidence": "R217, one player's flight replayed on Multirole1: the drone rocks like the player (SAME), and with the lever stick flips in roll fall 72 %, bank travel 21 %, mean error 9 % (12 v 12 flights of ONE 20 s track). The helicopter, on the older law, got 21 % less accurate, so the lever now acts in the new law only. Simulator, 12 airframes: 40 deg bank reversals 38 v 26 of 96, error unchanged.",
-      "pass": "Clock-clean. (1) steady-track, ticks with the marker under 6 deg off: bank travel per second lower on >= 8 of 10 airframes, and >= 10 % lower on average. (2) Mean error on each steady card at most 1.05x of arm A on >= 8 of 10 airframes, none over 1.15x. (3) Bank reversals of 40 deg or more, steady-roll and steady-steep together: not more than arm A. (4) player-cargo: bank travel lower, mean error at most 1.05x. KILL: (2) fails on 5 or more airframes of any card. Otherwise a miss is ITERATE."
+      "pass": "Clock-clean. (1) steady-track, ticks with the marker under 6 deg off: bank travel per second lower on >= 8 of 10 airframes, and >= 10 % lower on average. (2) Mean error on each steady card at most 1.05x of arm A on >= 8 of 10 airframes, none over 1.15x. (3) Bank reversals of 40 deg or more, steady-roll and steady-steep together: not more than arm A. (4) player-cargo: bank travel lower, mean error at most 1.05x. KILL: (2) fails on 5 or more airframes of any card. Otherwise a miss is ITERATE.",
+      "run": "R218",
+      "verdict": "ITERATE, R218 (v1.3.2 + lever, smoothing everywhere). (1) PASS: near-target bank travel lower on 9 of 10, mean x0.88. (2) PASS: mean error within 1.013x on 10 of 10 on all three cards. (3) MISS: 40 deg reversals 130 v 141, trainer on steady-roll 4 v 23: the lever changes which way a big move rolls. (4) PASS: CargoJet1 replay bank travel x0.70, error 1.00x (8 v 8; 4 of the arm B captures ran at 2.87 instead of 3x). Next: smooth only near the marker (B124)."
+    },
+    {
+      "id": "B124",
+      "rank": 1,
+      "status": "approved",
+      "approvedBy": "Standing approval for lift-vector batches 2026-12-22; the maintainer asked in chat 2026-12-25 for the players' wobbles to be analysed and solved",
+      "queue": "steady-track;steady-roll;steady-steep;player-cargo-a;player-cargo-b",
+      "timeScale": 3,
+      "costMin": 13,
+      "impact": "H",
+      "reach": "every fixed-wing aircraft, whenever the marker is moved slowly",
+      "risk": "L (one filter time)",
+      "needsLever": "Control/SteadyMarkerRate (default OFF)",
+      "control": "Arm A = 0.35 s, same card.",
+      "question": "As B123, with the smoothing only near the marker: is the near-target gain kept, and are big moves left alone?",
+      "evidence": "R218 (B123): the lever everywhere met three of four rules but changed which way big moves roll. Now it acts within 3 deg of the marker and fades out by 8. Simulator: near-target bank travel 20 to 38 % lower on the two players' tracks, the hand cards as without it.",
+      "pass": "Clock-clean. (1) steady-track, ticks with the marker under 6 deg off: bank travel per second lower on >= 8 of 10 airframes, and >= 10 % lower on average. (2) Mean error on each steady card at most 1.05x of arm A on >= 8 of 10 airframes, none over 1.15x. (3) Bank reversals of 40 deg or more, steady-roll and steady-steep together: not more than arm A. (4) player-cargo: bank travel lower, mean error at most 1.05x. KILL: (2) fails on 5 or more airframes of any card. Otherwise a miss is ITERATE. Same rules as B123, unchanged."
     }
   ]
 }
