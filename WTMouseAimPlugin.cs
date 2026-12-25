@@ -137,6 +137,11 @@ namespace NuclearOptionMouseAim
         private static string _note; private static float _noteUntil = -999f;
         internal static void ShowFailure() => _failUntil = Time.time + 12f;
 
+        // The off switch is remembered between game starts, so somebody can start with the mod off and take it for broken. Said once per game
+        // start, at the first aircraft; switching it off in flight has its own message.
+        internal static bool OffChecked; private static float _offUntil = -999f;
+        internal static bool SaysOff => !Cfg.Enabled.Value && Time.time < _offUntil;
+
         private void Update()
         {
             UsageStats.Tick();
@@ -152,6 +157,12 @@ namespace NuclearOptionMouseAim
                 }
                 _toastUntil = Time.time + 2f;
                 _toastOn = Cfg.Enabled.Value;
+            }
+
+            if (!OffChecked && AimRig.TryGetContext(out var first, out _) && !first.disabled)
+            {
+                OffChecked = true;
+                if (!Cfg.Enabled.Value) _offUntil = Time.time + 12f;
             }
 
             // FRAME TIME, sampled here because here is the only place it is real: Time.unscaledDeltaTime
@@ -244,7 +255,10 @@ namespace NuclearOptionMouseAim
             var card = ScenarioPlayer.Player;
 #endif
 
-            if (PilotPlayerStatePatch.Broken && Time.time < _failUntil)
+            string say = PilotPlayerStatePatch.Broken && Time.time < _failUntil
+                ? $"WT MouseAim stopped after an error. You have the stock controls.\nPress [{Cfg.ToggleKey.Value}] to try again. Details are in BepInEx/LogOutput.log."
+                : SaysOff ? $"WT MouseAim is switched off. You have the stock controls.\nPress [{Cfg.ToggleKey.Value}] to switch it on." : null;
+            if (say != null)
             {
                 var fc = GUI.color; var fm = GUI.matrix;
                 var box = new Rect((Screen.width - 420f) * 0.5f, Screen.height * 0.18f, 420f, 44f);
@@ -253,8 +267,7 @@ namespace NuclearOptionMouseAim
                 GUI.color = new Color(0f, 0f, 0f, 0.75f);
                 GUI.DrawTexture(box, _px);
                 GUI.color = new Color(1f, 0.8f, 0.4f, 1f);
-                GUI.Label(new Rect(box.x + 8f, box.y + 4f, box.width - 16f, box.height - 8f),
-                    $"WT MouseAim stopped after an error. You have the stock controls.\nPress [{Cfg.ToggleKey.Value}] to try again. Details are in BepInEx/LogOutput.log.");
+                GUI.Label(new Rect(box.x + 8f, box.y + 4f, box.width - 16f, box.height - 8f), say);
                 GUI.matrix = fm; GUI.color = fc;
             }
 

@@ -101,6 +101,19 @@ namespace NuclearOptionMouseAim
 
         private static bool Throwing() => throw new InvalidOperationException("selftest: made to fail on purpose");
 
+        // autorun.ps1 -Shots: pictures for the mod's pages, a jet turning towards the circle. Several each; a person picks one.
+        private static IEnumerator Pictures(CameraStateManager csm)
+        {
+            foreach (var key in new[] { "Multirole1", "Fighter1", "SmallFighter1" })
+                foreach (var way in new[] { new Vector2(35f, 8f), new Vector2(-50f, 2f) })
+                {
+                    yield return Spawn(key, 230f);
+                    csm.SwitchState(csm.orbitState); yield return Wait(1f);
+                    Aim(Mine(), way.x, way.y);
+                    for (int i = 1; i <= 5; i++) { yield return Wait(0.5f); Shot($"page-{key}-{(way.x > 0 ? "right" : "left")}-{i}"); }
+                }
+        }
+
         private static IEnumerator Run()
         {
             float t0 = Time.realtimeSinceStartup;
@@ -111,6 +124,7 @@ namespace NuclearOptionMouseAim
             }
             yield return Wait(6f);
             var csm = SceneSingleton<CameraStateManager>.i;
+            if (Environment.GetEnvironmentVariable("WTM_SHOTS") == "1") { yield return Pictures(csm); yield break; }
 
             // --- mouse, brake key
             foreach (var key in new[] { "SmallFighter1", "Multirole1" })
@@ -206,6 +220,15 @@ namespace NuclearOptionMouseAim
                 yield return Wait(0.6f); bool stopped = PilotPlayerStatePatch.Broken && !Cfg.On; Shot(mouse ? "stopped-mouse" : "stopped"); yield return Wait(0.2f);
                 h.UnpatchSelf(); PilotPlayerStatePatch.Retry(); yield return Wait(1f);
                 Check($"an error in the {(mouse ? "mouse code" : "law")} gives the stock controls back, and a retry works", stopped && Cfg.On && !PilotPlayerStatePatch.Broken, $"stopped {stopped}, on again {Cfg.On}");
+            }
+
+            // --- the mod was off when the game started: say so once, and stop as soon as it is on
+            {
+                bool quiet = !WTMouseAimPlugin.SaysOff;
+                Cfg.Enabled.Value = false; WTMouseAimPlugin.OffChecked = false; yield return Wait(0.5f);
+                bool said = WTMouseAimPlugin.SaysOff; Shot("switched-off"); yield return Wait(0.2f);
+                Cfg.Enabled.Value = true; yield return Wait(0.2f); bool gone = !WTMouseAimPlugin.SaysOff;
+                Check("starting with the mod off is said on screen, until it is on", quiet && said && gone, $"quiet before {quiet}, said {said}, gone {gone}");
             }
 
             // --- turret

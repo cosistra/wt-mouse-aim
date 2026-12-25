@@ -3,6 +3,11 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## Unreleased
+
+- **The mod says when it is switched off.** F10 is remembered between game starts, so you could start a flight without mouse aim and think it was broken. Your first aircraft now
+  shows how to switch it on.
+
 ## 1.3.0 (2026-12-25)
 
 - **F8 recordings start 15 seconds before you press the key**, so you can record something after it happened.
