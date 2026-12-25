@@ -588,7 +588,7 @@ and also asserts those three source properties, none of which fails to compile
   demand schedule/recovery bias — folds live AoA vs the probed alpha ceiling into `qSched`, gates
   `FineGainBoost`, and adds a restoring pitch past the ceiling; the loaded-jet pitch-relay fix.
 
-- **v0.78** adds the marker-rate feed-forward: `_aimAzRateFilt` (signed marker azimuth rate, same
+- **v0.78** adds the marker-rate feed-forward (`SteadyMarkerRate` smooths it more near the marker): `_aimAzRateFilt` (signed marker azimuth rate, same
   `HdgRateTau` LPF as `_headingRateFilt`) is added at UNIT gain to `omegaDes` (one site since
   2026-12; `ApplyEvolvedLegacy` flies the resulting `bankTR`), before the achievability cap so `omegaMax` bounds it — the fix for the standing 9.5° lag a
   P-only loop must hold to fly a sweeping marker. Was gated by `Cfg.MarkerRateFeedForward`; that A/B
