@@ -43,5 +43,9 @@ NuclearOptionBackup/
 decompiled*/
 *.db
 
+# Players' data (PRIVACY.md: never passed on): debugtests/players.py writes it
+pipeline/players/
+cards/player-*.json
+
 # Overnight DLL snapshots (pipeline/OVERNIGHT.md)
 dll-history/

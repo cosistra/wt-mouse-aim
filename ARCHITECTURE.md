@@ -869,7 +869,7 @@ flowchart LR
 
 CSV capture (**69 cols** as of v0.97.0) + `.airframe.json` sidecar + event-only anomaly sink.
 **The last 20 seconds are always kept (v1.3.0).** `Sample` runs whenever the mod flies and puts each finished CSV row into a buffer, recording or not. F8 writes the last 15 s of it
-at the top of its file (rows older than `# started`), and `FlightSample` cuts the columns without position or clock out of it for `usage`, plus the marker and nose directions relative to the first row, which `debugtests/flight-card.py` turns into a test card. A card's file never gets the buffer,
+at the top of its file (rows older than `# started`), and `FlightSample` cuts the columns without position or clock out of it for `usage`, plus the marker and nose directions relative to the first row, which `debugtests/players.py` (the weekly read of the players' data) and `debugtests/flight-card.py` turn into a test card. A card's file never gets the buffer,
 and drones do not fill it.
 
 **`ManeuverRecorder` is an instance class since v0.86, one per aircraft** — same registry as `chase`

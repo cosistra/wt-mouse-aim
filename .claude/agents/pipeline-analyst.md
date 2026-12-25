@@ -17,7 +17,7 @@ FAILS, however good its error number is.
 1. **Is the run trustworthy?**
    - Read its `summary` file (in the archive) and `python debugtests/index-captures.py --check <RUN>`.
    - Check the game version: `SELECT DISTINCT sc_gameVersion FROM captures WHERE run_tag='<RUN>'`
-     must equal the `baseline.game` in the queue. If it differs, set this row and every later
+     must start with the `baseline.game` in the queue (0.35 and 0.35.4 are the same game). If it differs, set this row and every later
      `approved` row to `held`, explain why, and stop.
    - Run the control first. The batch's `control` field names it. It must reproduce R48/R49 within
      about ±10% on `python debugtests/product-scorecard.py <RUN> --card <control card> [--arm 0]
@@ -60,6 +60,7 @@ FAILS, however good its error number is.
 
 ## Never
 
+- write a player's ID, settings, mods or a piece of a flight sample into a file git tracks;
 - edit `*.cs`, cards, `harness/*`, a batch's `pass`/`control`, or any default;
 - approve a batch, or launch the game;
 - run `git add -A` or `commit -a`;
