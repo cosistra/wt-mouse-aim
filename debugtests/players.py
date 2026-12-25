@@ -51,6 +51,8 @@ def parse(text):
         if len(p) < 5 or p[2] not in ("session", "error", "flight") or not re.fullmatch(r"[0-9a-f-]{36}", p[0]): continue
         try: out.append((p[0], clean(p[1], 8), p[2], clean(p[3], 10), table(json.loads(p[4]))))
         except ValueError: cut += 1
+    for r in out:                                  # the PostHog tool escapes the line breaks of a sample twice
+        if isinstance(r[4].get("data"), str): r[4]["data"] = r[4]["data"].replace("\\n", "\n")
     if cut: raise SystemExit("%d rows are cut off: run the query with \"truncate\": false" % cut)
     return out
 
@@ -171,6 +173,8 @@ def selftest():
     assert "still there" in r and "`" not in r and "$" not in r, "untrusted text reached the report"
     try: parse(row(5, "a", "session", {"x": 1})[:-3]); assert False, "a cut row passed"
     except SystemExit: pass
+    sample = parse("id|player|event|day|properties\n" + row(6, "a", "flight", {"data": "h1,h2\\n1,2"}))   # PostHog's tool escapes line breaks twice
+    assert sample[0][4]["data"] == "h1,h2\n1,2", sample
     assert num("nan") == num("-1") == num(None) == 0
     print("players selftest OK")
     return 0
