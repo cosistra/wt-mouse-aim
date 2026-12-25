@@ -81,8 +81,7 @@ LEVERS = [
     "LeadFloorContinuous",       # backlog #14 — smooth lead floor instead of the hard clamp corner
     "PitchEffRelax",             # #20's else-branch: Max(_pitchEff, thresh) is a LATCH, not a floor
     "YawTrueIntegral",           # #81 — the yaw fine integrator stops leaking inside the fine cone
-    "HeliPitchUnits",            # helicopters: the game's slope, not its clamp
-    "HeliTurnRate",              # helicopters: the pitch rate the turn needs
+    "HeliPitchLaw",              # helicopters: the game's units and the turn's own pitch rate (2 sites)
     "CoordPullFlownBank",        # #84 — coordinating pull sized off the bank flown
     "PitchRateFeedForward",      # #83 — marker body-pitch rate fed forward (v1.0.8 only)
     "BelowSuppressClosureGate",  # #82 — release the below-nose suppressor when its pushover stalls

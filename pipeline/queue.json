@@ -1017,7 +1017,7 @@
     {
       "id": "B127",
       "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters and VTOLs to be analysed and worked on",
       "queue": "player-heli1u;player-heli2u;player-heli3u",
       "timeScale": 2,
@@ -1029,12 +1029,14 @@
       "control": "Arm A = shipped, HeliTurnRate off, alternating flights.",
       "question": "Does dividing by the game's own slope (maxAngularVel.x) instead of its clamp calm the pitch at speed without losing the target?",
       "evidence": "R225: measured pitch rate per stick 0.57-1.5 rad/s against probed slopes of 0.5-0.8 and a divisor of 0.22-0.44.",
-      "pass": "Clock-clean. Over the 7 airframe x track cells: (1) pitch stick reversals per second (0.05) lower on >= 5 of 7, >= 15 % lower on average, AND lower on UtilityHelo1 heli1; (2) mean error at most 1.05x on >= 5 of 7, none over 1.15x; (3) sd of the pitch rate not over 1.05x on >= 5 of 7. KILL: (2) fails on 4 or more. Otherwise a miss is ITERATE."
+      "pass": "Clock-clean. Over the 7 airframe x track cells: (1) pitch stick reversals per second (0.05) lower on >= 5 of 7, >= 15 % lower on average, AND lower on UtilityHelo1 heli1; (2) mean error at most 1.05x on >= 5 of 7, none over 1.15x; (3) sd of the pitch rate not over 1.05x on >= 5 of 7. KILL: (2) fails on 4 or more. Otherwise a miss is ITERATE.",
+      "run": "R226",
+      "verdict": "ITERATE, R226, clock-clean. (1) pitch reversals lower on 6 of 7, x0.75 on average, UtilityHelo1 heli1 x0.71. (3) pitch-rate sd within 1.05x on 5 of 7. (2) FAILS: mean error within 1.05x on 5 of 7 but 1.18x (UtilityHelo1 heli1) and 1.41x (AttackHelo1 heli2). QuadVTOL1 gains most (error x0.46 and x0.64). The units are confirmed; alone, the right gain is calmer and reaches the target later."
     },
     {
       "id": "B128",
       "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters and VTOLs to be analysed and worked on",
       "queue": "player-heli1t;player-heli2t;player-heli3t",
       "timeScale": 2,
@@ -1046,7 +1048,26 @@
       "control": "Arm A = HeliPitchUnits alone, alternating flights. Flown in the same run as B127, so its arm B can be set beside B127's arm A (shipped), not interleaved.",
       "question": "With the units right, does the turn's own pitch rate still beat the old pull?",
       "evidence": "B126: it helped with the wrong units, but not on the fast track.",
-      "pass": "Clock-clean. The rule of B127 (1)-(3) against its own arm A, without the UtilityHelo1 heli1 clause. To propose the PAIR as the default, B128 arm B against B127 arm A must also meet B127's whole rule."
+      "pass": "Clock-clean. The rule of B127 (1)-(3) against its own arm A, without the UtilityHelo1 heli1 clause. To propose the PAIR as the default, B128 arm B against B127 arm A must also meet B127's whole rule.",
+      "run": "R226",
+      "verdict": "PASS against its own arm A, R226, clock-clean: pitch reversals lower on 7 of 7 (x0.34 on average), mean error within 1.05x on 6 of 7 (worst 1.10x), pitch-rate sd on 6 of 7 (AttackHelo1 heli2 1.77x). The PAIR against shipped (same run, not interleaved) MISSES: reversals x0.20 on average and error lower on 6 of 7, but AttackHelo1 heli2 1.31x (limit 1.15x). There the marker goes sideways and down, and the level-turn rate holds the nose up while the target is below it. Next: B129, one lever for the pair, with that term faded out below the wing plane."
+    },
+    {
+      "id": "B129",
+      "rank": 1,
+      "status": "approved",
+      "approvedBy": "The maintainer asked in chat 2026-12-25 for helicopters and VTOLs to be analysed and worked on",
+      "queue": "player-heli1p;player-heli2p;player-heli3p;player-heli4p;player-heli5p;player-heli6p",
+      "timeScale": 2,
+      "costMin": 20,
+      "impact": "H",
+      "reach": "every helicopter and tiltwing in forward flight",
+      "risk": "M (replaces the helicopter pitch gain and turn pull)",
+      "needsLever": "Control/HeliPitchLaw (default OFF): HeliPitchUnits and HeliTurnRate in one, the turn term fading out from 0 to 5 deg below the wing plane",
+      "control": "Arm A = shipped, alternating flights.",
+      "question": "Does the whole new pitch law beat the shipped one on every rotorcraft, also on tracks it was not tuned on?",
+      "evidence": "B126-B128. heli1-3 were used for tuning; heli4 and heli5 are held out. heli6 is one track at about 290 m/s on UtilityHelo1: reported, not scored, since the drone may not hold that speed.",
+      "pass": "Clock-clean. Over the 13 scored airframe x track cells: (1) pitch stick reversals per second (0.05) lower on >= 10 of 13, >= 15 % lower on average, and lower on UtilityHelo1 heli1; (2) mean error at most 1.05x on >= 10 of 13, none over 1.15x; (3) sd of the pitch rate not over 1.05x on >= 10 of 13; (4) roll stick reversals at most 1.05x on average. The held-out six alone: (1) and (2) on >= 4 of 6. KILL: (2) fails on 7 or more. Otherwise a miss is ITERATE."
     }
   ]
 }
