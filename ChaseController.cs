@@ -2278,15 +2278,15 @@ namespace NuclearOptionMouseAim
             yawScale = Mathf.Lerp(yawScale, Cfg.HeliYawScale.Value, _heliBlend);
             float yawWeakFade = 1f - Cfg.YawWeakFade.Value * yawAssist;
             // HeliYawBrake: a helicopter cannot stop its nose at once (the tilting engines of QuadVTOL1 need 1.5 s from side to side), and
-            // kHelo assumes it can: every one overshot in the hover. So aim at where the nose would come to rest: 0.6 s of coasting plus the
+            // kHelo assumes it can: every one overshot in the hover. So aim at where the nose would come to rest: some coasting, longer the weaker it turns, plus the
             // stopping distance w^2/2a, at 70 % of the acceleration it has shown. Rate relative to a marker that is still moving, never more than the
-            // nose's own; the unsigned fast filter ends it when the hand stops. No braking while the marker is behind, where asin folds back. ponytail: 0.6 s fits the slowest of three types and costs AttackHelo1 0.7 s.
+            // nose's own; the unsigned fast filter ends it when the hand stops. No braking while the marker is behind, where asin folds back. A fixed 0.6 s of coasting made AttackHelo1 creep in (B139).
             float yawStop = 0f;
             if (_collective && _heloOk && _heliBlend > 0f && Arm(Cfg.HeliYawBrake))
             {
                 float aim = Mathf.Clamp(_aimAzRateFilt, -_aimRateFilt, _aimRateFilt) * Mathf.Deg2Rad;
                 float w = yawRate > 0f ? Mathf.Clamp(yawRate - aim, 0f, yawRate) : Mathf.Clamp(yawRate - aim, yawRate, 0f);
-                yawStop = _heliBlend * Mathf.Clamp01(local.z * 5f) * (0.6f * w + w * Mathf.Abs(w) / (1.4f * _yawAcc));
+                yawStop = _heliBlend * Mathf.Clamp01(local.z * 5f) * (Mathf.Min(0.6f, 0.2f / _yawAcc) * w + w * Mathf.Abs(w) / (1.4f * _yawAcc));
             }
             float yErrTerm = (_collective && _heloOk)
                 ? Mathf.Clamp(kHelo * (Mathf.Asin(Mathf.Clamp(local.x, -1f, 1f)) - yawStop) / wMaxY, -1f, 1f)

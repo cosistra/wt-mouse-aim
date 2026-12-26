@@ -7,7 +7,8 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 - **Helicopters and tiltwings stop a hover turn at the target** (`HeliYawBrake`, "Hover turns stop on target"). They swung past it and back: 28 degrees on a 45 degree turn with the
   VL-49, 22 with the UH-90, 6 with the attack helicopter (R230). The mod asked for a turn it could not stop in time. It now aims at where the nose would come to rest, with the turning
-  strength the aircraft has shown, so load is covered. Fast flight is unchanged. Modelled on four recordings; not flown yet.
+  strength the aircraft has shown, so load is covered. Fast flight is unchanged. Flown by drones (B139): under 1 degree past the target on all nine pairs of aircraft and turn, where the
+  old steering went 2 to 40 past and the UH-90 never settled. The attack helicopter came in too gently, so a strong turner now brakes later; that last step is not flown yet.
 
 ## 1.4.1 (unreleased)
 
