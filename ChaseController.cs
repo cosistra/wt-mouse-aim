@@ -307,6 +307,8 @@ namespace NuclearOptionMouseAim
         private bool    _heloOk;                          // helo FBW resolved, Enabled, params sane
         private float   _heloGLimit    = 3f;              // its serialized gLimit (class default)
         private Vector3 _heloMaxAngVel = new Vector3(1f, 2f, 2f); // rad/s per unit stick (x=pitch, y=yaw, z=roll)
+        // HeliYawBrake: how hard this aircraft, as loaded, can turn and stop its nose in the hover (rad/s^2), learned while it flies.
+        private float   _yawAcc = 0.4f, _yawAccFilt, _yawRatePrev = float.NaN, _yawAsk;
         private TiltWingController _twc;                  // tilt-wing VTOL gauge (null = not this archetype)
         private SwivelDuctSystem   _sds;                  // swivel-duct VTOL gauge (null = not this archetype)
         private bool _hasCompound;                        // CompoundHeloController present (log-only for now)
@@ -725,7 +727,7 @@ namespace NuclearOptionMouseAim
                 // and hide the native virtual-joystick crosshair so it can't compete for the mouse.
                 var ci = aircraft.GetInputs();
                 _outP = ci.pitch; _outR = ci.roll; _outY = ci.yaw;
-                _iPitch = _iYaw = 0f;  // fresh integrator on each engage
+                _yawRatePrev = float.NaN; _iPitch = _iYaw = 0f;  // fresh integrator on each engage
                 _offMin = float.MaxValue; _prevOff = 0f; _missTimer = 0f; _missAnchorOff = 0f; // fresh anomaly detectors
                 _flipsP = _flipsY = 0; _prevSignP = _prevSignY = 0f; _huntWinStart = 0f;
                 _yawWagFlips = 0; _prevSignYW = 0f; _yawWagWinStart = 0f;
@@ -2275,14 +2277,35 @@ namespace NuclearOptionMouseAim
             yawScale = Mathf.Lerp(1f, Cfg.TurnYawScale.Value, bigTurn);
             yawScale = Mathf.Lerp(yawScale, Cfg.HeliYawScale.Value, _heliBlend);
             float yawWeakFade = 1f - Cfg.YawWeakFade.Value * yawAssist;
+            // HeliYawBrake: a helicopter cannot stop its nose at once (the tilting engines of QuadVTOL1 need 1.5 s from side to side), and
+            // kHelo assumes it can: every one overshot in the hover. So aim at where the nose would come to rest: 0.6 s of coasting plus the
+            // stopping distance w^2/2a, at 70 % of the acceleration it has shown. Rate relative to a marker that is still moving, never more than the
+            // nose's own; the unsigned fast filter ends it when the hand stops. No braking while the marker is behind, where asin folds back. ponytail: 0.6 s fits the slowest of three types and costs AttackHelo1 0.7 s.
+            float yawStop = 0f;
+            if (_collective && _heloOk && _heliBlend > 0f && Arm(Cfg.HeliYawBrake))
+            {
+                float aim = Mathf.Clamp(_aimAzRateFilt, -_aimRateFilt, _aimRateFilt) * Mathf.Deg2Rad;
+                float w = yawRate > 0f ? Mathf.Clamp(yawRate - aim, 0f, yawRate) : Mathf.Clamp(yawRate - aim, yawRate, 0f);
+                yawStop = _heliBlend * Mathf.Clamp01(local.z * 5f) * (0.6f * w + w * Mathf.Abs(w) / (1.4f * _yawAcc));
+            }
             float yErrTerm = (_collective && _heloOk)
-                ? Mathf.Clamp(kHelo * Mathf.Asin(Mathf.Clamp(local.x, -1f, 1f)) / wMaxY, -1f, 1f)
+                ? Mathf.Clamp(kHelo * (Mathf.Asin(Mathf.Clamp(local.x, -1f, 1f)) - yawStop) / wMaxY, -1f, 1f)
                 : local.x * sens * fineGain * yawScale * yawWeakFade;
             // Near the target the rudder needs far more damping than ChaseDamping: the fine gain peaks there and the control path is
             // 100 ms late. CargoJet1 swung +-5 deg every 3.1 s on a still marker (R154), and Fighter1 settled in 3.7 s for 2.1 (sim, L83).
             // 1.2 stopped it too, but reached the target up to 0.7 s later on Darkreach, COIN and trainer (R157, L84).
             float yawDamp = lift ? Mathf.Lerp(0.8f, damp, bigTurn) : damp;
             tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * yawDamp) * Cfg.YawGain.Value, -1f, 1f);
+            if (_collective && _heloOk)
+            {
+                // Learned only while the stick asks for clearly more than the nose does and nobody else is on the pedals. Up fast, down slowly.
+                if (!float.IsNaN(_yawRatePrev)) _yawAccFilt += dt / (0.15f + dt) * ((yawRate - _yawRatePrev) / dt - _yawAccFilt);
+                _yawRatePrev = yawRate;
+                float missing = _yawAsk - yawRate, acc = Mathf.Abs(_yawAccFilt);
+                if (_heliBlend > 0.5f && _engY <= 0f && Mathf.Abs(missing) > 0.2f && missing * _yawAccFilt > 0f)
+                    _yawAcc = Mathf.Clamp(_yawAcc + (acc - _yawAcc) * dt / (acc > _yawAcc ? 0.2f : 3f), 0.2f, 3f);
+                _yawAsk = tgtY * wMaxY;
+            }
 
             // ROLL — same eFine/eAlign structure as Legacy, with two changes:
             //   2a: use tBankE (universal speed-aware bank) instead of passed-in targetBank for eFine.

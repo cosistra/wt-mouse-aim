@@ -105,6 +105,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  AoaSchedFloorRelative; // #45: terminate the AoA schedule relative to the PROBED envelope, not at an absolute 0.3 (A/B lever)
         public static ConfigEntry<bool>  LeadFloorContinuous;   // #14: the turn-lead floor as a smooth asymptote instead of a hard clamp corner (A/B lever)
         public static ConfigEntry<bool>  PitchEffRelax;         // relax _pitchEff toward 1 while the measuring gate is CLOSED, instead of latching (A/B lever)
+        public static ConfigEntry<bool>  HeliYawBrake;          // helicopters in the hover: brake the turn by the distance the nose needs to stop (A/B lever, default on)
         public static ConfigEntry<bool>  HeliPitchLaw;          // helicopters: pitch stick in the game's units + the turn's own pitch rate (A/B lever, default on)
         public static ConfigEntry<bool>  SteadyMarkerRate;      // smooth the marker's own speed over 1 s instead of 0.35 s (A/B lever, default on)
         public static ConfigEntry<bool>  CoordPullFlownBank;    // size the coordinating pull off the bank flown, not the target (A/B lever, backlog #84)
@@ -381,6 +382,9 @@ namespace NuclearOptionMouseAim
             HeliPitchLaw     = cf.Bind("Control", "HeliPitchLaw", true, new ConfigDescription(
                 "Helicopters and tiltwings: the nose no longer bobs up and down in fast flight and in turns. Turn it off for the steering of 1.3.",
                 null, Ui(FlightCat, 17, name: "Calmer helicopters")));
+            HeliYawBrake     = cf.Bind("Control", "HeliYawBrake", true, new ConfigDescription(
+                "Helicopters and tiltwings: a turn in the hover stops at the target instead of swinging past it. Turn it off for the steering of 1.4.0.",
+                null, Ui(FlightCat, 18, name: "Hover turns stop on target")));
 
             CameraFollow          = cf.Bind("Camera", "CameraFollow", true, new ConfigDescription(
                 "The view turns toward where you are steering.",

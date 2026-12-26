@@ -106,7 +106,7 @@ The same goes for this file.
   4. Steer only what can fly, asked of its own parts (`Guards.CanFly`). What cannot be read counts as an aircraft.
   5. Keys get shared and pressed by accident: say so (`AlsoOn`), change nothing of theirs, and read a switch-off in the usage stats as *unknown*, not as a complaint.
 - **The goal: the most responsive aircraft that never wobbles.** Hard manoeuvres are the manual override's job.
-- **New law by default, old law as backup.** A new flight law ships ON, and the one it replaces stays behind a plain switch in F1 (today `LiftVectorLaw`, `SteadyMarkerRate` and `HeliPitchLaw`, all in `Control`).
+- **New law by default, old law as backup.** A new flight law ships ON, and the one it replaces stays behind a plain switch in F1 (today `LiftVectorLaw`, `SteadyMarkerRate`, `HeliPitchLaw` and `HeliYawBrake`, all in `Control`).
 - **The test card owns every run parameter; F1 owns the operator.** What decides what a run measures is declared on the card. A new such knob binds with `Cfg.CardOwned`, joins `PINS_REQUIRED` /
   `PINS_ROTOR` in `check-card.py`, and is read through `ScenarioPlayer.DeclaredFloat` / `DeclaredBool` (`test-card-owns.py`). Declare what a card flew, not the default.
 - **One home per finding, and docs that do not grow.**

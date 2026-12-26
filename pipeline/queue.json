@@ -1137,6 +1137,22 @@
       "pass": "B136's rule, over the 12 cells of both runs.",
       "run": "R236",
       "verdict": "Judged with B136: PASS. Clock-clean, 54 captures, one Darkreach lost a part at a reset."
+    },
+    {
+      "id": "B139",
+      "rank": 1,
+      "status": "proposed",
+      "queue": "rotor-hover-yaw",
+      "timeScale": 2,
+      "costMin": 7,
+      "impact": "H",
+      "reach": "every helicopter and tiltwing in the hover",
+      "risk": "L",
+      "needsLever": "Control/HeliYawBrake (default ON)",
+      "control": "Arm A = the 1.4.0 law, alternating flights.",
+      "question": "Does braking a hover turn by the stopping distance the aircraft needs keep it from swinging past the target?",
+      "evidence": "The maintainer's own 53 t QuadVTOL1 (R239) overshot nearly every hover turn. The drones did too (R230, 45 deg: QuadVTOL1 28, UtilityHelo1 22, AttackHelo1 6 deg), read as slow at the time. Turning strength 0.36 rad/s^2 at 38 t and 0.42 at 53 t: weight is not the cause.",
+      "pass": "Per aircraft and turn (15, 45, 90 deg; 9 cells): (1) degrees past the target at most a third of arm A, or under 2, on 8 of 9 and never higher than arm A by over 1; (2) mean error over the leg within 1.05x on 8 of 9; (3) the 5 deg step within 1.0 deg of the target after 4 s. FAIL: any cell still swinging (more than one crossing beyond 3 deg) in arm B. VOID: arm A overshoots under 5 deg on QuadVTOL1 at 45."
     }
   ]
 }
