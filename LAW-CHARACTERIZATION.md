@@ -61,7 +61,7 @@ Numbers are permanent: a new item takes the highest number plus one, retired num
 | `#92` | `dmgFrac` is 0 on every aborted capture (`P4`) | Write one row before the abort check, and index the detached ratio as a column |
 | `#94` | The battery's clause (4) counts a harder first-second pull as a fault, so a more responsive law cannot pass it (`L79`) | The maintainer's decision: change the clause, or rely on the blind comparison. Not for an agent to loosen |
 | `#93` | Roll has no measured effectiveness, unlike yaw and pitch | Measured only: the lift-vector model has `_rollAuth`. The old one has nothing, and no harm shown on the script (`O11`) |
-| `#95` | Helicopters after `HeliPitchLaw`: the nose of `AttackHelo1` still climbs in a bank (B133), a 45 deg turn in the hover is slow, worst on `QuadVTOL1` (B132), and nothing above 147 m/s has flown | Look for the first in the bank lag; players' samples show it too |
+| `#95` | Helicopters after `HeliPitchLaw`: the nose of `AttackHelo1` still climbs in a bank (B133), a 45 deg turn in the hover is slow, worst on `QuadVTOL1` (B132), and the pumping of a player's `QuadVTOL1` at 155 m/s was never shown by a drone (B137): that one answers the stick later | Look for the first in the bank lag; players' samples show it too. For the last, a loaded `QuadVTOL1` |
 
 ### Closed
 | # | how |

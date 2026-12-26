@@ -1,0 +1,78 @@
+{
+  "name": "rotor-fast-dive",
+  "cls": "Helo,Tiltwing,VTOL",
+  "step": 0.02,
+  "airframe": "QuadVTOL1, UtilityHelo1",
+  "note": "B137: past its top speed in level flight, does the nose pump by itself with the aim held still, and does Control/HeliPitchLaw stop it? Enter fast, dive to gain speed, then 5 deg steps inside the dive. PASS and FAIL are in the queue row. Goes when HeliPitchLaw is settled.",
+  "startSpeed": 126,
+  "startAlt": 2200,
+  "count": 2,
+  "repeat": 9,
+  "armToggle": "Control/HeliPitchLaw",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "0.60"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/HeliForwardSpeed",
+      "value": "60"
+    },
+    {
+      "key": "Control/HeliHoverSpeed",
+      "value": "20"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 5,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "elDnDive",
+      "dur": 14,
+      "az": 0,
+      "el": -10
+    },
+    {
+      "tag": "elUp",
+      "dur": 12,
+      "az": 0,
+      "el": -5
+    },
+    {
+      "tag": "elDn",
+      "dur": 12,
+      "az": 0,
+      "el": -10
+    },
+    {
+      "tag": "elUp2",
+      "dur": 12,
+      "az": 0,
+      "el": -5
+    }
+  ]
+}
