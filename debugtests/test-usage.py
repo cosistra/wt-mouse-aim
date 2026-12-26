@@ -15,7 +15,7 @@ assert re.search(r"if \(flights != null && Flights\)\s+foreach .*?Send\(\"flight
 assert len(re.findall(r"\bSend\(", u)) == 5, "a new sender: put it behind its yes and add it here"
 assert "On => Token.Length > 0 && Cfg.UsageStats.Value" in u and "More => On && Cfg.UsageMore.Value" in u and "Flights => On && Cfg.FlightSamples.Value" in u
 for knob in ("UsageMore", "FlightSamples"): assert re.search(r'"Privacy", "%s", false' % knob, cfg), f"{knob} must be off until the player says yes"
-assert "if (_s == null || !Flights) return" in fn("Mark") and "if (_s == null || !More) return" in fn("Turn") and "if (More)" in fn("Warning")
+assert "if (_s == null || !Flights) return" in fn("Mark") and "if (_s == null || !More || Broken(ac)) return" in fn("Turn") and "if (_s == null || Broken(ac)) return" in fn("Warning") and "if (More)" in fn("Warning")
 session = re.sub(r"//.*", "", u[u.index("class Session"):u.index("private sealed class Turns")])
 while "<" in session: session = re.sub(r"<[^<>]*>", "", session)   # nested generics, inside out
 got = {re.match(r"[\w? ]*?(\w+)\s*(=|$)", part.strip()).group(1) for line in re.findall(r"public ([^;]+);", session) for part in line.split(",")}

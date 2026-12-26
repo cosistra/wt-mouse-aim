@@ -174,10 +174,17 @@ namespace NuclearOptionMouseAim
         // An error we caught ourselves, counted like one Unity logged.
         internal static void Caught(Exception e) => Problem("error " + e.GetType().Name + OurFrame(e.StackTrace));
 
+        // Shot to pieces is not a wobble: 6 of the 9 COIN and trainer samples were aircraft tumbling after a hit (v1.4.1). Unreadable = whole.
+        // ponytail: lost parts only, and the game counts them up to 1 s late; a hit that breaks nothing off still counts.
+        private static bool Broken(Aircraft ac)
+        {
+            try { return ac.partDamageTracker != null && ac.partDamageTracker.GetDetachedRatio() > 0f; } catch (Exception) { return false; }
+        }
+
         // A flight warning of the player's own aircraft.
         internal static void Warning(string kind, Aircraft ac)
         {
-            if (_s == null) return;
+            if (_s == null || Broken(ac)) return;
             Problem(kind);
             Try(() =>
             {
@@ -194,7 +201,7 @@ namespace NuclearOptionMouseAim
         // A finished turn onto the aim circle: how far it was, how long until the nose got there.
         internal static void Turn(Aircraft ac, float degrees, float seconds, bool overshot)
         {
-            if (_s == null || !More) return;
+            if (_s == null || !More || Broken(ac)) return;
             var all = Of(ref _s.turns);
             if (!all.TryGetValue(ac.definition.jsonKey, out var t)) all[ac.definition.jsonKey] = t = new Turns();
             t.count++; if (overshot) t.overshot++;

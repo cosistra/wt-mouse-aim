@@ -131,7 +131,7 @@ not want to send. All three are switches in F1 → Mouse Aim, too.
 | `minutesOff` * | minutes you flew with the mod switched off | `12.5` |
 | `changedSettings` | this mod's switches and numbers that are not at their default, rounded | `Aim/MouseSensitivity: 0.45` |
 | `problems` | how often the mod wobbled, had an error or could not read an aircraft, by kind | `over-roll: 2` |
-| `warnings` * | the wobbles again, per aircraft type | `COIN: over-roll 2` |
+| `warnings` * | the wobbles again, per aircraft type; none once the plane has lost a part | `COIN: over-roll 2` |
 | `turns` * | per aircraft type: how many turns onto the aim circle, how many swung past it, and the typical size and time | `Fighter1: 80 turns, 6 past, 45 degrees, 2.1 s` |
 | `aircraftLimits` * | what the mod read from each aircraft type: its corner speed, g and angle-of-attack limits | `cornerSpeed=175 gLimit=9` |
 | `system` * | the kind of system the game runs on | `Windows`, `Wine`, `Linux` |

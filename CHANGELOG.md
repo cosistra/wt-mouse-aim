@@ -3,6 +3,11 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.4.1 (unreleased)
+
+- Usage stats: an aircraft that has lost a part no longer counts as wobbling or turning slowly, and sends no flight sample for it. Most samples of the CI-22 and one of the T/A-30
+  were aircraft tumbling after a hit. Wobble counts from here on are lower than before for that reason alone.
+
 ## 1.4.0 (2026-12-26)
 
 Two steering fixes found in players' flight samples. Both are on, each with its own switch in F1.
