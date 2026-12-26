@@ -3,15 +3,12 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## 1.4.2 (unreleased)
+## 1.4.2 (2026-12-26)
 
 - **Helicopters and tiltwings stop a hover turn at the target** (`HeliYawBrake`, "Hover turns stop on target"). They swung past it and back: 28 degrees on a 45 degree turn with the
   VL-49, 22 with the UH-90, 6 with the attack helicopter (R230). The mod asked for a turn it could not stop in time. It now aims at where the nose would come to rest, with the turning
   strength the aircraft has shown, so load is covered. Fast flight is unchanged. Flown by drones (B140): under 1 degree past the target on all nine
   pairs of aircraft and turn, where the old steering went 2 to 40 past and the UH-90 never settled. All three settle sooner. A loaded VL-49 is only modelled.
-
-## 1.4.1 (unreleased)
-
 - Usage stats: an aircraft that has lost a part no longer counts as wobbling or turning slowly, and sends no flight sample for it. Most samples of the CI-22 and one of the T/A-30
   were aircraft tumbling after a hit. Wobble counts from here on are lower than before for that reason alone.
 

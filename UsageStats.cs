@@ -174,7 +174,7 @@ namespace NuclearOptionMouseAim
         // An error we caught ourselves, counted like one Unity logged.
         internal static void Caught(Exception e) => Problem("error " + e.GetType().Name + OurFrame(e.StackTrace));
 
-        // Shot to pieces is not a wobble: 6 of the 9 COIN and trainer samples were aircraft tumbling after a hit (v1.4.1). Unreadable = whole.
+        // Shot to pieces is not a wobble: 6 of the 9 COIN and trainer samples were aircraft tumbling after a hit (v1.4.2). Unreadable = whole.
         // ponytail: lost parts only, and the game counts them up to 1 s late; a hit that breaks nothing off still counts.
         private static bool Broken(Aircraft ac)
         {
