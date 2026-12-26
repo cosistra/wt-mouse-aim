@@ -3,15 +3,18 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## 1.4.0 (unreleased)
+## 1.4.0 (2026-12-26)
 
 Two steering fixes found in players' flight samples. Both are on, each with its own switch in F1.
 
 - **Helicopters and tiltwings stop bobbing** (`HeliPitchLaw`, "Calmer helicopters"). The mod turned the wanted pitch rate into stick with the game's g limit, which is only a cap; the
   real scale is the rate a full stick stands for. So the pitch gain grew with speed and passed the point where it swings by itself. In turns it also pulled 3 to 10 times what the turn
   needs. Twelve pairs of helicopter and recorded aim: the nose changes direction 65 % less and stays 29 % closer to the target, on all twelve (B130). No harm in slow flight or the hover (B132).
+  Fast and with a still aim, the UH-90 pumped by itself about twice a second and now stays still; a small step takes 0.9 s instead of 0.45 (B137). The VL-49 of the player who reported it is
+  calmer on replays, but its own pumping was only reproduced in a model. Not flown by hand yet.
 - **Steadier wings near the target** (`SteadyMarkerRate`). A slow hand moves the marker in small steps, and at speed each one became bank. Within 3 degrees of the target, fading out to 8,
-  the marker's speed is now smoothed over 1 s instead of 0.35 s: 22 to 36 % less rocking on ten planes, with the same accuracy (B125).
+  the marker's speed is now smoothed over 1 s instead of 0.35 s: 22 to 36 % less rocking on ten planes, with the same accuracy (B125),
+  and 21 % less on six recordings of players who got the wobble warning (B136).
 
 ## 1.3.3 (2026-12-25)
 

@@ -5,10 +5,10 @@ Refresh with each release: run the two queries, overwrite the current month and 
 
 | month | new players | of them flew | sessions | hours flown | aircraft types |
 |---|---|---|---|---|---|
-| 2026-12 (from the 23rd) | 96 | 47 | 206 | 31.3 | 67 |
-| **total** | **96** | **47** | **206** | **31.3** | |
+| 2026-12 (from the 23rd) | 140 | 72 | 374 | 79.6 | 99 |
+| **total** | **140** | **72** | **374** | **79.6** | |
 
-GitHub downloads, all releases together: **9,891** (2026-12-25). GitHub keeps this count itself; the row is here in case a release is ever deleted.
+GitHub downloads, all releases together: **10,183** (2026-12-26). GitHub keeps this count itself; the row is here in case a release is ever deleted.
 
 **What the numbers mean**
 - Players are only those who said yes to the usage stats, from 1.1.0 on, so the real number is higher. The maintainer's own ID is left out.
