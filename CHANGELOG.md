@@ -3,6 +3,11 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.4.3 (unreleased)
+
+- Usage stats: an aircraft with a broken rotor or propeller blade no longer counts as wobbling or turning slowly either. The game does not count blades as parts, so 1.4.2 missed them, and
+  an unbalanced rotor shakes the aircraft several times a second whatever the steering does. Helicopter wobble counts are lower from here on for that reason alone.
+
 ## 1.4.2 (2026-12-26)
 
 - **Helicopters and tiltwings stop a hover turn at the target** (`HeliYawBrake`, "Hover turns stop on target"). They swung past it and back: 28 degrees on a 45 degree turn with the

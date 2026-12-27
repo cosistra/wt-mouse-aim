@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using HarmonyLib;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -175,11 +176,24 @@ namespace NuclearOptionMouseAim
         internal static void Caught(Exception e) => Problem("error " + e.GetType().Name + OurFrame(e.StackTrace));
 
         // Shot to pieces is not a wobble: 6 of the 9 COIN and trainer samples were aircraft tumbling after a hit (v1.4.2). Unreadable = whole.
-        // ponytail: lost parts only, and the game counts them up to 1 s late; a hit that breaks nothing off still counts.
-        private static bool Broken(Aircraft ac)
+        // Rotor and propeller blades are not parts to the game, but a shot one leaves the rotor unbalanced and shakes the whole aircraft at the rotor's own speed, whatever the law does.
+        // ponytail: lost parts (counted up to 1 s late) and blades only; a hit that breaks nothing off still counts.
+        internal static bool Broken(Aircraft ac)
         {
-            try { return ac.partDamageTracker != null && ac.partDamageTracker.GetDetachedRatio() > 0f; } catch (Exception) { return false; }
+            try
+            {
+                if (ac.partDamageTracker != null && ac.partDamageTracker.GetDetachedRatio() > 0f) return true;
+                foreach (var e in ac.engines)   // not GetComponentsInChildren: in flight a rotor does not hang under the aircraft
+                {
+                    if (e is ConstantSpeedProp && Traverse.Create(e).Field("propStrike").GetValue<bool>()) return true;
+                    if (e is RotorShaft) foreach (var r in Blades(e)) if (r.GetLength() < Traverse.Create(r).Field("originalLength").GetValue<float>() - 0.01f) return true;
+                }
+            }
+            catch (Exception) { }
+            return false;
         }
+
+        internal static SwashRotor[] Blades(IEngine shaft) => Traverse.Create(shaft).Field("rotors").GetValue<SwashRotor[]>() ?? new SwashRotor[0];
 
         // A flight warning of the player's own aircraft.
         internal static void Warning(string kind, Aircraft ac)

@@ -265,6 +265,12 @@ namespace NuclearOptionMouseAim
                 yield return new WaitForFixedUpdate();
                 var gun = a.weaponManager.currentWeaponStation.Turrets[0]; float miss = Vector3.Angle(gun.GetDirection() - gun.transform.position, AimRig.AimForward);
                 Check("third person: the gun points at the circle", miss < 3f, $"{miss:0.0} deg off, following a moving point"); Shot("turret"); yield return Wait(0.3f);
+                // Blades are not parts to the game, so its own count of lost parts stays 0 here.
+                bool whole = !UsageStats.Broken(a); int hanging = a.GetComponentsInChildren<SwashRotor>(true).Length; UsageStats.Blades(a.engines.First(e => e is RotorShaft))[0].BreakRandomSegment(); yield return Wait(0.2f);
+                bool rotor = UsageStats.Broken(a); float parts = a.partDamageTracker.GetDetachedRatio();
+                yield return Spawn("QuadVTOL1", 50f); a = Mine(); var prop = a.engines.FirstOrDefault(e => e is ConstantSpeedProp); whole &= !UsageStats.Broken(a);
+                if (prop != null) AccessTools.Method(typeof(ConstantSpeedProp), "ApplyBladeDamage").Invoke(prop, null);
+                Check("usage stats: a broken rotor or propeller blade counts as damage", whole && rotor && UsageStats.Broken(a), $"whole before {whole}, rotor {rotor} with {parts:0.00} of the parts lost, propeller {UsageStats.Broken(a)}, blades under the aircraft {hanging}, engines of the second {string.Join(" ", a.engines.Select(e => e.GetType().Name))}");
             }
             {
                 // The way the mouse is read where user32.dll is missing. Nobody can move it here, so this proves only that it works without an error.
