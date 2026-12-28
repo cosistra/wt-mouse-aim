@@ -742,7 +742,7 @@ and also asserts those three source properties, none of which fails to compile
 
 ```mermaid
 flowchart TB
-    subgraph CK["CockpitCameraPatch — postfix on CameraCockpitState.UpdateState"]
+    subgraph CK["CockpitCameraPatch — postfix on CameraStateManager.LateUpdate, in the cockpit state"]
         k1{"stand down?<br/>TrackIR · CameraFollow off · no context<br/>(no context: also what cannot fly, Guards.CanFly)"}
         k1 -->|yes| k2["leave native alone"]
         k1 -->|no| k3["marker → pan/tilt targets<br/>seed from live angles on rising edge<br/>smooth → set localRotation"]
@@ -2348,7 +2348,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `GameManager.GetLocalPlayer<Player>`, `Player.HQ` | **read** (public) — the spawn is given the player's OWN faction; a null HQ refuses rather than spawning faction-less | `sandbox` |
 | `Encyclopedia.i.TryGetPrefab` | **called** (public) to resolve `SandboxAirframe`; a miss refuses with the key named | `sandbox` |
 | `Aircraft.GlobalPosition()`, `Aircraft.rb`, `Aircraft.transform` | **read** (public) — current altitude and flattened heading, so the placement keeps position and heading and moves only altitude/speed/attitude. The altitude delta is computed in the datum-relative `GlobalPosition` frame and applied to `rb.position`, which is valid because the two frames differ by a translation | `sandbox` placement, `scenario` entry force |
-| `CameraCockpitState.UpdateState` | **patched** (postfix); its `panView`/`tiltView` are kept on the view shown, so free-look starts there; `padLock` is read (`Traverse`: silently does nothing if they are gone) | `campatch` |
+| `CameraStateManager.LateUpdate` | **patched** (postfix, cockpit state only): it calls `CameraCockpitState.UpdateState`, where another mod's outdated patch would take ours down. The state's `panView`/`tiltView` are kept on the view shown, so free-look starts there; `padLock` is read (`Traverse`: silently does nothing if they are gone) | `campatch` |
 | `CameraOrbitState.UpdateState` | **patched** (prefix + postfix) | `campatch` |
 | `CameraStateManager.SwitchState` | **patched** (prefix + postfix) | `campatch` |
 | `ControlsFilter.FlyByWire` | read via `AccessTools` field refs | `chase` FBW probe |

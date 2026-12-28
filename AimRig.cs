@@ -30,7 +30,8 @@ namespace NuclearOptionMouseAim
                 var filter = ac.GetControlsFilter();
                 var (on, fbw) = filter != null ? filter.GetFlyByWireParameters() : (false, null);
                 bool computer = filter is HeloControlsFilter || (on && fbw[2] > 1f);   // [2] = corner speed, as in ResolveFbw
-                bool rotor = ac.GetComponentInChildren<RotorShaft>(true) != null || ac.GetComponentInChildren<TiltWingController>(true) != null
+                bool rotor = ac.engines.Exists(e => e is RotorShaft) || ac.GetComponentInChildren<RotorShaft>(true) != null   // in flight a rotor does not hang under the aircraft
+                          || ac.GetComponentInChildren<TiltWingController>(true) != null
                           || ac.GetComponentInChildren<SwivelDuctSystem>(true) != null;
                 float wings = 0f, mass = ac.GetMass(), top = ac.GetAircraftParameters().maxSpeed;
                 foreach (var part in ac.partLookup) if (part is AeroPart a) wings += a.WingArea;

@@ -5,6 +5,9 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 ## 1.4.3 (unreleased)
 
+- **The cockpit view follows the marker again next to mods with an outdated camera patch.** One mod's patch for an older game version made ours fail too, and the cockpit view stayed the
+  game's. Ours now sits one step earlier, on the function that calls it.
+- A modded helicopter without a flight computer can no longer be mistaken for a ground vehicle: rotors are also looked for in the aircraft's engine list.
 - Usage stats: an aircraft with a broken rotor or propeller blade no longer counts as wobbling or turning slowly either. The game does not count blades as parts, so 1.4.2 missed them, and
   an unbalanced rotor shakes the aircraft several times a second whatever the steering does. Helicopter wobble counts are lower from here on for that reason alone.
 

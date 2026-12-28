@@ -8,10 +8,12 @@ namespace NuclearOptionMouseAim
     // ---------------------------------------------------------------------------------------------
     // Cockpit camera follow. Native CameraCockpitState.UpdateState drives the view from panView/
     // tiltView (aircraft-local degrees) into cam.transform.localRotation, locking forward when not
-    // free-looking. We POSTFIX it and, while actively aiming (not free-looking), override the view
+    // free-looking. We run right after it and, while actively aiming (not free-looking), override the view
     // rotation to smoothly look toward the marker — so the camera leads where you're commanding the
     // nose. While free-looking the mouse turns the view here too (Look). We leave FOV, shake and TrackIR to native.
-    [HarmonyPatch(typeof(CameraCockpitState), "UpdateState")]
+    // The hook is on the caller: another mod's outdated patch on UpdateState itself takes every later one there down with it, and nothing
+    // after UpdateState in LateUpdate reads or writes the rotation (0.35.4).
+    [HarmonyPatch(typeof(CameraStateManager), "LateUpdate")]
     internal static class CockpitCameraPatch
     {
         private static float _pan, _tilt;
@@ -22,8 +24,10 @@ namespace NuclearOptionMouseAim
         private static int _ran = -10;
         internal static bool OwnsView => Time.frameCount - _ran <= 2 && Cfg.CameraFollow.Value && !PlayerSettings.useTrackIR; // don't fight head-tracking
 
-        private static void Postfix(CameraCockpitState __instance, CameraStateManager cam)
+        private static void Postfix(CameraStateManager __instance)
         {
+            var cam = __instance;
+            if (cam.currentState != cam.cockpitState) { _overriding = false; return; }
             _ran = Time.frameCount;
             if (!Cfg.On || !OwnsView || cam == null || cam.transform == null)
             { _overriding = false; return; }
@@ -52,7 +56,7 @@ namespace NuclearOptionMouseAim
                 _overriding = true;
             }
 
-            var native = Traverse.Create(__instance);
+            var native = Traverse.Create(cam.cockpitState);
             if (AimRig.AimFrozen()) Look(native);
             else
             {

@@ -233,19 +233,31 @@ namespace NuclearOptionMouseAim
 
             // --- other mods: one with an outdated patch on the same game function, one with the same key, one that adds a vehicle
             {
-                var view = AccessTools.Method(typeof(CameraCockpitState), "UpdateState"); var ours = new Harmony(WTMouseAimPlugin.PluginGuid); var other = new Harmony("selftest.other");
+                var ours = new Harmony(WTMouseAimPlugin.PluginGuid); var other = new Harmony("selftest.other");
+                var hook = AccessTools.Method(typeof(CameraStateManager), "LateUpdate");
                 yield return Spawn("SmallFighter1", 250f); csm.SwitchState(csm.cockpitState); yield return Wait(1f);
                 FakeInput.Held.Add("Free Look"); yield return Wait(0.5f); bool owned = CockpitCameraPatch.OwnsView && AimRig.Captured;
-                ours.Unpatch(view, HarmonyPatchType.All, WTMouseAimPlugin.PluginGuid);
-                bool theirs = false, mine = false; string blame = "";
-                try { other.Patch(view, transpiler: new HarmonyMethod(typeof(SelfTest), nameof(Outdated))); } catch { theirs = true; }
-                try { ours.CreateClassProcessor(typeof(CockpitCameraPatch)).Patch(); } catch { mine = true; blame = WTMouseAimPlugin.AlsoPatchedBy(typeof(CockpitCameraPatch)); }
-                yield return Wait(0.5f); bool released = !CockpitCameraPatch.OwnsView && !AimRig.Captured;
-                other.Unpatch(view, HarmonyPatchType.All, "selftest.other"); ours.Unpatch(view, HarmonyPatchType.All, WTMouseAimPlugin.PluginGuid);
-                ours.CreateClassProcessor(typeof(CockpitCameraPatch)).Patch(); yield return Wait(0.5f);
-                bool back = CockpitCameraPatch.OwnsView && AimRig.Captured; FakeInput.Held.Remove("Free Look");
-                Check("another mod's outdated patch: free-look gets its mouse back, and the log says who", owned && theirs && mine && released && blame.Contains("selftest.other") && back,
-                    $"ours before {owned}, their patch failed {theirs}, then ours failed {mine}, mouse released {released}, ours again {back}, '{blame.Trim()}'");
+                // Theirs loads first and fails, then ours: on the cockpit view's own function (seen at players) ours must not notice; on our own hook ours is gone.
+                foreach (var target in new[] { AccessTools.Method(typeof(CameraCockpitState), "UpdateState"), hook })
+                {
+                    ours.Unpatch(hook, HarmonyPatchType.All, WTMouseAimPlugin.PluginGuid);
+                    bool theirs = false, mine = false; string blame = "";
+                    try { other.Patch(target, transpiler: new HarmonyMethod(typeof(SelfTest), nameof(Outdated))); } catch { theirs = true; }
+                    try { ours.CreateClassProcessor(typeof(CockpitCameraPatch)).Patch(); } catch { mine = true; blame = WTMouseAimPlugin.AlsoPatchedBy(typeof(CockpitCameraPatch)); }
+                    yield return Wait(0.5f); bool still = CockpitCameraPatch.OwnsView && AimRig.Captured, released = !CockpitCameraPatch.OwnsView && !AimRig.Captured;
+                    other.Unpatch(target, HarmonyPatchType.All, "selftest.other");
+                    if (target != hook)
+                        Check("another mod's outdated patch on the cockpit view: ours still works", owned && theirs && !mine && still, $"ours before {owned}, their patch failed {theirs}, ours failed {mine}, ours still {still}");
+                    else
+                    {
+                        ours.Unpatch(hook, HarmonyPatchType.All, WTMouseAimPlugin.PluginGuid);
+                        ours.CreateClassProcessor(typeof(CockpitCameraPatch)).Patch(); yield return Wait(0.5f);
+                        bool back = CockpitCameraPatch.OwnsView && AimRig.Captured;
+                        Check("another mod's outdated patch on our own hook: free-look gets its mouse back, and the log says who", theirs && mine && released && blame.Contains("selftest.other") && back,
+                            $"their patch failed {theirs}, then ours failed {mine}, mouse released {released}, ours again {back}, '{blame.Trim()}'");
+                    }
+                }
+                FakeInput.Held.Remove("Free Look");
 
                 var cfg = new BepInEx.Configuration.ConfigFile(Path.Combine(BepInEx.Paths.ConfigPath, "wtmouseaim-selftest-keys.cfg"), false) { SaveOnConfigSet = false };
                 cfg.Bind("a", "plain", KeyCode.F6); cfg.Bind("a", "shortcut", new BepInEx.Configuration.KeyboardShortcut(KeyCode.F7, KeyCode.LeftControl));
