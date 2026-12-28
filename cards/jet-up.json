@@ -8,7 +8,7 @@
   "startAlt": 800,
   "nozzles": 0.3,
   "count": 3,
-  "repeat": 4,
+  "repeat": 9,
   "armToggle": "Control/NozzleGuard",
   "config": [
     {

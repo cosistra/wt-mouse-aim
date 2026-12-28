@@ -1,14 +1,14 @@
 {
-  "name": "jet-push",
+  "name": "jet-steep",
   "cls": "Plane",
   "step": 0.02,
   "airframe": "VTOLTrainer1, SmallFighter1, EW1",
-  "note": "#99, Control/NozzleGuard: nozzles half way: from standing on the engines into wing flight. PASS and FAIL are in the queue row. Goes when NozzleGuard is settled.",
-  "startSpeed": 40,
+  "note": "#99, Control/NozzleGuard: nose 50 deg up on half-turned nozzles and light, so it climbs steeper than it points, as players do. PASS and FAIL are in the queue row. Goes when NozzleGuard is settled.",
+  "startSpeed": 30,
   "startAlt": 800,
   "nozzles": 0.6,
   "count": 3,
-  "repeat": 4,
+  "repeat": 9,
   "armToggle": "Control/NozzleGuard",
   "config": [
     {
@@ -21,7 +21,7 @@
     },
     {
       "key": "Scenario/ScenarioEntryFuel",
-      "value": "0.50"
+      "value": "0.15"
     },
     {
       "key": "Scenario/ScenarioForceEntry",
@@ -39,39 +39,39 @@
   "segments": [
     {
       "tag": "arm",
-      "dur": 5,
+      "dur": 7,
       "az": 0,
-      "el": 10
-    },
-    {
-      "tag": "elUp15",
-      "dur": 8,
-      "az": 0,
-      "el": 25
-    },
-    {
-      "tag": "elDn25",
-      "dur": 8,
-      "az": 0,
-      "el": 0
+      "el": 50
     },
     {
       "tag": "elDn20",
-      "dur": 6,
+      "dur": 7,
       "az": 0,
-      "el": -20
+      "el": 30
     },
     {
-      "tag": "elUp30",
-      "dur": 8,
+      "tag": "elUp20",
+      "dur": 7,
+      "az": 0,
+      "el": 50
+    },
+    {
+      "tag": "elDn40",
+      "dur": 7,
       "az": 0,
       "el": 10
+    },
+    {
+      "tag": "elUp40",
+      "dur": 8,
+      "az": 0,
+      "el": 50
     },
     {
       "tag": "az40",
-      "dur": 9,
+      "dur": 8,
       "az": 40,
-      "el": 10
+      "el": 40
     }
   ]
 }

@@ -98,7 +98,7 @@ attitude is not, so check the bank at a segment's start before calling it a bank
 | `e1-below-suppress` | `BelowAlignSuppress`, the 6° diamond 20° below the horizon |
 | `e15-coord-lift-28` | `CoordPullLiftSide`, 28° diamond |
 | `rotor-weathervane-35`, `rotor-weathervane-60` | `IntegralStallGate`, either side of the game's 40 m/s weathervane threshold. Collective buys climb, not speed: read `spd` first |
-| `jet-up`, `jet-push`, `jet-sink` | `NozzleGuard`: jump jets (and nothing else) climbing on their engines, going over into wing flight, and sinking |
+| `jet-up`, `jet-steep`, `jet-sink` | `NozzleGuard`: jump jets (and nothing else) climbing on their engines, climbing steeper than the nose points, and sinking |
 
 **The harness itself**, not the law: `place-440`, `place-anchor` (placement kills; want 30 of 30 complete), `heavy-reset` (reset teleport on
 the three heaviest; want no `airframe damage`), `diag-physlod` (full against simple physics).
