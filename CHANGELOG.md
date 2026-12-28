@@ -3,18 +3,18 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## 1.4.7 (unreleased)
+## 1.4.7 (2026-12-28)
 
 - Test drones can carry cargo, so the hover brake of 1.4.2 is now tested loaded (B147): with 54 tonnes the VL-49 swings 5 degrees past a 45 degree turn instead of 22, the UH-90 stops on it
   instead of 47 past. The mod itself is the same as 1.4.6.
 
-## 1.4.6 (unreleased)
+## 1.4.6 (2026-12-28, went out as part of 1.4.7)
 
 - **Helicopters in fast flight point at the target, not beside it** (`HeliYawTrim`, "Helicopters aim true in fast flight"). Above 40 m/s the game turns a helicopter's nose into the airflow, and
   the nose came to rest 0.3 to 1.4 degrees to the side of a still target. The mod knows the size of that pull from the aircraft itself and now holds against it. Flown by drones (B146):
   the SAH-46 stops 0.1 to 0.9 degrees from the target instead of 0.4 to 2.4, the VL-49 gets closer too, the UH-90 is unchanged. Hard turns are as before.
 
-## 1.4.5 (unreleased)
+## 1.4.5 (2026-12-28, went out as part of 1.4.7)
 
 Only what the mod notes about a flight; the steering is unchanged.
 
