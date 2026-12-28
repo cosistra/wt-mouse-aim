@@ -985,7 +985,7 @@ namespace NuclearOptionMouseAim
             // construction) so that the nose and the velocity vector cannot drift apart if one of
             // them is ever changed.
             Quaternion laneRot = Quaternion.LookRotation(u, Vector3.up);
-            var d = EntrySpeedFlyable(key, laneSpeed)
+            var d = EntrySpeedFlyable(key, laneSpeed, _plan.OnNozzles)
                   ? Spawn(key, pos, laneRot, laneRot * Vector3.forward * laneSpeed)
                   : null;
             // THE LANE IDENTITY, stamped on the way out. Same fixed step as the spawn and ahead of any
@@ -1224,7 +1224,7 @@ namespace NuclearOptionMouseAim
         // and the capture would measure the decay back to what the airframe can hold while scoring
         // perfectly well against a different question. The gate belongs at every write of a speed to
         // an aircraft, not at the first one anybody happened to notice.
-        internal static bool EntrySpeedFlyable(string jsonKey, float speed)
+        internal static bool EntrySpeedFlyable(string jsonKey, float speed, bool onNozzles = false)
         {
             // A HOVER IS NOT A FIXED-WING SPEED (v1.0.0). `speed <= 0` reaches here only from a card that
             // DECLARES 0 (the rotor pair) or from an operator who set DroneSpawnSpeed to it, and the
@@ -1235,7 +1235,7 @@ namespace NuclearOptionMouseAim
             if (speed <= 0f) return true;
             if (!TryEnvelope(jsonKey, out var e)) return true;
 
-            float lo = e.VStall * StallMargin, hi = e.VMax * VMaxMargin;
+            float lo = onNozzles ? 0f : e.VStall * StallMargin, hi = e.VMax * VMaxMargin;
             // Built up front rather than nested in the interpolation below — an interpolated string
             // inside an interpolation hole is legal C# but breaks check-architecture.py's string
             // stripper (see the same note in RequestLaunch).

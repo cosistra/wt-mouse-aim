@@ -106,6 +106,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  LeadFloorContinuous;   // #14: the turn-lead floor as a smooth asymptote instead of a hard clamp corner (A/B lever)
         public static ConfigEntry<bool>  PitchEffRelax;         // relax _pitchEff toward 1 while the measuring gate is CLOSED, instead of latching (A/B lever)
         public static ConfigEntry<bool>  HeliYawBrake;          // helicopters in the hover: brake the turn by the distance the nose needs to stop (A/B lever, default on)
+        public static ConfigEntry<bool>  NozzleGuard;           // jump jets on their engines: the alpha guard only counts what the wing carries (A/B lever, default on)
         public static ConfigEntry<bool>  HeliPitchLaw;          // helicopters: pitch stick in the game's units + the turn's own pitch rate (A/B lever, default on)
         public static ConfigEntry<bool>  SteadyMarkerRate;      // smooth the marker's own speed over 1 s instead of 0.35 s (A/B lever, default on)
         public static ConfigEntry<bool>  CoordPullFlownBank;    // size the coordinating pull off the bank flown, not the target (A/B lever, backlog #84)
@@ -385,6 +386,9 @@ namespace NuclearOptionMouseAim
             HeliYawBrake     = cf.Bind("Control", "HeliYawBrake", true, new ConfigDescription(
                 "Helicopters and tiltwings: a turn in the hover stops at the target instead of swinging past it. Turn it off for the steering of 1.4.0.",
                 null, Ui(FlightCat, 18, name: "Hover turns stop on target")));
+            NozzleGuard      = cf.Bind("Control", "NozzleGuard", true, new ConfigDescription(
+                "Jump jets: with the engines turned down, the stall protection no longer steers against you. Turn it off for the steering of 1.4.",
+                null, Ui(FlightCat, 19, name: "Jump jets follow the target on their engines")));
 
             CameraFollow          = cf.Bind("Camera", "CameraFollow", true, new ConfigDescription(
                 "The view turns toward where you are steering.",

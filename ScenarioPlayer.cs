@@ -121,6 +121,7 @@ namespace NuclearOptionMouseAim
 
             public float  startSpeed = Unset;   // m/s at record start — the condition the card intends; 0 = hover
             public float  startAlt   = Unset;   // m MSL at record start; 0 = sea level
+            public float  nozzles    = Unset;   // jump jets: ControlInputs.customAxis1 held for the card, 1 = back, 0 = all the way down; lifts the stall floor on startSpeed
 
             // ENTRY SPEED AS A MULTIPLE OF THE LANE AIRFRAME'S OWN CORNER SPEED (v0.93). 0 = unset,
             // i.e. `startSpeed` stands and the card behaves exactly as it did before this field.
@@ -905,6 +906,7 @@ namespace NuclearOptionMouseAim
             // condition (hover / sea level). Test with `Card.Declared`, never `> 0` — see Card.Unset.
             public float  StartAlt;     // Card.Unset = doesn't say
             public float  StartSpeed;   // Card.Unset = doesn't say
+            public bool   OnNozzles;    // the card holds the nozzles of a jump jet
             // v0.93. Carried alongside StartSpeed rather than resolved into it, because with a
             // corner-relative card there IS no single answer for the batch — the number is per lane,
             // and this struct is answered with no aircraft in hand. TestDrone.SpeedOfLane turns the
@@ -945,6 +947,7 @@ namespace NuclearOptionMouseAim
                 p.Airframe   = c.airframe ?? "";
                 p.StartAlt   = c.startAlt;
                 p.StartSpeed = c.startSpeed;
+                p.OnNozzles  = Card.Declared(c.nozzles);
                 p.StartSpeedCorner = c.startSpeedCorner;
                 p.Config     = c.config;
                 p.Duration   = c.Duration;
@@ -1935,6 +1938,7 @@ namespace NuclearOptionMouseAim
                 // reference compare, because this runs every fixed step.
                 if (EntrySpeed(_card) <= 0f) return false;
                 ci.throttle = EntryThrottle();
+                if (Card.Declared(_card.nozzles)) ci.customAxis1 = _card.nozzles;   // a drone's nozzles move for nobody else
                 return true;
             }
             catch { return false; }                     // never let input ownership take the card down
@@ -2653,7 +2657,7 @@ namespace NuclearOptionMouseAim
                 // No `vTgt > 0` pre-test any more: a declared 0 is a HOVER, and the zero rule now lives
                 // inside EntrySpeedFlyable itself so the spawn-side gate and this one cannot disagree
                 // about it (they are the two writes of a speed to an aircraft — see that function).
-                if (!TestDrone.EntrySpeedFlyable(JsonKeyOf(ac), vTgt))
+                if (!TestDrone.EntrySpeedFlyable(JsonKeyOf(ac), vTgt, Card.Declared(c.nozzles)))
                 {
                     Notify($"CARD SKIPPED: '{c.name}' entry speed is outside this airframe's envelope");
                     return Placement.Infeasible;

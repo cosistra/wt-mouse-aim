@@ -1,0 +1,77 @@
+{
+  "name": "jet-up",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "VTOLTrainer1, SmallFighter1, EW1",
+  "note": "#99, Control/NozzleGuard: climbing on the engines, nozzles about straight down. PASS and FAIL are in the queue row. Goes when NozzleGuard is settled.",
+  "startSpeed": 35,
+  "startAlt": 800,
+  "nozzles": 0.3,
+  "count": 3,
+  "repeat": 4,
+  "armToggle": "Control/NozzleGuard",
+  "config": [
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    },
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "0.50"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 5,
+      "az": 0,
+      "el": 10
+    },
+    {
+      "tag": "elUp15",
+      "dur": 8,
+      "az": 0,
+      "el": 25
+    },
+    {
+      "tag": "elDn25",
+      "dur": 8,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "elDn20",
+      "dur": 6,
+      "az": 0,
+      "el": -20
+    },
+    {
+      "tag": "elUp30",
+      "dur": 8,
+      "az": 0,
+      "el": 10
+    },
+    {
+      "tag": "az40",
+      "dur": 9,
+      "az": 40,
+      "el": 10
+    }
+  ]
+}

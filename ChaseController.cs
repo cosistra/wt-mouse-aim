@@ -287,6 +287,7 @@ namespace NuclearOptionMouseAim
         private bool  _fbwEnabled;                // FBW Enabled flag for the cached airframe
         private float _fbwCorner, _fbwMaxPitchVel;// public params ([2]=cornerSpeed, [1]=maxPitchAngularVel)
         private float _fbwGLimit = 9f, _fbwAlphaLimit = 25f, _fbwAlphaLimStr = 0.05f; // private trio (defaults = decompiled class defaults)
+        private INozzleGauge _nozzles;            // jump jets: where the engines blow, 0 = back, 90 = down (null = fixed engines)
         private bool  _fbwRefsTried, _fbwRefsOk;  // AccessTools field-ref bootstrap (attempted once per session)
         private AccessTools.FieldRef<ControlsFilter.FlyByWire, float> _fbwGLimRef, _fbwALimRef, _fbwALimStrRef;
 
@@ -567,6 +568,7 @@ namespace NuclearOptionMouseAim
             {
                 _fbwAcId = id;
                 _fbwFbw = null; _fbwEnabled = false;
+                _nozzles = ac.GetComponentInChildren<INozzleGauge>(true);
                 ResolveHelo(ac);   // v0.58: rebind the helo FBW + archetype probe on the same edge
                 try
                 {
@@ -1162,6 +1164,7 @@ namespace NuclearOptionMouseAim
                 bool  fbwOk       = fbwResolved && !_collective; // collective aircraft: heli path stays untouched
                 float omegaMax    = float.PositiveInfinity;      // rad/s the pitch channel can actually deliver
                 float qSched      = 1f;                          // low-q demand schedule (1 = no change, at/above corner)
+                float wingShare   = 1f;                          // how much of the flying the wing does; below 1 only with the nozzles down
                 _rpsRefNow = 0f;                                  // PitchRateFeedForward scale; stays 0 without a probe
                 if (fbwOk)
                 {
@@ -1175,6 +1178,12 @@ namespace NuclearOptionMouseAim
                     omegaMax = (aircraft.flightAssist || qRatio > 1.2f) ? rpsRef : _fbwMaxPitchVel;
                     _rpsRefNow = omegaMax;                        // rad/s per full stick: with assist off below 1.2x corner q it is the raw rate
                     qSched   = Mathf.Clamp(qRatio, 0.3f, 1f); // the game's own q clamp, reused as the schedule
+                    // NozzleGuard: carried by its engines, a jump jet has any angle between nose and flight path and none of it is a stall. The
+                    // guard then blocked the way to the marker and pulled the other way. The wing's best load is qRatio * gLimit (in g): from 2 g
+                    // up it flies the aircraft, at 1 g and less it cannot. 45 deg is the game's own take-off setting. Nozzles back = exactly 1.
+                    if (_nozzles != null && Arm(Cfg.NozzleGuard))
+                        try { wingShare = Mathf.Lerp(1f, Mathf.Clamp01(qRatio * _fbwGLimit - 1f), _nozzles.GetNozzleAngle() / 45f); }
+                        catch { _nozzles = null; }
                 }
 
                 // MEASURED PITCH-EFFECTIVENESS (v0.60) — the pitch twin of _yawWeak, consumed by
@@ -1290,11 +1299,12 @@ namespace NuclearOptionMouseAim
                     // reopens on the real AoA — the asymmetry is hysteresis, which is what breaks a relay.
                     // ponytail: fixed 0.30 s lead / 0.15 s rate filter, promote to Cfg if tuning demands
                     const float aoaLead = 0.30f, aoaRateTau = 0.15f;
-                    float aoaRate = dt > 1e-4f ? (aoaNow - _aoaPrev) / dt : 0f;
-                    _aoaPrev = aoaNow;
+                    float aoaWing = aoaNow * wingShare;   // everything below guards the wing
+                    float aoaRate = dt > 1e-4f ? (aoaWing - _aoaPrev) / dt : 0f;
+                    _aoaPrev = aoaWing;
                     _aoaRateFilt += (dt / (aoaRateTau + dt)) * (aoaRate - _aoaRateFilt);
-                    float aoaPredUp = aoaNow + Mathf.Max(0f, _aoaRateFilt) * aoaLead; // rising -> +ceiling
-                    float aoaPredDn = aoaNow + Mathf.Min(0f, _aoaRateFilt) * aoaLead; // falling -> -ceiling
+                    float aoaPredUp = aoaWing + Mathf.Max(0f, _aoaRateFilt) * aoaLead; // rising -> +ceiling
+                    float aoaPredDn = aoaWing + Mathf.Min(0f, _aoaRateFilt) * aoaLead; // falling -> -ceiling
                     aoaGateUp = Mathf.Clamp01((aoaCeil - aoaPredUp) / aoaFade);
                     aoaGateDn = Mathf.Clamp01((aoaCeil + aoaPredDn) / aoaFade);
                     // v0.59 AoA-UTILIZATION DEMAND SCHEDULE — the LOADED-jet fix (v58 discord FS-12 rec
@@ -1362,7 +1372,7 @@ namespace NuclearOptionMouseAim
                     // overshoot signature (+43 -> -47) at 0.54 Hz, both laws (this block is shared, post-
                     // dispatch). The symmetric lead IS the damping term: pred = AoA + rate*lead makes the
                     // bias a PD, so it fades as the recovery develops instead of holding to the crossing.
-                    float aoaPredSym = aoaNow + _aoaRateFilt * aoaLead;
+                    float aoaPredSym = aoaWing + _aoaRateFilt * aoaLead;
                     aoaRecover = (Mathf.Max(0f, aoaPredSym - aoaCeil) - Mathf.Max(0f, -aoaPredSym - aoaCeil)) / aoaFade;
                 }
                 else _alphaSchedFilt = 1f; // rotorcraft: schedule inert (the helo path is rate-normalized)

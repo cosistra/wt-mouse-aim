@@ -532,6 +532,7 @@ def check_card(card, K, AF):
                                "the deck outright since v1.0.5)."
                                % (alt, deck, deck_src, alt - deck / 2.0, K["FloorAltM"]))
 
+    on_nozzles = declared(card, "nozzles")   # a jump jet held up by its engines: no stall floor (EntrySpeedFlyable)
     for k, r in rows:
         v, how = entry_speed(card, r, K)
         vs, vm, corner = r["vstall"], r["vmax"], r["corner"]
@@ -557,7 +558,7 @@ def check_card(card, K, AF):
         # (a) the v0.92 pre-spawn envelope gate. A refused lane writes no capture at all.
         refused = False
         if vs and vm:
-            lo, hi = vs * K["StallMargin"], vm * K["VMaxMargin"]
+            lo, hi = (0 if on_nozzles else vs * K["StallMargin"]), vm * K["VMaxMargin"]
             if v < lo or v > hi:
                 refused = True
                 bound = ("below the %.2fx Vstall floor %.1f" % (K["StallMargin"], lo)) if v < lo else \
@@ -568,7 +569,7 @@ def check_card(card, K, AF):
 
         # (b) the gate is DENSITY-BLIND (its own comment says so). True stall TAS at the card's
         # altitude is Vstall/sqrt(rho/rho0), and the gate compares against the sea-level figure.
-        if vs and not refused:
+        if vs and not refused and not on_nozzles:
             for a, label in ((alt, "the card's %g m" % alt),
                              (alt + deck / 2.0, "the UPPER deck %g m (DroneAltDeckM = %g, %s)"
                               % (alt + deck / 2.0, deck, deck_src)) if deck > 0 else (None, None)):
@@ -600,7 +601,7 @@ def check_card(card, K, AF):
         # skipped the whole block above), which would refuse `rotor-weathervane-*` outright.
         # `UtilityHelo1`/`QuadVTOL1` have no measured corner at all, so the bug was invisible until
         # a card flew `AttackHelo1` at a speed rather than at a hover.
-        if corner and not refused and r["cls"].startswith("fixed-wing") and v < 0.75 * corner:
+        if corner and not refused and not on_nozzles and r["cls"].startswith("fixed-wing") and v < 0.75 * corner:
             add(FAIL, "entry-hold",
                 "%s: entry %.1f m/s (%s) is %.2fx its FBW corner %g, i.e. under the 0.75x corner "
                 "breakpoint (%.1f m/s) where FBW pitch authority goes flat. The placement writes the "

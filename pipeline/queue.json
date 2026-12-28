@@ -1175,6 +1175,23 @@
       "approvedBy": "The maintainer in chat 2026-12-26: yes (the same test once more)",
       "run": "R242",
       "verdict": "PASS, R242, clock-clean, 24 of 24. (1) At most 0.34 deg past the target on 9 of 9 (arm A 2.4 to 39.8), no crossing beyond 3 deg. (2) UtilityHelo1 x0.19 to 0.48, QuadVTOL1 x0.39 to 0.75; AttackHelo1 x1.06, 1.09, 1.16 (R241: 1.21, 1.34, 1.37) and it now settles 0.4 to 0.7 s sooner than the old law. (3) The 5 deg step is held within 0.39 deg after 4 s. Drones without cargo; a 53 t QuadVTOL1 is only modelled."
+    },
+    {
+      "id": "B141",
+      "rank": 1,
+      "status": "approved",
+      "queue": "jet-up;jet-push;jet-sink",
+      "timeScale": 2,
+      "costMin": 7,
+      "impact": "M",
+      "reach": "jump jets standing on their engines (three stock, plus modded ones with a nozzle gauge)",
+      "risk": "L",
+      "needsLever": "Control/NozzleGuard (default ON)",
+      "control": "Arm A = the 1.4.2 guard, alternating flights. With the nozzles back the share is exactly 1, so wing flight is the same code in both arms.",
+      "question": "#99: with the nozzles down, does counting only what the wing carries let the nose follow the marker without a new wobble?",
+      "evidence": "Players' samples: the guard blocks nose-down and pulls up to 0.5 the other way in a climb on the engines. No drone flew with nozzles down before.",
+      "pass": "Per airframe and card, arm B against A, over the five steps: (1) time with the stick pitching away from a target more than 5 deg off falls to under 5 % of the step time wherever A has more than 5 %; (2) mean error lower or within 1.05x on every cell, and clearly lower (under 0.8x) where A meets (1); (3) no new wobble: pitch-rate reversals within 1.2x, no aircraft lost or tumbling that A keeps. FAIL on (3): keep the switch off. No difference on SmallFighter1 is a fine answer.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes, build and test all of it"
     }
   ]
 }

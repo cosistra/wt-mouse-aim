@@ -587,7 +587,7 @@ and also asserts those three source properties, none of which fails to compile
   angle, fail-soft; `HeliPitchLaw` sizes the pitch stick by the slope, not the g-cap, and replaces their
   coordinating pull by the rate of a level turn (`H8`); `HeliYawBrake` brakes a hover turn by the learned stopping distance — and the v0.59 AoA-utilization
   demand schedule/recovery bias — folds live AoA vs the probed alpha ceiling into `qSched`, gates
-  `FineGainBoost`, and adds a restoring pitch past the ceiling; the loaded-jet pitch-relay fix.
+  `FineGainBoost`, and adds a restoring pitch past the ceiling; the loaded-jet pitch-relay fix. All of it guards the wing: `NozzleGuard` scales the alpha it sees by what the wing can still carry on a jump jet with its nozzles down
 
 - **v0.78** adds the marker-rate feed-forward (`SteadyMarkerRate` smooths it more near the marker): `_aimAzRateFilt` (signed marker azimuth rate, same
   `HdgRateTau` LPF as `_headingRateFilt`) is added at UNIT gain to `omegaDes` (one site since
@@ -2358,6 +2358,7 @@ repo must appear here.** `debugtests/check-architecture.py` enforces exactly tha
 | `HeloControlsFilter.heloFlyByWire` | read via `Traverse` (private nested) | `chase` helo probe |
 | ~~`RelaxedStabilityController`~~ | **gone in NO 0.35** — probe removed v1.0.6 | — |
 | `TiltWingController`, `SwivelDuctSystem`, `CompoundHeloController` | `GetComponentInChildren` | `chase` archetype fingerprint |
+| `INozzleGauge` | `GetNozzleAngle` (0 = back, 90 = down), on every airframe | `chase` `NozzleGuard`; jump jets are fixed-wing by `takeoffDistance` |
 | `CursorManager.Refresh` | **patched** (prefix): skipped while we read the mouse and no menu flag is up; NO 0.35 re-locks the cursor on every call and `CameraOrbitState.Inputs` calls it each frame RMB is held | `campatch` |
 | `CombatHUD.LateUpdate` | **patched** (prefix, puts `targetDesignator` on the marker before `TargetSelect` measures its 100 px from it) | `campatch` |
 | `PhysicalHUDRoot.LateUpdate` | **patched** (postfix, puts `PhysicalHMDCenter.TargetDesignator` on the marker at full colour) | `campatch` |

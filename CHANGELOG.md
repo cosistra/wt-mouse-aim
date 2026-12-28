@@ -3,6 +3,11 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.4.4 (unreleased)
+
+- **Jump jets follow the target while they stand on their engines** (`NozzleGuard`). The stall protection compares the nose with the flight path. That says nothing when the engines carry the
+  plane, but it still blocked the way to the target, and in a steep climb on the engines it pulled the nose the other way. It now counts only what the wing can carry at that speed.
+
 ## 1.4.3 (unreleased)
 
 - **The cockpit view follows the marker again next to mods with an outdated camera patch.** One mod's patch for an older game version made ours fail too, and the cockpit view stayed the
