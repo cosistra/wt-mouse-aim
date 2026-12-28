@@ -308,6 +308,7 @@ namespace NuclearOptionMouseAim
         // false / refs null and the exact pre-0.58 behaviour.
         private bool    _heloOk;                          // helo FBW resolved, Enabled, params sane
         private float   _heloGLimit    = 3f;              // its serialized gLimit (class default)
+        private float   _yawTrim;                                 // HeliYawTrim, in stick
         private float   _slip;                                    // degrees between the nose and the flight path, seen from above the aircraft
         private Vector3 _heloVane;                                // the game's pull of the nose into the airflow: strength, from this speed, full at this one (0 = none or unread)
         private Vector3 _heloMaxAngVel = new Vector3(1f, 2f, 2f); // rad/s per unit stick (x=pitch, y=yaw, z=roll)
@@ -734,7 +735,7 @@ namespace NuclearOptionMouseAim
                 // and hide the native virtual-joystick crosshair so it can't compete for the mouse.
                 var ci = aircraft.GetInputs();
                 _outP = ci.pitch; _outR = ci.roll; _outY = ci.yaw;
-                _yawRatePrev = float.NaN; _iPitch = _iYaw = 0f;  // fresh integrator on each engage
+                _yawRatePrev = float.NaN; _iPitch = _iYaw = _yawTrim = 0f;  // fresh integrator on each engage
                 _offMin = float.MaxValue; _prevOff = 0f; _missTimer = 0f; _missAnchorOff = 0f; // fresh anomaly detectors
                 _flipsP = _flipsY = 0; _prevSignP = _prevSignY = 0f; _huntWinStart = 0f;
                 _yawWagFlips = 0; _prevSignYW = 0f; _yawWagWinStart = 0f;
@@ -2314,11 +2315,13 @@ namespace NuclearOptionMouseAim
             // HeliYawTrim: above 40 m/s the game itself turns a helicopter's nose into the airflow, 0.1 * slip * strength rad/s per degree, and the nose came to rest
             // 0.3-1.4 deg beside a still marker (H7). It is a known term of the game's own rate error, so take it back out in stick. Only near the target, and never
             // more than 3 deg of aim error asks for: in a hard bank the slip is large and that pull holds the turn together. Without it AttackHelo1 lost its 45 deg turn (B144).
+            // Over 2 s, so that only the standing part goes: the quick part damps the sway of a helicopter that turns by banking (UtilityHelo1, B145).
             float yawTrim = 0f;
             if (_collective && _heloOk && _heloVane.x > 0f && Arm(Cfg.HeliYawTrim))
             {
                 float near = Mathf.Clamp01(2f - Mathf.Acos(Mathf.Clamp(local.z, -1f, 1f)) * Mathf.Rad2Deg / Cfg.FineAngle.Value), most = kHelo * 3f * Mathf.Deg2Rad;
-                yawTrim = near * Mathf.Clamp(_slip * 0.1f * _heloVane.x * Mathf.InverseLerp(_heloVane.y, _heloVane.z, vMag), -most, most) / wMaxY;
+                _yawTrim += dt / (2f + dt) * (near * Mathf.Clamp(_slip * 0.1f * _heloVane.x * Mathf.InverseLerp(_heloVane.y, _heloVane.z, vMag), -most, most) / wMaxY - _yawTrim);
+                yawTrim = _yawTrim;
             }
             tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * yawDamp) * Cfg.YawGain.Value + yawTrim, -1f, 1f);
             if (_collective && _heloOk)

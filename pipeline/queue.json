@@ -1177,19 +1177,27 @@
     },
     {
       "id": "B145",
+      "status": "analysed",
+      "queue": "rotor-aim-70;rotor-aim-110",
+      "control": "As B144.",
+      "question": "B144 with the trim only near the target (full to 6 deg, none from 12) and at most what 3 deg of error asks for.",
+      "evidence": "B144, R251.",
+      "pass": "As B144; UtilityHelo1 is judged on (2) and (3) only.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all",
+      "run": "R252",
+      "verdict": "FAIL on (3) for UtilityHelo1, else as wanted. R252, clock-clean, 36 of 36. AttackHelo1 end error 0.70-2.22 to 0.09-0.28 deg, its 45 deg turn 14.1 to 14.3. QuadVTOL1 0.99 to 0.40 at 54 m/s, half way up the game's ramp; its az6back x1.12 starts 0.45 deg further off (arm A had stopped short). UtilityHelo1 turns by banking and sways past the marker: 0.84 to 1.28 deg, one roll reversal more. The game's pull damps that sway."
+    },
+    {
+      "id": "B146",
       "rank": 1,
       "status": "approved",
       "queue": "rotor-aim-70;rotor-aim-110",
       "timeScale": 2,
       "costMin": 10,
-      "impact": "M",
-      "reach": "As B144.",
-      "risk": "M",
-      "needsLever": "Control/HeliYawTrim",
+      "question": "B145 with the trim built up over 2 s, so that it cancels the standing pull and leaves the damping.",
+      "evidence": "B145, R252.",
       "control": "As B144.",
-      "question": "B144 with the trim only near the target (full to 6 deg, none from 12) and at most what 3 deg of error asks for.",
-      "evidence": "B144, R251.",
-      "pass": "As B144; UtilityHelo1 is judged on (2) and (3) only.",
+      "pass": "As B144, but (1) only above 60 m/s, over the last 1 s, and (2) on UtilityHelo1 also for the end error: none above 1.15x over its six steps together.",
       "approvedBy": "The maintainer in chat 2026-12-28: yes fix all"
     }
   ]
