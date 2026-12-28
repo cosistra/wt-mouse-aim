@@ -400,7 +400,7 @@ namespace NuclearOptionMouseAim
 
 #if HARNESS
         // The self-test's stand-in for a player: own files, nothing leaves the computer.
-        internal static void TestStart() { Token = "selftest"; Cfg.UsageStats.Value = Cfg.UsageAsked.Value = Cfg.UsageMoreAsked.Value = Cfg.FlightAsked.Value = false; Forget(); Start(); }
+        internal static void TestStart() { Token = "selftest"; Cfg.FlightTerms.Value = 0; Cfg.UsageMore.Value = Cfg.FlightSamples.Value = Cfg.UsageStats.Value = Cfg.UsageAsked.Value = Cfg.UsageMoreAsked.Value = Cfg.FlightAsked.Value = false; Forget(); Start(); }
         internal static void TestNextGameStart() { EndMark(); Save(); Begin(); }
         internal static void TestEnd() { Cfg.UsageStats.Value = false; Token = ""; }
 #endif

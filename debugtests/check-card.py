@@ -598,7 +598,7 @@ def check_card(card, K, AF):
         # outright -- its 170 is the base FBW's serialized field, above its whole Vmax (100), and
         # "does not describe the aircraft that actually flies". Without this, EVERY rotorcraft card
         # with a declared entry speed FAILS here (a declared HOVER escapes only because `v <= 0`
-        # skipped the whole block above), which would refuse `rotor-weathervane-*` outright.
+        # skipped the whole block above), which would refuse a rotor card outright.
         # `UtilityHelo1`/`QuadVTOL1` have no measured corner at all, so the bug was invisible until
         # a card flew `AttackHelo1` at a speed rather than at a hover.
         if corner and not refused and not on_nozzles and r["cls"].startswith("fixed-wing") and v < 0.75 * corner:

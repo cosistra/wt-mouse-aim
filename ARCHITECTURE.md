@@ -585,7 +585,7 @@ and also asserts those three source properties, none of which fails to compile
   probe/`ResolveHelo` — reads the private `heloFlyByWire` of `HeloControlsFilter` + tilt/nozzle
   archetype components to rate-normalize rotorcraft commands and drive the hover regime by tilt
   angle, fail-soft; `HeliPitchLaw` sizes the pitch stick by the slope, not the g-cap, and replaces their
-  coordinating pull by the rate of a level turn (`H8`); `HeliYawBrake` brakes a hover turn by the learned stopping distance — and the v0.59 AoA-utilization
+  coordinating pull by the rate of a level turn (`H8`); `HeliYawBrake` brakes a hover turn by the learned stopping distance; `HeliYawTrim` takes the game's own pull into the airflow (`yawWeathervane*`, `H7`) back out near the target — and the v0.59 AoA-utilization
   demand schedule/recovery bias — folds live AoA vs the probed alpha ceiling into `qSched`, gates
   `FineGainBoost`, and adds a restoring pitch past the ceiling; the loaded-jet pitch-relay fix. All of it guards the wing: `NozzleGuard` scales the alpha it sees by what the wing can still carry on a jump jet with its nozzles down
 

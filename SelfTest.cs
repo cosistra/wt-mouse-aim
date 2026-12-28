@@ -326,7 +326,7 @@ namespace NuclearOptionMouseAim
                 string turns = got["session"]["turns"]?.ToString() ?? ""; Check("usage stats: an overshoot just after a turn is counted", waiting && turns.Contains("\"overshot\": 1"), $"turn had ended {waiting}, {turns}".Replace("\n", "").Replace("\r", ""));
                 var data = ((string)got["flight"]["data"]).Split('\n'); float at = (float)got["flight"]["at"];
                 float last = float.Parse(data[data.Length - 1].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture);
-                Check("flight sample: 15 s before and 5 s after, no position", at > 14f && at < 15.5f && last - at > 4.5f && last - at < 5.5f && !data[0].Contains("pos") && data.All(l => l.Split(',').Length == data[0].Split(',').Length),
+                Check("flight sample: 15 s before and 5 s after, no position", at > 14f && at < 15.5f && last - at > 4.5f && last - at < 5.5f && !data[0].Contains("pos") && data[0].EndsWith("slip,nozzle,massKg,fps") && !data[data.Length / 2].EndsWith(",,,") && data.All(l => l.Split(',').Length == data[0].Split(',').Length),
                     $"{data.Length} rows, {string.Join("\n", data).Length / 1024} KB, marked at {at:0.0} of {last:0.0} s");
                 var agreed = new List<string>();   // a yes to the old list stays a yes to the old list
                 foreach (var (y, tick) in new[] { (false, true), (true, false), (true, true) })

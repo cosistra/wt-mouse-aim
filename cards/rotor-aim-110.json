@@ -1,0 +1,90 @@
+{
+  "name": "rotor-aim-110",
+  "cls": "Helo,Tiltwing,VTOL",
+  "step": 0.02,
+  "airframe": "UtilityHelo1, QuadVTOL1",
+  "note": "#90, H7, Control/HeliYawTrim: does the nose of a helicopter in fast flight stop ON a still marker, and do bigger turns stay clean? PASS and FAIL are in the queue row. Goes when HeliYawTrim is settled.",
+  "startSpeed": 110,
+  "startAlt": 1500,
+  "count": 2,
+  "repeat": 9,
+  "armToggle": "Control/HeliYawTrim",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.60"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "0.60"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/HeliForwardSpeed",
+      "value": "60"
+    },
+    {
+      "key": "Control/HeliHoverSpeed",
+      "value": "20"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "az3R",
+      "dur": 7,
+      "az": 3,
+      "el": 0
+    },
+    {
+      "tag": "az3back",
+      "dur": 7,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "az6L",
+      "dur": 7,
+      "az": -6,
+      "el": 0
+    },
+    {
+      "tag": "az6back",
+      "dur": 7,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "az45R",
+      "dur": 10,
+      "az": 45,
+      "el": 0
+    },
+    {
+      "tag": "az45L",
+      "dur": 10,
+      "az": 0,
+      "el": 0
+    }
+  ]
+}

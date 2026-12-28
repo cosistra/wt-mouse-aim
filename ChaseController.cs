@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BepInEx.Configuration;
 using HarmonyLib;
 using Rewired;
@@ -307,6 +308,8 @@ namespace NuclearOptionMouseAim
         // false / refs null and the exact pre-0.58 behaviour.
         private bool    _heloOk;                          // helo FBW resolved, Enabled, params sane
         private float   _heloGLimit    = 3f;              // its serialized gLimit (class default)
+        private float   _slip;                                    // degrees between the nose and the flight path, seen from above the aircraft
+        private Vector3 _heloVane;                                // the game's pull of the nose into the airflow: strength, from this speed, full at this one (0 = none or unread)
         private Vector3 _heloMaxAngVel = new Vector3(1f, 2f, 2f); // rad/s per unit stick (x=pitch, y=yaw, z=roll)
         // HeliYawBrake: how hard this aircraft, as loaded, can turn and stop its nose in the hover (rad/s^2), learned while it flies.
         private float   _yawAcc = 0.4f, _yawAccFilt, _yawRatePrev = float.NaN, _yawAsk;
@@ -640,7 +643,7 @@ namespace NuclearOptionMouseAim
                                           // return so a fixed-wing records "probed as fixed-wing" and
                                           // never retries, and before the try so a throwing probe is not
                                           // re-run every fixed step for the rest of the flight.
-            _heloOk = false; _twc = null; _sds = null; _hasCompound = false;
+            _heloOk = false; _heloVane = Vector3.zero; _twc = null; _sds = null; _hasCompound = false;
             if (!_collective) return; // fixed-wing: nothing to probe, keep the refs null
             try
             {
@@ -663,6 +666,8 @@ namespace NuclearOptionMouseAim
                         Vector3 dcf   = tf.Field("directControlFactor").GetValue<Vector3>();
                         _heloOk = enabled && gLim > 0.1f && mav.x > 0.01f && mav.y > 0.01f;
                         if (_heloOk) { _heloGLimit = gLim; _heloMaxAngVel = mav; }
+                        var vane = new[] { "Strength", "MinSpeed", "MaxSpeed" }.Select(n => tf.Field("yawWeathervane" + n)).ToArray();
+                        _heloVane = vane.All(f => f.FieldExists()) ? new Vector3(vane[0].GetValue<float>(), vane[1].GetValue<float>(), vane[2].GetValue<float>()) : Vector3.zero;
                         WTMouseAimPlugin.Log.LogInfo(
                             $"[helofbw] '{(ac.definition != null ? ac.definition.name : "<unknown>")}' enabled={enabled} " +
                             WTMouseAimPlugin.Inv($"gLimit={gLim:0.#} maxAngularVel=({mav.x:0.##},{mav.y:0.##},{mav.z:0.##}) ") +
@@ -1146,6 +1151,7 @@ namespace NuclearOptionMouseAim
                 float aoaNow = 0f;
                 if (aircraft.rb != null && aircraft.rb.velocity.sqrMagnitude > 4f)
                     aoaNow = TargetCalc.GetAngleOnAxis(t.forward, aircraft.rb.velocity, t.right);
+                _slip = aircraft.rb != null ? TargetCalc.GetAngleOnAxis(aircraft.rb.velocity, t.forward, t.up) : 0f;   // exactly as HeloFlyByWire measures it
 
                 // FBW PROBE (v0.55) — what CAN this airframe do right now? Reconstruct the game's own
                 // stick->pitch-rate gain from the per-airframe params (decompiled FlyByWire.Filter):
@@ -2305,7 +2311,12 @@ namespace NuclearOptionMouseAim
             // 100 ms late. CargoJet1 swung +-5 deg every 3.1 s on a still marker (R154), and Fighter1 settled in 3.7 s for 2.1 (sim, L83).
             // 1.2 stopped it too, but reached the target up to 0.7 s later on Darkreach, COIN and trainer (R157, L84).
             float yawDamp = lift ? Mathf.Lerp(0.8f, damp, bigTurn) : damp;
-            tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * yawDamp) * Cfg.YawGain.Value, -1f, 1f);
+            // HeliYawTrim: above 40 m/s the game itself turns a helicopter's nose into the airflow, 0.1 * slip * strength rad/s per degree, and the nose came to rest
+            // 0.3-1.4 deg beside a still marker (H7). It is a known term of the game's own rate error, so take it back out in stick. Faded out in big turns: there it keeps the turn clean.
+            float yawTrim = 0f;
+            if (_collective && _heloOk && _heloVane.x > 0f && Arm(Cfg.HeliYawTrim))
+                yawTrim = _slip * 0.1f * _heloVane.x * Mathf.InverseLerp(_heloVane.y, _heloVane.z, vMag) * (1f - bigTurn) / wMaxY;
+            tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * yawDamp) * Cfg.YawGain.Value + yawTrim, -1f, 1f);
             if (_collective && _heloOk)
             {
                 // Learned only while the stick asks for clearly more than the nose does and nobody else is on the pedals. Up fast, down slowly.

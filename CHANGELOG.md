@@ -3,6 +3,11 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.4.6 (unreleased)
+
+- **Helicopters in fast flight point at the target, not beside it** (`HeliYawTrim`, "Helicopters aim true in fast flight"). Above 40 m/s the game turns a helicopter's nose into the airflow, and
+  the nose came to rest 0.3 to 1.4 degrees to the side of a still target. The mod knows the size of that pull from the aircraft itself and now holds against it.
+
 ## 1.4.5 (unreleased)
 
 Only what the mod notes about a flight; the steering is unchanged.
