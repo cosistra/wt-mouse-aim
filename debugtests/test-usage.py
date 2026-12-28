@@ -31,6 +31,12 @@ assert set(cols) <= set(header), f"flight sample columns the recorder does not h
 assert not [c for c in cols if re.search("^pos|^vel|datum|orig|tWall|heading|segTag", c)], "a flight sample must not say where or when"
 assert u.count("Application.version") == 1 and "Number(Application.version)" in u, "the version text must be cut to its number: mod loaders add codes to it"
 assert 'ToString("G2"' in cfg, "settings must be rounded: seven digits single a player out"
+# --- the longer list of flight samples (1.4.5): only after its own yes, and whoever agreed to three keeps three
+assert "Longer => Flights && Cfg.FlightTerms.Value >= 2" in u and "MaxFlights => Longer ? 10 : 3" in u and "MaxPerKind => Longer ? 3 : 1" in u and "Longer && Array.IndexOf(Misses, kind)" in u
+assert '"Privacy", "FlightTerms", 0' in cfg, "nobody has agreed to the longer list until they are asked"
+assert "FlightTerms.Value = yes && flights ? 2 : 1" in u and "UsageStats.Longer ? More(ac, tr) : null" in rec and "if (longer) sb.Append(',').Append(MoreColumns)" in rec
+assert re.search(r'MoreColumns = "slip,nozzle,massKg,fps"', rec), "a new column needs a new yes: a higher FlightTerms, the question, README"
+for w in ("at most ten times", "slip", "nozzle angle", "weight", "frame rate"): assert w in " ".join(readme.split()), f"README does not list {w}"
 privacy = (R / "PRIVACY.md").read_text(encoding="utf-8")
 for w in ("never sold", "consent", "one year", "delete"): assert w in privacy, f"PRIVACY.md lost its promise: {w}"
 h = u[u.index("#if HARNESS"):u.index("#else")]

@@ -31,7 +31,7 @@ namespace NuclearOptionMouseAim
         // THE LAST 20 SECONDS (v1.3.0), kept while the mod flies whether or not anyone records: F8 starts its file with 15 s of it, and
         // UsageStats takes a flight sample from it. Finished CSV rows, so both can never disagree with a recording. About 200 KB.
         internal const float BeforeSec = 15f, AfterSec = 5f;
-        private readonly Queue<(float t, string row, Vector2 aim, Vector2 nose, float roll)> _recent = new Queue<(float t, string row, Vector2 aim, Vector2 nose, float roll)>();
+        private readonly Queue<(float t, string row, Vector2 aim, Vector2 nose, float roll, string more)> _recent = new Queue<(float t, string row, Vector2 aim, Vector2 nose, float roll, string more)>();
 #if HARNESS
         private bool KeepsRecent => TestDrone.DroneIdOf(_acId) == 0;   // a drone batch pays nothing for it
 #else
@@ -45,14 +45,22 @@ namespace NuclearOptionMouseAim
         // What a flight sample holds. Never position, velocity vector, datum or clock time: they say where and when somebody flew. The five
         // AimColumns are what debugtests/flight-card.py replays; azimuth counts from the nose at the first row, so no compass heading either.
         private const string AimColumns = "aimAz,aimEl,noseAz,noseEl,roll";
+        // v1.4.5, behind its own yes (UsageStats.Longer): sideways slip, engine nozzles (0 = back, 90 = down, -1 = fixed), weight, frame rate.
+        private const string MoreColumns = "slip,nozzle,massKg,fps";
+        private static string More(Aircraft ac, Transform tr)
+        {
+            Vector3 v = ac.rb != null ? tr.InverseTransformDirection(ac.rb.velocity) : Vector3.zero;
+            float nozzle = -1f; try { nozzle = ChaseController.For(ac)._nozzles?.GetNozzleAngle() ?? -1f; } catch (System.Exception) { }
+            return WTMouseAimPlugin.Inv($"{(v.magnitude > 5f ? Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg : 0f):0.0},{nozzle:0},{ac.GetMass():0},{1f / Mathf.Max(0.001f, Time.smoothDeltaTime):0}");
+        }
         private const string FlightColumns = "t,off,azErr,elevErr,phi,bank,tBankE,outP,outR,outY,pitchRate,yawRate,rollRate,spd,aoa,g,alt,airDensity,thr,aimRate,engP,engR,engY,heliBlend,phase,flyLevel";
-        internal string FlightSample(out float t0)
+        internal string FlightSample(out float t0, bool longer)
         {
             var names = Header.Split(','); var want = FlightColumns.Split(',');
-            var sb = new System.Text.StringBuilder(FlightColumns).Append(',').Append(AimColumns);
+            var sb = new System.Text.StringBuilder(FlightColumns).Append(',').Append(AimColumns); if (longer) sb.Append(',').Append(MoreColumns);
             float az0 = 0f;
             t0 = -1f;
-            foreach (var (t, row, aim, nose, roll) in _recent)
+            foreach (var (t, row, aim, nose, roll, more) in _recent)
             {
                 if (Time.time - t > BeforeSec + AfterSec) continue;
                 if (t0 < 0f) { t0 = t; az0 = nose.x; }
@@ -60,6 +68,7 @@ namespace NuclearOptionMouseAim
                 sb.Append('\n').Append((t - t0).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
                 for (int i = 1; i < want.Length; i++) sb.Append(',').Append(cells[System.Array.IndexOf(names, want[i])]);
                 sb.Append(WTMouseAimPlugin.Inv($",{Mathf.DeltaAngle(az0, aim.x):0.00},{aim.y:0.00},{Mathf.DeltaAngle(az0, nose.x):0.00},{nose.y:0.00},{roll:0.0}"));
+                if (longer) sb.Append(',').Append(more ?? ",,,");   // empty: a row from before the yes
             }
             return t0 < 0f ? null : sb.ToString();
         }
@@ -678,7 +687,7 @@ namespace NuclearOptionMouseAim
                 if (KeepsRecent)
                 {
                     var tr = ac != null ? ac.transform : null;
-                    if (tr != null) _recent.Enqueue((now, row, AzEl(AimRig.AimForward), AzEl(tr.forward), Mathf.Atan2(tr.right.y, tr.up.y) * Mathf.Rad2Deg));
+                    if (tr != null) _recent.Enqueue((now, row, AzEl(AimRig.AimForward), AzEl(tr.forward), Mathf.Atan2(tr.right.y, tr.up.y) * Mathf.Rad2Deg, UsageStats.Longer ? More(ac, tr) : null));
                     while (_recent.Count > 0 && now - _recent.Peek().t > BeforeSec + AfterSec) _recent.Dequeue();
                 }
                 if (_w == null) return;

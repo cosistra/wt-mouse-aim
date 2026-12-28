@@ -15,7 +15,7 @@ namespace NuclearOptionMouseAim
     // USAGE STATS, only after the player said yes. This file is the only place in the mod that uses the network, and README.md
     // ("What the mod counts") lists every field below: change both together, debugtests/test-usage.py compares them.
     // ONE question in the main menu, a Yes or a No with two ticks: Cfg.UsageStats (the Yes, the list of 1.1.0), Cfg.UsageMore (the longer list of
-    // 1.3.0), Cfg.FlightSamples (the last seconds of a flight that went wrong). A field is not even collected without its own yes.
+    // 1.3.0), Cfg.FlightSamples (the last seconds of a flight that went wrong; Cfg.FlightTerms says which list of them, 1.3.0 or 1.4.5). A field is not even collected without its own yes.
     // Sent once per game start, about the session BEFORE it: everything is kept in a small file while flying, so nothing has to be sent
     // while the game quits, and a crash still shows up as cleanExit = false. Also right after the first "yes", and at a session's first mod error.
     // The ID is a random number made at that moment. Turning the setting off deletes it, and the file.
@@ -34,9 +34,9 @@ namespace NuclearOptionMouseAim
         private const string FilePrefix = "wtmouseaim-usage-";
 #endif
         private const float SaveEverySec = 60f;
-        private const int MaxFlights = 3;
         private const string FeltWrong = "felt wrong";
         private static readonly string[] Wobbles = { "hunt", "yaw-wag", "roll-wobble", "az-limit-cycle" };   // the rest is mostly normal hard flying
+        private static readonly string[] Misses = { "overshoot", "persistent-miss" };   // with the longer yes: past the target, or never on it
 
         private sealed class Session
         {
@@ -78,6 +78,11 @@ namespace NuclearOptionMouseAim
         private static bool On => Token.Length > 0 && Cfg.UsageStats.Value;
         private static bool More => On && Cfg.UsageMore.Value;
         private static bool Flights => On && Cfg.FlightSamples.Value;
+        // Up to 1.4.4 the question said at most 3 per session, wobbles only. Whoever agreed to that keeps exactly that until they agree to more.
+        internal static bool Longer => Flights && Cfg.FlightTerms.Value >= 2;
+        private static bool AskLonger => Flights && Cfg.FlightTerms.Value == 0;
+        private static int MaxFlights => Longer ? 10 : 3;
+        private static int MaxPerKind => Longer ? 3 : 1;   // a plane that wobbles all evening must not use up all ten
 
         internal static void Start()
         {
@@ -92,6 +97,7 @@ namespace NuclearOptionMouseAim
             Cfg.FlightSamples.SettingChanged += (_, __) => Try(() =>
             {
                 Cfg.FlightAsked.Value = true;
+                Cfg.FlightTerms.Value = Cfg.FlightSamples.Value ? 2 : 0;   // both places that turn it on show the longer list
                 if (Flights || _s == null) return;
                 _s.flights = null; _markRec = null; Save();
             });
@@ -208,7 +214,7 @@ namespace NuclearOptionMouseAim
                     if (!all.TryGetValue(ac.definition.jsonKey, out var w)) all[ac.definition.jsonKey] = w = new Dictionary<string, int>();
                     w.TryGetValue(kind, out int n); w[kind] = n + 1;
                 }
-                if (Array.IndexOf(Wobbles, kind) >= 0) Mark(kind, false);
+                if (Array.IndexOf(Wobbles, kind) >= 0 || Longer && Array.IndexOf(Misses, kind) >= 0) Mark(kind, false);
             });
         }
 
@@ -232,7 +238,7 @@ namespace NuclearOptionMouseAim
             const string thanks = "Noted, thank you. The last 15 seconds are sent at the next game start.";
             if (_markRec != null) { if (byPlayer) _markWhy = FeltWrong; return thanks; }
             var l = Of(ref _s.flights);
-            if (!byPlayer && (l.Count >= MaxFlights || l.Exists(f => f.why == why))) return null;
+            if (!byPlayer && (l.Count >= MaxFlights || l.FindAll(f => f.why == why).Count >= MaxPerKind)) return null;
             if (l.Count >= MaxFlights)
             {
                 int other = l.FindIndex(f => f.why != FeltWrong);   // the player's own word beats our detectors
@@ -247,7 +253,7 @@ namespace NuclearOptionMouseAim
         {
             var rec = _markRec; _markRec = null;
             if (rec == null || !Flights || _s == null) return;
-            string data = rec.FlightSample(out float t0);
+            string data = rec.FlightSample(out float t0, Longer);
             if (data != null) Of(ref _s.flights).Add(new Flight { aircraft = _markKey, why = _markWhy, at = Mathf.Round((_markAt - t0) * 100f) / 100f, data = data });
         }
 
@@ -258,7 +264,7 @@ namespace NuclearOptionMouseAim
         internal static void DrawQuestion(Texture2D px)
         {
             bool fresh = !Cfg.UsageAsked.Value;
-            int q = fresh ? 1 : On && !(Cfg.UsageMoreAsked.Value && Cfg.FlightAsked.Value) ? 2 : 0;
+            int q = fresh ? 1 : On && (!Cfg.UsageMoreAsked.Value || !Cfg.FlightAsked.Value || AskLonger) ? 2 : 0;
             if (Token.Length == 0 || GameManager.gameState != GameState.Menu) q = 0;
 #if HARNESS
             if (Preview > 0) { q = Preview; fresh = q == 1; }
@@ -271,12 +277,15 @@ namespace NuclearOptionMouseAim
                 : "WT Mouse Aim: thank you for sharing usage stats. May it also send what is ticked here? No keeps it as it was.";
             const string more = "More detail: minutes with the mod off, how long turns took, warnings per aircraft, what the mod reads from each aircraft, "
                 + "the first mod error right away, Windows or Linux, and which other mods you run.";
-            string flights = "Flight samples: the 15 seconds before and 5 seconds after the plane wobbles, you switch the mod off in flight, or you press "
-                + $"[{Cfg.FeltWrongKey.Value}] because it felt wrong. At most 3 per session. Stick, aim, speed, height and turning. Never where or when you flew, "
-                + "or anyone else's aircraft.";
+            string flights = Cfg.FlightAsked.Value && AskLonger
+                ? "More flight samples: up to 10 per session instead of 3, also when the nose swings past the aim circle or cannot reach it. They also show "
+                    + "the plane's weight, sideways slip, engine nozzles and your frame rate. Still never where or when you flew, or anyone else's aircraft."
+                : "Flight samples: the 15 seconds before and 5 seconds after the plane wobbles, swings past the aim circle or cannot reach it, you switch the mod "
+                    + $"off in flight, or you press [{Cfg.FeltWrongKey.Value}] because it felt wrong. At most 10 per session. Stick, aim, speed, height, turning, slip, "
+                    + "engine nozzles, weight and frame rate. Never where or when you flew, or anyone else's aircraft.";
             const string never = "Never your name, Steam ID, servers, missions or key bindings. Under a random ID, only to improve this mod, never sold or shared.\n"
                 + "Change your mind any time: F1 > Mouse Aim. Full list and promises: README and PRIVACY.md on GitHub.";
-            bool askMore = fresh || !Cfg.UsageMoreAsked.Value, askFlights = fresh || !Cfg.FlightAsked.Value;
+            bool askMore = fresh || !Cfg.UsageMoreAsked.Value, askFlights = fresh || !Cfg.FlightAsked.Value || AskLonger;
             const float w = 752f, gap = 8f;
             float k = Mathf.Min(1.5f, Screen.width / 800f); // text and buttons too; never wider than the screen
             // Unity's own tick is a grey dot that hardly shows whether it is on, so the text is the button and the mark is drawn here.
@@ -309,7 +318,9 @@ namespace NuclearOptionMouseAim
             // A No to all of it leaves the two ticks unanswered: they are asked if the stats are ever turned on in F1.
             if (!yes && !On) { Cfg.UsageAsked.Value = true; return; }
             if (yes && !Cfg.UsageMoreAsked.Value) Cfg.UsageMore.Value = more;
-            if (yes && !Cfg.FlightAsked.Value) Cfg.FlightSamples.Value = flights;
+            bool longer = AskLonger;   // shares samples already: this answer is about the longer list, and a No keeps the shorter one
+            if (longer) Cfg.FlightTerms.Value = yes && flights ? 2 : 1;
+            else if (yes && !Cfg.FlightAsked.Value) Cfg.FlightSamples.Value = flights;
             Cfg.UsageMoreAsked.Value = Cfg.FlightAsked.Value = true;
             if (yes) Cfg.UsageStats.Value = true;   // sends "joined", so the rest must be set by now
             Cfg.UsageAsked.Value = true;

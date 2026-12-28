@@ -14,7 +14,7 @@ import argparse, csv, importlib.util, json, math, os, re, statistics as st, sys
 
 STEP, ARM_S = 0.02, 6.0
 HERE = os.path.dirname(os.path.abspath(__file__))
-WHY = ("hunt", "yaw-wag", "roll-wobble", "az-limit-cycle", "felt wrong", "switched off")
+WHY = ("hunt", "yaw-wag", "roll-wobble", "az-limit-cycle", "overshoot", "persistent-miss", "felt wrong", "switched off")
 FLIP = 0.05                                        # stick past +/- this on both sides counts as a reversal (clauses.crossings)
 
 

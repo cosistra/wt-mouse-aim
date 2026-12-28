@@ -328,6 +328,13 @@ namespace NuclearOptionMouseAim
                 float last = float.Parse(data[data.Length - 1].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture);
                 Check("flight sample: 15 s before and 5 s after, no position", at > 14f && at < 15.5f && last - at > 4.5f && last - at < 5.5f && !data[0].Contains("pos") && data.All(l => l.Split(',').Length == data[0].Split(',').Length),
                     $"{data.Length} rows, {string.Join("\n", data).Length / 1024} KB, marked at {at:0.0} of {last:0.0} s");
+                var agreed = new List<string>();   // a yes to the old list stays a yes to the old list
+                foreach (var (y, tick) in new[] { (false, true), (true, false), (true, true) })
+                {
+                    Cfg.FlightTerms.Value = 0; bool before = UsageStats.Longer; UsageStats.Answer(y, true, tick);
+                    agreed.Add($"{before} {UsageStats.Longer} {Cfg.FlightSamples.Value} {(ManeuverRecorder.For(a).FlightSample(out _, UsageStats.Longer) ?? "").Split('\n')[0].EndsWith("fps")}");
+                }
+                Check("flight samples: the longer list only after its own yes", string.Join(", ", agreed) == "False False True False, False False True False, False True True True", string.Join(", ", agreed));
                 UsageStats.TestEnd();
                 Check("usage stats: off deletes the ID and the file, and forgets every yes", !Directory.GetFiles(BepInEx.Paths.ConfigPath, "wtmouseaim-selftest-*").Any() && !Cfg.UsageMore.Value && !Cfg.FlightSamples.Value, $"more {Cfg.UsageMore.Value}, flights {Cfg.FlightSamples.Value}");
             }

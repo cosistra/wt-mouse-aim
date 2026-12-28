@@ -287,7 +287,7 @@ namespace NuclearOptionMouseAim
         private bool  _fbwEnabled;                // FBW Enabled flag for the cached airframe
         private float _fbwCorner, _fbwMaxPitchVel;// public params ([2]=cornerSpeed, [1]=maxPitchAngularVel)
         private float _fbwGLimit = 9f, _fbwAlphaLimit = 25f, _fbwAlphaLimStr = 0.05f; // private trio (defaults = decompiled class defaults)
-        private INozzleGauge _nozzles;            // jump jets: where the engines blow, 0 = back, 90 = down (null = fixed engines)
+        internal INozzleGauge _nozzles;           // jump jets: where the engines blow, 0 = back, 90 = down (null = fixed engines)
         private bool  _fbwRefsTried, _fbwRefsOk;  // AccessTools field-ref bootstrap (attempted once per session)
         private AccessTools.FieldRef<ControlsFilter.FlyByWire, float> _fbwGLimRef, _fbwALimRef, _fbwALimStrRef;
 
@@ -2879,11 +2879,11 @@ namespace NuclearOptionMouseAim
             }
 
             // YAW-WAG (low speed) — the nose wags left/right on the takeoff roll / low-speed regime, where
-            // rudder/aero authority is low and the cruise-tuned yaw loop over-corrects. Counts yaw OUTPUT
-            // reversals in a 1 s window and flags repeated flapping while slow (independent of off, since the
-            // wag happens while roughly on heading). Separate counter/window from the cruise "hunt" detector.
+            // rudder/aero authority is low and the cruise-tuned yaw loop over-corrects. Counts reversals of the
+            // nose's own yaw rate (0.05 rad/s and up) in a 1 s window; a helicopter's pedal reverses all the time while
+            // the nose turns smoothly (#98). Independent of off, since the wag happens while roughly on heading. Separate counter/window from the cruise "hunt" detector.
             if (now - _yawWagWinStart > 1f) { _yawWagWinStart = now; _yawWagFlips = 0; }
-            CountFlip(_outY, ref _prevSignYW, ref _yawWagFlips);
+            CountFlip(yawRate, ref _prevSignYW, ref _yawWagFlips);
             if (spdNow >= 0f && spdNow < Cfg.AnomalyLowSpeed.Value && _yawWagFlips >= 3)
             {
                 Anomaly("yaw-wag", $"flips={_yawWagFlips} spd={spdNow:0}", ref _anYawWagT, now, ac, off, bank);
@@ -2949,7 +2949,10 @@ namespace NuclearOptionMouseAim
             // progressDeg=4 => fires only below ~2 deg/s; the honest max-rate turns close at ~2.4 deg/s.
             const float progressDeg = 4f;
             bool saturated = Mathf.Abs(_outP) > 0.9f || Mathf.Abs(_outY) > 0.9f || Mathf.Abs(_outR) > 0.9f;
-            if (off > 8f && saturated)
+            // Standing on the ground, or already turning as hard as it can, is no miss: nearly all the long ones in the players' samples were that.
+            // Far past the alpha limit is a spin, and that does count.
+            bool best = ac.radarAlt < 5f || _fbwEnabled && !_collective && (Mathf.Abs(ac.gForce) > 0.8f * _fbwGLimit || Mathf.Abs(Mathf.Abs(aoaNow) / _fbwAlphaLimit - 1f) < 0.2f);
+            if (off > 8f && saturated && !best)
             {
                 if (_missTimer <= 0f) _missAnchorOff = off;            // open a fresh stall window — anchor here
                 else if (off < _missAnchorOff - progressDeg)           // closed progressDeg => making real progress

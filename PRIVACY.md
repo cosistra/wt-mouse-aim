@@ -16,7 +16,7 @@ They answer three questions: what breaks, on which aircraft, and did the fix hel
 
 - **Usage stats** show where to look: which aircraft wobble, which errors appear, on which systems, after which update. The list of other mods
   is there because some of them turn an aircraft into a boat or a tank, which this mod was never meant to steer.
-- **Flight samples** show what happened: 20 seconds of stick, aim and movement around a wobble. We fly the same thing again with our test
+- **Flight samples** show what happened: 20 seconds of stick, aim and movement around a wobble or a miss. We fly the same thing again with our test
   drones, change the flight model, and fly it once more to see that it is gone.
 - Whatever stops being useful stops being collected.
 

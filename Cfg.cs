@@ -110,7 +110,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  HeliPitchLaw;          // helicopters: pitch stick in the game's units + the turn's own pitch rate (A/B lever, default on)
         public static ConfigEntry<bool>  SteadyMarkerRate;      // smooth the marker's own speed over 1 s instead of 0.35 s (A/B lever, default on)
         public static ConfigEntry<bool>  CoordPullFlownBank;    // size the coordinating pull off the bank flown, not the target (A/B lever, backlog #84)
-        public static ConfigEntry<bool>  UsageStats, UsageAsked, UsageMore, UsageMoreAsked, FlightSamples, FlightAsked; // UsageStats.cs; the reset button leaves section Privacy alone
+        public static ConfigEntry<bool>  UsageStats, UsageAsked, UsageMore, UsageMoreAsked, FlightSamples, FlightAsked; public static ConfigEntry<int> FlightTerms; // UsageStats.cs; the reset button leaves section Privacy alone
         public static ConfigEntry<KeyCode> FeltWrongKey;
         public static ConfigEntry<bool>  LiftVectorLaw;         // one lift vector drives roll and pitch, instead of the bank/pull/suppressor/align channels (A/B lever, #82)
         public static ConfigEntry<bool>  CrashProtection;       // the new flight model levels the wings when it is about to hit the ground (A/B lever)
@@ -325,7 +325,7 @@ namespace NuclearOptionMouseAim
                 "Adds how long turns took, warnings per aircraft, minutes with the mod off, your kind of system and your other mods, and sends the first mod error right away. Needs Share usage stats.",
                 null, Ui(MouseAimCat, 14, name: "Share more detail")));
             FlightSamples    = cf.Bind("Privacy", "FlightSamples", false, new ConfigDescription(
-                "Also sends up to three 20-second flight samples per session when the plane wobbles, you switch the mod off in flight, or you press the key below. They never say where you were. Needs Share usage stats.",
+                "Also sends up to ten 20-second flight samples per session when the plane wobbles, swings past or cannot reach the aim circle, when you switch the mod off in flight, or when you press the key below. They never say where you were. Needs Share usage stats.",
                 null, Ui(MouseAimCat, 15, name: "Share flight samples")));
             FeltWrongKey     = cf.Bind("Privacy", "FeltWrongKey", KeyCode.F9, new ConfigDescription(
                 "Press it when the plane did something that felt wrong. The last 15 seconds then go to the mod's author, if you share flight samples.",
@@ -586,6 +586,8 @@ namespace NuclearOptionMouseAim
                 new ConfigDescription(Internal + "True once the question about the longer list has been answered.", null, Dev));
             FlightAsked         = cf.Bind("Privacy", "FlightAsked", false,
                 new ConfigDescription(Internal + "True once the question about flight samples has been answered.", null, Dev));
+            FlightTerms         = cf.Bind("Privacy", "FlightTerms", 0,
+                new ConfigDescription(Internal + "Which flight samples were agreed to: 2 = the list of 1.4.5, else the shorter one before it. 0 = not asked about the new list yet.", null, Dev));
             LiftVectorPushG     = cf.Bind("Control", "LiftVectorPushG", 2f,
                 new ConfigDescription(Internal + "How hard LiftVectorLaw may push the nose down, in negative g. 0 only unloads, 1 pushes to -1 g. The shipped law already reaches about -1.8 g on a straight-down step at 260 m/s, so 2 is no harsher than today. Lower it if the push feels unpleasant: the law then rolls and pulls more often. Does nothing while LiftVectorLaw is off.",
                 new AcceptableValueRange<float>(0f, 4f), Dev));

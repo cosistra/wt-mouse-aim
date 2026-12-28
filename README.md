@@ -143,11 +143,14 @@ versions, system and mods from above.
 
 If you said yes before 1.3.0, you only send what you agreed to then, without *more detail*, until you say yes to it.
 
-**2. Flight samples.** Only with a Yes and its tick. When the plane wobbles, when you switch the mod off in flight, or when you
-press the **that felt wrong** key (F9), the 15 seconds before and the 5 seconds after are kept, at most three times per session. A sample is a
-small table: stick, aim, bank, turn rates, speed, height, throttle, g and angle of attack, 20 times a second, with the aircraft type, the
-reason, and your versions and changed settings. With it, your exact wobble can be flown again and fixed. Directions count from where the nose
+**2. Flight samples.** Only with a Yes and its tick. When the plane wobbles, swings past the aim circle or cannot reach it, when you switch the
+mod off in flight, or when you press the **that felt wrong** key (F9), the 15 seconds before and the 5 seconds after are kept, at most ten times per
+session. A sample is a small table: stick, aim, bank, turn rates, speed, height, throttle, g, angle of attack, sideways slip, engine nozzle angle, weight and
+frame rate, 20 times a second, with the aircraft type, the reason, and your versions and changed settings. With it, your exact wobble can be flown again and fixed. Directions count from where the nose
 pointed at the start of the sample. It has no position, no compass heading, no clock time, no mission, and nothing about anyone else.
+
+If you said yes to samples before 1.4.5, you only send what you agreed to then, until you say yes to the longer list: at most three per session, for wobbles,
+F10 and F9 only, and without slip, nozzle angle, weight and frame rate. The menu asks once.
 
 - **A random ID** comes with it, so that one player is not counted as many. It is made when you say yes and is linked to nothing else.
 - **Never sent:** your name, Steam ID, servers, missions, chat, key bindings, files, F8 recordings, or where and when you fly.

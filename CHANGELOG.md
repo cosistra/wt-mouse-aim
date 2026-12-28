@@ -3,6 +3,15 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.4.5 (unreleased)
+
+Only what the mod notes about a flight; the steering is unchanged.
+
+- **More flight samples, after a new yes.** Up to 10 per session instead of 3, and up to 3 of the same kind instead of 1. Also when the nose swings past the aim circle or cannot reach it, and
+  with slip, engine nozzle angle, weight and frame rate. Whoever shares samples already is asked once, and keeps the old limits until they agree.
+- The low-speed "yaw-wag" warning counts swings of the nose, not of the pedals. A helicopter's pedals reverse while its nose turns smoothly: of 20 samples with this warning one was a real wag.
+- The "persistent-miss" warning no longer counts a plane that stands on the ground or already turns as hard as it can. Both counts are lower from here on for that reason alone.
+
 ## 1.4.4 (2026-12-28)
 
 - **Jump jets follow the target while they stand on their engines** (`NozzleGuard`). The stall protection compares the nose with the flight path. That says nothing when the engines carry the
