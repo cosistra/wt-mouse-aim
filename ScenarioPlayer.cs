@@ -123,6 +123,8 @@ namespace NuclearOptionMouseAim
             public float  startAlt   = Unset;   // m MSL at record start; 0 = sea level
             public float  nozzles    = Unset;   // jump jets: ControlInputs.customAxis1 held for the card, 1 = back, 0 = all the way down; lifts the stall floor on startSpeed
 
+            public float  cargo      = Unset;   // drones: the cargo bay filled with vehicles to this share of its weight limit, 1 = full; ignored by aircraft without a bay
+
             // ENTRY SPEED AS A MULTIPLE OF THE LANE AIRFRAME'S OWN CORNER SPEED (v0.93). 0 = unset,
             // i.e. `startSpeed` stands and the card behaves exactly as it did before this field.
             // When > 0 it WINS over `startSpeed`, which stays as the absolute form and as the
@@ -906,6 +908,7 @@ namespace NuclearOptionMouseAim
             // condition (hover / sea level). Test with `Card.Declared`, never `> 0` — see Card.Unset.
             public float  StartAlt;     // Card.Unset = doesn't say
             public float  StartSpeed;   // Card.Unset = doesn't say
+            public float  Cargo;        // share of the cargo bay's weight limit, Card.Unset = the default loadout
             public bool   OnNozzles;    // the card holds the nozzles of a jump jet
             // v0.93. Carried alongside StartSpeed rather than resolved into it, because with a
             // corner-relative card there IS no single answer for the batch — the number is per lane,
@@ -948,6 +951,7 @@ namespace NuclearOptionMouseAim
                 p.StartAlt   = c.startAlt;
                 p.StartSpeed = c.startSpeed;
                 p.OnNozzles  = Card.Declared(c.nozzles);
+                p.Cargo      = c.cargo;
                 p.StartSpeedCorner = c.startSpeedCorner;
                 p.Config     = c.config;
                 p.Duration   = c.Duration;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
@@ -1485,6 +1486,26 @@ namespace NuclearOptionMouseAim
         //
         // NOT the player-facing chain (`CmdRequestSpawnAircraft` / `Airbase.TrySpawnAircraft` /
         // `Hangar.*`): that is a rate-limited [ServerRpc] needing a real Player and a free hangar.
+        // The default loadout with the cargo bay filled: the heaviest vehicle that still fits the weight, again and again. The game itself leaves out what does
+        // not fit the floor (UnitCargo.TryAddUnit), so read the weight really flown from the capture (sidecar massKg).
+        private static NuclearOption.SavedMission.Loadout Laden(GameObject prefab, float share)
+        {
+            var ac = prefab.GetComponent<Aircraft>(); var sets = ac.weaponManager.hardpointSets; var usual = ac.definition.aircraftParameters.DefaultPlayerLoadout.mounts;
+            var mounts = new List<NuclearOption.SavedMission.Loadout.Mount>(); bool any = false;
+            for (int i = 0; i < sets.Length; i++)
+            {
+                var bay = sets[i].weaponOptions.Find(o => o != null && o.Cargo);
+                if (bay == null || any) { mounts.Add(bay == null && i < usual.Count ? usual[i].Clone() : NuclearOption.SavedMission.Loadout.Mount.Empty); continue; }
+                any = true;   // one bay only: a second one can shut out the first
+                float left = share * sets[i].massLimit; var names = new List<string>();
+                foreach (var v in Encyclopedia.i.vehicles.OrderByDescending(v => v.mass))
+                    while (v.mass > 100f && v.mass <= left && names.Count < 64) { names.Add(v.jsonKey); left -= v.mass; }
+                mounts.Add(new NuclearOption.SavedMission.Loadout.Mount(bay, new NuclearOption.SavedMission.CargoLoad(names)));
+                WTMouseAimPlugin.Log.LogInfo(WTMouseAimPlugin.Inv($"[drone] laden: {ac.definition.jsonKey} bay {i} '{bay.jsonKey}' limit {sets[i].massLimit:0} kg, asked for {names.Count}: {string.Join(" ", names)}"));
+            }
+            return any ? new NuclearOption.SavedMission.Loadout(mounts) : null;
+        }
+
         public static Drone Spawn(string jsonKey, Vector3 worldPos, Quaternion rot, Vector3 velocity)
         {
             if (!Cfg.DroneEnabled.Value)
@@ -1530,7 +1551,7 @@ namespace NuclearOptionMouseAim
                 }
 
                 int id = _nextId++;
-                ac = sp.SpawnAircraft(null, prefab, null, 1f, default(LiveryKey), worldPos.ToGlobalPosition(),
+                ac = sp.SpawnAircraft(null, prefab, _plan.Cargo > 0f ? Laden(prefab, _plan.Cargo) : null, 1f, default(LiveryKey), worldPos.ToGlobalPosition(),
                                       rot, velocity, null, null, "wtm-drone-" + id, 0f, 0f);
                 if (ac == null)
                 {

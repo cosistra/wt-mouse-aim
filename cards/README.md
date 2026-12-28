@@ -125,7 +125,7 @@ measures is declared on the card and the card wins. `check-card.py` fails a card
 
 | must be declared | as |
 |---|---|
-| `airframe`, `count` or a list to count, `repeat`, `armToggle` (`"none"` = no A/B), `startSpeed` / `startSpeedCorner`, `startAlt`, `nozzles` (jump jets: 1 = back, 0 = down, held; lifts the stall floor) | fields |
+| `airframe`, `count` or a list to count, `repeat`, `armToggle` (`"none"` = no A/B), `startSpeed` / `startSpeedCorner`, `startAlt`, `nozzles` (jump jets: 1 = back, 0 = down, held; lifts the stall floor), `cargo` (drones: share of the cargo bay's weight limit) | fields |
 | **`Control/LiftVectorLaw`** (which flight model flies), unless it is the switch under test | `config[]` |
 | `Scenario/ScenarioThrottle`, `ScenarioEntryFuel` (the mass), `ScenarioForceEntry` | `config[]` |
 | `Drone/DroneAltDeckM`, `Drone/DroneStaggerSec` | `config[]` |
