@@ -100,6 +100,7 @@ One lift vector drives roll and pitch. Shipped v new, ten airframes unless noted
 ## Angle of attack
 - `N1` **E** The guard switches on at 0.53 to 0.74 of an airframe's own ceiling, because of two clamps in absolute degrees (4° and 6°).
 - `N2` `N3` **E** The law never backs off (it commands into the ceiling on 5,113 of 5,128 samples), and the guard holds: 0 crossings in 144 segments, peak 98.8 %.
+- `N4` **E** On a jump jet standing on its engines alpha is no stall signal: the guard held the stick away from the marker 36-48 % of a slow steep climb and 8 of 8 flights sank to the floor (`VTOLTrainer1`, `EW1`; not `SmallFighter1`, limit 25°). `NozzleGuard` counts only what the wing carries: 0 of 8 (B143). Drones only.
 - `K3` **E** Every term that reacts to a plant that does not respond REDUCES authority; nothing does anything else.
 - `L50` `L3` **P** `AoaSchedFloorRelative` acts only on `Darkreach` and misses its bar (0.875x against 0.85x). The fixed 0.3 floor is reached at each airframe's own ceiling, so it is not a per-plane constant.
 - `L11` `L14` **P** `trainer` on 12° obliques does use the guard. `pEff` and `qSched` can multiply to 0.09.

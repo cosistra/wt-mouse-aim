@@ -3,12 +3,14 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## 1.4.4 (unreleased)
+## 1.4.4 (2026-12-28)
 
 - **Jump jets follow the target while they stand on their engines** (`NozzleGuard`). The stall protection compares the nose with the flight path. That says nothing when the engines carry the
-  plane, but it still blocked the way to the target, and in a steep climb on the engines it pulled the nose the other way. It now counts only what the wing can carry at that speed.
+  plane, but it still blocked the way to the target, and in a steep climb on the engines it pulled the nose the other way. It now counts only what the wing can carry at that speed. Flown by drones
+  (B141 to B143): in a slow steep climb the VT-7 and the EW-25 sank to the height floor on all eight flights with the old steering, on none with the new. The FS-20 barely changes: its stall limit is
+  higher. With the nozzles back the steering is the same as before. Not flown by hand yet.
 
-## 1.4.3 (unreleased)
+## 1.4.3 (2026-12-28, went out as part of 1.4.4)
 
 - **The cockpit view follows the marker again next to mods with an outdated camera patch.** One mod's patch for an older game version made ours fail too, and the cockpit view stayed the
   game's. Ours now sits one step earlier, on the function that calls it.

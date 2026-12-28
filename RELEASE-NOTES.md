@@ -1,12 +1,15 @@
-**Helicopters stop where you look**
-- When you hover and look left or right, the nose now stops on your target. Before, it swung well past and came back, worst in the VL-49 Tarantula and the UH-90 Ibis.
-- The mod learns how hard your helicopter can turn, so it should also brake in time when you carry a heavy load.
-- Fast flight and planes are unchanged.
+**Jump jets follow your target when they stand on their engines**
+- With the engines turned down, the stall protection could steer against you. In a slow, steep climb the VT-7 Vagrant and the EW-25 Medusa pulled their nose up while you aimed down. That is fixed.
+- The FS-20 Vortex hardly changes. It had little of this problem.
+- With the engines pointing back, everything flies as before.
 
-This was tested with drones on three helicopters without cargo, not yet by hand, so tell us how it feels, most of all with a full load.
+This was tested with drones on all three jets, not yet by hand, so tell us how it feels.
 
-Prefer the old steering? Press F1 and turn off Hover turns stop on target.
+Prefer the old steering? Press F1 and turn off Jump jets follow the target on their engines.
 
-If you share usage stats: a plane that has lost a part no longer counts as wobbling.
+**The cockpit view follows your aim again next to some other mods**
+- A camera mod made for an older game version could switch off our cockpit view as well. It no longer does.
+
+If you share usage stats: a helicopter with a broken rotor blade no longer counts as wobbling.
 
 Requires BepInEx 5 and BepInEx.ConfigurationManager (F1). Something feels wrong? Press F9 if you share flight samples, or open an issue on GitHub with the aircraft, what you were doing, and your `BepInEx/LogOutput.log`. Full history: CHANGELOG.md.
