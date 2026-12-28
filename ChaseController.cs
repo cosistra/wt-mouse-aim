@@ -2312,10 +2312,14 @@ namespace NuclearOptionMouseAim
             // 1.2 stopped it too, but reached the target up to 0.7 s later on Darkreach, COIN and trainer (R157, L84).
             float yawDamp = lift ? Mathf.Lerp(0.8f, damp, bigTurn) : damp;
             // HeliYawTrim: above 40 m/s the game itself turns a helicopter's nose into the airflow, 0.1 * slip * strength rad/s per degree, and the nose came to rest
-            // 0.3-1.4 deg beside a still marker (H7). It is a known term of the game's own rate error, so take it back out in stick. Faded out in big turns: there it keeps the turn clean.
+            // 0.3-1.4 deg beside a still marker (H7). It is a known term of the game's own rate error, so take it back out in stick. Only near the target, and never
+            // more than 3 deg of aim error asks for: in a hard bank the slip is large and that pull holds the turn together. Without it AttackHelo1 lost its 45 deg turn (B144).
             float yawTrim = 0f;
             if (_collective && _heloOk && _heloVane.x > 0f && Arm(Cfg.HeliYawTrim))
-                yawTrim = _slip * 0.1f * _heloVane.x * Mathf.InverseLerp(_heloVane.y, _heloVane.z, vMag) * (1f - bigTurn) / wMaxY;
+            {
+                float near = Mathf.Clamp01(2f - Mathf.Acos(Mathf.Clamp(local.z, -1f, 1f)) * Mathf.Rad2Deg / Cfg.FineAngle.Value), most = kHelo * 3f * Mathf.Deg2Rad;
+                yawTrim = near * Mathf.Clamp(_slip * 0.1f * _heloVane.x * Mathf.InverseLerp(_heloVane.y, _heloVane.z, vMag), -most, most) / wMaxY;
+            }
             tgtY = Mathf.Clamp((yErrTerm + _iYaw - yawRate * yawDamp) * Cfg.YawGain.Value + yawTrim, -1f, 1f);
             if (_collective && _heloOk)
             {

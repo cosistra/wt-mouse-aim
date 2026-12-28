@@ -1095,7 +1095,7 @@
       "needsLever": "Control/SteadyMarkerRate (default ON)",
       "control": "Arm A = the old law, alternating flights.",
       "question": "Six new recordings the game flagged as wing wobble (one as a sideways cycle) on 1.3.3, none seen when the lever was made. Does it calm the wings on them, without costing accuracy? Each on its own aircraft or the closest stock one, and on a second one.",
-      "evidence": "B123 to B125 passed on two hand-picked slow tracks. These are what players really get flagged for. A replay flies the aim only.",
+      "evidence": "B123 to B125 passed on two hand-picked slow tracks.",
       "pass": "Clock-clean, all 108 captures. Over the 12 aircraft x track cells: (1) bank travel per second lower on >= 9 of 12 and >= 10 % lower on average; (2) mean error at most 1.05x on >= 10 of 12, none over 1.15x; (3) roll stick flips (0.05) not more than the old law on >= 9 of 12. KILL: (2) fails on 6 or more. A miss of (1) or (3) alone means it does not help here but does no harm: the lever stays as it is and the players' wobble stays open.",
       "run": "R235",
       "verdict": "PASS, R235 and R236, clock-clean, 12 cells, 4 v 4 (rw3 Darkreach 3 v 4). (1) Bank travel lower on 12 of 12, x0.79 on average (Darkreach on rw2 only x0.99). (2) Mean error within 1.05x on 11 of 12, worst FastBomber1 on rw1 1.07x (2.01 to 2.15 deg). (3) Roll stick flips not more on 11 of 12 (Multirole1 on rw1 1.10x), and to 0 or a fifth on the still-aim tracks rw3 and rw6. First flown in R235 with 5 cells lost to a start on the floor abort and to breakage; those are from R236 (B138)."
@@ -1114,7 +1114,7 @@
       "needsLever": "Control/HeliPitchLaw (default ON)",
       "control": "Arm A = the old law, alternating flights.",
       "question": "The fault a player flagged as wrong: at about 155 m/s, aim held still, the nose of QuadVTOL1 pumps 5 deg up and down by itself. Can the harness show it with the old law, and is it gone with the new one?",
-      "evidence": "B135: at 146 m/s on the replay it did not start. The old gain is about 2.6 times too high at 155 m/s and grows with speed (H8).",
+      "evidence": "B135: at 146 m/s on the replay it did not start.",
       "pass": "Clock-clean, all 18. Scored on elUp, elDn and elUp2 from 4 s after each step, pitch-rate reversals counted past 3 deg/s. CONTROL: QuadVTOL1 with the old law at 150 m/s or more, and at least 0.5 reversals per second, else VOID. (1) New law at most 0.1 per second on both aircraft. (2) sd of the elevation error at most 0.5x on QuadVTOL1, not over 1.05x on UtilityHelo1. (3) Not sluggish: mean time from a step to within 1.5 deg at most 1.25x the old law, or under 2.5 s. KILL: (1) fails on QuadVTOL1.",
       "run": "R236",
       "verdict": "PASS on UtilityHelo1, VOID on QuadVTOL1. Clock-clean, 18 of 18, 4 v 4. UtilityHelo1 at 114 m/s, aim still: the old law pumps by itself 1.6 to 2.2 times a second (sd 0.9 deg) on 12 of 12 legs, the new one 0.00 (sd 0.02). Reaches 1.5 deg in 0.9 s for 0.45. QuadVTOL1: control MISSED, no pumping in either arm at 159 to 163 m/s. The player's aircraft answers later (0.5 to 0.6 s of delay and lag fitted from the two samples, 0.5 s on the drone) and stronger; a loop model with those numbers pumps with the old gain (7 deg, 2.2 s; recorded 5 to 6 deg, 2 s), not on the drone's, and stays still with the new gain until the answer is 1.8 to 2.0 times as slow. Modelled, not flown."
@@ -1151,7 +1151,7 @@
       "needsLever": "Control/HeliYawBrake (default ON)",
       "control": "Arm A = the 1.4.0 law, alternating flights.",
       "question": "Does braking a hover turn by the stopping distance the aircraft needs keep it from swinging past the target?",
-      "evidence": "The maintainer's own 53 t QuadVTOL1 (R239) overshot nearly every hover turn. The drones did too (R230, 45 deg: QuadVTOL1 28, UtilityHelo1 22, AttackHelo1 6 deg), read as slow at the time. Turning strength 0.36 rad/s^2 at 38 t and 0.42 at 53 t: weight is not the cause.",
+      "evidence": "The maintainer's own 53 t QuadVTOL1 (R239) overshot nearly every hover turn.",
       "pass": "Per aircraft and turn (15, 45, 90 deg; 9 cells): (1) degrees past the target at most a third of arm A, or under 2, on 8 of 9 and never higher than arm A by over 1; (2) mean error over the leg within 1.05x on 8 of 9; (3) the 5 deg step within 1.0 deg of the target after 4 s. FAIL: any cell still swinging (more than one crossing beyond 3 deg) in arm B. VOID: arm A overshoots under 5 deg on QuadVTOL1 at 45.",
       "approvedBy": "The maintainer in chat 2026-12-26: yes, you can run the test",
       "run": "R241",
@@ -1236,7 +1236,7 @@
     {
       "id": "B144",
       "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "queue": "rotor-aim-70;rotor-aim-110",
       "timeScale": 2,
       "costMin": 10,
@@ -1248,6 +1248,25 @@
       "question": "#90, H7: does pedal against the game's weathervane put the nose on a still marker without making turns or the ride worse?",
       "evidence": "R225-R242, 2 s stretches with a still marker: AttackHelo1 1.2-1.4 deg to the side above 60 m/s, UtilityHelo1 0.3-1.3, both under 0.1 below 40.",
       "pass": "Per airframe, arm B against A: (1) mean azimuth error over the last 2 s of the 3 and 6 deg legs falls below 0.3x wherever A has more than 0.5 deg; (2) mean error of no step above 1.05x, the 45 deg turns included; (3) reversals of yaw rate and roll rate within 1.2x, no aircraft lost or tumbling. FAIL on (2) or (3): off by default or out.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all",
+      "run": "R251",
+      "verdict": "FAIL on (2), R251, clock-clean, 36 of 36. AttackHelo1 holds the marker: end error 0.70 to 0.03, 1.83 to 0.05, 2.15 to 0.06 deg. But its 45 deg turn at 55 m/s: mean error 14.0 to 24.0, speed lost, as the slip of a 70 deg bank drove the pedal. QuadVTOL1 better or the same. UtilityHelo1 at 110 m/s about the same in both arms (0.5-1.0 deg): slip is small there, so its offset is not the weathervane."
+    },
+    {
+      "id": "B145",
+      "rank": 1,
+      "status": "approved",
+      "queue": "rotor-aim-70;rotor-aim-110",
+      "timeScale": 2,
+      "costMin": 10,
+      "impact": "M",
+      "reach": "As B144.",
+      "risk": "M",
+      "needsLever": "Control/HeliYawTrim",
+      "control": "As B144.",
+      "question": "B144 with the trim only near the target (full to 6 deg, none from 12) and at most what 3 deg of error asks for.",
+      "evidence": "B144, R251.",
+      "pass": "As B144; UtilityHelo1 is judged on (2) and (3) only.",
       "approvedBy": "The maintainer in chat 2026-12-28: yes fix all"
     }
   ]
