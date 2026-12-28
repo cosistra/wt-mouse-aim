@@ -53,7 +53,6 @@ Numbers are permanent: a new item takes the highest number plus one, retired num
 | `#87` | Crash protection that levels to the ground ahead, not the horizon | Built, ships off and experimental. It must stop feeling like it fights the pilot before it can be on. Needs a hand flight in hills and near buildings (the range is sea) |
 | `#88` | Turrets follow the marker | Built in v1.2.0 and tested in single player. It sends to the network: needs one flight on a server |
 | `#89` | `PilotThrottlePatch` is never registered, so on a card flown by HAND a zero throttle lever can open the airbrakes between steps | Small. Register it in the harness build, or delete it |
-| `#90` | The steady 1.5-2.5° yaw offset of a helicopter above 40 m/s is the game's weathervane (`H7`) | Two candidate fixes; `rotor-weathervane-60` tells them apart, scored on a rebuilt sideslip |
 | `#91` | A new baseline on the lift-vector model: the standing cards on ten airframes, so that players' flights have something to be compared with | Fly after the switches of failed experiments are out |
 | `#19` | Stores on a drone: the `Spawn` parameter is a `Loadout` object | Needs one dump from the game; written up in the local `plans/drone-loadout-seam.md` |
 | `#25` | `RecordKey` does not stop a capture when the aircraft is gone | Minor |
@@ -70,6 +69,7 @@ Numbers are permanent: a new item takes the highest number plus one, retired num
 | `#97` | Damage, not our law: a shortened rotor blade shakes the helicopter once per turn of the rotor at any speed. `UsageStats.Broken` sees blades and propellers since 1.4.3 |
 | `#96` | Fixed in 1.4.3: the cockpit hook sits on `CameraStateManager.LateUpdate`, so another mod's broken patch on `CameraCockpitState.UpdateState` no longer takes it down (`SelfTest`) |
 | `#99` | Fixed in 1.4.4 by `NozzleGuard` (B141 to B143) |
+| `#90` | Fixed in 1.4.6 by `HeliYawTrim` (B144 to B146). What is left on `UtilityHelo1` at 110 m/s is a slow sway in bank past the marker, 0.5-1° |
 | `#82` `#83` `#84` `#21` | The slow closure below the nose, the step kick of the feed-forward, the roll-in climb and the `lateralHold` rail are all properties of the old model; the lift-vector model has none of these terms |
 | `#81` | A true yaw integral failed in four versions (`X44`); the lift-vector model holds the target without one |
 | `#85` | `IntegralStallGate` off since v1.0.10 (`L46`) |

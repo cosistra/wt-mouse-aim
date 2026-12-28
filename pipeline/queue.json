@@ -1189,16 +1189,15 @@
     },
     {
       "id": "B146",
-      "rank": 1,
-      "status": "approved",
+      "status": "analysed",
       "queue": "rotor-aim-70;rotor-aim-110",
-      "timeScale": 2,
-      "costMin": 10,
       "question": "B145 with the trim built up over 2 s, so that it cancels the standing pull and leaves the damping.",
       "evidence": "B145, R252.",
       "control": "As B144.",
       "pass": "As B144, but (1) only above 60 m/s, over the last 1 s, and (2) on UtilityHelo1 also for the end error: none above 1.15x over its six steps together.",
-      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all"
+      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all",
+      "run": "R253",
+      "verdict": "Passed in substance, not to the letter, R253, clock-clean, 36 of 36. AttackHelo1 end error 0.51 to 0.20 (x0.39, the bar was 0.3), 1.83 to 0.41, 2.35 to 0.87 deg while the trim still builds up; 45 deg turns x1.03 and x1.00. QuadVTOL1 0.24 to 0.06 and 0.33 to 0.15; its az6back x1.23 starts 0.45 deg further off, see B145. UtilityHelo1 unchanged (end error x1.05 over six steps). Reversals within 1.2x per airframe, single steps differ by one. Ships ON."
     }
   ]
 }

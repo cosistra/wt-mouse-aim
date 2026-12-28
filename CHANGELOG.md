@@ -6,7 +6,8 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 ## 1.4.6 (unreleased)
 
 - **Helicopters in fast flight point at the target, not beside it** (`HeliYawTrim`, "Helicopters aim true in fast flight"). Above 40 m/s the game turns a helicopter's nose into the airflow, and
-  the nose came to rest 0.3 to 1.4 degrees to the side of a still target. The mod knows the size of that pull from the aircraft itself and now holds against it.
+  the nose came to rest 0.3 to 1.4 degrees to the side of a still target. The mod knows the size of that pull from the aircraft itself and now holds against it. Flown by drones (B146):
+  the SAH-46 stops 0.1 to 0.9 degrees from the target instead of 0.4 to 2.4, the VL-49 gets closer too, the UH-90 is unchanged. Hard turns are as before.
 
 ## 1.4.5 (unreleased)
 
