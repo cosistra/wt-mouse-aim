@@ -1198,6 +1198,19 @@
       "approvedBy": "The maintainer in chat 2026-12-28: yes fix all",
       "run": "R253",
       "verdict": "Passed in substance, not to the letter, R253, clock-clean, 36 of 36. AttackHelo1 end error 0.51 to 0.20 (x0.39, the bar was 0.3), 1.83 to 0.41, 2.35 to 0.87 deg while the trim still builds up; 45 deg turns x1.03 and x1.00. QuadVTOL1 0.24 to 0.06 and 0.33 to 0.15; its az6back x1.23 starts 0.45 deg further off, see B145. UtilityHelo1 unchanged (end error x1.05 over six steps). Reversals within 1.2x per airframe, single steps differ by one. Ships ON."
+    },
+    {
+      "id": "B147",
+      "rank": 1,
+      "status": "approved",
+      "queue": "rotor-laden-yaw",
+      "timeScale": 2,
+      "costMin": 7,
+      "question": "#95: does HeliYawBrake stop a hover turn at the target with a full cargo bay? First flight of `cargo`.",
+      "evidence": "R239, the maintainer's own loaded QuadVTOL1; since then only a model.",
+      "control": "Arm A = HeliYawBrake off.",
+      "pass": "(0) the sidecar's massKg shows the load, or the batch says nothing. QuadVTOL1: overshoot of each step under 2 deg or 0.25x arm A, settled no later than arm A, no aircraft lost. UtilityHelo1 the same if its bay takes a load.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all"
     }
   ]
 }

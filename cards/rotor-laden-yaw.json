@@ -1,0 +1,91 @@
+{
+  "name": "rotor-laden-yaw",
+  "cls": "Helo,Tiltwing,VTOL",
+  "step": 0.02,
+  "airframe": "QuadVTOL1, UtilityHelo1",
+  "note": "#95: rotor-hover-yaw with the cargo bay full. Does Control/HeliYawBrake stop a hover turn at the target when the aircraft is heavy? PASS and FAIL are in the queue row.",
+  "startSpeed": 0,
+  "startAlt": 2500,
+  "count": 4,
+  "repeat": 5,
+  "armToggle": "Control/HeliYawBrake",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.70"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "0.60"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/HeliForwardSpeed",
+      "value": "60"
+    },
+    {
+      "key": "Control/HeliHoverSpeed",
+      "value": "20"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 6,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "hover",
+      "dur": 10,
+      "az": 0,
+      "el": 0
+    },
+    {
+      "tag": "hoveryaw5",
+      "dur": 7,
+      "az": 5,
+      "el": 0
+    },
+    {
+      "tag": "hoveryaw15",
+      "dur": 9,
+      "az": 20,
+      "el": 0
+    },
+    {
+      "tag": "hoveryaw45",
+      "dur": 12,
+      "az": 65,
+      "el": 0
+    },
+    {
+      "tag": "hoveryaw90",
+      "dur": 14,
+      "az": -25,
+      "el": 0
+    },
+    {
+      "tag": "hoveryawback",
+      "dur": 10,
+      "az": 0,
+      "el": 0
+    }
+  ],
+  "cargo": 1.0
+}

@@ -98,6 +98,7 @@ attitude is not, so check the bank at a segment's start before calling it a bank
 | `e1-below-suppress` | `BelowAlignSuppress`, the 6° diamond 20° below the horizon |
 | `e15-coord-lift-28` | `CoordPullLiftSide`, 28° diamond |
 | `rotor-aim-70`, `rotor-aim-110` | `HeliYawTrim`: helicopters in fast flight, small steps with a still marker and one 45° turn each way |
+| `rotor-laden-yaw` | `HeliYawBrake` with a full cargo bay |
 | `jet-up`, `jet-steep`, `jet-sink` | `NozzleGuard`: jump jets (and nothing else) climbing on their engines, climbing steeper than the nose points, and sinking |
 
 **The harness itself**, not the law: `place-440`, `place-anchor` (placement kills; want 30 of 30 complete), `heavy-reset` (reset teleport on
