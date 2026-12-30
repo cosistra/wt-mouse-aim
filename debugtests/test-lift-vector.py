@@ -46,7 +46,7 @@ class Law {
   public float Ray(Vector3 d,out Vector3 n){ float r=Ground(d,out n); float k=(tower-z)/d.z; if(d.z>1e-3f&&k>0&&k<r&&k<15*V&&MathF.Abs(x+d.x*k)<40){ r=k; n=new Vector3(0,0,-1); } return r; }
   float Ground(Vector3 d,out Vector3 n){ n=Vector3.up; float r=d.y<-1e-4f?-_radarAlt/d.y:float.PositiveInfinity; var m=new Vector3(0,MathF.Cos(hill),-MathF.Sin(hill)); if(side!=0){ n=new Vector3(-MathF.Sin(side),MathF.Cos(side),0); float c=Vector3.Dot(d,n); r=c<-1e-4f?_radarAlt*n.y/-c:float.PositiveInfinity; return r<15*V?r:float.PositiveInfinity; } float k=Vector3.Dot(d,m);
     if(k<-1e-4f){ float x=MathF.Max(0,(_radarAlt*m.y+(z-hillAt)*m.z)/-k); if(x<r){r=x;n=m;} } return r<15*V?r:float.PositiveInfinity; }
-  bool _lvOver,_lvSteep,_lvFar; float _lvT=9f,_lvSign,_rollAuth=2f,_rollSeen=2f,_rollHeld,_rollPk,_stickPk,_lvElPrev=-9f,_lvElRate,_lvSink,_lvLead,_aimAzRateFilt,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
+  bool _lvOver,_lvSteep,_lvFar; float _lvT=9f,_lvSign,_rollAuth=2f,_rollSeen=2f,_bankAns=1f,_rollHeld,_rollPk,_stickPk,_lvElPrev=-9f,_lvElRate,_lvSink,_lvLead,_aimAzRateFilt,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
   static bool Arm(E e)=>e.Value>0;
   // --- the aircraft and the copied stick lines ---
@@ -91,6 +91,10 @@ class Law {
       var g=new Law(200,45){_omegaMaxNow=.46f,_aimAzRateFilt=5,_lvT=-9}; g.LiftVector(g.t,L(0,-10),200,45,0,0,Dt,out _,out w); Check(w<1e-6f,$"turn rate {w} over a target 10 deg below");
       g=new Law(200,60){_omegaMaxNow=.46f,_aimAzRateFilt=5}; g.LiftVector(g.t,L(0,-2.1f),200,60,0,0,Dt,out _,out w); Check(w<1e-6f,$"turn rate {w} over a target 2.1 deg below in the banked frame (1 deg in the world)"); } // R127 drift legs
     // 2b the bank target moves at 70 % of the airframe's own roll rate (0.5 rad/s: 20 deg/s, so 10 deg in 0.5 s), 120 deg/s at most (L72)
+    // HeliBankLead: a slow roller leads more, both ways alike, never less than the old lead, nothing in the steady turn a moving marker needs; the response is read from a held stick
+    { float Ld(float ans,float bank,float old,float rate=0)=>new Law(90,0){_bankAns=ans,_aimAzRateFilt=rate}.BankLead(old,bank,90,Dt); float slow=Ld(.5f,.8f,1),quick=Ld(1.5f,.8f,1);
+      Check(slow>2*quick&&quick>1&&MathF.Abs(slow+Ld(.5f,-.8f,-1))<1e-3f&&Ld(4,.1f,5)==5,$"bank lead {slow} {quick}"); float w=G*MathF.Tan(.8f)/90*Mathf.Rad2Deg; Check(MathF.Abs(Ld(.5f,.8f,0,w))<1e-3f,"bank lead in a steady turn");
+      var h=new Law(90,0){_outR=.8f,_rollRateFilt=.4f}; for(int i=0;i<300;i++) h.BankLead(0,0,90,Dt); Check(MathF.Abs(h._bankAns-.5f)<.02f,$"roll response {h._bankAns}"); h._outR=.2f; h._rollRateFilt=.8f; h.BankLead(0,0,90,Dt); Check(h._bankAns<.55f,"read from a stick coming off"); }
     { var s=new Law(190,0){_omegaMaxNow=.46f,_rollAuth=.5f}; for(int i=0;i<30;i++) s.LiftVector(s.t,L(20,0),190,60,0,0,Dt,out _,out _); Check(MathF.Abs(s._tBankSlewed)<11&&MathF.Abs(s._tBankSlewed)>8,$"slow roller bank target {s._tBankSlewed}");
       s=new Law(190,0){_omegaMaxNow=.46f,_rollAuth=5}; for(int i=0;i<15;i++) s.LiftVector(s.t,L(20,0),190,60,0,0,Dt,out _,out _); Check(MathF.Abs(s._tBankSlewed)>28,$"fast roller bank target {s._tBankSlewed}"); }
     // 3 bank target is continuous as the wanted lift passes through zero
@@ -196,7 +200,7 @@ def method(src, sig):
 def main():
     if shutil.which("dotnet") is None: sys.exit("SKIP is not a pass: dotnet not found")
     src = SRC.read_text(encoding="utf-8")
-    code = "\n".join(method(src, s) for s in ("private float LiftVector(Transform t", "private static float BodyAngle(", "private float HoldWrap(", "private void CrashGuard(", "private void ResetCrashGuard("))
+    code = "\n".join(method(src, s) for s in ("private float BankLead(", "private float LiftVector(Transform t", "private static float BodyAngle(", "private float HoldWrap(", "private void CrashGuard(", "private void ResetCrashGuard("))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         (Path(d) / "lv.csproj").write_text(PROJ, encoding="utf-8")
         (Path(d) / "Program.cs").write_text(SHIM.replace("//METHODS", code), encoding="utf-8")

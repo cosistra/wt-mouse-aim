@@ -310,6 +310,8 @@ namespace NuclearOptionMouseAim
         // false / refs null and the exact pre-0.58 behaviour.
         private bool    _heloOk;                          // helo FBW resolved, Enabled, params sane
         private float   _heloGLimit    = 3f;              // its serialized gLimit (class default)
+        private float   _bankLead, _azPk;                         // HeliBankLead: its share this tick (0 = the old law), and the recent largest azimuth error, deg
+        private float   _bankAns = 1f;                            // its measured roll rate per stick, rad/s
         private float   _yawTrim;                                 // HeliYawTrim, in stick
         private float   _slip;                                    // degrees between the nose and the flight path, seen from above the aircraft
         private Vector3 _heloVane;                                // the game's pull of the nose into the airflow: strength, from this speed, full at this one (0 = none or unread)
@@ -738,7 +740,7 @@ namespace NuclearOptionMouseAim
                 // and hide the native virtual-joystick crosshair so it can't compete for the mouse.
                 var ci = aircraft.GetInputs();
                 _outP = ci.pitch; _outR = ci.roll; _outY = ci.yaw;
-                _yawRatePrev = float.NaN; _iPitch = _iYaw = _yawTrim = 0f;  // fresh integrator on each engage
+                _yawRatePrev = float.NaN; _iPitch = _iYaw = _yawTrim = _azPk = 0f; _bankAns = 1f;  // fresh integrator on each engage
                 _offMin = float.MaxValue; _prevOff = 0f; _missTimer = 0f; _missAnchorOff = 0f; // fresh anomaly detectors
                 _flipsP = _flipsY = 0; _prevSignP = _prevSignY = 0f; _huntWinStart = 0f;
                 _yawWagFlips = 0; _prevSignYW = 0f; _yawWagWinStart = 0f;
@@ -1468,6 +1470,11 @@ namespace NuclearOptionMouseAim
                 // actually applied", now unconditionally the relative form.
                 float leadRate = _headingRateFilt - _aimAzRateFilt;
                 float leadDeg  = leadRate * Cfg.TurnLeadTime.Value; // deg of lead ACTUALLY applied (recorder column)
+                // Its share: all of a turn up to 20 deg, none of the start of one over 35 (rolling hard into those is quicker: R275), and the end of every turn.
+                _azPk = Mathf.Max(Mathf.Abs(azErr), _azPk * 3f / (3f + dt));
+                bool early = _collective && Arm(Cfg.HeliBankLead);
+                _bankLead = early ? Mathf.Clamp01((35f - _azPk) / 15f) : 0f;
+                if (early) leadDeg = Mathf.Lerp(leadDeg, BankLead(leadDeg, -Mathf.Asin(Mathf.Clamp(t.right.y, -1f, 1f)), Mathf.Max(Cfg.BankSpeedFloor.Value, vMag), dt), _bankLead);
                 float azErrPred = azErr - leadDeg;
                 // BRAKE-ONLY LEAD (v0.52). Unclamped, the lead term closed its own fast loop: near
                 // boresight azErrPred is DOMINATED by -headingRate·lead (v51 recordings: 2.1-2.7× the
@@ -1495,7 +1502,7 @@ namespace NuclearOptionMouseAim
                 // the binding constraint (R21: binding on 100% of the settled window, holding the effective
                 // proportional gain at 0.28 of a configured 0.92) without being removed from the regime it
                 // was built for.
-                const float predFloor = 0.30f; // ponytail: fixed fraction, promote to Cfg if flight tuning wants it
+                float predFloor = 0.30f * (1f - _bankLead); // BankLead follows the bank, not the rippling rate: it may ask for level wings.   ponytail: fixed fraction, promote to Cfg if flight tuning wants it
                 // #14 A/B LEVER (LeadFloorContinuous) — the STEP, not the floor value, is what is under test.
                 // Written as a ratio r = (lead that SHRINKS the error) / |azErr|, the shipped clamp is
                 // f(r) = clamp(1 − r, predFloor, 1): slope −1 up to r = 1 − predFloor, then a CORNER where the
@@ -2210,6 +2217,10 @@ namespace NuclearOptionMouseAim
                     : Mathf.Min(_heloMaxAngVel.x, _heloGLimit * 9.81f / Mathf.Max(vMag, 10f)));
                 wMaxY = Mathf.Max(0.05f, _heloMaxAngVel.y);
                 pErrTerm = -Mathf.Clamp(kHelo * Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) / wMaxP, -1f, 1f) * pullGate;
+                // HeliBankLead: no pulling at a target to the side with a nose already above it. Before the bank was there, that pull raised
+                // AttackHelo1's nose by 27 deg, cost it 30 m/s and the roll grip it needed to stop (R274). The flown turn's own pull stays (ffP).
+                if (_bankLead > 0f && pErrTerm < 0f)
+                    pErrTerm *= Mathf.Lerp(1f, Mathf.Clamp01(1f + (Mathf.Asin(Mathf.Clamp(t.TransformDirection(local).y, -1f, 1f)) - Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f))) * Mathf.Rad2Deg / 5f), _bankLead);
             }
             // PLANT-AUTHORITY SCALING (v0.64; reversal-gated floor v0.65 C1) — the fix for the FS-12
             // 0.5 Hz departure limit cycle. _pitchEff is the measured achieved/commanded pitch ratio
@@ -2456,6 +2467,8 @@ namespace NuclearOptionMouseAim
             // forces is closing; release to roll-and-pull once it stalls (_bsRelease, computed in Apply).
             if (Arm(Cfg.BelowSuppressClosureGate)) belowSuppress *= 1f - _bsRelease;
             blendWeight *= (1f - belowSuppress);
+            // Rolling until the target is above the canopy is a jet's way to pull at it. It took UtilityHelo1 to 87 deg of bank with 44 asked for, and 10 deg past (R273).
+            blendWeight *= 1f - _bankLead;
             _belowSup = belowSuppress; _blendW = blendWeight; // recorder: which path ran, and the loop gain itself
             float rollErr = Mathf.Lerp(eFine, eAlign, blendWeight);
 
@@ -2478,6 +2491,22 @@ namespace NuclearOptionMouseAim
                 _belowSup = 0f; _blendW = _lvOver ? 1f : 0f; // recorder: bWt = rolled over and pulling
             }
             tgtR = Mathf.Clamp((rollErr - rollRateF * rollD) * rollK, -1f, 1f);
+        }
+
+        // HeliBankLead (#103): a helicopter turns by banking, and the nose keeps turning until the wings are level again. One that rolls slowly
+        // was still banked when the nose reached the target and swung across it and back. So lead by the turn still to come: the angle the nose
+        // covers while this bank rolls out at the roll rate this aircraft shows, less what a moving marker needs anyway. Never less than the fixed lead.
+        private float BankLead(float leadDeg, float bank, float v, float dt)
+        {
+            // Read only from a stick held to one side near its recent peak: while it comes off, the roll outlasts it and reads too fast.
+            _rollHeld = _engR > 0f || Mathf.Abs(_outR) <= 0.15f ? 0f : _rollHeld * _outR > 0f ? _rollHeld + Mathf.Sign(_outR) * dt : Mathf.Sign(_outR) * dt;
+            _stickPk = _engR > 0f ? 0f : Mathf.Max(Mathf.Abs(_outR), _stickPk * 0.5f / (0.5f + dt));
+            if (Mathf.Abs(_rollHeld) > 0.5f && _rollRateFilt * _outR > 0f && Mathf.Abs(_outR) >= 0.7f * _stickPk)
+                _bankAns += dt / (1f + dt) * (Mathf.Clamp(_rollRateFilt / _outR, 0.25f, 4f) - _bankAns);
+            // Roll-out at 80 % of that rate, after 0.3 s / rate for the roll to turn round (tau + delay of 9 airframes: 0.17 s at 1.6, 0.7 s at 0.5).
+            float steady = Mathf.Atan(_aimAzRateFilt * Mathf.Deg2Rad * v / 9.81f);
+            float still = 9.81f / (v * _bankAns) * (bank * (0.625f * Mathf.Abs(bank) + 0.3f) - steady * (0.625f * Mathf.Abs(steady) + 0.3f)) * Mathf.Rad2Deg;
+            return Mathf.Abs(still) > Mathf.Abs(leadDeg) ? still : leadDeg;
         }
 
         // LIFT-VECTOR ROLL REFERENCE (LiftVectorLaw, #82). To move the nose at rate w while flying at V the

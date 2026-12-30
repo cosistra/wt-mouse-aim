@@ -103,6 +103,7 @@ attitude is not, so check the bank at a segment's start before calling it a bank
 | `jet-away` | a jump jet's nozzles from 45° to back |
 | `level-jet`, `level-heli` | Fly Level from a climb; `-fast` cruise |
 | `roll-learn`, `slow-heavy` | #102, `RollLearnPeak` |
+| `rotor-turn`, `rotor-turn-laden` | #103, `HeliBankLead` |
 
 **The harness itself**: `place-440`, `place-anchor` (placement kills; want 30 of 30), `heavy-reset` (reset teleport on
 the three heaviest; want no `airframe damage`), `diag-physlod` (full against simple physics).

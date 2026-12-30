@@ -1,0 +1,78 @@
+{
+  "name": "rotor-turn",
+  "cls": "Helo,Tiltwing,VTOL",
+  "step": 0.02,
+  "airframe": "UtilityHelo1, QuadVTOL1, AttackHelo1",
+  "note": "#103, Control/HeliBankLead: does a helicopter in fast flight stop a turn on a still marker, or swing across it? PASS and FAIL are in the queue row.",
+  "startSpeed": 90,
+  "startAlt": 2200,
+  "count": 3,
+  "repeat": 7,
+  "armToggle": "Control/HeliBankLead",
+  "config": [
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.75"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "0.60"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/HeliForwardSpeed",
+      "value": "60"
+    },
+    {
+      "key": "Control/HeliHoverSpeed",
+      "value": "20"
+    },
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 4,
+      "az": 0,
+      "el": -5
+    },
+    {
+      "tag": "az7R",
+      "dur": 14,
+      "az": 7,
+      "el": -5
+    },
+    {
+      "tag": "az20L",
+      "dur": 15,
+      "az": -13,
+      "el": -5
+    },
+    {
+      "tag": "az45R",
+      "dur": 17,
+      "az": 32,
+      "el": -5
+    },
+    {
+      "tag": "az45L",
+      "dur": 17,
+      "az": -13,
+      "el": -5
+    }
+  ]
+}

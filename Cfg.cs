@@ -107,6 +107,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  PitchEffRelax;         // relax _pitchEff toward 1 while the measuring gate is CLOSED, instead of latching (A/B lever)
         public static ConfigEntry<bool>  RollLearnPeak;         // learn the roll response from the peaks of rate and stick, not from one instant (A/B lever, default on)
         public static ConfigEntry<bool>  HeliYawTrim;           // helicopters in fast flight: pedal against the game's own pull into the airflow (A/B lever, default on)
+        public static ConfigEntry<bool>  HeliBankLead;          // helicopters in fast flight: roll out of a turn as early as this aircraft needs (A/B lever, default off: B152)
         public static ConfigEntry<bool>  HeliYawBrake;          // helicopters in the hover: brake the turn by the distance the nose needs to stop (A/B lever, default on)
         public static ConfigEntry<bool>  NozzleGuard;           // jump jets on their engines: the alpha guard only counts what the wing carries (A/B lever, default on)
         public static ConfigEntry<bool>  HeliPitchLaw;          // helicopters: pitch stick in the game's units + the turn's own pitch rate (A/B lever, default on)
@@ -394,6 +395,10 @@ namespace NuclearOptionMouseAim
             HeliYawTrim      = cf.Bind("Control", "HeliYawTrim", true, new ConfigDescription(
                 "Helicopters in fast flight point exactly at the aim circle instead of a little beside it. Turn it off for the steering of 1.4.",
                 null, Ui(FlightCat, 20, name: "Helicopters aim true in fast flight")));
+
+            HeliBankLead     = cf.Bind("Control", "HeliBankLead", false, new ConfigDescription(
+                "Experimental. Helicopters in fast flight swing less past the aim circle in small and medium turns. Large tilt-rotors take up to a second longer to settle.",
+                null, Ui(FlightCat, 22, name: "Helicopters stop their turns on target")));
 
             RollLearnPeak    = cf.Bind("Control", "RollLearnPeak", true, new ConfigDescription(
                 "Jets no longer keep rocking from wing to wing on a still aim circle. Turn it off for the steering of 1.4.",

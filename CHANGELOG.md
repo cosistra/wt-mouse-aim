@@ -3,6 +3,11 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.4.15 (unreleased)
+
+- New switch, off by default: `HeliBankLead`, "Helicopters stop their turns on target". A helicopter in fast flight rolls out of a turn as early as its own measured roll response needs. Flown by drones (B152): steps of 20 degrees
+  go 0.5-1.8 degrees past instead of 2.5-4 on `UtilityHelo1` and `AttackHelo1`. Off because `QuadVTOL1` settles up to 1.3 s later and 45 degree turns are not better everywhere.
+
 ## 1.4.14 (2026-12-30)
 
 - Shared flight samples: one that ends with parts of the aircraft shot off is no longer sent, unless the player marked it. Damage shows up to a second after the warning.
