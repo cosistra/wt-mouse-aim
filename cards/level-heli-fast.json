@@ -1,0 +1,61 @@
+{
+  "name": "level-heli-fast",
+  "cls": "Helo,Tiltwing",
+  "step": 0.02,
+  "airframe": "AttackHelo1, UtilityHelo1, QuadVTOL1",
+  "note": "#101: Fly Level. PASS and FAIL are in the queue row.",
+  "startSpeed": 50,
+  "startAlt": 800,
+  "count": 3,
+  "repeat": 4,
+  "armToggle": "none",
+  "config": [
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    },
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.60"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "0.50"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    },
+    {
+      "key": "Control/HeliForwardSpeed",
+      "value": "60"
+    },
+    {
+      "key": "Control/HeliHoverSpeed",
+      "value": "20"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 5,
+      "az": 0,
+      "el": -6
+    },
+    {
+      "tag": "elDn0",
+      "dur": 12,
+      "az": 0,
+      "el": -6,
+      "level": true
+    }
+  ]
+}

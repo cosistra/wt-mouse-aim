@@ -67,6 +67,8 @@ namespace NuclearOptionMouseAim
             public float  dur;          // seconds
             public float  az, el;       // constant demand (deg, card frame) — used when there is no track
             public bool   deriveAzRate; // sweep az at the per-airframe rate derived at card start
+            public float  nozzles = Card.Unset;   // jump jets: moves the card's `nozzles` from this segment on (the game does it itself just after take-off)
+            public bool   level;        // Fly Level is on for this segment
             public float[] trackAz;     // per-step demand samples (deg); null/empty => constant az/el
             public float[] trackEl;
         }
@@ -1942,7 +1944,13 @@ namespace NuclearOptionMouseAim
                 // reference compare, because this runs every fixed step.
                 if (EntrySpeed(_card) <= 0f) return false;
                 ci.throttle = EntryThrottle();
-                if (Card.Declared(_card.nozzles)) ci.customAxis1 = _card.nozzles;   // a drone's nozzles move for nobody else
+                var chase = ChaseController.For(ac);
+                if (_si < _card.segments.Length && chase.FlyLevelActive != _card.segments[_si].level) chase.ToggleFlyLevel(ac);
+                if (Card.Declared(_card.nozzles))   // a drone's nozzles move for nobody else
+                {
+                    ci.customAxis1 = _card.nozzles;
+                    for (int i = 0; i <= _si && i < _card.segments.Length; i++) if (Card.Declared(_card.segments[i].nozzles)) ci.customAxis1 = _card.segments[i].nozzles;
+                }
                 return true;
             }
             catch { return false; }                     // never let input ownership take the card down

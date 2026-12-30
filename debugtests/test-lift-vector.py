@@ -36,7 +36,7 @@ static class Mathf { public const float Deg2Rad=MathF.PI/180f, Rad2Deg=180f/Math
   public static float MoveTowards(float c,float t,float d)=>Abs(t-c)<=d?t:c+Sign(t-c)*d; }
 class Transform { public Vector3 forward,up,right; public Vector3 TransformDirection(Vector3 l)=>right*l.x+up*l.y+forward*l.z; }
 class E { public float Value; public E(float v){Value=v;} }
-static class Cfg { public static E FineAngle=new E(6), AlignAngle=new E(25), MaxBankAngle=new E(72), LiftVectorPushG=new E(2), CrashProtectionSeconds=new E(2); }
+static class Cfg { public static E FineAngle=new E(6), AlignAngle=new E(25), MaxBankAngle=new E(72), LiftVectorPushG=new E(2), CrashProtectionSeconds=new E(2), RollLearnPeak=new E(1); }
 class Law {
   bool _lvPilot,_cgOn=true,_cgRoll=true; float _radarAlt=1e6f,_rpsRatedNow=.46f,_cgDanger,_cgLevel,_cgPathHit=float.PositiveInfinity,_cgAimHit=float.PositiveInfinity; Vector3 _cgPath,_cgPathN=Vector3.up,_cgAimN=Vector3.up;
   public bool guard; public float x, tower=float.PositiveInfinity; public float side; // side: ground that falls away to the left, rad
@@ -46,8 +46,9 @@ class Law {
   public float Ray(Vector3 d,out Vector3 n){ float r=Ground(d,out n); float k=(tower-z)/d.z; if(d.z>1e-3f&&k>0&&k<r&&k<15*V&&MathF.Abs(x+d.x*k)<40){ r=k; n=new Vector3(0,0,-1); } return r; }
   float Ground(Vector3 d,out Vector3 n){ n=Vector3.up; float r=d.y<-1e-4f?-_radarAlt/d.y:float.PositiveInfinity; var m=new Vector3(0,MathF.Cos(hill),-MathF.Sin(hill)); if(side!=0){ n=new Vector3(-MathF.Sin(side),MathF.Cos(side),0); float c=Vector3.Dot(d,n); r=c<-1e-4f?_radarAlt*n.y/-c:float.PositiveInfinity; return r<15*V?r:float.PositiveInfinity; } float k=Vector3.Dot(d,m);
     if(k<-1e-4f){ float x=MathF.Max(0,(_radarAlt*m.y+(z-hillAt)*m.z)/-k); if(x<r){r=x;n=m;} } return r<15*V?r:float.PositiveInfinity; }
-  bool _lvOver,_lvSteep,_lvFar; float _lvT=9f,_lvSign,_rollAuth=2f,_lvElPrev=-9f,_lvElRate,_lvSink,_lvLead,_aimAzRateFilt,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
+  bool _lvOver,_lvSteep,_lvFar; float _lvT=9f,_lvSign,_rollAuth=2f,_rollSeen=2f,_rollHeld,_rollPk,_stickPk,_lvElPrev=-9f,_lvElRate,_lvSink,_lvLead,_aimAzRateFilt,_omegaMaxNow,_aoaRoomNow=1f,_engR=0f,_outR,_rollRateFilt,_tBankSlewed,_fbwGLimit=9f;
 //METHODS
+  static bool Arm(E e)=>e.Value>0;
   // --- the aircraft and the copied stick lines ---
   const float G=9.81f, Dt=1/60f; float V,p,q,y,oP,oY,rps; Transform t=new Transform(); Vector3 v; public float kp=3.3f,pmax=2.4f,tp=.35f,tq=.3f; public int lag; float iP; readonly System.Collections.Generic.Queue<(float,float,float)> dq=new();
   static Vector3 Dir(float az,float el){az*=Mathf.Deg2Rad;el*=Mathf.Deg2Rad;return new Vector3(MathF.Sin(az)*MathF.Cos(el),MathF.Sin(el),MathF.Cos(az)*MathF.Cos(el));}
@@ -62,7 +63,7 @@ class Law {
     LiftVector(t,l,V,Mathf.Atan(w*V/G)*Mathf.Rad2Deg,q,y,Dt,out float d,out float turn); turn+=_lvLead;
     float fb=Mathf.Clamp01(1-off/6),fg=3*(1+2.5f*fb),damp=.25f+.35f*Mathf.Clamp01(1-off/25),bt=Mathf.Clamp01((off-6)/19);
     iP=Mathf.Clamp(iP+(-l.y*.8f*fb-iP*.5f)*Dt,-.12f,.12f); float tP=-l.y*fg*qS+iP+(q-turn)*damp-turn/rps; if((!_cgRoll||_cgDanger>0)&&!_lvPilot&&t.up.y<0) tP=Mathf.Max(tP,-Mathf.Clamp01(1+2*t.up.y)); tP=Mathf.Min(tP,Mathf.Max(0,Cfg.LiftVectorPushG.Value+t.up.y)*G/V/rps);
-    float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp((2.5f-1.1f*(1-Mathf.Clamp01((off-3)/5)))/Mathf.Max(_rollAuth,.5f),.3f,2f), tY=l.x*fg*(1-.65f*bt)-y*(.8f-.55f*bt);
+    float tR=(Mathf.Clamp(d*Mathf.Deg2Rad,-1.5f,1.5f)-_rollRateFilt*.3f)*Mathf.Clamp((2.5f-1.1f*(1-Mathf.Clamp01((off-3)/5)))/Mathf.Max(Arm(Cfg.RollLearnPeak)?_rollSeen:_rollAuth,.5f),.3f,2f), tY=l.x*fg*(1-.65f*bt)-y*(.8f-.55f*bt);
     _rollRateFilt+=Dt/(.06f+Dt)*(p-_rollRateFilt); float s=6*Dt;
     oP=Mathf.MoveTowards(oP,Mathf.Clamp(tP,-1,1),s);_outR=Mathf.MoveTowards(_outR,Mathf.Clamp(tR,-1,1),s);oY=Mathf.MoveTowards(oY,Mathf.Clamp(tY,-1,1),s);
     float a=MathF.Atan2(-Vector3.Dot(v,t.up),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg,b=MathF.Atan2(-Vector3.Dot(v,t.right),Vector3.Dot(v,t.forward))*Mathf.Rad2Deg;
@@ -175,6 +176,9 @@ class Law {
     foreach(var (az,el,hold) in new[]{(0f,0f,true),(5f,-15f,true),(6f,0f,true),(0f,12f,false),(35f,0f,false)}) foreach(var h in new[]{400f,1e6f}){ var s=new Law(200,170){_radarAlt=h}; s._engR=1; s.Step(Dir(0,0)); s._engR=0;
       for(int i=0;i<60;i++) s.Step(Dir(0,0)); Check(s._lvPilot&&s.t.up.y<-.9f,"left inverted, rolled out"); for(int i=0;i<300;i++) s.Step(Dir(az,el));
       Check(hold?s._lvPilot&&s.t.up.y<-.5f&&s.off<2:!s._lvPilot&&s.t.up.y>0,$"left inverted, target ({az},{el}) h {h}: up.y {s.t.up.y:0.00}, off {s.off:0.0}"); }
+    // 5r an aircraft that answers late, a far too low learned roll response, 6 deg of bank to take out: the old rule swings it wider, the peaks do not (#102)
+    { var sw=new float[2]; for(int k=0;k<2;k++){ Cfg.RollLearnPeak.Value=k; var s=new Law(220,6){_rollAuth=.7f,_rollSeen=.7f,kp=2.8f,pmax=2.8f,tp=.12f,lag=10}; for(int i=0;i<300;i++){ s.Step(Dir(0,0)); if(i>60) sw[k]=MathF.Max(sw[k],MathF.Abs(s.bank)); } }
+      Cfg.RollLearnPeak.Value=1; Console.WriteLine($"late answer: swings to {sw[0]:0.0} deg by the old rule, {sw[1]:0.0} by the peaks"); Check(sw[0]>9&&sw[1]<6,$"roll learning: swings to {sw[0]:0.0} -> {sw[1]:0.0} deg"); }
     // 6 a slow roller still closes the diagonals
     foreach(var V in new[]{150f,190f}){ var r=Fly(V,0,20,-20,0,0,1.1f,1.1f,.7f); Check(r.t2<9&&r.stall<2,$"slow roller V{V}: t2 {r.t2:0.0} stall {r.stall:0.0} rock {r.rock:0}"); }
     Console.WriteLine($"worst time to 2 deg {worst:0.0} s at {at}; worst stall {stall:0.0} s; {fails} failure(s)"); return fails==0?0:1; }

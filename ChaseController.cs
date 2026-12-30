@@ -81,6 +81,8 @@ namespace NuclearOptionMouseAim
         // level at the heading captured on toggle-on (horizontal projection of the nose at that instant).
         public bool FlyLevelActive;
         private Vector3 _levelHeading = Vector3.forward; // world-space, horizontal, unit
+        private float _wingShare = 1f;                   // NozzleGuard's share of the flying the wing does, last tick
+        private float _levelEl;                          // deg, how high above the horizon Fly Level points the nose now
 
         // Anomaly detection state (v0.25). Event-only logger: each detector keeps a little rolling state
         // and emits ONE [anomaly] line on the triggering frame, with a per-type cooldown.
@@ -248,7 +250,7 @@ namespace NuclearOptionMouseAim
         private bool  _cgRoll = true, _cgOn;
         private Vector3 _cgPath, _cgPathN, _cgAimN;
         private bool  _lvOver, _lvSteep, _lvFar, _lvOn;    // _lvOn: the law flew last tick (the pitch-effectiveness estimator reads it)
-        private float _lvT = 9f, _lvSign, _rollAuth = 2f;
+        private float _lvT = 9f, _lvSign, _rollAuth = 2f, _rollSeen = 2f, _rollHeld, _rollPk, _stickPk; // held: s, + = right, how long the roll stick has been to one side; the peaks of roll rate and stick fade over 0.5 s
         private float _lvElPrev = -9f, _lvElRate, _lvSink, _lvLead; // marker elevation (rad; -9 = none yet), its filtered rate, that rate with its downward peaks held, and the pitch rate that follows it (rad/s)
         private float _omegaMaxNow;      // rad/s: Apply's achievable-turn cap, after the AoA-margin cut
         private float _aoaRoomNow = 1f;  // that cut itself: 1 = full pull available, 0 = at the alpha ceiling
@@ -507,6 +509,7 @@ namespace NuclearOptionMouseAim
                 if (h.sqrMagnitude < 1e-4f && aircraft.rb != null)
                     h = new Vector3(aircraft.rb.velocity.x, 0f, aircraft.rb.velocity.z);
                 if (h.sqrMagnitude >= 1e-4f) _levelHeading = h.normalized;
+                _levelEl = Mathf.Asin(Mathf.Clamp(f.y, -1f, 1f)) * Mathf.Rad2Deg;   // start from where the nose is
                 _iPitch = _iYaw = 0f; // don't carry marker-chase windup into the level hold
             }
             if (Cfg.DebugLogging.Value)
@@ -749,7 +752,7 @@ namespace NuclearOptionMouseAim
                 _headingRateFilt = 0f; _tBankSlewed = 0f; // fresh heading-rate lead (v0.51) + bank-target slew (v0.54)
                 _eAlignSlew = 0f; // v0.61: clear cross-engagement carry (was a persistent static → stale seed on re-engage)
                 _phiRateFilt = 0f; _prevPhiValid = false; // v0.85: no bearing-rate lead across the engage gap
-                _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = _lvSink = 0f; _lvSign = _lvSide = 0f; _lvPilot = false; ResetCrashGuard(); _rollAuth = 2f; // fresh lift-vector mode (#82)
+                _lvOver = _lvSteep = _lvFar = false; _lvT = 9f; _lvElPrev = -9f; _lvElRate = _lvSink = 0f; _lvSign = _lvSide = 0f; _lvPilot = false; ResetCrashGuard(); _rollAuth = _rollSeen = 2f; // fresh lift-vector mode (#82)
                 _alphaSchedFilt = 1f; // fresh AoA-utilization demand schedule (v0.59)
                 _pitchEff = 1f; // fresh measured pitch-effectiveness estimate (v0.60)
                 _prevAimValid = false; _aimRateFilt = 0f; // fresh B2 marker-stationary gate (v0.65)
@@ -833,6 +836,9 @@ namespace NuclearOptionMouseAim
                     if (aircraft.rb != null && aircraft.rb.velocity.sqrMagnitude > 4f)
                         aoaDeg = Mathf.Clamp(
                             TargetCalc.GetAngleOnAxis(t.forward, aircraft.rb.velocity, t.right), -20f, 20f);
+                    // A wing turns AoA into a flight path at once; a rotor or the nozzles only slowly, by the thrust they tilt, and the nose of a
+                    // climbing helicopter was thrown 20 deg down in 2 s (B149). It still needs those degrees to stop the climb: go there gently.
+                    aoaDeg = _levelEl = _collective || _wingShare < 1f ? Mathf.MoveTowards(_levelEl, aoaDeg, 6f * dt) : aoaDeg;
                     // Rotate the horizontal heading up about world-right-of-heading by the AoA, so the nose
                     // leads the (level) velocity vector by exactly the AoA.
                     Vector3 hRight = Vector3.Cross(Vector3.up, _levelHeading); // points to the right of the course
@@ -1192,6 +1198,7 @@ namespace NuclearOptionMouseAim
                         try { wingShare = Mathf.Lerp(1f, Mathf.Clamp01(qRatio * _fbwGLimit - 1f), _nozzles.GetNozzleAngle() / 45f); }
                         catch { _nozzles = null; }
                 }
+                _wingShare = wingShare;
 
                 // MEASURED PITCH-EFFECTIVENESS (v0.60) — the pitch twin of _yawWeak, consumed by
                 // ApplyEvolvedLegacy. Read the game FBW's OWN commanded vs achieved pitch rate (the recorder
@@ -2467,7 +2474,7 @@ namespace NuclearOptionMouseAim
                 rollErr = Mathf.Clamp(lvRollErr * Mathf.Deg2Rad, -1.5f, 1.5f); rollD *= 3f;
                 float near = 1f - Mathf.Clamp01((Mathf.Acos(Mathf.Clamp(local.z, -1f, 1f)) * Mathf.Rad2Deg - 3f) / 5f); // softer on small errors (L58)
                 near *= 1f - Mathf.Clamp01((Mathf.Abs(lvRollErr) - 45f) / 45f); // not while still rolling upright from inverted: that took 2 s at a third of the stick (R139, L76)
-                rollK *= Mathf.Clamp((2.5f - 1.1f * near) / Mathf.Max(_rollAuth, 0.5f), 0.3f, 2f);
+                rollK *= Mathf.Clamp((2.5f - 1.1f * near) / Mathf.Max(Arm(Cfg.RollLearnPeak) ? _rollSeen : _rollAuth, 0.5f), 0.3f, 2f);
                 _belowSup = 0f; _blendW = _lvOver ? 1f : 0f; // recorder: bWt = rolled over and pulling
             }
             tgtR = Mathf.Clamp((rollErr - rollRateF * rollD) * rollK, -1f, 1f);
@@ -2494,11 +2501,17 @@ namespace NuclearOptionMouseAim
             Vector3 f = t.forward, u = t.up, r = t.right;
 
             // Measured roll response, sampled only while the aircraft is answering a real stick input of ours.
-            if (_engR <= 0f && Mathf.Abs(_outR) > 0.15f && _rollRateFilt * _outR > 0f)
-            {
-                float a = Mathf.Min(8f, Mathf.Abs(_rollRateFilt / _outR)); // a stick already coming off reads far too high
-                _rollAuth += dt / ((a > _rollAuth ? 0.15f : 1f) + dt) * (a - _rollAuth);
-            }
+            float answer = Mathf.Min(8f, Mathf.Abs(_rollRateFilt / _outR)); // a stick already coming off reads far too high
+            bool answers = _engR <= 0f && Mathf.Abs(_outR) > 0.15f && _rollRateFilt * _outR > 0f;
+            if (answers) _rollAuth += dt / ((answer > _rollAuth ? 0.15f : 1f) + dt) * (answer - _rollAuth);
+            // The roll rate lags the stick, so that reads far too low in quick reversals: the gain went to its maximum, an aircraft rocked on a
+            // still target, and the rocking kept the reading low (#102). So the gain has its own: up from the recent peaks of both, which no lag
+            // changes, down only from a stick held to one side for 0.4 s. The rudder fade stays on the other one: with this one CargoJet1 swings twice as wide (B151).
+            _rollHeld = Mathf.Abs(_outR) <= 0.15f ? 0f : _rollHeld * _outR > 0f ? _rollHeld + Mathf.Sign(_outR) * dt : Mathf.Sign(_outR) * dt;
+            float fade = 0.5f / (0.5f + dt);
+            _rollPk = _engR > 0f ? 0f : Mathf.Max(Mathf.Abs(_rollRateFilt), _rollPk * fade); _stickPk = _engR > 0f ? 0f : Mathf.Max(Mathf.Abs(_outR), _stickPk * fade);
+            if (_stickPk > 0.15f && _rollPk > _rollSeen * _stickPk) _rollSeen += dt / (0.15f + dt) * (Mathf.Min(8f, _rollPk / _stickPk) - _rollSeen);
+            else if (answers && answer < _rollSeen && Mathf.Abs(_rollHeld) > 0.4f) _rollSeen += dt / (1f + dt) * (answer - _rollSeen);
             float pMax = Mathf.Clamp(_rollAuth, 0.5f, 3f);
             // Hands on the stick and past 120 deg of bank: the pilot wants it upside down (maintainer, 2026-12-23). Kept after letting go.
             if (_engR >= 1f) _lvPilot = u.y < -0.5f;

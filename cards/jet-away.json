@@ -1,0 +1,66 @@
+{
+  "name": "jet-away",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "VTOLTrainer1, SmallFighter1, EW1",
+  "note": "#100: the end of a jump jet's take-off. The game turns the nozzles from 45 deg to straight back at about 72 m/s. Can the aircraft flip over there? PASS and FAIL are in the queue row.",
+  "startSpeed": 50,
+  "startAlt": 800,
+  "nozzles": 0.625,
+  "count": 6,
+  "repeat": 5,
+  "armToggle": "Control/NozzleGuard",
+  "config": [
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    },
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "1.00"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "0.20"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 4,
+      "az": 0,
+      "el": 8
+    },
+    {
+      "tag": "elUp0",
+      "dur": 10,
+      "az": 0,
+      "el": 8,
+      "nozzles": 1.0
+    },
+    {
+      "tag": "elUp6",
+      "dur": 5,
+      "az": 0,
+      "el": 14
+    },
+    {
+      "tag": "elDn14",
+      "dur": 5,
+      "az": 0,
+      "el": 0
+    }
+  ]
+}

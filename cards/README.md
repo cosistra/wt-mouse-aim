@@ -97,11 +97,14 @@ attitude is not, so check the bank at a segment's start before calling it a bank
 |---|---|
 | `e1-below-suppress` | `BelowAlignSuppress`, the 6° diamond 20° below the horizon |
 | `e15-coord-lift-28` | `CoordPullLiftSide`, 28° diamond |
-| `rotor-aim-70`, `rotor-aim-110` | `HeliYawTrim`: helicopters in fast flight, small steps with a still marker and one 45° turn each way |
+| `rotor-aim-70`, `rotor-aim-110` | `HeliYawTrim`: helicopters in fast flight, small steps and 45° turns |
 | `rotor-laden-yaw` | `HeliYawBrake` with a full cargo bay |
-| `jet-up`, `jet-steep`, `jet-sink` | `NozzleGuard`: jump jets (and nothing else) climbing on their engines, climbing steeper than the nose points, and sinking |
+| `jet-up`, `jet-steep`, `jet-sink` | `NozzleGuard`: jump jets (and nothing else) climbing on their engines, steeper than the nose points, and sinking |
+| `jet-away` | a jump jet's nozzles from 45° to back |
+| `level-jet`, `level-heli` | Fly Level from a climb; `-fast` cruise |
+| `roll-learn`, `slow-heavy` | #102, `RollLearnPeak` |
 
-**The harness itself**, not the law: `place-440`, `place-anchor` (placement kills; want 30 of 30 complete), `heavy-reset` (reset teleport on
+**The harness itself**: `place-440`, `place-anchor` (placement kills; want 30 of 30), `heavy-reset` (reset teleport on
 the three heaviest; want no `airframe damage`), `diag-physlod` (full against simple physics).
 
 **Players' flights:** `player-*.json` come from `debugtests/players.py`. They are git-ignored and private; see `pipeline/README.md`.
@@ -109,24 +112,22 @@ the three heaviest; want no `airframe damage`), `diag-physlod` (full against sim
 ## Rules
 
 - **One card, one test.** The aircraft is placed once per card, so segment 15 of a long card measures what segment 3 left behind.
-- **Ship mirrored pairs.** A maneuver only reads as a defect beside its mirror.
+- **Mirror every maneuver.**
 - **Tags are unique per card.** `compare-runs.py` pools by tag alone: add a suffix (`az30Rxx`). `scorecard.py` finds the metric type by
   prefix, and its selftest fails an unknown one. Only `ob*` tags get the wobble and allocation metrics.
 - **Thresholds are ratios** (against probed capability, the demand, or the mirror), never degrees or °/s that suit one airframe.
-- **Never compare a card across a change of entry condition.** `# entry` in the capture says what was placed.
+- **Never compare a card across a change of entry condition** (`# entry` in the capture).
 - **Floor:** a card aborts below 500 m MSL unless it sets `floorAlt`. A truncated run is left out, not averaged in.
 - **Check the speed against [`AIRFRAMES.md`](../AIRFRAMES.md).** An airframe that cannot fly the entry speed is refused before it spawns.
-  `startSpeedCorner` puts every airframe in the same aerodynamic state, of the **fly-by-wire's** corner speed (trap 6), and is usually
-  what you want.
+  `startSpeedCorner` (of the **fly-by-wire's** corner speed, trap 6) is usually what you want.
 
 ## The card owns the run
 
-A card whose meaning depends on the operator's F1 settings is not a repeatable experiment, so every parameter that decides what a run
-measures is declared on the card and the card wins. `check-card.py` fails a card that leaves one out.
+Every parameter that decides what a run measures is declared on the card, and wins over F1. `check-card.py` fails a card that leaves one out.
 
 | must be declared | as |
 |---|---|
-| `airframe`, `count` or a list to count, `repeat`, `armToggle` (`"none"` = no A/B), `startSpeed` / `startSpeedCorner`, `startAlt`, `nozzles` (jump jets: 1 = back, 0 = down, held; lifts the stall floor), `cargo` (drones: share of the cargo bay's weight limit) | fields |
+| `airframe`, `count` or a list to count, `repeat`, `armToggle` (`"none"` = no A/B), `startSpeed` / `startSpeedCorner`, `startAlt`, `nozzles` (jump jets: 1 = back, 0 = down, held; lifts the stall floor; a segment's own `nozzles` moves them, its `level` turns Fly Level on), `cargo` (drones: share of the cargo bay's weight limit) | fields |
 | **`Control/LiftVectorLaw`** (which flight model flies), unless it is the switch under test | `config[]` |
 | `Scenario/ScenarioThrottle`, `ScenarioEntryFuel` (the mass), `ScenarioForceEntry` | `config[]` |
 | `Drone/DroneAltDeckM`, `Drone/DroneStaggerSec` | `config[]` |

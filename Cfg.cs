@@ -105,6 +105,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  AoaSchedFloorRelative; // #45: terminate the AoA schedule relative to the PROBED envelope, not at an absolute 0.3 (A/B lever)
         public static ConfigEntry<bool>  LeadFloorContinuous;   // #14: the turn-lead floor as a smooth asymptote instead of a hard clamp corner (A/B lever)
         public static ConfigEntry<bool>  PitchEffRelax;         // relax _pitchEff toward 1 while the measuring gate is CLOSED, instead of latching (A/B lever)
+        public static ConfigEntry<bool>  RollLearnPeak;         // learn the roll response from the peaks of rate and stick, not from one instant (A/B lever, default on)
         public static ConfigEntry<bool>  HeliYawTrim;           // helicopters in fast flight: pedal against the game's own pull into the airflow (A/B lever, default on)
         public static ConfigEntry<bool>  HeliYawBrake;          // helicopters in the hover: brake the turn by the distance the nose needs to stop (A/B lever, default on)
         public static ConfigEntry<bool>  NozzleGuard;           // jump jets on their engines: the alpha guard only counts what the wing carries (A/B lever, default on)
@@ -393,6 +394,10 @@ namespace NuclearOptionMouseAim
             HeliYawTrim      = cf.Bind("Control", "HeliYawTrim", true, new ConfigDescription(
                 "Helicopters in fast flight point exactly at the aim circle instead of a little beside it. Turn it off for the steering of 1.4.",
                 null, Ui(FlightCat, 20, name: "Helicopters aim true in fast flight")));
+
+            RollLearnPeak    = cf.Bind("Control", "RollLearnPeak", true, new ConfigDescription(
+                "Jets no longer keep rocking from wing to wing on a still aim circle. Turn it off for the steering of 1.4.",
+                null, Ui(FlightCat, 21, name: "Steady wings on target")));
 
             CameraFollow          = cf.Bind("Camera", "CameraFollow", true, new ConfigDescription(
                 "The view turns toward where you are steering.",

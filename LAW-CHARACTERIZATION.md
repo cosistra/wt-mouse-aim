@@ -70,6 +70,10 @@ Numbers are permanent: a new item takes the highest number plus one, retired num
 | `#96` | Fixed in 1.4.3: the cockpit hook sits on `CameraStateManager.LateUpdate`, so another mod's broken patch on `CameraCockpitState.UpdateState` no longer takes it down (`SelfTest`) |
 | `#99` | Fixed in 1.4.4 by `NozzleGuard` (B141 to B143) |
 | `#90` | Fixed in 1.4.6 by `HeliYawTrim` (B144 to B146). What is left on `UtilityHelo1` at 110 m/s is a slow sway in bank past the marker, 0.5-1° |
+| `#100` | A jump jet can flip when the game turns its nozzles back at the end of take-off. Not reproduced in 42 flights (B148 and a runway, 3 % fuel included): only a damaged aircraft is left to try. A harder push is no fix: `FlyByWire.Filter` clamps the rate error at 0.25 rad/s |
+| `#101` | Fly Level holds the flight path, not the nose: in a helicopter climbing on its rotor it threw the nose 20° down (B149). Fixed in 1.4.12: it goes there at 6°/s (R264) |
+| `#102` | Aircraft rocking from wing to wing on a still target: the learned roll response reads far too low while the stick reverses quickly. `RollLearnPeak` (1.4.13) learns from peaks. No harm on drones, but no drone ever rocked (B150, B151): the players' samples of the next release decide |
+| `#103` | Large modded aircraft in slow flight swing 30-50° of bank across a still target, 7-12 s a swing. Not on the stock heavy ones (B151, `slow-heavy`): under 0.5° |
 | `#82` `#83` `#84` `#21` | The slow closure below the nose, the step kick of the feed-forward, the roll-in climb and the `lateralHold` rail are all properties of the old model; the lift-vector model has none of these terms |
 | `#81` | A true yaw integral failed in four versions (`X44`); the lift-vector model holds the target without one |
 | `#85` | `IntegralStallGate` off since v1.0.10 (`L46`) |

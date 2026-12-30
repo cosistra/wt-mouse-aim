@@ -1,15 +1,14 @@
-**Helicopters aim true in fast flight**
-- Above about 145 km/h the game itself pushes the nose of a helicopter sideways, so it came to rest a little beside your target. The mod now holds against that push. You notice it most in the SAH-46 Chicane and the VL-49 Tarantula.
-- The UH-90 Ibis flies as before. Hard turns are as before, too.
+**Fly Level is gentle in helicopters**
+- Switched on in a climb, it used to throw the nose down. It now lowers the nose slowly and still brings you to level flight. The same goes for jump jets on their engine nozzles. Jets that fly on their wings level off as before.
 
-This was tested with drones, not yet by hand, so tell us how it feels.
+**Steady wings on target**
+- Some aircraft, the A-19 Brawler among them, could start rocking from wing to wing on a perfectly still aim circle and not stop. The mod judged them to roll slower than they do and steered too hard. It now measures that better, so the rocking should die out by itself.
 
-Prefer the old steering? Press F1 and turn off Helicopters aim true in fast flight.
+Both were tested with drones, not yet by hand. The drones never rocked, so we know the second change does no harm, but only your flights can show that it helps. Still rocking? Please tell us.
 
-**If you share flight samples: one new question**
-- The mod would like to send up to 10 samples per session instead of 3, also when the nose swings past your target or cannot reach it. They would also show weight, sideways slip, engine nozzle angle and frame rate. Still never where or when you flew.
-- The main menu asks you once. Until you say yes, everything stays as you agreed before.
+Prefer the old steering? Press F1 and turn off Steady wings on target.
 
-If you share usage stats: two warnings that counted normal flying as a problem no longer do.
+**If you share flight samples**
+- A sample that ends with parts of your aircraft shot off is no longer sent, unless you marked it yourself.
 
 Requires BepInEx 5 and BepInEx.ConfigurationManager (F1). Something feels wrong? Press F9 if you share flight samples, or open an issue on GitHub with the aircraft, what you were doing, and your `BepInEx/LogOutput.log`. Full history: CHANGELOG.md.

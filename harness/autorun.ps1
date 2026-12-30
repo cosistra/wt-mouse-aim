@@ -17,6 +17,7 @@ summary is printed and also saved beside the archived captures.
 param(
     [string]$Queue,
     [switch]$SelfTest,
+    [string]$Takeoff,        # with -SelfTest: only take off from a runway, "VTOLTrainer1:0.3:45:8;..." = jsonKey:fuel share:rotate m/s:climb deg. Writes takeoff.csv
     [switch]$Shots,          # with -SelfTest: only take the pictures for the mod's pages, in full resolution
     [int]$TimeoutMin = 120,
     [ValidateRange(1, 8)][double]$TimeScale = 1,
@@ -133,6 +134,7 @@ try {
         $env:WTM_SELFTEST = Join-Path $env:TEMP 'wtm-selftest'
         New-Item -ItemType Directory -Force $env:WTM_SELFTEST | Out-Null
         if ($Shots) { $env:WTM_SHOTS = '1' }
+        if ($Takeoff) { $env:WTM_TAKEOFF = $Takeoff }
     } else { $env:WTM_AUTORUN = $Queue }
     $env:WTM_TIMESCALE = "$TimeScale"
     $argv = '-autoHost', '-mission', 'WTM-Range', '-state', 'SinglePlayer', '-socket', 'Offline',
@@ -162,7 +164,7 @@ try {
     if (Test-Path $done) { $status = (Get-Content $done)[0] }
 }
 finally {
-    Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE, Env:WTM_SELFTEST, Env:WTM_SHOTS -ErrorAction SilentlyContinue
+    Remove-Item Env:WTM_AUTORUN, Env:WTM_TIMESCALE, Env:WTM_SELFTEST, Env:WTM_SHOTS, Env:WTM_TAKEOFF -ErrorAction SilentlyContinue
     if (-not $p -or -not (Get-Process -Id $p.Id -ErrorAction SilentlyContinue)) { Copy-Item $backup $dll -Force; Restore-ScreenPrefs }
 }
 

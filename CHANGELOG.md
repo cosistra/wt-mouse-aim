@@ -3,6 +3,29 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.4.14 (2026-12-30)
+
+- Shared flight samples: one that ends with parts of the aircraft shot off is no longer sent, unless the player marked it. Damage shows up to a second after the warning.
+
+## 1.4.13 (2026-12-30, went out as part of 1.4.14)
+
+- **An aircraft that starts rocking from wing to wing on a still target settles again** (`RollLearnPeak`, "Steady wings on target"). The mod learns how quickly an aircraft rolls and steers
+  harder when it is slow. In a quick rocking the roll lags the stick, so it read as far too slow, the steering went to its hardest and kept the rocking going. It now compares the recent
+  peaks of stick and roll. Replayed on players' samples the reading recovers within seconds of the rocking. Drones show no harm (B151), but none of them rocked before either: not proven in flight.
+
+## 1.4.12 (2026-12-30, went out as part of 1.4.14)
+
+- **Fly Level is gentle in a helicopter, and in a jump jet on its nozzles.** Switched on in a climb it threw the nose 20 degrees down within two seconds. It now lowers the nose by at most
+  6 degrees a second and still ends in level flight. Aircraft that fly on their wings level off as before. Flown by drones (R264): the nose drops half as fast, the climb still stops. Two other ways (1.4.9, 1.4.11) were flown and dropped (B149).
+
+## 1.4.10 (2026-12-30, went out as part of 1.4.14)
+
+- The self-test can take off from a runway (`autorun.ps1 -SelfTest -Takeoff`). Only in our own build.
+
+## 1.4.8 (2026-12-30, went out as part of 1.4.14)
+
+- Test drones can move the nozzles of a jump jet during a card and use Fly Level. The mod itself is the same as 1.4.7.
+
 ## 1.4.7 (2026-12-28)
 
 - Test drones can carry cargo, so the hover brake of 1.4.2 is now tested loaded (B147): with 54 tonnes the VL-49 swings 5 degrees past a 45 degree turn instead of 22, the UH-90 stops on it

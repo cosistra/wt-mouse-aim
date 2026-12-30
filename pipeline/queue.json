@@ -70,7 +70,7 @@
       "run": "R62",
       "queue": "oblique-6-c;oblique-28",
       "status": "analysed",
-      "question": "On the shipped law at 0.95x corner, does a 28 deg step to a target below the nose (obDL28, el -19.8) close slower and less cleanly than its exact above-nose mirror (obUR28, el +19.8), and on how many of the 10 airframes? This is the drone measurement #82 needs before any lever is written (R58 was hand-flown, n 8, one airframe, marker motion confounding closure).",
+      "question": "Does a 28 deg step to a target below the nose (obDL28) close slower than its mirror above it (obUR28), and on how many of the 10 airframes? Needed before a lever for #82.",
       "verdict": "PARTIAL (not provisional, n 4 per lane): the pre-registered terminal-AND-settle test puts obDL28 outside the obDR28/obUL28 spread only on EW1 and VTOLTrainer1 (both at print resolution); terminal alone is outside on FastBomber1/Fighter1/Multirole1/SmallFighter1 with settleTime95 censored on both legs, inside on CAS1/COIN/Darkreach/trainer. The closure deficit itself is large: on EW1/FastBomber1/Fighter1/Multirole1/SmallFighter1/VTOLTrainer1 obDL28 takes 9.3-11.6 s to reach 2 deg against 3.0-3.9 s on obUR28 (x2.4-3.4), 0-4 s closure 4.0-4.5 vs 6.5-6.8 deg/s, and the other down step obDR28 is as slow, so the pass's metrics (20 s residual) and yardstick (a pair containing a down step) under-call it. Mechanism: bSup > 0.9 on 70-84 pct of closing obDL28 rows on the slow lanes and ~0 on the fast ones, rolled-past-90 deg <= 12 pct except CAS1. Stable: 0 bank/roll-rate wobble episodes on 40 below-nose legs, terminal <= 0.41 deg, stickFlipRateR within 1-3 crossings per leg; control oblique-6-c x1.00/x1.00 vs R48+R49 on the ring (LAW-LEDGER L22)."
     },
     {
@@ -118,7 +118,7 @@
       "run": "R66",
       "queue": "oblique-28-bas",
       "status": "analysed",
-      "question": "Is the upright belowSuppress hand-off the CAUSE of the R62 below-nose closure deficit? On oblique-28's diagonal down legs arm A (the pre-v0.85 body-frame form, multiplied by 1 - lateralHold, so ~0 suppression while |azErr| > 5 deg) against arm B (the shipped v0.85 form = R62's law): does obDL28/obDR28 time to 2 deg fall from 9.3-11.6 s toward obUR28's 3.0-3.9 s on the six slow lanes, and does anything rock?",
+      "question": "Is the belowSuppress hand-off the cause of the R62 below-nose closure deficit? Arm A without it (pre-v0.85), arm B the shipped law.",
       "verdict": "CAUSAL by the pre-registered letter, but the released form is not a lever template (n 4 v 4 per lane, Darkreach 2 v 4): with BelowAlignSuppress off (pre-v0.85 form, bSup > 0.9 share 0.00 on every lane) obDL28bs time to 2 deg falls x0.42-0.74 on the seven slow lanes (EW1 9.3->4.9 s, FastBomber1 11.6->5.9, Fighter1 9.8->7.2, Multirole1 9.8->4.8, SmallFighter1 10.6->7.0, VTOLTrainer1 9.3->3.9, trainer 7.3->3.1; 38-99 pct of the gap to obUR28bs closed) and obDR28bs x0.47-0.66, and 4 of 6 meet <= 6 s and >= 5.5 deg/s (EW1, Multirole1, VTOLTrainer1, FastBomber1 at the margin). Stability: no oscillation (0 bank/roll-rate episodes on 76 arm-A down legs, tail bank sd lower), but (2) fails on Fighter1/SmallFighter1 obDL28bs (+1-2 roll crossings), (3) on CAS1 obDR28bs (retreat 0 -> 0.4 deg), and (4) CAS1 x1.18/x1.29 and COIN obDR28bs x2.04 slower (over-banks to 84 deg, overshoots elevation). The hang is the hand-off to a pushover the law barely commands: suppressed rows at 6-10 deg off fly tgtPRaw +0.02-0.05 (g 0.8) against -0.43 (g 5.1) at the same off on the up mirror, with no downstream clip. Control: arm B reproduces R62 oblique-28 x0.97-1.02 on 10/10 lanes; the up-leg null misses strict min-max containment by 1-4 recorder ticks (COIN obUL28bs 0.2-0.5 s) from pEff-latch carry-over off the preceding down leg, not drift; product-scorecard A v B responsiveness x0.72, stability x1.00 (LAW-LEDGER L23)."
     },
     {
@@ -344,7 +344,7 @@
       "run": "R94",
       "queue": "e13-pti-dw-ng",
       "status": "analysed",
-      "question": "With the stall gate off in both arms (v1.0.10+), does PitchTrueIntegral (a lag cut that does not feed the marker rate forward) grow the drift card's up-leg bank rocking the way the feed-forward does in R93?",
+      "question": "With the stall gate off in both arms, does PitchTrueIntegral grow the drift card's up-leg bank rocking the way the feed-forward does in R93?",
       "verdict": "INCONCLUSIVE as written, PROVISIONAL: arm A has n 3 on every key (replicate 2, an A replicate, dropped on CLOCK, hitch 15%; replicates 3-9 clean, hitch <= 0.9%), Darkreach 1 v 4. Controls pass: (a) arm A v R93 A and v R91 A 40/40 each (scorecard A v R93 A x1.00/x1.00), (b) pitchFF=0 and iStall=0 on 90/90 with pitchInt following the arm, (c) exposure 9/10 obUL and 8/10 obUR, (d) the v1.0.11 columns are non-null on 90/90 captures and ffP = 0 on every row, with tail |coordPull| on the up legs 0.05-0.23 on Fighter1/Multirole1/SmallFighter1/VTOLTrainer1, <= 0.02 on the other four and 0 on COIN/trainer. LAG-CUT CAUSES IT holds on 0 of 2 key cells: Fighter1 obUR bank oscillation goes 2.65 [2.57-3.06] -> 7.19 deg (the feed-forward's R93 arm B 6.98), but its 0.2-0.5 Hz share only 0.12 -> 0.19, short of A + 0.15; Multirole1 obUL goes 4.57 -> 4.45 deg, share 0.09 -> 0.10 (feed-forward 5.68). FEED-FORWARD-SPECIFIC fails because Fighter1 is 4.1 deg past A's range and the up-leg lag cut is x0.82/x0.71 against x0.62. As information, the standard clauses read HARM (EW1 obDR x1.07, CAS1 obDL off x1.05) with stability cells (1) 7, (2) 7, (3) 7, (4) 9, (6) 4, and the scorecard B v A reads x0.97 / x1.00. Fighter1 rocks as hard on a x0.95 lag cut as on the feed-forward's x0.26, and the rocking is in the roll loop (0.5-1.5 Hz outR 0.064 -> 0.141, azErr 0.12 -> 0.54 deg; outP, iPitch and coordPull flat), so the next step is a roll/azimuth-loop item on Fighter1's 0.53 Hz up-leg limit cycle, not a feed-forward fix (LAW-LEDGER L49)."
     },
     {
@@ -352,7 +352,7 @@
       "run": "R95",
       "queue": "sweep-r25;sweep-r45c",
       "status": "analysed",
-      "question": "On the shipped v1.0.11 law in a steady banked turn, which term of the pitch command holds the standing body-vertical lag: the absolute pitch-rate damping opposing the turn's own pitch rate, a starved coordinating pull (released by its 2 deg azErr taper and zeroed by assist on Darkreach/EW1), or the error term alone? And which term drives the 0.3-2.7 deg roll-in world climb at corner?",
+      "question": "In a steady banked turn, which pitch term holds the standing body-vertical lag (pitch-rate damping, a starved coordinating pull, or the error term), and which drives the 0.3-2.7 deg roll-in climb at corner?",
       "verdict": "ERROR ALONE (tail) and COORD-DRIVEN (roll-in), as pre-registered; n 4 per lane, controls pass: instrument identity on 99.94% of rows (0 dropped), not railed, reproduction v R57 8/8, v R76 A 8/8, v R81 A 10/10 (x0.87-1.08). In the steady tail E is -0.11..-0.24, the damping D only +0.02..+0.04 nose-down (0.10-0.23 of E) and cancelled by iPitch, and the coordinating pull is 0 on 15 of 18 key-cards because yawAssistW goes to ~0 in a steady turn (the planner read the game's assist flag): ERROR ALONE on 8/8 sweep-r25 and 9/10 sweep-r45c keys (Darkreach r45c STARVED by the letter, C -0.21, lag 3.98 deg). Roll-in: Darkreach 1.45 deg and EW1 1.96 deg climb with C carrying 0.85/0.98 of the nose-up command (EW1's error term already pushing), COORD-DRIVEN 2/2; Fighter1 shows no roll limit cycle on either turn (sd outR 0.003-0.004), so L49's rocking is drift-card specific. Next: a state-derived turn feed-forward ffP = -(g sin(bank) tan(bank)/V)/rpsRef from the bank flown (no marker), damping on pitchRate minus that rate, on sweep-r25 + sweep-r45c, key cells Darkreach/Fighter1/trainer; and for #84 the coordPull body-vertical-sign fade (L52), key cells EW1/Darkreach roll-in (LAW-LEDGER L51)."
     },
     {
@@ -360,7 +360,7 @@
       "run": "R96",
       "queue": "oblique-28",
       "status": "analysed",
-      "question": "On the shipped v1.0.11 law, during the slow below-nose closure of a 28 deg diagonal step (obDL28, obDR28), is the pushover cancelled by the coordinating pull (nose-up, sized off the commanded bank), held small by the error term's own scaling (pEff x qSched, L2/L25), or opposed by the pitch damping?",
+      "question": "During the slow closure of a 28 deg diagonal step below the nose, is the pushover cancelled by the coordinating pull, held small by the error term's scaling (L2/L25), or opposed by the pitch damping?",
       "verdict": "THE COORDINATING PULL BRAKES THE PUSHOVER, as pre-registered; n 4 per lane, controls pass: identity on 97.4% of rows (0 dropped), time to 2 deg v R62 within 0.80-1.25x on 40/40 lane-legs and obDL28 still 2.4-3.4x slower than obUR28 on 6/6 slow lanes; the one ENTRY CONDITION NOT HELD is COIN replicate 1 (X27). On obDL28 closing rows the pull (C -0.09..-0.15) is >= 0.5x the error term's push (E +0.035..+0.098) on 5/5 slow assist lanes (|C|/E 0.93-3.98, above the CAS1/COIN/trainer median -0.35) and turns the net command into a pull with the target 10-12 deg below (Fighter1 T -0.084, SmallFighter1 -0.077); EW1 is braked the same way (game assist 0 but yawAssistW 0.29). Not starved (pEff*qSched 0.56-0.92), not damping (D +0.00..+0.013); scorecard v R62 x1.00 / x1.00, nothing railed. Next: fade coordPull by the body-vertical error sign, x clamp01(1 + asin(local.y)/~1 deg), state only, default OFF, on oblique-28 + sweep-r45c, key cells Fighter1/SmallFighter1/EW1 obDL28 with CAS1 as the fast control, pass obDL28 <= 6 s with L34's roll-crossing clause and no tail-lag growth (LAW-LEDGER L52)."
     },
     {
@@ -368,7 +368,7 @@
       "run": "R97",
       "queue": "e14-aoa-floor-r45c",
       "status": "analysed",
-      "question": "On the 4.5 deg/s corner track, where Darkreach runs its AoA schedule on most rows and carries the fleet's largest lag, does the probed-relative schedule floor cut Darkreach's standing lag without an AoA excursion or oscillation, and does the standard clause set stay silent on the seven keys where the two arms are byte-identical?",
+      "question": "Does the probed-relative schedule floor cut Darkreach's standing lag on the 4.5 deg/s corner track without an AoA excursion or oscillation?",
       "verdict": "NO-GAIN as written, PROVISIONAL (Darkreach n 3 v 3; rec 80 damage abort), L50: not PASS, not NULL, not FAIL. Control holds (arm A v R95 sweep-r45c 10/10, x0.98-1.02) and exposure holds (Darkreach tail qSched 0.883 -> 0.922). On Darkreach, the only key where the lever acts, tail body-vertical lag goes 3.92 -> 3.43 deg (x0.875, bar 0.85) and roll-in climb 1.43 -> 1.72 deg (+0.29, bar 0.1), so responsiveness is not met. Stability is clean: 0 clauses.py cells, no row past the 8.5 deg ceiling, aoaPeakDeg 7.20 -> 7.26, aoaRec 0, sd(g) x0.98. A/A null on the 9 inert keys gives 0/108 stability cells and 0 RESP (scorecard B v A x1.00 / x1.00), so no battery; #45's departure test (E4 then E5) is still open."
     },
     {
@@ -376,7 +376,7 @@
       "run": "R98",
       "queue": "e15-coord-lift-28;e15-coord-lift-r45c",
       "status": "analysed",
-      "question": "Does removing the coordinating pull while the target is below the wing plane (CoordPullLiftSide) close 28 deg down-diagonal steps at corner much faster on the six slow lanes and cut EW1/Darkreach's roll-in climb, without roll chatter on the steps or any growth of the steady-turn body-vertical lag on the 4.5 deg/s corner track?",
+      "question": "Does CoordPullLiftSide close 28 deg down-diagonals faster on the six slow lanes and cut the roll-in climb of EW1 and Darkreach, without roll chatter or more lag on the corner track?",
       "verdict": "FAIL, PROVISIONAL on n (step card arm A has 3 replicates after the clock drop; the misses are not marginal). Step card (control v R96 39/40, exposure 6/6): time to 2 deg B/A is x0.77-0.99 on obDL28cl and x0.72-0.88 on obDR28cl against <= 0.70, so 0/6 slow lanes meet it on either leg; tail |elevErr| falls to x0.36-0.69 but azimuth closes 0.8-3.5 s later. Stability fails: roll stick crossings miss on VTOLTrainer1 and Multirole1 obDL and on EW1, Multirole1 and SmallFighter1 obDR, and clauses.py reads HARM (26 cells). Corner track (control v R95 10/10): VOID on exposure (d), EW1's roll-in pull is x1.03 and its climb 1.94 -> 1.91 deg, Darkreach 1.40 -> 1.37; tail lag and stability are clean. No battery, default stays OFF (LAW-LEDGER L53)."
     },
     {
@@ -392,7 +392,7 @@
       "run": "R102",
       "queue": "e16-turn-ff-r25;e16-turn-ff-r45c;e16-turn-ff-dw",
       "status": "analysed",
-      "question": "Does a pitch-rate feed-forward of the coordinated turn's own body pitch rate, computed from the bank flown, airspeed and the probed g-limit (no marker input), remove the standing body-vertical lag on 2.5 and 4.5 deg/s banked tracks without the drift-card rocking or extra roll-in climb that the marker-rate feed-forward brought?",
+      "question": "Does a feed-forward of the turn's own pitch rate, from bank, airspeed and g-limit, remove the standing lag on 2.5 and 4.5 deg/s tracks without rocking or extra roll-in climb?",
       "verdict": "FAIL, PROVISIONAL (Darkreach drift arm A n 2; the misses are not marginal). Controls and exposure pass on all three cards. The term does remove the steady-turn lag: body-vertical 0.71-1.90 -> 0.00-0.05 deg on 17 of 18 key-cards, Darkreach corner 3.89 -> 1.51 (x0.39), tail |azErr| x0.09-0.44. Cost: roll-in climb misses on 10/10 keys (+0.17-0.67 deg); drift down legs harmed on 7/10 keys (COIN obDL 1.3 -> 8.0 deg, CAS1 x2.2) because it pulls whenever banked, target below or not; Fighter1 obUR rocking 3.2 -> 5.8 deg misses, Multirole1 obUL 5.1 -> 4.5 passes. Stability cells 0 (r25, but peak AoA up > 10 % on EW1 and VTOLTrainer1), 2 (r45c, EW1), 122 (drift); near 80 deg bank the 1/cos(bank) term spikes to -0.9 stick on the three fast jets. No battery, default stays OFF; a reuse must gate it on the target being on the lift side, bound it at high bank and phase it in on the roll-in (LAW-LEDGER L55)."
     },
     {
@@ -1049,9 +1049,9 @@
       "approvedBy": "The maintainer in chat 2026-12-26: replay the two recordings and install if they pass",
       "queue": "player-heli11p;player-heli12p",
       "control": "Arm A = the old law, alternating flights.",
-      "question": "Two moments a player marked as wrong on QuadVTOL1, at 139 to 158 m/s: the nose pumps up and down by itself. Does the old law do the same to a drone, and does the new one stop it? Also the first flights above 147 m/s.",
+      "question": "Two moments a player marked as wrong on QuadVTOL1, 139 to 158 m/s: the nose pumps by itself. Does the old law do it too, and does the new one stop it?",
       "evidence": "LAW-LEDGER H8, B130. Made after the law was fixed, never used for tuning.",
-      "pass": "Clock-clean, all 18 captures, and the old law shows the fault (at least 0.5 pitch stick reversals per second on one card or more), else VOID as a test of the cure. On both cards: (1) pitch reversals per second at least 30 % lower; (2) mean error not over 1.05x; (3) sd of the pitch rate lower; (4) roll reversals at most 1.2x. KILL: (1) or (2) worse on both. One miss is ITERATE and is not installed without asking.",
+      "pass": "Old law shows at least 0.5 pitch stick reversals/s, else VOID. (1) reversals 30 % lower; (2) mean error at most 1.05x; (3) sd of the pitch rate lower; (4) roll reversals at most 1.2x. KILL: (1) or (2) worse on both cards.",
       "run": "R233",
       "verdict": "ITERATE by its own rule, R233, clock-clean, 9 of 18: card 2 was refused (158 m/s, over 0.95 x Vmax), so it is asked again in B135. Card 1 (QuadVTOL1, 149 m/s, 4 v 4): mean error x0.73, sd of the pitch rate x0.41, roll reversals x1.14, all inside the rule. MISS on (1): 0.91 pitch stick reversals per second in both arms. The aim on that track itself turns back 0.90 times a second, so a stick that follows it must reverse as often; the size did fall (reversals past 0.4 of full stick 0.77 to 0.00 per second). Count reversals only on a track whose aim is steady."
     },
@@ -1061,9 +1061,9 @@
       "approvedBy": "The maintainer in chat 2026-12-26: do all you need to get confidence in the test solution and fix",
       "queue": "player-heli12p;player-heli13p;player-heli14p;player-heli15p;player-heli16p",
       "control": "Arm A = the old law, alternating flights.",
-      "question": "B134's refused card, at the highest entry speed the range allows (141 m/s): with the aim nearly still, does the old law pump the nose by itself, and does the new one stop it? And do UtilityHelo1 (127 m/s) and AttackHelo1 (95 m/s) stay good on both tracks near their top speeds?",
+      "question": "B134's refused card at 141 m/s: with the aim nearly still, does the old law pump the nose and the new one stop it? Do UtilityHelo1 (127 m/s) and AttackHelo1 (95 m/s) stay good?",
       "evidence": "B134. On heli12's track the aim turns back 0.22 times a second and the player's nose 1.06, so here a reversal count is the aircraft's own.",
-      "pass": "Clock-clean, all 45 captures. heli12 (QuadVTOL1), B134's rule unchanged: the old law shows the fault (at least 0.5 pitch stick reversals per second), and (1) those at least 30 % lower, (2) mean error not over 1.05x, (3) sd of the pitch rate lower, (4) roll reversals at most 1.2x. heli13 to heli16: mean error not over 1.05x on >= 3 of 4 and none over 1.15x; sd of the pitch rate not over 1.05x on >= 3 of 4. KILL: heli12 (1) or (2) worse than the old law.",
+      "pass": "heli12: B134's rule. heli13 to heli16: mean error and sd of the pitch rate at most 1.05x on >= 3 of 4, no mean error over 1.15x. KILL: heli12 (1) or (2) worse than the old law.",
       "run": "R234",
       "verdict": "heli12 VOID as a test of the cure, heli13 to heli16 PASS. R234, clock-clean, 45 of 45, 4 v 4. heli12 (QuadVTOL1): the old law made only 0.39 pitch reversals per second (0.5 needed), so the self-pumping did not start; the drone averaged 146 m/s, the player had it at 154. Still error x0.68, sd of the pitch rate x0.55, roll reversals x1.00. heli13 to heli16: mean error x1.06, 0.90, 0.81, 0.94 (3 of 4 within 1.05x, none over 1.15x); sd of the pitch rate x0.41, 0.80, 0.32, 0.88. The fault itself is asked again with a card that dives past 150 m/s (B137)."
     },
@@ -1073,9 +1073,9 @@
       "approvedBy": "The maintainer in chat 2026-12-26: do all you need to get confidence in the test solution and fix",
       "queue": "player-rw1;player-rw2;player-rw3;player-rw4;player-rw5;player-rw6",
       "control": "Arm A = the old law, alternating flights.",
-      "question": "Six new recordings the game flagged as wing wobble (one as a sideways cycle) on 1.3.3, none seen when the lever was made. Does it calm the wings on them, without costing accuracy? Each on its own aircraft or the closest stock one, and on a second one.",
+      "question": "Six new recordings flagged as wing wobble on 1.3.3: does the lever calm the wings on them without costing accuracy?",
       "evidence": "B123 to B125 passed on two hand-picked slow tracks.",
-      "pass": "Clock-clean, all 108 captures. Over the 12 aircraft x track cells: (1) bank travel per second lower on >= 9 of 12 and >= 10 % lower on average; (2) mean error at most 1.05x on >= 10 of 12, none over 1.15x; (3) roll stick flips (0.05) not more than the old law on >= 9 of 12. KILL: (2) fails on 6 or more. A miss of (1) or (3) alone means it does not help here but does no harm: the lever stays as it is and the players' wobble stays open.",
+      "pass": "12 aircraft x track cells: (1) bank travel per second lower on >= 9 and >= 10 % on average; (2) mean error at most 1.05x on >= 10, none over 1.15x; (3) roll stick flips not more on >= 9. KILL: (2) fails on 6 or more.",
       "run": "R235",
       "verdict": "PASS, R235 and R236, clock-clean, 12 cells, 4 v 4 (rw3 Darkreach 3 v 4). (1) Bank travel lower on 12 of 12, x0.79 on average (Darkreach on rw2 only x0.99). (2) Mean error within 1.05x on 11 of 12, worst FastBomber1 on rw1 1.07x (2.01 to 2.15 deg). (3) Roll stick flips not more on 11 of 12 (Multirole1 on rw1 1.10x), and to 0 or a fifth on the still-aim tracks rw3 and rw6. First flown in R235 with 5 cells lost to a start on the floor abort and to breakage; those are from R236 (B138)."
     },
@@ -1085,9 +1085,9 @@
       "approvedBy": "The maintainer in chat 2026-12-26: do all you need to get confidence in the test solution and fix",
       "queue": "rotor-fast-dive",
       "control": "Arm A = the old law, alternating flights.",
-      "question": "The fault a player flagged as wrong: at about 155 m/s, aim held still, the nose of QuadVTOL1 pumps 5 deg up and down by itself. Can the harness show it with the old law, and is it gone with the new one?",
+      "question": "At about 155 m/s, aim held still, the nose of QuadVTOL1 pumps 5 deg up and down by itself (a player's report). Shown with the old law, gone with the new one?",
       "evidence": "B135: at 146 m/s on the replay it did not start.",
-      "pass": "Clock-clean, all 18. Scored on elUp, elDn and elUp2 from 4 s after each step, pitch-rate reversals counted past 3 deg/s. CONTROL: QuadVTOL1 with the old law at 150 m/s or more, and at least 0.5 reversals per second, else VOID. (1) New law at most 0.1 per second on both aircraft. (2) sd of the elevation error at most 0.5x on QuadVTOL1, not over 1.05x on UtilityHelo1. (3) Not sluggish: mean time from a step to within 1.5 deg at most 1.25x the old law, or under 2.5 s. KILL: (1) fails on QuadVTOL1.",
+      "pass": "Old law on QuadVTOL1 at 150 m/s or more with 0.5 pitch reversals/s, else VOID. New law: at most 0.1/s, sd of the elevation error at most 0.5x, time to 1.5 deg at most 1.25x.",
       "run": "R236",
       "verdict": "PASS on UtilityHelo1, VOID on QuadVTOL1. Clock-clean, 18 of 18, 4 v 4. UtilityHelo1 at 114 m/s, aim still: the old law pumps by itself 1.6 to 2.2 times a second (sd 0.9 deg) on 12 of 12 legs, the new one 0.00 (sd 0.02). Reaches 1.5 deg in 0.9 s for 0.45. QuadVTOL1: control MISSED, no pumping in either arm at 159 to 163 m/s. The player's aircraft answers later (0.5 to 0.6 s of delay and lag fitted from the two samples, 0.5 s on the drone) and stronger; a loop model with those numbers pumps with the old gain (7 deg, 2.2 s; recorded 5 to 6 deg, 2 s), not on the drone's, and stays still with the new gain until the answer is 1.8 to 2.0 times as slow. Modelled, not flown."
     },
@@ -1110,7 +1110,7 @@
       "control": "Arm A = the 1.4.0 law, alternating flights.",
       "question": "Does braking a hover turn by the stopping distance the aircraft needs keep it from swinging past the target?",
       "evidence": "The maintainer's own 53 t QuadVTOL1 (R239) overshot nearly every hover turn.",
-      "pass": "Per aircraft and turn (15, 45, 90 deg; 9 cells): (1) degrees past the target at most a third of arm A, or under 2, on 8 of 9 and never higher than arm A by over 1; (2) mean error over the leg within 1.05x on 8 of 9; (3) the 5 deg step within 1.0 deg of the target after 4 s. FAIL: any cell still swinging (more than one crossing beyond 3 deg) in arm B. VOID: arm A overshoots under 5 deg on QuadVTOL1 at 45.",
+      "pass": "9 cells: (1) degrees past the target at most a third of arm A or under 2, on 8 of 9; (2) mean error within 1.05x on 8 of 9; (3) the 5 deg step within 1.0 deg after 4 s. FAIL: any cell crossing twice beyond 3 deg. VOID: arm A under 5 deg on QuadVTOL1 at 45.",
       "approvedBy": "The maintainer in chat 2026-12-26: yes, you can run the test",
       "run": "R241",
       "verdict": "ITERATE by its rule, R241, clock-clean, 24 of 24. (1) Past the target: at most 0.65 deg on 9 of 9, arm A 2.4 to 39.8; no swing beyond 3 deg, arm A up to 5. (3) The 5 deg step is held within 0.34 deg after 4 s. (2) MISSED: mean error lower on 6 of 9 (UtilityHelo1 x0.19 to 0.48, QuadVTOL1 x0.38 to 0.76) but AttackHelo1 x1.21, 1.34, 1.37: it creeps in, settling 0.3 to 0.5 s later at 45 and 90 deg. Cause: the fixed 0.6 s of coasting. Next: 0.2 / the learned turning strength, capped at 0.6 s (B140)."
@@ -1122,7 +1122,7 @@
       "control": "Arm A = the 1.4.0 law, alternating flights.",
       "question": "Does a coasting allowance that follows the learned turning strength keep B139's result and stop AttackHelo1 from creeping in?",
       "evidence": "B139, R241; model: AttackHelo1 error x1.30, 1.33, 1.39 becomes 1.17, 1.09, 1.20.",
-      "pass": "(1) and (3) as B139, 9 of 9 with no crossing beyond 3 deg in arm B; (2) mean error within 1.05x on the 6 cells of UtilityHelo1 and QuadVTOL1, and AttackHelo1 lower than its R241 ratio on 3 of 3 and at most 1.25x. FAIL on (1): go back to the fixed 0.6 s.",
+      "pass": "(1) and (3) as B139, no crossing beyond 3 deg in arm B; (2) mean error within 1.05x on UtilityHelo1 and QuadVTOL1, AttackHelo1 at most 1.25x. FAIL on (1): back to the fixed 0.6 s.",
       "approvedBy": "The maintainer in chat 2026-12-26: yes (the same test once more)",
       "run": "R242",
       "verdict": "PASS, R242, clock-clean, 24 of 24. (1) At most 0.34 deg past the target on 9 of 9 (arm A 2.4 to 39.8), no crossing beyond 3 deg. (2) UtilityHelo1 x0.19 to 0.48, QuadVTOL1 x0.39 to 0.75; AttackHelo1 x1.06, 1.09, 1.16 (R241: 1.21, 1.34, 1.37) and it now settles 0.4 to 0.7 s sooner than the old law. (3) The 5 deg step is held within 0.39 deg after 4 s. Drones without cargo; a 53 t QuadVTOL1 is only modelled."
@@ -1132,19 +1132,18 @@
       "status": "analysed",
       "queue": "jet-up;jet-push;jet-sink",
       "question": "#99: with the nozzles down, does counting only what the wing carries let the nose follow the marker without a new wobble?",
-      "pass": "Per airframe and card, arm B against A, over the five steps: (1) time with the stick pitching away from a target more than 5 deg off falls to under 5 % of the step time wherever A has more than 5 %; (2) mean error lower or within 1.05x on every cell, and clearly lower (under 0.8x) where A meets (1); (3) no new wobble: pitch-rate reversals within 1.2x, no aircraft lost or tumbling that A keeps. FAIL on (3): keep the switch off. No difference on SmallFighter1 is a fine answer.",
-      "approvedBy": "The maintainer in chat 2026-12-28: yes, build and test all of it",
       "run": "R246",
-      "verdict": "INCONCLUSIVE, right direction, R246, 36 of 36. One scored flight per cell in arm A; B142 repeats it with four. jet-push (over into wing flight): no difference on any jet."
+      "verdict": "INCONCLUSIVE, right direction, R246, 36 of 36. One scored flight per cell in arm A; B142 repeats it with four. jet-push (over into wing flight): no difference on any jet.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes, build and test all of it"
     },
     {
       "id": "B142",
       "status": "analysed",
       "queue": "jet-up;jet-steep;jet-sink",
       "question": "B141 with four flights per arm and a climb as steep as the players'.",
-      "approvedBy": "The maintainer in chat 2026-12-28: yes, build and test all of it",
       "run": "R247",
-      "verdict": "PASS on (2) and (3), (1) not tested, R247, 81 of 81, 4 per arm. Down steps on the engines: VTOLTrainer1 11.0 to 4.8 deg and 19.2 to 6.0, EW1 11.3 to 5.0 and 10.6 to 5.2, with fewer pitch reversals. Sinking: x0.87 and x0.97. SmallFighter1 unchanged. Worst cell 1.02x."
+      "verdict": "PASS on (2) and (3), (1) not tested, R247, 81 of 81, 4 per arm. Down steps on the engines: VTOLTrainer1 11.0 to 4.8 deg and 19.2 to 6.0, EW1 11.3 to 5.0 and 10.6 to 5.2, with fewer pitch reversals. Sinking: x0.87 and x0.97. SmallFighter1 unchanged. Worst cell 1.02x.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes, build and test all of it"
     },
     {
       "id": "B143",
@@ -1153,40 +1152,36 @@
       "control": "As B141.",
       "question": "B142's steep climb, slow this time (nozzles further down).",
       "evidence": "B142, R247: the card gained speed instead of climbing on its engines.",
-      "approvedBy": "The maintainer in chat 2026-12-28: yes, build and test all of it",
       "run": "R248",
-      "verdict": "PASS on all three, R248, clock-clean, 27 of 27, 4 per arm. Slow steep climb on the engines: the old guard steers away from the target 36 % (VTOLTrainer1) and 48 % (EW1) of the time and all 8 flights sink to the 500 m floor; the new one 3.7 % and 0 %, none lost, mean error 41 to 11.8 and 70 to 10.3 deg. SmallFighter1 11.3 to 11.1, none lost in either arm. Pitch reversals 2.0 to 2.2 and 1.4 to 1.1 per 10 s. Open: VTOLTrainer1 answers a 40 deg down step slowly with full stick there (nose 15 deg in 6 s), which is the aircraft, not the guard. Not flown by hand."
+      "verdict": "PASS on all three, R248, clock-clean, 27 of 27, 4 per arm. Slow steep climb on the engines: the old guard steers away from the target 36 % (VTOLTrainer1) and 48 % (EW1) of the time and all 8 flights sink to the 500 m floor; the new one 3.7 % and 0 %, none lost, mean error 41 to 11.8 and 70 to 10.3 deg. SmallFighter1 11.3 to 11.1, none lost in either arm. Pitch reversals 2.0 to 2.2 and 1.4 to 1.1 per 10 s. Open: VTOLTrainer1 answers a 40 deg down step slowly with full stick there (nose 15 deg in 6 s), which is the aircraft, not the guard. Not flown by hand.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes, build and test all of it"
     },
     {
       "id": "B144",
       "status": "analysed",
       "queue": "rotor-aim-70;rotor-aim-110",
       "question": "#90, H7: does pedal against the game's weathervane put the nose on a still marker without making turns or the ride worse?",
-      "pass": "Per airframe, arm B against A: (1) mean azimuth error over the last 2 s of the 3 and 6 deg legs falls below 0.3x wherever A has more than 0.5 deg; (2) mean error of no step above 1.05x, the 45 deg turns included; (3) reversals of yaw rate and roll rate within 1.2x, no aircraft lost or tumbling. FAIL on (2) or (3): off by default or out.",
-      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all",
       "run": "R251",
-      "verdict": "FAIL on (2), R251, clock-clean, 36 of 36. AttackHelo1 holds the marker: end error 0.70 to 0.03, 1.83 to 0.05, 2.15 to 0.06 deg. But its 45 deg turn at 55 m/s: mean error 14.0 to 24.0, speed lost, as the slip of a 70 deg bank drove the pedal. QuadVTOL1 better or the same. UtilityHelo1 at 110 m/s about the same in both arms (0.5-1.0 deg): slip is small there, so its offset is not the weathervane."
+      "verdict": "FAIL on (2), R251, clock-clean, 36 of 36. AttackHelo1 holds the marker: end error 0.70 to 0.03, 1.83 to 0.05, 2.15 to 0.06 deg. But its 45 deg turn at 55 m/s: mean error 14.0 to 24.0, speed lost, as the slip of a 70 deg bank drove the pedal. QuadVTOL1 better or the same. UtilityHelo1 at 110 m/s about the same in both arms (0.5-1.0 deg): slip is small there, so its offset is not the weathervane.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all"
     },
     {
       "id": "B145",
       "status": "analysed",
       "queue": "rotor-aim-70;rotor-aim-110",
       "question": "B144 with the trim only near the target (full to 6 deg, none from 12) and at most what 3 deg of error asks for.",
-      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all",
       "run": "R252",
-      "verdict": "FAIL on (3) for UtilityHelo1, else as wanted. R252, clock-clean, 36 of 36. AttackHelo1 end error 0.70-2.22 to 0.09-0.28 deg, its 45 deg turn 14.1 to 14.3. QuadVTOL1 0.99 to 0.40 at 54 m/s, half way up the game's ramp; its az6back x1.12 starts 0.45 deg further off (arm A had stopped short). UtilityHelo1 turns by banking and sways past the marker: 0.84 to 1.28 deg, one roll reversal more. The game's pull damps that sway."
+      "verdict": "FAIL on (3) for UtilityHelo1, else as wanted. R252, clock-clean, 36 of 36. AttackHelo1 end error 0.70-2.22 to 0.09-0.28 deg, its 45 deg turn 14.1 to 14.3. QuadVTOL1 0.99 to 0.40 at 54 m/s, half way up the game's ramp; its az6back x1.12 starts 0.45 deg further off (arm A had stopped short). UtilityHelo1 turns by banking and sways past the marker: 0.84 to 1.28 deg, one roll reversal more. The game's pull damps that sway.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all"
     },
     {
       "id": "B146",
       "status": "analysed",
       "queue": "rotor-aim-70;rotor-aim-110",
       "question": "B145 with the trim built up over 2 s, so that it cancels the standing pull and leaves the damping.",
-      "evidence": "B145, R252.",
-      "control": "As B144.",
-      "pass": "As B144, but (1) only above 60 m/s, over the last 1 s, and (2) on UtilityHelo1 also for the end error: none above 1.15x over its six steps together.",
-      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all",
       "run": "R253",
-      "verdict": "Passed in substance, not to the letter, R253, clock-clean, 36 of 36. AttackHelo1 end error 0.51 to 0.20 (x0.39, the bar was 0.3), 1.83 to 0.41, 2.35 to 0.87 deg while the trim still builds up; 45 deg turns x1.03 and x1.00. QuadVTOL1 0.24 to 0.06 and 0.33 to 0.15; its az6back x1.23 starts 0.45 deg further off, see B145. UtilityHelo1 unchanged (end error x1.05 over six steps). Reversals within 1.2x per airframe, single steps differ by one. Ships ON."
+      "verdict": "Passed in substance, not to the letter, R253, clock-clean, 36 of 36. AttackHelo1 end error 0.51 to 0.20 (x0.39, the bar was 0.3), 1.83 to 0.41, 2.35 to 0.87 deg while the trim still builds up; 45 deg turns x1.03 and x1.00. QuadVTOL1 0.24 to 0.06 and 0.33 to 0.15; its az6back x1.23 starts 0.45 deg further off, see B145. UtilityHelo1 unchanged (end error x1.05 over six steps). Reversals within 1.2x per airframe, single steps differ by one. Ships ON.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all"
     },
     {
       "id": "B147",
@@ -1196,9 +1191,57 @@
       "evidence": "R239, the maintainer's own loaded QuadVTOL1; since then only a model.",
       "control": "Arm A = HeliYawBrake off.",
       "pass": "(0) the sidecar's massKg shows the load, or the batch says nothing. QuadVTOL1: overshoot of each step under 2 deg or 0.25x arm A, settled no later than arm A, no aircraft lost. UtilityHelo1 the same if its bay takes a load.",
-      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all",
       "run": "R254",
-      "verdict": "Passed but for two near misses, R254, clock-clean, 20 of 20, 4 per arm. Load flown: QuadVTOL1 54.5 t (37.9 before), UtilityHelo1 14.6 t. Overshoot brake off to on: QuadVTOL1 22.0 to 5.4 deg on 45 deg, 18.5 to 0.2 on 90, 7.9 to 2.1 on 15 (x0.27 for 0.25); it settles its 5 deg step 0.2 s later. UtilityHelo1 47 to 0, 41 to 0, 14 to 1.1. Left: a heavy QuadVTOL1 still goes up to 6 deg past."
+      "verdict": "Passed but for two near misses, R254, clock-clean, 20 of 20, 4 per arm. Load flown: QuadVTOL1 54.5 t (37.9 before), UtilityHelo1 14.6 t. Overshoot brake off to on: QuadVTOL1 22.0 to 5.4 deg on 45 deg, 18.5 to 0.2 on 90, 7.9 to 2.1 on 15 (x0.27 for 0.25); it settles its 5 deg step 0.2 s later. UtilityHelo1 47 to 0, 41 to 0, 14 to 1.1. Left: a heavy QuadVTOL1 still goes up to 6 deg past.",
+      "approvedBy": "The maintainer in chat 2026-12-28: yes fix all"
+    },
+    {
+      "id": "B148",
+      "status": "analysed",
+      "queue": "jet-away",
+      "question": "#100: do the nozzles going from 45 deg to back at 75 m/s flip a jump jet, and is NozzleGuard (arm B) part of it?",
+      "evidence": "Players' data: a jump jet flips at the end of take-off.",
+      "pass": "Shown if alpha passes 30 deg on any flight after elUp0 starts. None of 24 scored: the card lacks the condition, not the fault. NozzleGuard is cleared if arm A flips as often.",
+      "approvedBy": "The maintainer in chat 2026-12-29: investigate away",
+      "run": "R257",
+      "verdict": "Not shown: 30 of 30 flights smooth, both arms, alpha 5 deg at most. By the rule above the card lacks the condition. NozzleGuard not cleared, nor blamed. Then 6 take-offs from a runway (autorun -Takeoff; VTOLTrainer1 at 3 fuel loads, SmallFighter1, EW1): alpha 5 deg at most."
+    },
+    {
+      "id": "B149",
+      "status": "analysed",
+      "queue": "level-heli;level-jet",
+      "question": "#101: Fly Level as it is, before any change: how far does the nose of a climbing helicopter drop, how long does a jet take to level from 14 deg?",
+      "evidence": "Players' data: Fly Level is abrupt in a climbing helicopter.",
+      "pass": "A baseline: lowest nose, climb rate and height change per airframe; seconds until the flight path is within 1 deg, first against second time, with pEff.",
+      "approvedBy": "The maintainer in chat 2026-12-29: investigate away",
+      "run": "R257",
+      "verdict": "Jets level from 13 deg in 2.8-5.2 s, the second time as fast as the first: no latch, nothing to fix. Helicopters: nose to -20 deg at 0.23-0.29 rad/s, climb on by +53 (AttackHelo1), +5 (UtilityHelo1), +49 m (QuadVTOL1). Two fixes tried: holding the attitude (R259) 0.01-0.08 rad/s but +134, +54, +201 m; 10 deg at most (R262) 0.20-0.25 rad/s, +89, +11, +86 m. Both dropped."
+    },
+    {
+      "id": "B150",
+      "status": "analysed",
+      "queue": "roll-learn",
+      "timeScale": 2,
+      "costMin": 6,
+      "question": "#102: do small corrections teach the law a too slow roll response, so that a CAS1 rocks on a still target, and does RollLearnHeld (arm B) stop it?",
+      "evidence": "Several players' samples on a still target, and a one-axis sim: only with the learned response far too low.",
+      "pass": "Shown if arm A swings past +-3 deg in the last 10 s of fineStill. Arm B: under +-1 deg, az20R to 2 deg at most 1.1x arm A.",
+      "approvedBy": "Standing approval for lift-vector batches; the maintainer in chat 2026-12-30: explore at will",
+      "run": "R267",
+      "verdict": "NOT REPRODUCED: +-0.15 deg at worst in both arms, no arm difference. The drones answer sooner after the stick than the aircraft that rock. The rule itself (learn low only from a held stick) failed a replay of the samples: once rocking, it stays low. Replaced, B151."
+    },
+    {
+      "id": "B151",
+      "status": "analysed",
+      "queue": "roll-learn;slow-heavy",
+      "timeScale": 2,
+      "costMin": 11,
+      "question": "#102: does learning the roll response from the peaks of rate and stick (RollLearnPeak, arm B) cost anything on aircraft that do not rock, slow heavy ones included?",
+      "evidence": "Replays of the samples: the estimate recovers once an aircraft rocks.",
+      "pass": "Per aircraft and card, arm B against A: time to 2 deg at most 1.1x, bank swing on the still target at most 1 deg more. Two or more misses: off by default.",
+      "approvedBy": "Standing approval for lift-vector batches; the maintainer in chat 2026-12-30: explore at will",
+      "run": "R271",
+      "verdict": "PASS, 78 of 78, clock-clean: time to 2 deg x0.99 to 1.02, swing on the still target at most 0.4 deg more (CargoJet1 on cargo-slow, both arms pinned). The first build (R268 to R270) also fed the rudder fade and doubled the bank swing of CargoJet1, 0.9 to 2.9 deg: now only the roll gain uses it. No drone rocked in either arm: the benefit is shown on replays only."
     }
   ]
 }

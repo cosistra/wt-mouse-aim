@@ -253,6 +253,7 @@ namespace NuclearOptionMouseAim
         {
             var rec = _markRec; _markRec = null;
             if (rec == null || !Flights || _s == null) return;
+            if (Array.IndexOf(Wobbles, _markWhy) + Array.IndexOf(Misses, _markWhy) > -2 && GameManager.GetLocalAircraft(out var ac) && Broken(ac)) return;   // the hit that caused the warning shows only now
             string data = rec.FlightSample(out float t0, Longer);
             if (data != null) Of(ref _s.flights).Add(new Flight { aircraft = _markKey, why = _markWhy, at = Mathf.Round((_markAt - t0) * 100f) / 100f, data = data });
         }

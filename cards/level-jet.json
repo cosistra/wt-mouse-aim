@@ -1,0 +1,66 @@
+{
+  "name": "level-jet",
+  "cls": "Plane",
+  "step": 0.02,
+  "airframe": "Multirole1, trainer, CAS1, VTOLTrainer1",
+  "note": "#101: Fly Level. PASS and FAIL are in the queue row.",
+  "startSpeed": 180,
+  "startAlt": 800,
+  "count": 4,
+  "repeat": 4,
+  "armToggle": "none",
+  "config": [
+    {
+      "key": "Control/LiftVectorLaw",
+      "value": "true"
+    },
+    {
+      "key": "Scenario/ScenarioThrottle",
+      "value": "0.90"
+    },
+    {
+      "key": "Scenario/ScenarioEntryFuel",
+      "value": "0.50"
+    },
+    {
+      "key": "Scenario/ScenarioForceEntry",
+      "value": "true"
+    },
+    {
+      "key": "Drone/DroneAltDeckM",
+      "value": "0"
+    },
+    {
+      "key": "Drone/DroneStaggerSec",
+      "value": "3"
+    }
+  ],
+  "segments": [
+    {
+      "tag": "arm",
+      "dur": 4,
+      "az": 0,
+      "el": 14
+    },
+    {
+      "tag": "elDn14",
+      "dur": 9,
+      "az": 0,
+      "el": 14,
+      "level": true
+    },
+    {
+      "tag": "elUp14",
+      "dur": 4,
+      "az": 0,
+      "el": 14
+    },
+    {
+      "tag": "elDn14b",
+      "dur": 9,
+      "az": 0,
+      "el": 14,
+      "level": true
+    }
+  ]
+}

@@ -375,7 +375,7 @@ and `TestDrone.ForgetState` on despawn. The pure part sits between `ARM-SEAM` ma
 ```mermaid
 flowchart TB
     subgraph MEAS["1 · MEASURE"]
-        m1["aimDir = marker, or the latched<br/>heading when Fly Level is active<br/>(flown as TRUE level: pitched up by live AoA<br/>so the velocity vector, not the nose, sits level)"]
+        m1["aimDir = marker, or the latched<br/>heading when Fly Level is active<br/>(flown as TRUE level: pitched up by live AoA<br/>so the velocity vector, not the nose, sits level;<br/>on a rotor or nozzles it moves 6 deg/s at most)"]
         m2["body-frame marker: local = InverseTransformDirection<br/>x=right y=up z=fwd · off = angle(nose, aim)<br/>phi = bearing around the boresight · alignFrac = belowness<br/>v0.85: + alignFracH — the SAME belowness in a<br/>HORIZON-referenced frame around the nose (axes from<br/>t.forward alone, so roll cannot move it). alignFrac is<br/>body-frame: at 90° bank a straight-down target reads<br/>abeam, so rolling erased the reason not to roll"]
         m3["nose rates from Δforward/Δup per tick<br/>pitchRate · yawRate · rollRate · noseTurnDeg"]
         m1 --> m2 --> m3
@@ -699,7 +699,7 @@ and also asserts those three source properties, none of which fails to compile
   leaves when `L` points up and either `ly` does too or the demand is no longer sideways, so no demand is left with
   neither mode. `_lvOn` also makes `_pitchEff` relax toward 1 while its measuring gate is closed. The times use `_rollAuth`, the measured roll rate per stick; so does the speed of the bank target (70 % of it, 120°/s at most, L72), which restarts from the bank flown when its way would be more than 200° (L83). The turn's own pitch rate
   `g(n − 1/n)/V`, sized off the smaller of flown and wanted bank (L55), faded by `ly/g`, by the first degree the target is below the nose when already near it (L70), and by `_alphaSchedFilt`, less half the wanted sink rate, goes in as `ffP`; past 0.6 g of turn demand it only acts near the target (faded in over the 0.6 g below `minLift`, L75). The push is capped at `LiftVectorPushG`, and over 60–90° of error it is scaled by the cosine of the roll error (L59). The roll servo uses the
-  `LiftVector` error with 3× `RollDamping` and the gain scaled by `2.5/_rollAuth` (0.4–2); `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Yaw damping is 0.8 inside `FineAngle`, back to `ChaseDamping` by the full-turn angle (`bigTurn`, L83, L84). `yawAssist` = `assist` x clamp01((1.15 - `_rollAuth`)/0.575) still fades the rudder where it is measured weak on an aircraft measured to roll slower than 1.15 rad/s per stick (`CargoJet1` swing, L86), full inside `FineAngle` and gone by 8° off (x clamp01(1 - 9.5 `bigTurn`), L88). `Zone` names the current mode for the debug overlay. `IntegralStallGate` is ignored while the lever is on.
+  `LiftVector` error with 3× `RollDamping` and the gain scaled by `2.5/_rollSeen` (0.3–2), the same measured from recent peaks (`RollLearnPeak`); `eAlign`, `belowSuppress` and `lateralHold` are computed but unused. Yaw damping is 0.8 inside `FineAngle`, back to `ChaseDamping` by the full-turn angle (`bigTurn`, L83, L84). `yawAssist` = `assist` x clamp01((1.15 - `_rollAuth`)/0.575) fades the rudder on one that rolls slower than 1.15 rad/s per stick (`CargoJet1` swing, L86), full inside `FineAngle` and gone by 8° off (x clamp01(1 - 9.5 `bigTurn`), L88). `Zone` names the current mode for the debug overlay. `IntegralStallGate` is ignored while the lever is on.
   *Crash protection* (`CrashGuard`, `Cfg.CrashProtection` + `CrashProtectionSeconds`, player settings, experimental, **default OFF** and 0.5 s; flown at 2 s, L89): levels the wings when
   the aircraft is about to hit something. **It never pulls up**: the nose keeps following the marker, into the ground too, and pulling is the
   pilot's. `SenseGround` (in `Apply`, the only part that asks the game) finds the ground along the flight path and along the way to the marker, up to 15 s ahead: `Datum.WaterPlane()`
@@ -2157,13 +2157,14 @@ appended to `<game>\BepInEx\config\wtmouseaim-blind.csv` (time, version, pair, n
 
 ### `selftest` — the player's side
 
-Test cards fly drones, which have no pointer, overlay, brake key or target reticle. `SelfTest` (v1.2.0, harness build only) flies the player's
+Drones have no pointer, overlay, brake key or reticle. `SelfTest` (harness build only) flies the player's
 own aircraft in WTM-Range and logs one `[selftest] PASS` or `FAIL` line per feature, then writes `wtm-autorun.done` and quits.
-`harness/autorun.ps1 -SelfTest` starts it through the `WTM_SELFTEST` env var (a folder for screenshots); without it nothing here runs.
+`harness/autorun.ps1 -SelfTest` starts it through the `WTM_SELFTEST` env var (a folder for screenshots); else nothing here runs.
 It never touches the operator's pointer: while `FakeInput.On`, `AimRig` takes its movement from `FakeInput.Mouse` instead of `ReadMouseDelta`,
 sets no cursor state and needs no focus, `CursorRefreshPatch` keeps the game from locking the pointer, and `FakeButtonPatch` answers
-`Rewired.Player.GetButton`. So it checks everything behind a button, not the key binding itself. The launcher shows the window without
-activating it, off the screen: a minimised one renders nothing. All settings are at their defaults for the run, in memory only.
+`Rewired.Player.GetButton`. Key bindings themselves are not checked. The window is shown off the
+screen (a minimised one renders nothing). All settings are at their defaults, in memory only. With `-Takeoff` (`WTM_TAKEOFF`)
+it only takes off from a runway and writes `takeoff.csv`.
 
 ## L1.7 — `cfg`: configuration & live tuning
 

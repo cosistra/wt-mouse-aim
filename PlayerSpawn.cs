@@ -89,6 +89,8 @@ namespace NuclearOptionMouseAim
         }
 
         // --- CASE B: spawn one and get seated in it. ----------------------------------------------
+        internal static Pose? At;          // the takeoff test: here and standing still, instead of ahead of the camera
+        internal static float Fuel = 1f;
         internal static void SpawnAround()
         {
             var sp = NetworkSceneSingleton<Spawner>.i;
@@ -149,13 +151,14 @@ namespace NuclearOptionMouseAim
 
             float spd = Cfg.SandboxSpeed.Value;
             var rot = Quaternion.LookRotation(fwd, Vector3.up);
+            if (At is Pose at) { pos = at.position; rot = at.rotation; spd = 0f; }
 
             // The drone call with `player` and `HQ` filled in. Everything the human needs downstream
             // is the game's: Player.SetAircraft, the pilot's playerState (SetStartingAiState is
             // skipped precisely BECAUSE player != null), the cockpit camera, the HUD and the map
             // icon. Do not hand-roll any of it. Swapping while alive is supported — the game ejects
             // the old airframe itself — so there is no despawn-first dance.
-            var ac = sp.SpawnAircraft(player, prefab, null, 1f, default(LiveryKey),
+            var ac = sp.SpawnAircraft(player, prefab, null, Fuel, default(LiveryKey),
                                       pos.ToGlobalPosition(), rot, fwd * spd,
                                       null, player.HQ, "wtm-sandbox", 0f, 0f);
             if (ac == null)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using HarmonyLib;
@@ -121,6 +122,47 @@ namespace NuclearOptionMouseAim
             UsageStats.TestStart(); yield return Questions("page-question-"); UsageStats.TestEnd();   // the text at a size a player sees it
         }
 
+        // autorun.ps1 -Takeoff "key:fuel:rotate m/s:climb deg;...": the player's own aircraft from the end of a runway, so the game's take-off
+        // logic (gear, ground, a jump jet's nozzles) runs as it does for a player; drones have none of it. One CSV row every 0.1 s.
+        private static IEnumerator Takeoffs(string plan)
+        {
+            var way = UnityEngine.Object.FindObjectsByType<Airbase>(FindObjectsSortMode.None).Where(b => b.runways != null).SelectMany(b => b.runways)
+                .Where(r => r != null && r.Takeoff && !r.SkiJump && r.Start != null && r.End != null).OrderByDescending(r => (r.End.position - r.Start.position).magnitude).First();
+            Vector3 dir = Vector3.ProjectOnPlane(way.End.position - way.Start.position, Vector3.up).normalized, side = Vector3.Cross(Vector3.up, dir);
+            Log($"runway of {(way.End.position - way.Start.position).magnitude:0} m, height {way.Start.position.y:0}");
+            var csv = new List<string> { "flight,key,fuel,rotate,climb,t,spd,height,vy,nose,aimEl,aoa,g,bank,off,outP,pitchRate,trim,nozzle,gear,thr,massKg,parts" };
+            int n = 0;
+            foreach (var one in plan.Split(';'))
+            {
+                var w = one.Split(':'); string key = w[0].Trim();
+                float fuel = float.Parse(w[1], CultureInfo.InvariantCulture), vr = float.Parse(w[2], CultureInfo.InvariantCulture), el = float.Parse(w[3], CultureInfo.InvariantCulture);
+                Encyclopedia.i.TryGetPrefab(key, out var prefab);
+                PlayerSpawn.Fuel = fuel;
+                PlayerSpawn.At = new Pose(way.Start.position + dir * (30f + 80f * n) + Vector3.up * (prefab.GetComponent<Aircraft>().definition.spawnOffset.y + 0.2f), Quaternion.LookRotation(dir, Vector3.up));
+                yield return Spawn(key, 0f);
+                var a = Mine(); var chase = ChaseController.For(a); var ci = a.GetInputs(); n++;
+                a.SetGear(true); yield return Wait(2f);
+                float t0 = Time.time, worst = 0f, top = 0f, up = -1f; int parts = a.partLookup.Count(p => p != null && !p.IsDetached());
+                float lean = Vector3.Angle(a.transform.up, Vector3.up); Shot($"takeoff-{n}-start");
+                if (lean > 8f || parts < a.partLookup.Count) { Check($"take-off {n} {one}: stands straight and whole", false, $"leans {lean:0} deg, {parts} of {a.partLookup.Count} parts"); continue; }
+                while (Time.time - t0 < 28f && Mine() == a && !a.disabled)
+                {
+                    float t = Time.time - t0, climb = a.speed < vr ? 0f : el;
+                    Traverse.Create(a.pilots[0].currentState).Field("simulatedThrottle").SetValue(1f);   // PilotPlayerState writes the throttle from this on every frame
+                    AimRig.SetAimForward(Quaternion.AngleAxis(-climb, side) * dir);
+                    if (a.gearDeployed && a.radarAlt > 6f && up < 0f) { a.SetGear(false); up = t; Shot($"takeoff-{n}-up"); }
+                    Vector3 v = a.transform.InverseTransformDirection(a.rb.linearVelocity);
+                    float aoa = a.speed > 5f ? -Mathf.Atan2(v.y, v.z) * Mathf.Rad2Deg : 0f, nose = Mathf.Asin(a.transform.forward.y) * Mathf.Rad2Deg;
+                    float trim = Traverse.Create(chase).Field("_fbwFbw").GetValue<ControlsFilter.FlyByWire>()?.GetPitchTrim() ?? 0f, noz = -1f; try { noz = chase._nozzles?.GetNozzleAngle() ?? -1f; } catch { }
+                    if (up >= 0f) { worst = Mathf.Max(worst, Mathf.Abs(aoa)); top = Mathf.Max(top, a.radarAlt); }
+                    csv.Add(string.Join(",", new object[] { n, key, fuel, vr, el }) + FormattableString.Invariant($",{t:0.00},{a.speed:0.0},{a.radarAlt:0.0},{a.rb.linearVelocity.y:0.0},{nose:0.00},{climb:0.0},{aoa:0.00},{a.gForce:0.00},{-Mathf.Asin(a.transform.right.y) * Mathf.Rad2Deg:0.0},{Vector3.Angle(a.transform.forward, AimRig.AimForward):0.00},{chase.LastPitch:0.000},{-(Quaternion.Inverse(a.transform.rotation) * a.rb.angularVelocity).x:0.000},{trim:0.000},{noz:0},{(a.gearDeployed ? 1 : 0)},{ci.throttle:0.00},{a.GetMass():0},{a.partLookup.Count(p => p != null && !p.IsDetached())}"));
+                    yield return Wait(0.1f);
+                }
+                Check($"take-off {n} {one}", up >= 0f && worst < 30f && Mine() == a, FormattableString.Invariant($"gear up at {up:0.0} s, worst angle to the airflow {worst:0} deg, top height {top:0} m, parts {parts}"));
+                File.WriteAllLines(Path.Combine(_dir, "takeoff.csv"), csv);
+            }
+        }
+
         private static IEnumerable<CodeInstruction> Outdated(IEnumerable<CodeInstruction> code) => throw new InvalidOperationException("looks for something this game version no longer has");
 
         private static IEnumerator Run()
@@ -134,6 +176,7 @@ namespace NuclearOptionMouseAim
             yield return Wait(6f);
             var csm = SceneSingleton<CameraStateManager>.i;
             if (Environment.GetEnvironmentVariable("WTM_SHOTS") == "1") { yield return Pictures(csm); yield break; }
+            if (Environment.GetEnvironmentVariable("WTM_TAKEOFF") is string plan && plan != "") { yield return Takeoffs(plan); yield break; }
 
             // --- mouse, brake key
             foreach (var key in new[] { "SmallFighter1", "Multirole1" })
