@@ -78,6 +78,46 @@ namespace NuclearOptionMouseAim
 
         // 1x1 white texture for drawing dots/lines in OnGUI (IMGUI has no primitive line draw).
         private static Texture2D _px;
+        // Pre-baked anti-aliased white circle with smooth black borders (no center dot).
+        private static Texture2D _reticleTex;
+
+        private static Texture2D BuildReticleTexture(int size = 128)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            float c = (size - 1) * 0.5f;
+            float ringR = size * 0.36f;
+            float whiteHalf = 3.4f;
+            float borderHalf = 6.6f;
+            float aa = 1.8f;
+
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - c;
+                    float dy = y - c;
+                    float d = Mathf.Abs(Mathf.Sqrt(dx * dx + dy * dy) - ringR);
+
+                    float outerAlpha = Mathf.Clamp01((borderHalf + aa - d) / (aa * 2f));
+                    outerAlpha = outerAlpha * outerAlpha * (3f - 2f * outerAlpha);
+
+                    float whiteMix = Mathf.Clamp01((whiteHalf + aa - d) / (aa * 2f));
+                    whiteMix = whiteMix * whiteMix * (3f - 2f * whiteMix);
+
+                    float rgb = whiteMix;
+                    float a = outerAlpha * Mathf.Lerp(0.90f, 0.96f, whiteMix);
+                    pixels[y * size + x] = new Color(rgb, rgb, rgb, a);
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
+        }
 
         // Real frame time, sampled in Update (Time.unscaledDeltaTime reads a constant from FixedUpdate —
         // R27's 223,899 identical rows). The recorder's frameMs column reads this in both builds.
@@ -92,6 +132,7 @@ namespace NuclearOptionMouseAim
             _px = new Texture2D(1, 1);
             _px.SetPixel(0, 0, Color.white);
             _px.Apply();
+            _reticleTex = BuildReticleTexture(128);
 
             var harmony = new Harmony(PluginGuid);
             // One by one: a game update that breaks one patch costs that feature, not the ones after it, and the stats name the patch (v1.2.3).
@@ -443,22 +484,18 @@ namespace NuclearOptionMouseAim
             bool aimOn = aimVis && aimScreen.x >= 0f && aimScreen.x <= Screen.width && aimScreen.y >= 0f && aimScreen.y <= Screen.height;
             Color circle = Cfg.AimCircleColor.Value;
             float radius = 13f * s * Cfg.AimCircleSize.Value;
-            if (noseShown)
+            if (noseShown && Cfg.PlaneSymbol.Value)
             {
                 var pale = new Color(0.6f, 0.9f, 1f, 0.9f); // boresight: pale blue
-                if (Cfg.PlaneSymbol.Value)
-                {
-                    // Wings and fin as this camera sees them, so the symbol banks (and foreshortens) with the plane.
-                    Vector3 w = cam.transform.InverseTransformDirection(t.right), f = cam.transform.InverseTransformDirection(t.up);
-                    Vector2 c = boreScreen, wing = new Vector2(w.x, -w.y) * (16f * s), fin = new Vector2(f.x, -f.y) * (9f * s);
-                    Line(c - wing, c + wing, 2f * s, pale);
-                    Line(c, c + fin, 2f * s, pale);
-                }
-                else Cross(boreScreen, 10f * s, 2f * s, pale);
+                // Wings and fin as this camera sees them, so the symbol banks (and foreshortens) with the plane.
+                Vector3 w = cam.transform.InverseTransformDirection(t.right), f = cam.transform.InverseTransformDirection(t.up);
+                Vector2 c = boreScreen, wing = new Vector2(w.x, -w.y) * (16f * s), fin = new Vector2(f.x, -f.y) * (9f * s);
+                Line(c - wing, c + wing, 2f * s, pale);
+                Line(c, c + fin, 2f * s, pale);
             }
             if (aimOn)
             {
-                CircleOutline(aimScreen, radius, s, AimRig.AimFrozen(), circle); // dashed while frozen (free-look)
+                DrawAimReticle(aimScreen, 40f * s * Cfg.AimCircleSize.Value, AimRig.AimFrozen() ? 0.55f : 1f);
                 Vector2 a = boreScreen, b = aimScreen, d = (b - a).normalized;
                 float gap = 20f * s;
                 if (Cfg.AimLine.Value && noseShown && Vector2.Distance(a, b) > gap + radius)
@@ -764,14 +801,6 @@ namespace NuclearOptionMouseAim
             GUI.color = prev;
         }
 
-        private static void Cross(Vector3 c, float len, float w, Color col)
-        {
-            var prev = GUI.color; GUI.color = col;
-            GUI.DrawTexture(new Rect(c.x - len, c.y - w * 0.5f, len * 2f, w), _px);
-            GUI.DrawTexture(new Rect(c.x - w * 0.5f, c.y - len, w, len * 2f), _px);
-            GUI.color = prev;
-        }
-
         private static void Line(Vector2 a, Vector2 b, float w, Color col)
         {
             Vector2 d = b - a;
@@ -790,19 +819,12 @@ namespace NuclearOptionMouseAim
             return new Vector2(hw + dir.x * k, hh + dir.y * k);
         }
 
-        private static void CircleOutline(Vector3 c, float radius, float s, bool dashed, Color col)
+        private static void DrawAimReticle(Vector3 c, float size, float alpha)
         {
-            var prev = GUI.color; GUI.color = col;
-            int seg = Mathf.Max(28, Mathf.RoundToInt(radius / s * 28f / 13f / 4f) * 4);   // dots stay about 3 px apart at any size
-            float dot = 2.5f * s;
-            for (int i = 0; i < seg; i++)
-            {
-                if (dashed && i % 4 >= 2) continue;
-                float ang = (i / (float)seg) * Mathf.PI * 2f;
-                float x = c.x + Mathf.Cos(ang) * radius;
-                float y = c.y + Mathf.Sin(ang) * radius;
-                GUI.DrawTexture(new Rect(x - dot * 0.5f, y - dot * 0.5f, dot, dot), _px);
-            }
+            if (_reticleTex == null) return;
+            var prev = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            GUI.DrawTexture(new Rect(c.x - size * 0.5f, c.y - size * 0.5f, size, size), _reticleTex);
             GUI.color = prev;
         }
     }
