@@ -402,28 +402,28 @@ namespace NuclearOptionMouseAim
             CameraFollow          = cf.Bind("Camera", "CameraFollow", true, new ConfigDescription(
                 "The view turns toward where you are steering.",
                 null, Ui(CameraCat, 1)));
-            CameraFollowAmount    = cf.Bind("Camera", "CameraFollowAmount", 0.5f, new ConfigDescription(
+            CameraFollowAmount    = cf.Bind("Camera", "CameraFollowAmount", 0.75f, new ConfigDescription(
                 "How far the view leans toward the aim circle. 0 keeps the view forward; 1 locks the circle to screen centre.",
                 new AcceptableValueRange<float>(0f, 1f), Ui(CameraCat, 2)));
-            CameraPitchOffset     = cf.Bind("Camera", "CameraPitchOffset", 11f, new ConfigDescription(
+            CameraPitchOffset     = cf.Bind("Camera", "CameraPitchOffset", 0.3f, new ConfigDescription(
                 "Third person: tilts the view down, in degrees. Higher puts the plane nearer screen centre and the circle higher.",
                 new AcceptableValueRange<float>(0f, 22f), Ui(CameraCat, 3)));
             CameraDistanceOffset  = cf.Bind("Camera", "CameraDistanceOffset", 0f, new ConfigDescription(
                 "Third person: positive moves the camera further back, negative closer. 0 is the stock distance.",
                 new AcceptableValueRange<float>(-1.8f, 3f), Ui(CameraCat, 4)));
-            CameraHeightOffset    = cf.Bind("Camera", "CameraHeightOffset", 0f, new ConfigDescription(
+            CameraHeightOffset    = cf.Bind("Camera", "CameraHeightOffset", -0.43f, new ConfigDescription(
                 "Third person: positive raises the camera, negative lowers it.",
                 new AcceptableValueRange<float>(-1.5f, 2f), Ui(CameraCat, 5)));
             CameraSideOffset      = cf.Bind("Camera", "CameraSideOffset", 0f, new ConfigDescription(
                 "Third person: moves the camera right (positive) or left (negative) for an over-the-shoulder view.",
                 new AcceptableValueRange<float>(-2f, 2f), Ui(CameraCat, 6)));
-            CameraFollowSmoothing = cf.Bind("Camera", "CameraFollowSmoothing", 0.3f, new ConfigDescription(
+            CameraFollowSmoothing = cf.Bind("Camera", "CameraFollowSmoothing", 0.15f, new ConfigDescription(
                 "Higher makes the camera follow more lazily and smoothly.",
                 new AcceptableValueRange<float>(0.02f, 1f), Ui(CameraCat, 7, adv: true)));
             FreeLookReturnTime    = cf.Bind("Camera", "FreeLookReturnTime", 0.5f, new ConfigDescription(
                 "Third person: how long, in seconds, the view takes to swing back after free look.",
                 new AcceptableValueRange<float>(0.05f, 2f), Ui(CameraCat, 8, adv: true)));
-            OrbitAimSmoothing     = cf.Bind("Camera", "OrbitAimSmoothing", 8f, new ConfigDescription(
+            OrbitAimSmoothing     = cf.Bind("Camera", "OrbitAimSmoothing", 13f, new ConfigDescription(
                 "Third person: how quickly the camera turns to follow the aim. Higher is snappier.",
                 new AcceptableValueRange<float>(1f, 20f), Ui(CameraCat, 9, adv: true)));
             HorizonDeadzoneDeg    = cf.Bind("Camera", "HorizonDeadzoneDeg", 5f, new ConfigDescription(
