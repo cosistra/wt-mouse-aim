@@ -33,6 +33,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<Color> AimCircleColor;   // alpha is the opacity
         public static ConfigEntry<bool>  AimLine;          // line from the nose cross to the marker
         public static ConfigEntry<bool>  PlaneSymbol;      // the nose cross drawn as wings + fin, showing bank
+        public static ConfigEntry<bool>  SkipCinematicView;// bypass TV/flyby camera state directly to cockpit
 
         // --- Chase law (writes flight controls). Per-axis gains may be negative to flip a sign.
         // (v0.65: the ControlLawMode/ControlLawKey A/B switch was removed — one fixed-wing law now.
@@ -429,6 +430,9 @@ namespace NuclearOptionMouseAim
             HorizonDeadzoneDeg    = cf.Bind("Camera", "HorizonDeadzoneDeg", 5f, new ConfigDescription(
                 "Third person: stops the camera from flipping when you loop through straight up or down.",
                 new AcceptableValueRange<float>(0f, 20f), Ui(CameraCat, 10, adv: true)));
+            SkipCinematicView     = cf.Bind("Camera", "SkipCinematicView", false, new ConfigDescription(
+                "Skips the cinematic TV/flyby view when switching cameras, jumping straight back to the cockpit.",
+                null, Ui(CameraCat, 11, name: "Skip cinematic view")));
 
             ShowOverlay      = cf.Bind("HUD", "ShowOverlay", true, new ConfigDescription(
                 "Shows the aim circle, the nose cross and the turn cone.",

@@ -494,8 +494,13 @@ namespace NuclearOptionMouseAim
     [HarmonyPatch(typeof(CameraStateManager), "SwitchState")]
     internal static class CameraSwitchStatePatch
     {
-        private static void Prefix(CameraStateManager __instance, out string __state)
+        private static void Prefix(CameraStateManager __instance, ref CameraBaseState state, out string __state)
         {
+            if (Cfg.On && Cfg.SkipCinematicView.Value && state == __instance.TVState &&
+                __instance.followingUnit != null && __instance.followingUnit.cockpitViewPoint != null)
+            {
+                state = __instance.cockpitState;
+            }
             __state = __instance.currentState != null ? __instance.currentState.GetType().Name : "<none>";
         }
 
