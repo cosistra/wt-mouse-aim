@@ -1782,6 +1782,9 @@ namespace NuclearOptionMouseAim
                     phi, lateral, pitchRate, yawRate, rollRate, pitchDamp, damp, assist, dt, qSched,
                     out tgtP, out tgtR, out tgtY, out pullGate, out yawScale, out coordPull);
 
+                if (Cfg.SideTurretAssist.Value && !FlyLevelActive)
+                    SideTurretAssist.Apply(aircraft, t, ref tgtP, ref tgtR, ref tgtY);
+
                 // v0.56: the v0.55 assist-off pitch normalization (tgtP *= protected/achievable) was
                 // DELETED — assist OFF is now a PERFORMANCE MODE: the game's raw law passes through at
                 // full command, guarded by the AoA ceiling below + the low-q gain schedule inside the law

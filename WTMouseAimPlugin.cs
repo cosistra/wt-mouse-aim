@@ -228,6 +228,13 @@ namespace NuclearOptionMouseAim
                 _note = UsageStats.Mark("felt wrong", true); _noteUntil = Time.time + 3f;
             }
 
+            if (Cfg.SideTurretAssistKey.Value != KeyCode.None && Input.GetKeyDown(Cfg.SideTurretAssistKey.Value))
+            {
+                Cfg.SideTurretAssist.Value = !Cfg.SideTurretAssist.Value;
+                _note = Cfg.SideTurretAssist.Value ? "Side turret assist ON" : "Side turret assist OFF";
+                _noteUntil = Time.time + 2f;
+            }
+
             // Maneuver recorder toggle (v0.35). Ungated by aircraft/Enabled so it can always be stopped;
             // it only writes rows while the chase is actually flying (Sample is called from Apply).
             if (Input.GetKeyDown(Cfg.RecordKey.Value))
