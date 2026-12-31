@@ -228,6 +228,22 @@ namespace NuclearOptionMouseAim
                 _note = UsageStats.Mark("felt wrong", true); _noteUntil = Time.time + 3f;
             }
 
+            if (Cfg.CruisePresetKey.Value != KeyCode.None && Input.GetKeyDown(Cfg.CruisePresetKey.Value))
+            {
+                Cfg.ApplyPreset(FlightPreset.Cruise);
+                _note = "Preset: Cruise"; _noteUntil = Time.time + 2f;
+            }
+            else if (Cfg.DefaultPresetKey.Value != KeyCode.None && Input.GetKeyDown(Cfg.DefaultPresetKey.Value))
+            {
+                Cfg.ApplyPreset(FlightPreset.Default);
+                _note = "Preset: Default"; _noteUntil = Time.time + 2f;
+            }
+            else if (Cfg.DogfightPresetKey.Value != KeyCode.None && Input.GetKeyDown(Cfg.DogfightPresetKey.Value))
+            {
+                Cfg.ApplyPreset(FlightPreset.Dogfight);
+                _note = "Preset: Dogfight"; _noteUntil = Time.time + 2f;
+            }
+
             // Maneuver recorder toggle (v0.35). Ungated by aircraft/Enabled so it can always be stopped;
             // it only writes rows while the chase is actually flying (Sample is called from Apply).
             if (Input.GetKeyDown(Cfg.RecordKey.Value))
