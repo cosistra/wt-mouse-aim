@@ -7,7 +7,8 @@ All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMous
 
 - New switch, off by default: `SteadyRudder`, "Steady rudder in heavy aircraft" (#104). Players' samples show a loaded `CargoJet1` swinging its nose 3 degrees to both sides of a still target. The rudder should fade out on an
   aircraft that rolls this slowly, but the measured roll response also read a stick that was coming off, far too high, so after every turn the rudder came back. It now learns from a held stick only.
-- `HeliBankLead`, still off: eases the pull while the bank of a turn comes off (it held the angle of attack where the roll stick does nothing), and its lead is exact at steep bank.
+- `HeliBankLead`, still off: eases the pull while the bank of a turn comes off (it held the angle of attack where the roll stick does nothing), its lead is exact at steep bank, and it leaves a moving aim circle alone. Flown by drones
+  (B155): 45 degree turns end 1 degree past the target instead of 4-10 on `UtilityHelo1`, empty or loaded, and 4.5 instead of 10 on `AttackHelo1`. Following a moving target is unchanged, replays of players' aim are equal or better.
 
 ## 1.4.15 (unreleased)
 

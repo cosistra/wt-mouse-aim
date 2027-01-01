@@ -3,12 +3,12 @@
   "cls": "",
   "step": 0.02,
   "airframe": "Darkreach, QuadVTOL1, EW1, COIN",
-  "note": "#102, Control/RollLearnPeak: heavy aircraft that roll slowly, in slow flight. After a turn onto a still marker, do they swing from bank to bank across it, and is the new learning at least as good? PASS and FAIL are in the queue row.",
+  "note": "Control/SteadyRudder (#104): heavy aircraft that roll slowly, in slow flight, after a turn onto a still marker. Does the switch cost anything on aircraft that do not swing? It judged RollLearnPeak (#102, B151) before. PASS and FAIL are in the queue row.",
   "startSpeed": 105,
   "startAlt": 1800,
   "count": 4,
   "repeat": 7,
-  "armToggle": "Control/RollLearnPeak",
+  "armToggle": "Control/SteadyRudder",
   "config": [
     {
       "key": "Control/LiftVectorLaw",
@@ -37,6 +37,10 @@
     {
       "key": "Drone/DroneStaggerSec",
       "value": "3"
+    },
+    {
+      "key": "Control/RollLearnPeak",
+      "value": "true"
     }
   ],
   "segments": [

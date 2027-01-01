@@ -1471,9 +1471,10 @@ namespace NuclearOptionMouseAim
                 float leadRate = _headingRateFilt - _aimAzRateFilt;
                 float leadDeg  = leadRate * Cfg.TurnLeadTime.Value; // deg of lead ACTUALLY applied (recorder column)
                 // Its share: all of a turn up to 20 deg, none of the start of one over 35 (rolling hard into those is quicker: R275), and the end of every turn.
+                // None while the marker moves faster than 8 deg/s: there is nothing to stop on yet, and AttackHelo1 fell behind (R284).
                 _azPk = Mathf.Max(Mathf.Abs(azErr), _azPk * 3f / (3f + dt));
                 bool early = _collective && Arm(Cfg.HeliBankLead);
-                _bankLead = early ? Mathf.Clamp01((35f - _azPk) / 15f) : 0f;
+                _bankLead = early ? Mathf.Clamp01((35f - _azPk) / 15f) * Mathf.Clamp01((8f - Mathf.Abs(_aimAzRateFilt)) / 6f) : 0f;
                 if (early) leadDeg = Mathf.Lerp(leadDeg, BankLead(leadDeg, -Mathf.Asin(Mathf.Clamp(t.right.y, -1f, 1f)), Mathf.Max(Cfg.BankSpeedFloor.Value, vMag), dt), _bankLead);
                 float azErrPred = azErr - leadDeg;
                 // BRAKE-ONLY LEAD (v0.52). Unclamped, the lead term closed its own fast loop: near
@@ -2220,14 +2221,15 @@ namespace NuclearOptionMouseAim
                 pErrTerm = -Mathf.Clamp(kHelo * Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) / wMaxP, -1f, 1f) * pullGate;
                 // HeliBankLead: no pulling at a target to the side with a nose already above it. Before the bank was there, that pull raised
                 // AttackHelo1's nose by 27 deg, cost it 30 m/s and the roll grip it needed to stop (R274). 
-                // And none while the bank comes off, ffP included, unless the target is well above: the pull held UtilityHelo1 at 12-17 deg AoA, full
+                // And none while the bank comes off, ffP included, unless the target is well above and the pull can still raise the nose (cos of the bank): it held UtilityHelo1 at 12-17 deg AoA, full
                 // stick against the bank did nothing for 1 s, and the nose went on past the target (R277).
                 if (_bankLead > 0f)
                 {
                     float above = (Mathf.Asin(Mathf.Clamp(t.TransformDirection(local).y, -1f, 1f)) - Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f))) * Mathf.Rad2Deg / 5f;
                     float now = -Mathf.Asin(Mathf.Clamp(t.right.y, -1f, 1f)) * Mathf.Rad2Deg;
                     float tooMuch = Mathf.Clamp01((Mathf.Abs(now) - tBankE * Mathf.Sign(now) - 10f) / 20f);   // the bank still to come off
-                    pullShare = Mathf.Lerp(1f, Mathf.Min(Mathf.Clamp01(1f + above), Mathf.Max(1f - tooMuch, Mathf.Clamp01(0.5f + above))), _bankLead);
+                    float lifts = Mathf.Cos(now * Mathf.Deg2Rad);   // how much of a pull raises the nose: at 65 deg of bank it turns, and taking it away left UtilityHelo1 behind a 12 deg/s sweep (R283)
+                    pullShare = Mathf.Lerp(1f, Mathf.Min(1f - lifts * (1f - Mathf.Clamp01(1f + above)), Mathf.Max(1f - tooMuch, lifts * Mathf.Clamp01(0.5f + above))), _bankLead);
                     if (pErrTerm < 0f) pErrTerm *= pullShare;
                 }
             }
@@ -2477,7 +2479,9 @@ namespace NuclearOptionMouseAim
             if (Arm(Cfg.BelowSuppressClosureGate)) belowSuppress *= 1f - _bsRelease;
             blendWeight *= (1f - belowSuppress);
             // Rolling until the target is above the canopy is a jet's way to pull at it. It took UtilityHelo1 to 87 deg of bank with 44 asked for, and 10 deg past (R273).
-            blendWeight *= 1f - _bankLead;
+            // So only while more than 10-30 deg of the wanted bank are missing: without it QuadVTOL1 rolled in at half the stick (R281).
+            if (_bankLead > 0f)
+                blendWeight *= 1f - _bankLead * (1f - Mathf.Clamp01((Mathf.Abs(tBankE) + Mathf.Asin(Mathf.Clamp(t.right.y, -1f, 1f)) * Mathf.Rad2Deg * Mathf.Sign(tBankE) - 10f) / 20f));
             _belowSup = belowSuppress; _blendW = blendWeight; // recorder: which path ran, and the loop gain itself
             float rollErr = Mathf.Lerp(eFine, eAlign, blendWeight);
 

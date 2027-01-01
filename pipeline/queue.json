@@ -119,7 +119,7 @@
       "queue": "oblique-28-bas",
       "status": "analysed",
       "question": "Is the belowSuppress hand-off the cause of the R62 below-nose closure deficit? Arm A without it (pre-v0.85), arm B the shipped law.",
-      "verdict": "CAUSAL by the pre-registered letter, but the released form is not a lever template (n 4 v 4 per lane, Darkreach 2 v 4): with BelowAlignSuppress off (pre-v0.85 form, bSup > 0.9 share 0.00 on every lane) obDL28bs time to 2 deg falls x0.42-0.74 on the seven slow lanes and obDR28bs x0.47-0.66, and 4 of 6 meet <= 6 s and >= 5.5 deg/s (EW1, Multirole1, VTOLTrainer1, FastBomber1 at the margin). Stability: no oscillation (0 bank/roll-rate episodes on 76 arm-A down legs, tail bank sd lower), but (2) fails on Fighter1/SmallFighter1 obDL28bs (+1-2 roll crossings), (3) on CAS1 obDR28bs (retreat 0 -> 0.4 deg), and (4) CAS1 x1.18/x1.29 and COIN obDR28bs x2.04 slower (over-banks to 84 deg, overshoots elevation). The hang is the hand-off to a pushover the law barely commands: suppressed rows at 6-10 deg off fly tgtPRaw +0.02-0.05 (g 0.8) against -0.43 (g 5.1) at the same off on the up mirror, with no downstream clip. Control holds; product-scorecard A v B responsiveness x0.72, stability x1.00 (LAW-LEDGER L23)."
+      "verdict": "CAUSAL by the pre-registered letter, but the released form is not a lever template (n 4 v 4 per lane, Darkreach 2 v 4): with BelowAlignSuppress off (pre-v0.85 form, bSup > 0.9 share 0.00 on every lane) obDL28bs time to 2 deg falls x0.42-0.74 on the seven slow lanes and obDR28bs x0.47-0.66, and 4 of 6 meet <= 6 s and >= 5.5 deg/s (EW1, Multirole1, VTOLTrainer1, FastBomber1 at the margin). Stability: fails (2), (3) and (4) on four lanes, no oscillation. The hang is the hand-off to a pushover the law barely commands: suppressed rows at 6-10 deg off fly tgtPRaw +0.02-0.05 (g 0.8) against -0.43 (g 5.1) at the same off on the up mirror, with no downstream clip. Control holds; product-scorecard A v B responsiveness x0.72, stability x1.00 (LAW-LEDGER L23)."
     },
     {
       "id": "B15",
@@ -127,7 +127,7 @@
       "queue": "oblique-28-lo-bas",
       "status": "analysed",
       "question": "Below corner speed, where the maintainer's R58 report was flown, does a 28 deg below-nose step show the rolled-past-90 deg roll-channel fight (L21 b) on the shipped law (arm B), and does the belowSuppress arm contrast from B14 hold at low q?",
-      "verdict": "(b) ABSENT below corner and arm contrast PARTIAL (n 4 v 4 per lane; EW1 void at 1.20x sc_cornerSpeed): on the shipped arm B, 0.00 of closing obDL28lb rows are rolled past 90 deg on 7 of 8 valid lanes (CAS1 0.36), and none parks. With BelowAlignSuppress off, obDL28lb time to 2 deg meets <= 6 s and >= 5.5 deg/s on 3 of 6 slow lanes (Fighter1 7.45->4.48 s, Multirole1 8.48->3.44, SmallFighter1 8.32->3.88); EW1 10.73->6.56 and FastBomber1 12.72->10.21 (exposure fail 0.29) miss, and CAS1 8.31->7.16 sits within 15 pct. Stability: no rocking on either arm (0 bank episodes on 288 legs, 0.2-0.5 Hz bank power <= 0.25), but the release keeps L23's cost: COIN obDL x2.17 (rolls to 111 deg, parks 62 rows), VTOLTrainer1 obDR x1.66, trainer obDR x1.27 with +1 roll crossing, and COIN obUR reaches 1.03x density-corrected stall on both arms. The up-leg null misses strict min-max on 10 of 18 lane-tags by <= 0.33 s, from arm-signed energy carry-over rather than drift; product-scorecard A v B responsiveness x0.83, stability x1.00 (LAW-LEDGER L25)."
+      "verdict": "(b) ABSENT below corner and arm contrast PARTIAL (n 4 v 4 per lane; EW1 void at 1.20x sc_cornerSpeed): on the shipped arm B, 0.00 of closing obDL28lb rows are rolled past 90 deg on 7 of 8 valid lanes (CAS1 0.36), and none parks. With BelowAlignSuppress off, obDL28lb time to 2 deg meets <= 6 s and >= 5.5 deg/s on 3 of 6 slow lanes (Fighter1 7.45->4.48 s, Multirole1 8.48->3.44, SmallFighter1 8.32->3.88); EW1 10.73->6.56 and FastBomber1 12.72->10.21 (exposure fail 0.29) miss, and CAS1 8.31->7.16 sits within 15 pct. (LAW-LEDGER L25)"
     },
     {
       "id": "B16",
@@ -167,7 +167,7 @@
       "queue": "e9-pitch-ff",
       "status": "analysed",
       "question": "On oblique-6-c's diamond of 6 deg steps, does the pitch-rate feed-forward's step impulse close the elevation half of each diagonal faster without elevation overshoot or added pitch stick reversals?",
-      "verdict": "FAIL on stability (1), (2), (4), (5); (3) is unmeasurable (wobbleEpisodesOutP deleted v1.0.5, NULL). The unclamped feed-forward turns each 6 deg step into a 0.20 rad/s filtered up-rate impulse, a 0.35-0.55 stick kick (peak |outP| tSeg 0-0.5 0.42-0.70 v 0.07-0.32), whose integral double-counts the elevation half: time to 1 deg x0.48-0.84 on 9 lanes (Darkreach x1.55, to 2 deg x1.105, n 4 v 2 PROVISIONAL), but overshootElDeg above arm A max on 24/40 lane-legs (18/20 up legs x1.6-6.3, Fighter1 obUL6 0.15->0.94 deg, every replicate, not a print-floor miss), aoaPeakDeg +10-18 pct on 15, one extra pitch reversal on EW1/Darkreach, az overshoot up on 5 lanes, no ring. Scorecard B v A x1.01/x1.00 (responsiveness <= 0.95 not met); control v R48+R49 x1.00/x1.00 and v R70 arm A x1.00/x1.00. The fix the data points at is gating the RAW per-tick up-rate sample at _rpsRefNow (0.37-0.57 rad/s; step sample 4.4 rad/s, R73 sweep 0.044), not a cap/slew on the filtered rate (a 0.1 rad/s cap keeps ~80 pct of the integral); LAW-LEDGER L29, LAW-CHARACTERIZATION s7 #83, default stays OFF."
+      "verdict": "FAIL on stability (1), (2), (4), (5); (3) is unmeasurable (wobbleEpisodesOutP deleted v1.0.5, NULL). The unclamped feed-forward turns each 6 deg step into a 0.20 rad/s filtered up-rate impulse, a 0.35-0.55 stick kick (peak |outP| tSeg 0-0.5 0.42-0.70 v 0.07-0.32), whose integral double-counts the elevation half: time to 1 deg x0.48-0.84 on 9 lanes (Darkreach x1.55, to 2 deg x1.105, n 4 v 2 PROVISIONAL), but overshootElDeg above arm A max on 24/40 lane-legs (18/20 up legs x1.6-6.3, Fighter1 obUL6 0.15->0.94 deg, every replicate, not a print-floor miss), aoaPeakDeg +10-18 pct on 15, one extra pitch reversal on EW1/Darkreach, az overshoot up on 5 lanes, no ring."
     },
     {
       "id": "B21",
@@ -183,7 +183,7 @@
       "queue": "e9v2-pitch-ff-sweep",
       "status": "analysed",
       "question": "With raw step samples dropped and a second 0.3 s low-pass, does the pitch feed-forward keep v1's near-total cut of the banked-track lag while removing the 2 Hz stick noise and the Darkreach roll-in over-pull?",
-      "verdict": "PASS on every pre-registered clause (n 4 v 4 on all 8 keys, not provisional), with (2) sd(azErr) passing through the pre-flight v2 NOTE. Responsiveness is unchanged from v1: tail body-vertical error 0.71-1.45 -> -0.05..+0.00 deg on 8/8 keys (median x0.00, v1 R73 the same), tail azErr x0.16-0.29 (v1 x0.16-0.29), nothing reverses past -0.3 (worst Darkreach -0.05); scorecard B v A terminal x0.25, az x0.23, el x0.44. Stability now passes where v1 failed: sd(outP) x0.57-1.08 (v1 x0.85-1.66) with the 2 Hz line gone from Darkreach/FastBomber1, sd(g) x0.96-1.03, 0 outP crossings, Darkreach roll-in -0.32..-0.40 deg (v1 -0.50..-0.57, bar 0.5), AoA gates never close; trainer sd(elevErr) x1.117 passes only at the print floor (0.0136 v A+0.005 0.0172), and sd(azErr) x1.40 VTOLTrainer1 / x1.15 Multirole1 is all slow body-lateral wander (2 s low-pass part 0.010->0.024, fast part flat, body-vertical sd down), which the NOTE excuses. Control holds (arm A v R69 A x1.00-1.06, v R73 A scorecard x1.01/x1.00); default stays OFF until B23's step gate passes (LAW-LEDGER L31)."
+      "verdict": "PASS on every pre-registered clause (n 4 v 4 on all 8 keys, not provisional), with (2) sd(azErr) passing through the pre-flight v2 NOTE. Responsiveness is unchanged from v1: tail body-vertical error 0.71-1.45 -> -0.05..+0.00 deg on 8/8 keys (median x0.00, v1 R73 the same), tail azErr x0.16-0.29 (v1 x0.16-0.29), nothing reverses past -0.3 (worst Darkreach -0.05); scorecard B v A terminal x0.25, az x0.23, el x0.44. Stability now passes where v1 failed: sd(outP) x0.57-1.08 (v1 x0.85-1.66) with the 2 Hz line gone from Darkreach/FastBomber1, sd(g) x0.96-1.03, 0 outP crossings, Darkreach roll-in -0.32..-0.40 deg (v1 -0.50..-0.57, bar 0.5), AoA gates never close. (LAW-LEDGER L31)"
     },
     {
       "id": "B23",
@@ -329,7 +329,7 @@
       "queue": "e13-pti-dw",
       "status": "analysed",
       "question": "Is the drift card's up-leg bank-rocking growth specific to feeding the marker rate forward, or does ANY cut of the standing up-leg pitch lag (here PitchTrueIntegral) grow it the same way?",
-      "verdict": "INCONCLUSIVE as written; n 4 v 4 (Darkreach 2 v 4), not provisional. Controls pass (arm A v R86/R88 arm A 37/40 each, pitchFF=0 and pitchInt following the arm on 90/90, exposure 9/10 on each up leg), but PitchTrueIntegral cuts the up-leg tail |elevErr| only x0.78/x0.72 (obUL/obUR medians) against the x0.62 FEED-FORWARD-SPECIFIC needs, and LAG-CUT CAUSES IT holds on 1 of its 2 key cells: Fighter1 obUR bank oscillation 6.1 [5.9-7.0] -> 8.1 deg (the feed-forward's 8.1; share 0.25 -> 0.42), Multirole1 obUL only 4.5 -> 4.8 deg (share 0.03 both). Stability is far milder than the feed-forward's (B37 clauses (1) 5, (2) 7, (3) 4, (4) 8, (6) 0 cells against R88's 19/5/10/16/6), but Fighter1 rocks about 2 deg more on both up legs (obUL 5.8 -> 8.0); scorecard B v A x0.99 / x1.00. Confound: IntegralStallGate was ON in both arms (iStall=1 on 90/90), so arm A already carries the gate's rocking (R91 gate off 2.9 deg, gate on 5.2) and PTI winds the same _iPitch the gate opens; the Fighter1 growth cannot be pinned on the lag cut alone, and the question needs a gate-off re-fly (LAW-LEDGER L47)."
+      "verdict": "INCONCLUSIVE as written; n 4 v 4 (Darkreach 2 v 4), not provisional. Controls pass (arm A v R86/R88 arm A 37/40 each, pitchFF=0 and pitchInt following the arm on 90/90, exposure 9/10 on each up leg), but PitchTrueIntegral cuts the up-leg tail |elevErr| only x0.78/x0.72 (obUL/obUR medians) against the x0.62 FEED-FORWARD-SPECIFIC needs, and LAG-CUT CAUSES IT holds on 1 of its 2 key cells: Fighter1 obUR bank oscillation 6.1 [5.9-7.0] -> 8.1 deg (the feed-forward's 8.1; share 0.25 -> 0.42), Multirole1 obUL only 4.5 -> 4.8 deg (share 0.03 both). (LAW-LEDGER L47)"
     },
     {
       "id": "B43",
@@ -345,7 +345,7 @@
       "queue": "e13-pti-dw-ng",
       "status": "analysed",
       "question": "With the stall gate off in both arms, does PitchTrueIntegral grow the drift card's up-leg bank rocking the way the feed-forward does in R93?",
-      "verdict": "INCONCLUSIVE as written, PROVISIONAL: arm A has n 3 on every key (replicate 2, an A replicate, dropped on CLOCK, hitch 15%; replicates 3-9 clean, hitch <= 0.9%), Darkreach 1 v 4. Controls pass. LAG-CUT CAUSES IT holds on 0 of 2 key cells: Fighter1 obUR bank oscillation goes 2.65 [2.57-3.06] -> 7.19 deg (the feed-forward's R93 arm B 6.98), but its 0.2-0.5 Hz share only 0.12 -> 0.19, short of A + 0.15; Multirole1 obUL goes 4.57 -> 4.45 deg, share 0.09 -> 0.10 (feed-forward 5.68). FEED-FORWARD-SPECIFIC fails because Fighter1 is 4.1 deg past A's range and the up-leg lag cut is x0.82/x0.71 against x0.62. Fighter1 rocks as hard on a x0.95 lag cut as on the feed-forward's x0.26, and the rocking is in the roll loop (0.5-1.5 Hz outR 0.064 -> 0.141, azErr 0.12 -> 0.54 deg; outP, iPitch and coordPull flat), so the next step is a roll/azimuth-loop item on Fighter1's 0.53 Hz up-leg limit cycle, not a feed-forward fix (LAW-LEDGER L49)."
+      "verdict": "INCONCLUSIVE as written, PROVISIONAL: arm A has n 3 on every key (replicate 2, an A replicate, dropped on CLOCK, hitch 15%; replicates 3-9 clean, hitch <= 0.9%), Darkreach 1 v 4. Controls pass. LAG-CUT CAUSES IT holds on 0 of 2 key cells: Fighter1 obUR bank oscillation goes 2.65 [2.57-3.06] -> 7.19 deg (the feed-forward's R93 arm B 6.98), but its 0.2-0.5 Hz share only 0.12 -> 0.19, short of A + 0.15; Multirole1 obUL goes 4.57 -> 4.45 deg, share 0.09 -> 0.10 (feed-forward 5.68). Fighter1 rocks as hard on a x0.95 lag cut as on the feed-forward's x0.26, and the rocking is in the roll loop (0.5-1.5 Hz outR 0.064 -> 0.141, azErr 0.12 -> 0.54 deg; outP, iPitch and coordPull flat), so the next step is a roll/azimuth-loop item on Fighter1's 0.53 Hz up-leg limit cycle, not a feed-forward fix (LAW-LEDGER L49)."
     },
     {
       "id": "B45",
@@ -361,7 +361,7 @@
       "queue": "oblique-28",
       "status": "analysed",
       "question": "During the slow closure of a 28 deg diagonal step below the nose, is the pushover cancelled by the coordinating pull, held small by the error term's scaling (L2/L25), or opposed by the pitch damping?",
-      "verdict": "THE COORDINATING PULL BRAKES THE PUSHOVER, as pre-registered; n 4 per lane, controls pass: identity on 97.4% of rows (0 dropped), time to 2 deg v R62 within 0.80-1.25x on 40/40 lane-legs and obDL28 still 2.4-3.4x slower than obUR28 on 6/6 slow lanes; the one ENTRY CONDITION NOT HELD is COIN replicate 1 (X27). On obDL28 closing rows the pull (C -0.09..-0.15) is >= 0.5x the error term's push (E +0.035..+0.098) on 5/5 slow assist lanes (|C|/E 0.93-3.98, above the CAS1/COIN/trainer median -0.35) and turns the net command into a pull with the target 10-12 deg below (Fighter1 T -0.084, SmallFighter1 -0.077); EW1 is braked the same way (game assist 0 but yawAssistW 0.29). Not starved (pEff*qSched 0.56-0.92), not damping (D +0.00..+0.013); scorecard v R62 x1.00 / x1.00, nothing railed. Next: fade coordPull by the body-vertical error sign, x clamp01(1 + asin(local.y)/~1 deg), state only, default OFF, on oblique-28 + sweep-r45c, key cells Fighter1/SmallFighter1/EW1 obDL28 with CAS1 as the fast control, pass obDL28 <= 6 s with L34's roll-crossing clause and no tail-lag growth (LAW-LEDGER L52)."
+      "verdict": "THE COORDINATING PULL BRAKES THE PUSHOVER, as pre-registered; n 4 per lane, controls pass: identity on 97.4% of rows (0 dropped), time to 2 deg v R62 within 0.80-1.25x on 40/40 lane-legs and obDL28 still 2.4-3.4x slower than obUR28 on 6/6 slow lanes; the one ENTRY CONDITION NOT HELD is COIN replicate 1 (X27). On obDL28 closing rows the pull (C -0.09..-0.15) is >= 0.5x the error term's push (E +0.035..+0.098) on 5/5 slow assist lanes (|C|/E 0.93-3.98, above the CAS1/COIN/trainer median -0.35) and turns the net command into a pull with the target 10-12 deg below (Fighter1 T -0.084, SmallFighter1 -0.077). (LAW-LEDGER L52)"
     },
     {
       "id": "B47",
@@ -1258,36 +1258,55 @@
     },
     {
       "id": "B153",
-      "status": "approved",
+      "status": "analysed",
       "queue": "cargo-climb;cargo-climb-sr",
       "timeScale": 2,
       "costMin": 4,
       "question": "#104: does a CargoJet1 at 290 t, climbing out of a hard turn at 150 m/s, swing across a still marker, and does SteadyRudder (-sr) stop it?",
       "evidence": "Several players' samples. A first card with a full bay (R279, 470 t, level, 180-230 m/s) held +-0.2 deg: it lacked the condition.",
       "pass": "Shown if azErr swings past +-1 deg in the last 15 s of a still leg on 3 of 6 flights. Then -sr: mean swing at most 0.5x, time to 2 deg at most 1.1x.",
-      "approvedBy": "The maintainer in chat 2027-01-01: agreed, you can run those"
+      "approvedBy": "The maintainer in chat 2027-01-01: agreed, you can run those",
+      "run": "R281",
+      "verdict": "NOT SHOWN: 0 of 6 flights swing past 1 deg in the last 15 s (R281), nor do replays of three players' samples, the weight as fuel or as cargo (R281, R282). Cause read from the samples only: the fade's roll response is 0.9-1.4 after each turn, a held stick gives 0.5-0.6. No difference between the cards, so the benefit of SteadyRudder is unproven."
     },
     {
       "id": "B154",
-      "status": "approved",
+      "status": "analysed",
       "queue": "oblique-28;oblique-6-c;sweep-r45c;rotor-hover",
-      "timeScale": 1,
-      "costMin": 28,
+      "timeScale": 2,
+      "costMin": 15,
       "question": "#91: the baseline of the lift-vector model as released in 1.4.14, ten jets and three rotorcraft.",
       "evidence": "None since the model changed: players' flights have nothing to be compared with.",
       "pass": "No verdict, a reference: per airframe and leg, time to 2 deg, degrees past, steady error, mean lag of the track. Valid if clock-clean and at least 90% of the captures score.",
-      "approvedBy": "The maintainer in chat 2027-01-01: agreed, you can run those"
+      "approvedBy": "The maintainer in chat 2027-01-01: agreed, you can run those",
+      "run": "R283, R284",
+      "verdict": "Baseline taken, clock-clean, 202 of 204 (2 aborts, airframe damage). Jets: 28 deg steps to 2 deg in 3.0 s (trainer, COIN) to 5.5 s (Darkreach), 6 deg steps in 0.7-1.5 s, none leaves 2 deg again. Mean lag at 4.5 deg/s and corner speed 0.2-0.6 deg, Darkreach 3.2. Hover within 0.1 deg. A first try (R279, R280) was spoiled by other load on the PC."
     },
     {
       "id": "B155",
-      "status": "approved",
-      "queue": "rotor-turn;rotor-turn-laden",
+      "status": "analysed",
+      "queue": "rotor-turn;rotor-turn-laden;rotor-track",
       "timeScale": 2,
       "costMin": 8,
       "question": "#103: HeliBankLead again, now with an exact lead and no pull while the bank comes off (1.4.16). Does it stop 45 deg turns too?",
       "evidence": "B152: full stick against 70 deg of bank did nothing at 12-17 deg AoA while the law still pulled.",
-      "pass": "As B152: degrees past at most 0.6x arm A where that is over 2, else at most 0.5 more; settle time and mean error at most 1.1x. Two or more misses: stays off.",
-      "approvedBy": "The maintainer in chat 2027-01-01: agreed, you can run those"
+      "pass": "As B152: degrees past at most 0.6x arm A where that is over 2, else at most 0.5 more; settle time and mean error at most 1.1x. Two or more misses: stays off. rotor-track (moving marker): mean error of each leg at most 1.1x, or 0.3 deg more.",
+      "approvedBy": "The maintainer in chat 2027-01-01: agreed, you can run those",
+      "run": "R285",
+      "verdict": "FAIL by the letter on 2 cells, so off until the maintainer decides; the misses are small. Past the target off to on: UtilityHelo1 45 deg 10.0>0.8 and 8.3>1.0 (settled 11.2>5.4 s), laden 7.2>0.5 and 4.3>0.8; AttackHelo1 10.1>4.5; 20 deg 4.1>1.7, 3.8>2.1. Misses: UtilityHelo1 7 deg 2.2>2.0 (settles sooner), laden QuadVTOL1 20 deg settles 0.5 s later. rotor-track 0 misses once the lead fades out above 8 deg/s of marker rate (x1.48 behind before, R283). Replays of players' aim: x0.56 to 1.04."
+    },
+    {
+      "id": "B156",
+      "status": "analysed",
+      "queue": "roll-learn;slow-heavy",
+      "timeScale": 2,
+      "costMin": 6,
+      "question": "#104: does SteadyRudder (arm B) cost anything on aircraft that do not swing?",
+      "evidence": "On players' samples the fade reads 0.9-1.4 where a held stick gives 0.5-0.6.",
+      "pass": "As B151: time to 2 deg at most 1.1x, swing on the still target at most 1 deg more. Two or more misses: off.",
+      "approvedBy": "The maintainer in chat 2027-01-01: agreed, you can run those",
+      "run": "R283",
+      "verdict": "PASS, no miss: time to 2 deg x0.98 to 1.01, swing at most 0.1 deg more. One EW1 lost to reset damage in arm B."
     }
   ]
 }

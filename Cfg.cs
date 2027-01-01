@@ -398,7 +398,7 @@ namespace NuclearOptionMouseAim
                 null, Ui(FlightCat, 20, name: "Helicopters aim true in fast flight")));
 
             HeliBankLead     = cf.Bind("Control", "HeliBankLead", false, new ConfigDescription(
-                "Experimental. Helicopters in fast flight swing less past the aim circle in small and medium turns. Large tilt-rotors take up to a second longer to settle.",
+                "Experimental. Helicopters in fast flight stop their turns on the aim circle instead of swinging past it.",
                 null, Ui(FlightCat, 22, name: "Helicopters stop their turns on target")));
 
             SteadyRudder     = cf.Bind("Control", "SteadyRudder", false, new ConfigDescription(

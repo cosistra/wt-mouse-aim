@@ -103,8 +103,8 @@ attitude is not, so check the bank at a segment's start before calling it a bank
 | `jet-up`, `jet-steep`, `jet-sink` | `NozzleGuard`: jump jets (and nothing else) climbing on their engines, steeper than the nose points, and sinking |
 | `jet-away` | a jump jet's nozzles from 45° to back |
 | `level-jet`, `level-heli` | Fly Level from a climb; `-fast` cruise |
-| `roll-learn`, `slow-heavy` | #102, `RollLearnPeak` |
-| `rotor-turn`, `rotor-turn-laden` | #103, `HeliBankLead` |
+| `roll-learn`, `slow-heavy` | #104, `SteadyRudder` |
+| `rotor-turn`, `-laden`, `rotor-track` | #103, `HeliBankLead` |
 
 **The harness itself**: `place-440`, `place-anchor` (placement kills; want 30 of 30), `heavy-reset` (reset teleport on
 the three heaviest; want no `airframe damage`), `diag-physlod` (full against simple physics).
