@@ -106,6 +106,7 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  LeadFloorContinuous;   // #14: the turn-lead floor as a smooth asymptote instead of a hard clamp corner (A/B lever)
         public static ConfigEntry<bool>  PitchEffRelax;         // relax _pitchEff toward 1 while the measuring gate is CLOSED, instead of latching (A/B lever)
         public static ConfigEntry<bool>  RollLearnPeak;         // learn the roll response from the peaks of rate and stick, not from one instant (A/B lever, default on)
+        public static ConfigEntry<bool>  SteadyRudder;          // the rudder fade of slow rollers goes by the roll rate of a held stick (A/B lever, default off until B155)
         public static ConfigEntry<bool>  HeliYawTrim;           // helicopters in fast flight: pedal against the game's own pull into the airflow (A/B lever, default on)
         public static ConfigEntry<bool>  HeliBankLead;          // helicopters in fast flight: roll out of a turn as early as this aircraft needs (A/B lever, default off: B152)
         public static ConfigEntry<bool>  HeliYawBrake;          // helicopters in the hover: brake the turn by the distance the nose needs to stop (A/B lever, default on)
@@ -399,6 +400,10 @@ namespace NuclearOptionMouseAim
             HeliBankLead     = cf.Bind("Control", "HeliBankLead", false, new ConfigDescription(
                 "Experimental. Helicopters in fast flight swing less past the aim circle in small and medium turns. Large tilt-rotors take up to a second longer to settle.",
                 null, Ui(FlightCat, 22, name: "Helicopters stop their turns on target")));
+
+            SteadyRudder     = cf.Bind("Control", "SteadyRudder", false, new ConfigDescription(
+                "Experimental. Heavy aircraft that roll slowly stop swinging their nose across a still aim circle.",
+                null, Ui(FlightCat, 23, name: "Steady rudder in heavy aircraft")));
 
             RollLearnPeak    = cf.Bind("Control", "RollLearnPeak", true, new ConfigDescription(
                 "Jets no longer keep rocking from wing to wing on a still aim circle. Turn it off for the steering of 1.4.",

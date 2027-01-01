@@ -31,7 +31,7 @@ static class Mathf { public const float Deg2Rad=MathF.PI/180f, Rad2Deg=180f/Math
   public static float Atan(float a)=>MathF.Atan(a); public static float Atan2(float a,float b)=>MathF.Atan2(a,b); public static float Tan(float a)=>MathF.Tan(a);
   public static float Acos(float a)=>MathF.Acos(a); public static float Asin(float a)=>MathF.Asin(a); public static float Sin(float a)=>MathF.Sin(a); public static float Cos(float a)=>MathF.Cos(a);
   public const float PI=MathF.PI; public static float Sqrt(float a)=>MathF.Sqrt(a);
-  public static float Sign(float a)=>a>=0?1:-1;
+  public static float Sign(float a)=>a>=0?1:-1;  public static float Log(float x)=>MathF.Log(x);
   public static float DeltaAngle(float a,float b){ float d=(b-a)%360f; if(d<0)d+=360f; return d>180f?d-360f:d; }
   public static float MoveTowards(float c,float t,float d)=>Abs(t-c)<=d?t:c+Sign(t-c)*d; }
 class Transform { public Vector3 forward,up,right; public Vector3 TransformDirection(Vector3 l)=>right*l.x+up*l.y+forward*l.z; }
@@ -94,7 +94,9 @@ class Law {
     // HeliBankLead: a slow roller leads more, both ways alike, never less than the old lead, nothing in the steady turn a moving marker needs; the response is read from a held stick
     { float Ld(float ans,float bank,float old,float rate=0)=>new Law(90,0){_bankAns=ans,_aimAzRateFilt=rate}.BankLead(old,bank,90,Dt); float slow=Ld(.5f,.8f,1),quick=Ld(1.5f,.8f,1);
       Check(slow>2*quick&&quick>1&&MathF.Abs(slow+Ld(.5f,-.8f,-1))<1e-3f&&Ld(4,.1f,5)==5,$"bank lead {slow} {quick}"); float w=G*MathF.Tan(.8f)/90*Mathf.Rad2Deg; Check(MathF.Abs(Ld(.5f,.8f,0,w))<1e-3f,"bank lead in a steady turn");
-      var h=new Law(90,0){_outR=.8f,_rollRateFilt=.4f}; for(int i=0;i<300;i++) h.BankLead(0,0,90,Dt); Check(MathF.Abs(h._bankAns-.5f)<.02f,$"roll response {h._bankAns}"); h._outR=.2f; h._rollRateFilt=.8f; h.BankLead(0,0,90,Dt); Check(h._bankAns<.55f,"read from a stick coming off"); }
+      var h=new Law(90,0){_outR=.8f,_rollRateFilt=.4f}; for(int i=0;i<300;i++) h.BankLead(0,0,90,Dt); Check(MathF.Abs(h._bankAns-.5f)<.02f,$"roll response {h._bankAns}"); h._outR=.2f; h._rollRateFilt=.8f; h.BankLead(0,0,90,Dt); Check(h._bankAns<.55f,"read from a stick coming off");
+      // the heading a roll-out covers is the integral of g tan(bank)/v: 64 deg of bank, rolled out at 80 % of 0.6 rad/s after 0.3/0.6 s
+      float sum=MathF.Tan(1.117f)*.5f; for(float b=0;b<1.117f;b+=.001f) sum+=MathF.Tan(b)*.001f/(.8f*.6f); float got=Ld(.6f,1.117f,0)*Mathf.Deg2Rad*90/G; Check(MathF.Abs(got-sum)<.02f,$"heading covered {got}, integral {sum}"); }
     { var s=new Law(190,0){_omegaMaxNow=.46f,_rollAuth=.5f}; for(int i=0;i<30;i++) s.LiftVector(s.t,L(20,0),190,60,0,0,Dt,out _,out _); Check(MathF.Abs(s._tBankSlewed)<11&&MathF.Abs(s._tBankSlewed)>8,$"slow roller bank target {s._tBankSlewed}");
       s=new Law(190,0){_omegaMaxNow=.46f,_rollAuth=5}; for(int i=0;i<15;i++) s.LiftVector(s.t,L(20,0),190,60,0,0,Dt,out _,out _); Check(MathF.Abs(s._tBankSlewed)>28,$"fast roller bank target {s._tBankSlewed}"); }
     // 3 bank target is continuous as the wanted lift passes through zero
@@ -200,7 +202,7 @@ def method(src, sig):
 def main():
     if shutil.which("dotnet") is None: sys.exit("SKIP is not a pass: dotnet not found")
     src = SRC.read_text(encoding="utf-8")
-    code = "\n".join(method(src, s) for s in ("private float BankLead(", "private float LiftVector(Transform t", "private static float BodyAngle(", "private float HoldWrap(", "private void CrashGuard(", "private void ResetCrashGuard("))
+    code = "\n".join(method(src, s) for s in ("private float BankLead(", "private static float Covered(", "private void HeldRoll(", "private float LiftVector(Transform t", "private static float BodyAngle(", "private float HoldWrap(", "private void CrashGuard(", "private void ResetCrashGuard("))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         (Path(d) / "lv.csproj").write_text(PROJ, encoding="utf-8")
         (Path(d) / "Program.cs").write_text(SHIM.replace("//METHODS", code), encoding="utf-8")

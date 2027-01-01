@@ -740,7 +740,7 @@ namespace NuclearOptionMouseAim
                 // and hide the native virtual-joystick crosshair so it can't compete for the mouse.
                 var ci = aircraft.GetInputs();
                 _outP = ci.pitch; _outR = ci.roll; _outY = ci.yaw;
-                _yawRatePrev = float.NaN; _iPitch = _iYaw = _yawTrim = _azPk = 0f; _bankAns = 1f;  // fresh integrator on each engage
+                _yawRatePrev = float.NaN; _iPitch = _iYaw = _yawTrim = _azPk = 0f; _bankAns = _collective ? 1f : 2f;  // fresh integrator on each engage
                 _offMin = float.MaxValue; _prevOff = 0f; _missTimer = 0f; _missAnchorOff = 0f; // fresh anomaly detectors
                 _flipsP = _flipsY = 0; _prevSignP = _prevSignY = 0f; _huntWinStart = 0f;
                 _yawWagFlips = 0; _prevSignYW = 0f; _yawWagWinStart = 0f;
@@ -2076,7 +2076,8 @@ namespace NuclearOptionMouseAim
             // No coordinating pull: the lift vector owns the turn. The yaw fade stays for an aircraft measured to roll slowly: there a
             // rudder that is not closing the error only builds sideslip, which swings the nose +-6 deg for ever (CargoJet1, R162, L86).
             // Only near the target (none past 8 deg): in a larger move the rudder helps, and Darkreach missed it (R169, R173, L88).
-            float yawAssist = lift ? assist * Mathf.Clamp01((1.15f - _rollAuth) / 0.575f) * Mathf.Clamp01(1f - 9.5f * bigTurn) : assist;
+            // SteadyRudder: _rollAuth also reads a stick that comes off, far too high. After every turn a loaded CargoJet1 got its rudder back and swung +-3 deg (#104).
+            float yawAssist = lift ? assist * Mathf.Clamp01((1.15f - (Arm(Cfg.SteadyRudder) ? _bankAns : _rollAuth)) / 0.575f) * Mathf.Clamp01(1f - 9.5f * bigTurn) : assist;
             if (lift) assist = 0f;
 
             // CRASH PROTECTION levels the wings; it never pulls up, that is the pilot's (maintainer, 2026-12-23). With no room below to roll
@@ -2208,7 +2209,7 @@ namespace NuclearOptionMouseAim
             // ponytail: kHelo fixed; promote to Cfg only if flight tuning demands it.
             float pErrTerm = -local.y * sens * fineGain * pullGate; // pre-0.58 direct P term (fixed-wing, or any heli the probe couldn't read)
             const float kHelo = 2.0f;                               // s^-1 desired-rate gain (see above)
-            float wMaxP = 0f, wMaxY = 0f;
+            float wMaxP = 0f, wMaxY = 0f, pullShare = 1f;
             if (_collective && _heloOk)
             {
                 // HeliPitchLaw (default on): the game's target rate is Clamp(stick * maxAngularVel.x, +-g-cap), so the slope is
@@ -2218,9 +2219,17 @@ namespace NuclearOptionMouseAim
                 wMaxY = Mathf.Max(0.05f, _heloMaxAngVel.y);
                 pErrTerm = -Mathf.Clamp(kHelo * Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) / wMaxP, -1f, 1f) * pullGate;
                 // HeliBankLead: no pulling at a target to the side with a nose already above it. Before the bank was there, that pull raised
-                // AttackHelo1's nose by 27 deg, cost it 30 m/s and the roll grip it needed to stop (R274). The flown turn's own pull stays (ffP).
-                if (_bankLead > 0f && pErrTerm < 0f)
-                    pErrTerm *= Mathf.Lerp(1f, Mathf.Clamp01(1f + (Mathf.Asin(Mathf.Clamp(t.TransformDirection(local).y, -1f, 1f)) - Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f))) * Mathf.Rad2Deg / 5f), _bankLead);
+                // AttackHelo1's nose by 27 deg, cost it 30 m/s and the roll grip it needed to stop (R274). 
+                // And none while the bank comes off, ffP included, unless the target is well above: the pull held UtilityHelo1 at 12-17 deg AoA, full
+                // stick against the bank did nothing for 1 s, and the nose went on past the target (R277).
+                if (_bankLead > 0f)
+                {
+                    float above = (Mathf.Asin(Mathf.Clamp(t.TransformDirection(local).y, -1f, 1f)) - Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f))) * Mathf.Rad2Deg / 5f;
+                    float now = -Mathf.Asin(Mathf.Clamp(t.right.y, -1f, 1f)) * Mathf.Rad2Deg;
+                    float tooMuch = Mathf.Clamp01((Mathf.Abs(now) - tBankE * Mathf.Sign(now) - 10f) / 20f);   // the bank still to come off
+                    pullShare = Mathf.Lerp(1f, Mathf.Min(Mathf.Clamp01(1f + above), Mathf.Max(1f - tooMuch, Mathf.Clamp01(0.5f + above))), _bankLead);
+                    if (pErrTerm < 0f) pErrTerm *= pullShare;
+                }
             }
             // PLANT-AUTHORITY SCALING (v0.64; reversal-gated floor v0.65 C1) — the fix for the FS-12
             // 0.5 Hz departure limit cycle. _pitchEff is the measured achieved/commanded pitch ratio
@@ -2291,7 +2300,7 @@ namespace NuclearOptionMouseAim
                 if (cosB > 1f / Mathf.Max(1f, _collective ? _heloGLimit : _fbwGLimit))
                 {
                     float n = 1f / cosB, w = 9.81f * (n - 1f / n) / vMag;
-                    if (_collective) w *= (1f - _heliBlend) * Mathf.Clamp01(1f + Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) * Mathf.Rad2Deg / 5f);
+                    if (_collective) w *= pullShare * (1f - _heliBlend) * Mathf.Clamp01(1f + Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) * Mathf.Rad2Deg / 5f);
                     ffP = -w / (_collective ? wMaxP : _rpsRefNow);
                     pRateRel = pitchRate - w;
                 }
@@ -2498,15 +2507,26 @@ namespace NuclearOptionMouseAim
         // covers while this bank rolls out at the roll rate this aircraft shows, less what a moving marker needs anyway. Never less than the fixed lead.
         private float BankLead(float leadDeg, float bank, float v, float dt)
         {
-            // Read only from a stick held to one side near its recent peak: while it comes off, the roll outlasts it and reads too fast.
+            HeldRoll(dt);
+            // Roll-out at 80 % of that rate, after 0.3 s / rate for the roll to turn round (tau + delay of 9 airframes: 0.17 s at 1.6, 0.7 s at 0.5).
+            // The heading covered is the integral of g tan(bank) / v over that time: at 65 deg of bank twice what the angle itself gives.
+            float steady = Mathf.Atan(_aimAzRateFilt * Mathf.Deg2Rad * v / 9.81f);
+            float still = 9.81f / (v * _bankAns) * (Covered(bank) - Covered(steady)) * Mathf.Rad2Deg;
+            return Mathf.Abs(still) > Mathf.Abs(leadDeg) ? still : leadDeg;
+        }
+        private static float Covered(float bank)
+        {
+            float b = Mathf.Min(Mathf.Abs(bank), 1.3f);   // tan runs away towards 90 deg, no aircraft turns like that
+            return Mathf.Sign(bank) * (0.3f * Mathf.Tan(b) - 1.25f * Mathf.Log(Mathf.Cos(b)));
+        }
+
+        // The roll rate per stick (_bankAns), read only from a stick held to one side near its recent peak: while it comes off, the roll outlasts it and reads too fast.
+        private void HeldRoll(float dt)
+        {
             _rollHeld = _engR > 0f || Mathf.Abs(_outR) <= 0.15f ? 0f : _rollHeld * _outR > 0f ? _rollHeld + Mathf.Sign(_outR) * dt : Mathf.Sign(_outR) * dt;
             _stickPk = _engR > 0f ? 0f : Mathf.Max(Mathf.Abs(_outR), _stickPk * 0.5f / (0.5f + dt));
             if (Mathf.Abs(_rollHeld) > 0.5f && _rollRateFilt * _outR > 0f && Mathf.Abs(_outR) >= 0.7f * _stickPk)
                 _bankAns += dt / (1f + dt) * (Mathf.Clamp(_rollRateFilt / _outR, 0.25f, 4f) - _bankAns);
-            // Roll-out at 80 % of that rate, after 0.3 s / rate for the roll to turn round (tau + delay of 9 airframes: 0.17 s at 1.6, 0.7 s at 0.5).
-            float steady = Mathf.Atan(_aimAzRateFilt * Mathf.Deg2Rad * v / 9.81f);
-            float still = 9.81f / (v * _bankAns) * (bank * (0.625f * Mathf.Abs(bank) + 0.3f) - steady * (0.625f * Mathf.Abs(steady) + 0.3f)) * Mathf.Rad2Deg;
-            return Mathf.Abs(still) > Mathf.Abs(leadDeg) ? still : leadDeg;
         }
 
         // LIFT-VECTOR ROLL REFERENCE (LiftVectorLaw, #82). To move the nose at rate w while flying at V the
@@ -2536,9 +2556,8 @@ namespace NuclearOptionMouseAim
             // The roll rate lags the stick, so that reads far too low in quick reversals: the gain went to its maximum, an aircraft rocked on a
             // still target, and the rocking kept the reading low (#102). So the gain has its own: up from the recent peaks of both, which no lag
             // changes, down only from a stick held to one side for 0.4 s. The rudder fade stays on the other one: with this one CargoJet1 swings twice as wide (B151).
-            _rollHeld = Mathf.Abs(_outR) <= 0.15f ? 0f : _rollHeld * _outR > 0f ? _rollHeld + Mathf.Sign(_outR) * dt : Mathf.Sign(_outR) * dt;
-            float fade = 0.5f / (0.5f + dt);
-            _rollPk = _engR > 0f ? 0f : Mathf.Max(Mathf.Abs(_rollRateFilt), _rollPk * fade); _stickPk = _engR > 0f ? 0f : Mathf.Max(Mathf.Abs(_outR), _stickPk * fade);
+            HeldRoll(dt);
+            _rollPk = _engR > 0f ? 0f : Mathf.Max(Mathf.Abs(_rollRateFilt), _rollPk * 0.5f / (0.5f + dt));
             if (_stickPk > 0.15f && _rollPk > _rollSeen * _stickPk) _rollSeen += dt / (0.15f + dt) * (Mathf.Min(8f, _rollPk / _stickPk) - _rollSeen);
             else if (answers && answer < _rollSeen && Mathf.Abs(_rollHeld) > 0.4f) _rollSeen += dt / (1f + dt) * (answer - _rollSeen);
             float pMax = Mathf.Clamp(_rollAuth, 0.5f, 3f);

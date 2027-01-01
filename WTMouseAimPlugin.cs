@@ -20,7 +20,7 @@ namespace NuclearOptionMouseAim
     {
         public const string PluginGuid    = "com.no.wtmouseaim";
         public const string PluginName    = "WT Mouse Aim";
-        public const string PluginVersion = "1.4.15";
+        public const string PluginVersion = "1.4.16";
 
         internal static ManualLogSource Log;
 

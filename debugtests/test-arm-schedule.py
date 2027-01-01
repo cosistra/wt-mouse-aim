@@ -83,6 +83,7 @@ LEVERS = [
     "YawTrueIntegral",           # #81 — the yaw fine integrator stops leaking inside the fine cone
     "NozzleGuard",               # jump jets on their engines: the alpha guard counts only what the wing carries (1 site)
     "HeliBankLead",              # helicopters roll out of a turn as early as they need (1 site)
+    "SteadyRudder",              # the rudder fade reads a held stick only (1 site)
     "RollLearnPeak",             # the roll gain learns from the peaks of rate and stick (1 site)
     "HeliYawTrim",               # helicopters in fast flight: against the game's weathervane (1 site)
     "HeliYawBrake",              # helicopters in the hover: braking by the stopping distance (1 site)
@@ -98,7 +99,7 @@ LEVERS = [
     "CoordPullLiftSide",         # #82/#84 — no coordinating pull while the target is below the wing plane
 ]
 # One Arm() site per lever. MarkerRateFeedForward and AlignRateLead were deleted 2026-12-21 (hard-wired ON).
-LEVER_SITES = 23  # LiftVectorLaw is read twice: it also shuts IntegralStallGate
+LEVER_SITES = 24  # LiftVectorLaw is read twice: it also shuts IntegralStallGate
 
 PROJ = """<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>

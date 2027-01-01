@@ -3,6 +3,12 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
+## 1.4.16 (unreleased)
+
+- New switch, off by default: `SteadyRudder`, "Steady rudder in heavy aircraft" (#104). Players' samples show a loaded `CargoJet1` swinging its nose 3 degrees to both sides of a still target. The rudder should fade out on an
+  aircraft that rolls this slowly, but the measured roll response also read a stick that was coming off, far too high, so after every turn the rudder came back. It now learns from a held stick only.
+- `HeliBankLead`, still off: eases the pull while the bank of a turn comes off (it held the angle of attack where the roll stick does nothing), and its lead is exact at steep bank.
+
 ## 1.4.15 (unreleased)
 
 - New switch, off by default: `HeliBankLead`, "Helicopters stop their turns on target". A helicopter in fast flight rolls out of a turn as early as its own measured roll response needs. Flown by drones (B152): steps of 20 degrees

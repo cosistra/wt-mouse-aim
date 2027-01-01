@@ -63,7 +63,8 @@ only on a full battery pass.
 | `lift-slow`, `lift-fast` | 0.78x corner on part throttle; 1.4x corner on 30% fuel |
 | `new-lift` | `UCAV1` and `CargoJet1` on the same legs |
 | `cargo-shipped`, `cargo-lift` | `CargoJet1` with the model pinned off and on; one flight per spawn, every reset breaks a part off it |
-| `cargo-slow` | `CargoJet1` at 1.1x corner: want `azErr` swing under 0.5° over the last 10 s of a leg |
+| `cargo-slow` | `CargoJet1` at 1.1x corner: want `azErr` swing under 0.5° |
+| `cargo-climb`, `-sr` | #104, `SteadyRudder` off, on |
 
 The `hand-*` cards are **generated** by `debugtests/hand-card.py`: change its `CARDS` table, never the JSON. Their marker is replayed, the
 attitude is not, so check the bank at a segment's start before calling it a banked entry.
@@ -84,7 +85,7 @@ attitude is not, so check the bank at a segment's start before calling it a bank
 | `oblique-6-c` | 6° diamond at 0.95x corner, **the reproducibility control**: a valid re-fly of one build lands within 1 to 3% |
 | `oblique-above-c` | the same diamond centred 20° above the horizon |
 | `sweep-r25`, `sweep-r45`, `sweep-r45c` | 2.5 and 4.5°/s tracks, and 4.5°/s at corner; never pool them |
-| `sweep-lowq` | the sustained turn at 150 m/s, 6000 m. Has `repeat: 1`: raise it to 5 before flying |
+| `sweep-lowq` | the sustained turn at 150 m/s, 6000 m. Set `repeat` to 5 first |
 | `slew-r06`, `slew-r20`, `slew-r06-hs` | a ±6° reversal each second with `OutputSlew` 6 and 20, and 6 at 2.2x corner. Score them as a pair |
 | `alpha-pullup` | the AoA ceiling at 8000 m. `aoaLimiterActivePct` = 0 means the card missed the regime, not a good score |
 | `stol-steps`, `stol-sweep` | steps and the sustained turn at 0.8x corner |
