@@ -3,14 +3,14 @@
 All notable changes to WT Mouse Aim. Versions are the `PluginVersion` in `WTMouseAimPlugin.cs`
 (the single source of truth); each release is published via `release.ps1`.
 
-## 1.4.16 (unreleased)
+## 1.4.16 (2027-01-01)
 
-- New switch, off by default: `SteadyRudder`, "Steady rudder in heavy aircraft" (#104). Players' samples show a loaded `CargoJet1` swinging its nose 3 degrees to both sides of a still target. The rudder should fade out on an
-  aircraft that rolls this slowly, but the measured roll response also read a stick that was coming off, far too high, so after every turn the rudder came back. It now learns from a held stick only.
-- `HeliBankLead`, still off: eases the pull while the bank of a turn comes off (it held the angle of attack where the roll stick does nothing), its lead is exact at steep bank, and it leaves a moving aim circle alone. Flown by drones
+- New switch, on by default: `SteadyRudder`, "Steady rudder in heavy aircraft" (#104). Players' samples show a loaded `CargoJet1` swinging its nose 3 degrees to both sides of a still target. The rudder should fade out on an
+  aircraft that rolls this slowly, but the measured roll response also read a stick that was coming off, far too high, so after every turn the rudder came back. It now learns from a held stick only. Drones show no cost on seven other aircraft (B156), but none ever swung (B153): the gain is unproven.
+- `HeliBankLead` is on by default, the maintainer's decision over two small misses in B155 (a loaded `QuadVTOL1` settles 0.5 s later after 20 degrees, 7 degree steps of `UtilityHelo1` hardly change). It eases the pull while the bank of a turn comes off (it held the angle of attack where the roll stick does nothing), its lead is exact at steep bank, and it leaves a moving aim circle alone. Flown by drones
   (B155): 45 degree turns end 1 degree past the target instead of 4-10 on `UtilityHelo1`, empty or loaded, and 4.5 instead of 10 on `AttackHelo1`. Following a moving target is unchanged, replays of players' aim are equal or better.
 
-## 1.4.15 (unreleased)
+## 1.4.15 (not released, part of 1.4.16)
 
 - New switch, off by default: `HeliBankLead`, "Helicopters stop their turns on target". A helicopter in fast flight rolls out of a turn as early as its own measured roll response needs. Flown by drones (B152): steps of 20 degrees
   go 0.5-1.8 degrees past instead of 2.5-4 on `UtilityHelo1` and `AttackHelo1`. Off because `QuadVTOL1` settles up to 1.3 s later and 45 degree turns are not better everywhere.

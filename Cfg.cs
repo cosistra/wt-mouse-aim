@@ -106,9 +106,9 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  LeadFloorContinuous;   // #14: the turn-lead floor as a smooth asymptote instead of a hard clamp corner (A/B lever)
         public static ConfigEntry<bool>  PitchEffRelax;         // relax _pitchEff toward 1 while the measuring gate is CLOSED, instead of latching (A/B lever)
         public static ConfigEntry<bool>  RollLearnPeak;         // learn the roll response from the peaks of rate and stick, not from one instant (A/B lever, default on)
-        public static ConfigEntry<bool>  SteadyRudder;          // the rudder fade of slow rollers goes by the roll rate of a held stick (A/B lever, default off until B155)
+        public static ConfigEntry<bool>  SteadyRudder;          // the rudder fade of slow rollers goes by the roll rate of a held stick (A/B lever; harmless on drones, B156, the gain is unproven)
         public static ConfigEntry<bool>  HeliYawTrim;           // helicopters in fast flight: pedal against the game's own pull into the airflow (A/B lever, default on)
-        public static ConfigEntry<bool>  HeliBankLead;          // helicopters in fast flight: roll out of a turn as early as this aircraft needs (A/B lever, default off: B152)
+        public static ConfigEntry<bool>  HeliBankLead;          // helicopters in fast flight: roll out of a turn as early as this aircraft needs (A/B lever, B155)
         public static ConfigEntry<bool>  HeliYawBrake;          // helicopters in the hover: brake the turn by the distance the nose needs to stop (A/B lever, default on)
         public static ConfigEntry<bool>  NozzleGuard;           // jump jets on their engines: the alpha guard only counts what the wing carries (A/B lever, default on)
         public static ConfigEntry<bool>  HeliPitchLaw;          // helicopters: pitch stick in the game's units + the turn's own pitch rate (A/B lever, default on)
@@ -397,12 +397,12 @@ namespace NuclearOptionMouseAim
                 "Helicopters in fast flight point exactly at the aim circle instead of a little beside it. Turn it off for the steering of 1.4.",
                 null, Ui(FlightCat, 20, name: "Helicopters aim true in fast flight")));
 
-            HeliBankLead     = cf.Bind("Control", "HeliBankLead", false, new ConfigDescription(
-                "Experimental. Helicopters in fast flight stop their turns on the aim circle instead of swinging past it.",
+            HeliBankLead     = cf.Bind("Control", "HeliBankLead", true, new ConfigDescription(
+                "Helicopters in fast flight stop their turns on the aim circle instead of swinging past it. Turn it off for the steering of 1.4.14.",
                 null, Ui(FlightCat, 22, name: "Helicopters stop their turns on target")));
 
-            SteadyRudder     = cf.Bind("Control", "SteadyRudder", false, new ConfigDescription(
-                "Experimental. Heavy aircraft that roll slowly stop swinging their nose across a still aim circle.",
+            SteadyRudder     = cf.Bind("Control", "SteadyRudder", true, new ConfigDescription(
+                "Heavy aircraft that roll slowly should no longer swing their nose across a still aim circle. Turn it off for the steering of 1.4.14.",
                 null, Ui(FlightCat, 23, name: "Steady rudder in heavy aircraft")));
 
             RollLearnPeak    = cf.Bind("Control", "RollLearnPeak", true, new ConfigDescription(
