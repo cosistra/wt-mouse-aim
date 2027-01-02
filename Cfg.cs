@@ -148,6 +148,12 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<float> HeliHoverSpeed;   // m/s: at/below this forward speed it's full yaw-to-point hover (heliBlend=1)
         public static ConfigEntry<float> HeliYawScale;     // yaw-authority multiplier blended in at full hover so yaw can point the nose
 
+        // --- Optional AC-130 / gunship side-turret alignment assist (OFF by default).
+        public static ConfigEntry<bool>    SideTurretAssist;
+        public static ConfigEntry<KeyCode> SideTurretAssistKey;
+        public static ConfigEntry<float>   SideTurretAssistStrength;
+        public static ConfigEntry<float>   SideTurretMaxBank;
+
         // --- Maneuver recorder (v0.35): a hotkey dumps a bounded high-rate CSV of the control state so a
         // problem can be captured cleanly across aircraft and the assist calibrated against real data.
         public static ConfigEntry<KeyCode> RecordKey;         // start/stop the CSV capture (default F8)
@@ -408,6 +414,18 @@ namespace NuclearOptionMouseAim
             RollLearnPeak    = cf.Bind("Control", "RollLearnPeak", true, new ConfigDescription(
                 "Jets no longer keep rocking from wing to wing on a still aim circle. Turn it off for the steering of 1.4.",
                 null, Ui(FlightCat, 21, name: "Steady wings on target")));
+            SideTurretAssist = cf.Bind("Control", "SideTurretAssist", false, new ConfigDescription(
+                "AC-130 / gunship assist: gently rolls, pitches, and yaws to point side/offset turrets toward the ballistic lead vector (high-arc aware). Off by default.",
+                null, Ui(FlightCat, 22, name: "Side turret assist")));
+            SideTurretAssistKey = cf.Bind("Control", "SideTurretAssistKey", KeyCode.None, new ConfigDescription(
+                "Optional key to toggle Side turret assist in flight. No key is set by default.",
+                null, Ui(FlightCat, 23, name: "Side turret assist key")));
+            SideTurretAssistStrength = cf.Bind("Control", "SideTurretAssistStrength", 0.75f, new ConfigDescription(
+                "How strongly Side turret assist aligns the aircraft to the turret's ballistic lead direction.",
+                new AcceptableValueRange<float>(0.1f, 1.5f), Ui(FlightCat, 24, adv: true, name: "Side turret assist strength")));
+            SideTurretMaxBank = cf.Bind("Control", "SideTurretMaxBank", 45f, new ConfigDescription(
+                "Max bank angle (degrees) Side turret assist will hold when aligning a side turret for high-arc shots.",
+                new AcceptableValueRange<float>(10f, 70f), Ui(FlightCat, 25, adv: true, name: "Side turret max bank")));
 
             CameraFollow          = cf.Bind("Camera", "CameraFollow", true, new ConfigDescription(
                 "The view turns toward where you are steering.",
