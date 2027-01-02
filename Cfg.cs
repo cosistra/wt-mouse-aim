@@ -3,6 +3,8 @@ using UnityEngine;
 
 namespace NuclearOptionMouseAim
 {
+    internal enum FlightPreset { Cruise, Default, Dogfight }
+
     // ---------------------------------------------------------------------------------------------
     // Live-tunable config (BepInEx.ConfigurationManager can edit these in-game with F1).
     internal static class Cfg
@@ -10,6 +12,11 @@ namespace NuclearOptionMouseAim
         public static ConfigEntry<bool>  Enabled;
         internal static bool On => Enabled.Value && !PilotPlayerStatePatch.Broken; // what every consumer asks: switched on, and not stopped by an error
         public static ConfigEntry<KeyCode> ToggleKey; // master enable/disable hotkey (default F10)
+        public static ConfigEntry<bool>    PresetButtons;
+        public static ConfigEntry<KeyCode> CruisePresetKey;
+        public static ConfigEntry<KeyCode> DefaultPresetKey;
+        public static ConfigEntry<KeyCode> DogfightPresetKey;
+        public static ConfigEntry<bool>    TuningGuideInfo;
         public static ConfigEntry<bool>  ShowOverlay;
         public static ConfigEntry<bool>  ShowDebugHud; // show the diagnostic text readouts (off = clean reticle-only HUD)
         public static ConfigEntry<bool>  DebugLogging; // periodic BepInEx-log dump of mouse/aim/chase state (verbose)
@@ -292,6 +299,21 @@ namespace NuclearOptionMouseAim
             ToggleKey        = cf.Bind("General", "ToggleKey", KeyCode.F10, new ConfigDescription(
                 "The key that turns the mod on or off in flight. A short on-screen message confirms the change.",
                 null, Ui(MouseAimCat, 2)));
+            PresetButtons    = cf.Bind("Presets", "Apply Preset", false, new ConfigDescription(
+                "Click a button to apply a flight-handling preset immediately without touching your keybinds, camera offsets, or InvertPitch.",
+                null, new ConfigurationManagerAttributes { Category = MouseAimCat, Order = -10, CustomDrawer = DrawPresetButtons, HideDefaultButton = true, HideSettingName = true }));
+            CruisePresetKey  = cf.Bind("Presets", "CruisePresetKey", KeyCode.None, new ConfigDescription(
+                "Hotkey to switch to the Cruise preset (smoother stick, 45° max bank).",
+                null, Ui(MouseAimCat, 11, name: "Cruise preset key")));
+            DefaultPresetKey = cf.Bind("Presets", "DefaultPresetKey", KeyCode.None, new ConfigDescription(
+                "Hotkey to switch to the Default preset (balanced all-around tuning).",
+                null, Ui(MouseAimCat, 12, name: "Default preset key")));
+            DogfightPresetKey = cf.Bind("Presets", "DogfightPresetKey", KeyCode.None, new ConfigDescription(
+                "Hotkey to switch to the Dogfight preset (snappier response, 85° max bank).",
+                null, Ui(MouseAimCat, 13, name: "Dogfight preset key")));
+            TuningGuideInfo  = cf.Bind("Presets", "Quick Tuning Reference", false, new ConfigDescription(
+                "Quick reference for fixing wobbly/oscillating or twitchy/overshooting handling.",
+                null, new ConfigurationManagerAttributes { Category = FlightCat, Order = -50, IsAdvanced = true, CustomDrawer = DrawTuningGuide, HideDefaultButton = true, HideSettingName = true }));
             MouseSensitivity = cf.Bind("Aim", "MouseSensitivity", 0.30f, new ConfigDescription(
                 "How far the aim circle moves per mouse movement, and the view while you look around. Raise it for faster aiming, lower it for finer aiming.",
                 new AcceptableValueRange<float>(0.01f, 2.0f), Ui(MouseAimCat, 3)));
@@ -831,11 +853,123 @@ namespace NuclearOptionMouseAim
             WTMouseAimPlugin.Log.LogInfo($"[config {SnapshotString()}]");
         }
 
+        public static void ApplyPreset(FlightPreset preset)
+        {
+            bool prevSave = _file != null && _file.SaveOnConfigSet;
+            if (_file != null) _file.SaveOnConfigSet = false;
+            try
+            {
+                switch (preset)
+                {
+                    case FlightPreset.Cruise:
+                        SetIfChanged(PitchYawSensitivity,   2.00f);
+                        SetIfChanged(ChaseDamping,          0.35f);
+                        SetIfChanged(PitchBrake,            0.45f);
+                        SetIfChanged(OutputSlew,            4.00f);
+                        SetIfChanged(MaxBankAngle,         45.00f);
+                        SetIfChanged(RollGain,              0.75f);
+                        SetIfChanged(RollDamping,           0.48f);
+                        SetIfChanged(RollPitchCoordination, 0.95f);
+                        SetIfChanged(AlignAngle,           30.00f);
+                        SetIfChanged(FineBankGain,          2.20f);
+                        SetIfChanged(FineBankDeadzone,      3.50f);
+                        SetIfChanged(FineGainBoost,         2.00f);
+                        SetIfChanged(AssistTurnRateGain,    0.65f);
+                        SetIfChanged(CoordPullGain,         0.65f);
+                        SetIfChanged(CoordPullCap,          0.65f);
+                        SetIfChanged(BankSlewRate,         45.00f);
+                        break;
+
+                    case FlightPreset.Default:
+                        SetIfChanged(PitchYawSensitivity,   3.00f);
+                        SetIfChanged(ChaseDamping,          0.25f);
+                        SetIfChanged(PitchBrake,            0.35f);
+                        SetIfChanged(OutputSlew,            6.00f);
+                        SetIfChanged(MaxBankAngle,         72.00f);
+                        SetIfChanged(RollGain,              1.00f);
+                        SetIfChanged(RollDamping,           0.40f);
+                        SetIfChanged(RollPitchCoordination, 0.90f);
+                        SetIfChanged(AlignAngle,           25.00f);
+                        SetIfChanged(FineBankGain,          3.00f);
+                        SetIfChanged(FineBankDeadzone,      2.50f);
+                        SetIfChanged(FineGainBoost,         2.50f);
+                        SetIfChanged(AssistTurnRateGain,    0.90f);
+                        SetIfChanged(CoordPullGain,         0.80f);
+                        SetIfChanged(CoordPullCap,          0.85f);
+                        SetIfChanged(BankSlewRate,         60.00f);
+                        break;
+
+                    case FlightPreset.Dogfight:
+                        SetIfChanged(PitchYawSensitivity,   4.50f);
+                        SetIfChanged(ChaseDamping,          0.20f);
+                        SetIfChanged(PitchBrake,            0.25f);
+                        SetIfChanged(OutputSlew,           11.00f);
+                        SetIfChanged(MaxBankAngle,         85.00f);
+                        SetIfChanged(RollGain,              1.35f);
+                        SetIfChanged(RollDamping,           0.28f);
+                        SetIfChanged(RollPitchCoordination, 0.75f);
+                        SetIfChanged(AlignAngle,           16.00f);
+                        SetIfChanged(FineBankGain,          4.00f);
+                        SetIfChanged(FineBankDeadzone,      1.50f);
+                        SetIfChanged(FineGainBoost,         3.00f);
+                        SetIfChanged(AssistTurnRateGain,    1.25f);
+                        SetIfChanged(CoordPullGain,         0.95f);
+                        SetIfChanged(CoordPullCap,          1.00f);
+                        SetIfChanged(BankSlewRate,         95.00f);
+                        break;
+                }
+            }
+            finally
+            {
+                if (_file != null)
+                {
+                    _file.SaveOnConfigSet = prevSave;
+                    if (prevSave) _file.Save();
+                }
+            }
+            WTMouseAimPlugin.Log.LogInfo($"[config] Applied preset: {preset}");
+            LogSnapshot();
+        }
+
+        private static void SetIfChanged(ConfigEntry<float> entry, float value)
+        {
+            if (entry != null && !Mathf.Approximately(entry.Value, value))
+                entry.Value = value;
+        }
+
+        private static void DrawPresetButtons(ConfigEntryBase _)
+        {
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(new GUIContent("Cruise", "Smooth, gentle banks (45° max) and calmer sensitivity for transit."), GUILayout.ExpandWidth(true), GUILayout.Height(24f)))
+                ApplyPreset(FlightPreset.Cruise);
+            GUILayout.Space(4f);
+            if (GUILayout.Button(new GUIContent("Default", "Balanced all-around flight control settings."), GUILayout.ExpandWidth(true), GUILayout.Height(24f)))
+                ApplyPreset(FlightPreset.Default);
+            GUILayout.Space(4f);
+            if (GUILayout.Button(new GUIContent("Dogfight", "Snappy response, 85° max bank, faster roll-in and slew for BFM."), GUILayout.ExpandWidth(true), GUILayout.Height(24f)))
+                ApplyPreset(FlightPreset.Dogfight);
+            GUILayout.EndHorizontal();
+        }
+
+        private static void DrawTuningGuide(ConfigEntryBase _)
+        {
+            var style = new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true };
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label("<b>Wobbly / oscillating?</b>", style);
+            GUILayout.Label("• <b>Increase:</b> Chase Damping, Roll Rate Smoothing, Turn Lead Time, Fine Bank Deadzone", style);
+            GUILayout.Label("• <b>Reduce:</b> Pitch/Yaw Sensitivity, Fine Gain Boost, Bank Slew Rate, Turn-Rate Bank Gain", style);
+            GUILayout.Space(4f);
+            GUILayout.Label("<b>Too sharp / twitchy / overshooting?</b>", style);
+            GUILayout.Label("• <b>Reduce:</b> Pitch/Yaw Sensitivity, Output Slew, Roll Gain, Turn-Rate Bank Gain, Fine Gain Boost", style);
+            GUILayout.Label("• <b>Increase:</b> Chase Damping, Pitch Brake, Mouse Smoothing, Roll/Pitch Coordination", style);
+            GUILayout.EndVertical();
+        }
+
         // Custom F1-menu widget for ResetToDefaults: a single button instead of a checkbox.
         private static void DrawResetButton(ConfigEntryBase _)
         {
-            if (GUILayout.Button(new GUIContent("I broke it, fix it please",
-                    "Reset every MouseAim setting back to its default."), GUILayout.ExpandWidth(true)))
+            if (GUILayout.Button(new GUIContent("Reset All Settings to Defaults",
+                    "Reset every MouseAim setting back to its default."), GUILayout.ExpandWidth(true), GUILayout.Height(24f)))
                 ResetAllToDefaults();
         }
 
@@ -849,7 +983,7 @@ namespace NuclearOptionMouseAim
             {
                 var e = _file[def];
                 if (e.SettingType != typeof(bool) && e.SettingType != typeof(float) && e.SettingType != typeof(int)) continue;
-                if (def.Section == "Privacy" || System.Array.IndexOf(e.Description.Tags, Dev) >= 0 || Equals(e.BoxedValue, e.DefaultValue)) continue;
+                if (def.Section == "Privacy" || def.Section == "Presets" || System.Array.IndexOf(e.Description.Tags, Dev) >= 0 || Equals(e.BoxedValue, e.DefaultValue)) continue;
                 var inv = System.Globalization.CultureInfo.InvariantCulture;
                 // Two digits: a slider's seven would make a player recognisable by their settings alone.
                 d[def.Section + "/" + def.Key] = e.BoxedValue is float f ? double.Parse(f.ToString("G2", inv), inv).ToString(inv) : System.Convert.ToString(e.BoxedValue, inv);
@@ -864,11 +998,11 @@ namespace NuclearOptionMouseAim
             foreach (var def in defs)
             {
                 var entry = _file[def];
-                if (entry == null || entry == ResetToDefaults || def.Section == "Privacy") continue; // the button itself; a privacy choice is not tuning
+                if (entry == null || entry == ResetToDefaults || entry == PresetButtons || entry == TuningGuideInfo || def.Section == "Privacy") continue; // UI carriers; privacy choice is not tuning
                 if (!Equals(entry.BoxedValue, entry.DefaultValue))
                     entry.BoxedValue = entry.DefaultValue;
             }
-            WTMouseAimPlugin.Log.LogInfo("[config] ALL settings reset to defaults ('I broke it, fix it please').");
+            WTMouseAimPlugin.Log.LogInfo("[config] ALL settings reset to defaults.");
             LogSnapshot();
         }
     }
